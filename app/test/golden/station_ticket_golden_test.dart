@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/devices/kitchen_ticket_image.dart';
 import 'package:kassa/devices/mono_image.dart';
+import 'package:kassa/domain/catalog.dart' show TaxRate;
 import 'package:kassa/domain/kitchen_ticket.dart';
+import 'package:kassa/domain/menu_dictionary.dart';
+import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/order_line_snapshot.dart';
 import 'package:kassa/ui/kitchen_texts.dart';
 
 import '../support/pump.dart';
@@ -198,4 +202,86 @@ void main() {
       'station_storno_bar_de_576',
     );
   });
+
+  // Alle Zeilen der Runde im 2. Gang: die erste Zeile trägt die Überschrift,
+  // darüber steht nur die Linie unter dem Kopf. Über den Bau des Zettels, damit
+  // das Bild auch Bau und Zeichnung zusammen prüft.
+  KitchenTicket onlyWaitingTicket() {
+    final time = DateTime(2026, 11, 29, 19, 5);
+    OrderLine line(String id, String name, int quantity) => OrderLine(
+      id: id,
+      orderId: 'o',
+      roundId: 'r',
+      round: 1,
+      position: 0,
+      snapshot: OrderLineSnapshot(
+        itemId: id,
+        name: name,
+        priceCents: 100,
+        taxRate: TaxRate.normal,
+        depositCents: 0,
+        categoryId: 'kueche',
+      ),
+      forKitchen: true,
+      course: 2,
+      orderedQuantity: quantity,
+      createdAt: time,
+      staffId: 's',
+      staffName: 'Ayşe',
+    );
+    final order = Order(
+      id: 'o',
+      kind: OrderKind.table,
+      number: 5,
+      state: OrderState.open,
+      openedAt: time,
+      openedById: 's',
+      openedByName: 'Ayşe',
+      lines: [line('a', 'Huhn Bowl', 2), line('b', 'Obstsalat', 1)],
+    );
+    final ticket = buildRoundTicket(
+      order,
+      1,
+      language: AppLanguage.de,
+      texts: kitchenTextsFor(AppLanguage.de),
+      dictionary: const MenuDictionary({}),
+      time: time,
+      staffName: 'Ayşe',
+    )!;
+    expect(ticket.lines.first.heading, '2. GANG: WARTEN');
+    return ticket;
+  }
+
+  test('Runde nur mit wartendem Gang (de) bei 576 Punkten', () async {
+    await _expectGolden(
+      onlyWaitingTicket(),
+      576,
+      'station_runde_nur_warten_de_576',
+    );
+  });
+
+  // Das Bild vergleicht der Test nicht verlässlich genug, darum zählt dieser
+  // Test die gestrichelten Linien: unter dem Kopf und am Ende, keine dritte
+  // direkt darunter.
+  test(
+    'Überschrift als erste Zeile: keine zweite Linie unter dem Kopf',
+    () async {
+      final mono = await renderKitchenTicket(
+        onlyWaitingTicket(),
+        widthDots: 576,
+      );
+      var groups = 0;
+      var inRule = false;
+      for (var y = 0; y < mono.height; y++) {
+        var dark = 0;
+        for (var x = 12; x < 564; x++) {
+          if (mono.at(x, y)) dark++;
+        }
+        final isRule = dark / 552 > 0.5 && dark / 552 < 0.65;
+        if (isRule && !inRule) groups++;
+        inRule = isRule;
+      }
+      expect(groups, 2);
+    },
+  );
 }

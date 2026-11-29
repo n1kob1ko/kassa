@@ -26,7 +26,7 @@ KitchenTexts kitchenTextsFor(AppLanguage language) {
       'cold' => l10n.kitchenStationCold,
       'dessert' => l10n.kitchenStationDessert,
       'kitchen2' => l10n.kitchenStationKitchen2,
-      _ => l10n.kitchenTitle,
+      _ => key.toUpperCase(),
     },
     courseHold: (n) => l10n.kitchenCourseHold(n),
     call: l10n.kitchenCall,

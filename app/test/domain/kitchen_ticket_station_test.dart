@@ -327,6 +327,19 @@ void main() {
     expect(kitchenTextsFor(AppLanguage.ar).call, 'ابدأ');
   });
 
+  test('unbekannter Schlüssel: Text der Oberfläche und des Zettels gleich', () {
+    expect(kitchenTextsFor(AppLanguage.de).station('xyz'), 'XYZ');
+    expect(
+      const KitchenTexts(
+        title: 'T',
+        voided: 'V',
+        copy: 'C',
+        sample: 'S',
+      ).station('xyz'),
+      'XYZ',
+    );
+  });
+
   test('Bon aus dem Imbiss mit Cola und Bowl, routing mit bar: Zettel bar hat '
       'nur Cola, Zettel kitchen nur Bowl', () {
     final r = _receipt([

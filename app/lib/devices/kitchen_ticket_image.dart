@@ -312,8 +312,11 @@ class _TicketLayout {
       // Banners, über die ganze Breite.
       final heading = line.heading;
       if (heading != null && heading.isNotEmpty) {
-        _rules.add(y.roundToDouble());
-        y += _ruleThickness + _px(14);
+        // Als erste Zeile steht sie schon unter der Linie des Kopfes.
+        if (i > 0) {
+          _rules.add(y.roundToDouble());
+          y += _ruleThickness + _px(14);
+        }
         final h = _text(
           heading,
           size: 44,
