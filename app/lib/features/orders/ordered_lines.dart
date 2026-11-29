@@ -77,6 +77,7 @@ class OrderedLines extends StatelessWidget {
     this.onTapRound,
     this.reprintRound,
     this.onReprint,
+    this.reprintStations,
   });
 
   final Order order;
@@ -86,6 +87,11 @@ class OrderedLines extends StatelessWidget {
   /// Die Runde, unter der "Küchenbon noch einmal" steht; null: bei keiner.
   final int? reprintRound;
   final ValueChanged<OrderRound>? onReprint;
+
+  /// Die Stationen, die gerade drucken: "Küchenbon noch einmal" gibt es nur
+  /// bei einer Runde mit einer Zeile für eine von ihnen. `null`: bei jeder
+  /// Runde mit einer Zeile für die Küche (wie in 1.13.0).
+  final Set<String>? reprintStations;
 
   @override
   Widget build(BuildContext context) {
@@ -99,9 +105,14 @@ class OrderedLines extends StatelessWidget {
           _RoundHead(
             round: round,
             onTap: switch (onTapRound) {
-              final f? when round.lines.any((x) => x.forKitchen) => () => f(
-                round,
-              ),
+              final f?
+                  when round.lines.any(
+                    (x) =>
+                        x.forKitchen &&
+                        (reprintStations == null ||
+                            reprintStations!.contains(x.station)),
+                  ) =>
+                () => f(round),
               _ => null,
             },
           ),

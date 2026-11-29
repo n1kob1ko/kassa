@@ -324,7 +324,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
             ? l.kassaKitchenPrinted
             : extraStations
             ? '${l.stationNotPrinted(stationNames(l, all.failed))}\n'
-                  '${kitchenProblemText(l, outcome.problem!, mode)}'
+                  '${kitchenProblemText(l, outcome.problem!, kitchenModeFor(all.failed, mode))}'
             : kitchenProblemText(l, outcome.problem!, mode),
       );
     } finally {
@@ -472,7 +472,10 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
                         boxKey: const Key('void-kitchen'),
                         reprintKey: const Key('void-kitchen-reprint'),
                         outcome: kitchen,
-                        mode: settings.kitchenMode,
+                        mode: kitchenModeFor(
+                          _voidStations,
+                          settings.kitchenMode,
+                        ),
                         printing: _voidKitchenAgain,
                         onReprint: _reprintVoidKitchen,
                         stations: settings.hasExtraStations

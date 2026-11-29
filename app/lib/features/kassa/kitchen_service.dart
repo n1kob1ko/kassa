@@ -46,6 +46,14 @@ typedef StationOutcomes = Map<String, PrintOutcome>;
   return (outcome: first ?? all.values.firstOrNull, failed: failed);
 }
 
+/// Der Küchenmodus, nach dem der Grund eines Fehlers erklärt wird: nur wenn
+/// die Küche selbst gescheitert ist (oder nichts bekannt), sonst nicht ("Kein
+/// Küchendrucker eingerichtet" sagt nichts über die Bar).
+KitchenMode kitchenModeFor(Set<String> failed, KitchenMode mode) =>
+    failed.isEmpty || failed.contains(kitchenStation)
+    ? mode
+    : KitchenMode.receiptPrinter;
+
 class KitchenService {
   KitchenService(this._ref);
 

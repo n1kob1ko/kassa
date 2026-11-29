@@ -254,4 +254,90 @@ void main() {
     expect(_text('Küchenbon gedruckt.'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('Küche scheitert zuerst, "Küchenbon drucken" läuft, dann '
+      'scheitert die Bar: kein zweiter Druck der Küche, die Bar geht nicht '
+      'verloren', (t) async {
+    final rig = StationRig();
+    await _pump(t, rig);
+    rig.kitchen.next = const PrintOutcome.failed(PrintProblem.paperOut);
+    final barHold = rig.bar.hold = Completer<void>();
+    await _sell(t);
+    await _tap(t, 'next-customer');
+    final late = find.byKey(const Key('late-kitchen'));
+    expect(
+      find.descendant(
+        of: late,
+        matching: _text('Küchenbon nicht gedruckt: Küche'),
+      ),
+      findsOneWidget,
+    );
+    expect(rig.kitchen.rasters, hasLength(1));
+
+    // "Küchenbon drucken" läuft (der Drucker hängt noch) ...
+    final kitchenHold = rig.kitchen.hold = Completer<void>();
+    rig.kitchen.next = const PrintOutcome.ok();
+    await t.tap(_key('late-kitchen-reprint'));
+    await t.pump();
+    // ... da scheitert die Bar.
+    rig.bar
+      ..next = const PrintOutcome.failed(PrintProblem.paperOut)
+      ..hold = null;
+    barHold.complete();
+    await t.pump();
+    await t.pump();
+    // Ein zweiter Tipp druckt die Küche nicht noch einmal.
+    await t.tap(_key('late-kitchen-reprint'), warnIfMissed: false);
+    await t.pump();
+    kitchenHold.complete();
+    rig.kitchen.hold = null;
+    await t.pumpAndSettle();
+    expect(rig.kitchen.rasters, hasLength(2), reason: 'einmal nachgedruckt');
+    // Die Küche ist gedruckt, die Bar fehlt weiter und steht im Hinweis.
+    expect(late, findsOneWidget);
+    expect(
+      find.descendant(
+        of: late,
+        matching: _text('Küchenbon nicht gedruckt: Bar'),
+      ),
+      findsOneWidget,
+    );
+    expect(rig.bar.rasters, hasLength(1), reason: 'nichts von selbst');
+  });
+
+  testWidgets('Bar scheitert, die Küche hat noch kein Ergebnis: "Küchenbon '
+      'drucken" druckt die Bar; scheitert die Küche später, steht sie nach '
+      '"Nächster Kunde" im Hinweis', (t) async {
+    final rig = StationRig();
+    await _pump(t, rig);
+    final kitchenHold = rig.kitchen.hold = Completer<void>();
+    rig.bar.next = const PrintOutcome.failed(PrintProblem.paperOut);
+    await _sell(t);
+    expect(
+      find.descendant(
+        of: _key('kitchen-state'),
+        matching: _text('Küchenbon nicht gedruckt: Bar'),
+      ),
+      findsOneWidget,
+    );
+    rig.bar.next = const PrintOutcome.ok();
+    await _tap(t, 'kitchen-reprint');
+    expect(rig.bar.rasters, hasLength(2));
+    await _tap(t, 'next-customer');
+    expect(_key('late-kitchen'), findsNothing);
+
+    rig.kitchen
+      ..next = const PrintOutcome.failed(PrintProblem.paperOut)
+      ..hold = null;
+    kitchenHold.complete();
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: _key('late-kitchen'),
+        matching: _text('Küchenbon nicht gedruckt: Küche'),
+      ),
+      findsOneWidget,
+    );
+    expect(rig.kitchen.rasters, hasLength(1), reason: 'nichts von selbst');
+  });
 }

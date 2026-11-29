@@ -1246,6 +1246,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               kitchenOn:
                   stored.kitchenMode != KitchenMode.off ||
                   stored.hasExtraStations,
+              reprintStations: stored.hasExtraStations
+                  ? stored.printingStations
+                  : null,
             ),
           ),
           _Side.cart => AbsorbPointer(
@@ -1543,6 +1546,7 @@ extension on _KassaScreenState {
     required bool canPlace,
     required VoidCallback? onOpenAmount,
     required bool kitchenOn,
+    Set<String>? reprintStations,
   }) {
     final l = L10n.of(context);
     final order = ref.watch(orderProvider(mode.orderId)).value;
@@ -1569,6 +1573,7 @@ extension on _KassaScreenState {
       onOpenAmount: onOpenAmount,
       onTapLine: _tapOrderedLine,
       onReprintRound: kitchenOn ? _reprintRound : null,
+      reprintStations: reprintStations,
       notice: const OutageBanner(),
     );
   }

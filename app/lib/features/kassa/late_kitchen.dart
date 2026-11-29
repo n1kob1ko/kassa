@@ -64,12 +64,10 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
       }, onError: (Object _) => _add(receipt, PrintProblem.unreachable));
       return;
     }
-    // Was bis jetzt gescheitert ist; jedes Ergebnis ergänzt den Hinweis.
-    final failed = <String, PrintProblem>{};
+    // Jedes Ergebnis ergänzt den Hinweis, der gerade da ist.
     void note(String station, PrintOutcome? outcome) {
       if (outcome == null || outcome.ok) return;
-      failed[station] = outcome.problem!;
-      _addStations(receipt, failed);
+      _addStation(receipt, station, outcome.problem!);
     }
 
     kitchen.then(
@@ -95,20 +93,31 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
     ];
   }
 
-  /// Der Hinweis zu [receipt] für diese gescheiterten Stationen; der Grund ist
-  /// der der ersten (die Küche zuerst).
-  void _addStations(Receipt receipt, Map<String, PrintProblem> failed) {
-    if (!ref.mounted || failed.isEmpty) return;
-    final stations = failed.keys.toList()..sort(compareStations);
-    state = [
-      for (final t in state)
-        if (t.receipt.id != receipt.id) t,
+  /// Ergänzt den Hinweis zu [receipt] um die gescheiterte [station]: zum
+  /// Hinweis, der gerade da ist (mit seinen Stationen, sein Grund und ein
+  /// laufendes "Küchenbon drucken" bleiben), oder ein neuer nur mit ihr.
+  void _addStation(Receipt receipt, String station, PrintProblem problem) {
+    if (!ref.mounted) return;
+    final current = state.where((t) => t.receipt.id == receipt.id).firstOrNull;
+    if (current == null) {
+      state = [
+        ...state,
+        LateKitchenTicket(
+          receipt: receipt,
+          problem: problem,
+          stations: {station},
+        ),
+      ];
+      return;
+    }
+    _replace(
       LateKitchenTicket(
         receipt: receipt,
-        problem: failed[stations.first]!,
-        stations: stations.toSet(),
+        problem: current.problem,
+        printing: current.printing,
+        stations: {...current.stations, station},
       ),
-    ];
+    );
   }
 
   /// Nimmt den Hinweis zu diesem Bon weg, ohne zu drucken.
@@ -173,18 +182,25 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
       }
     }
     if (!ref.mounted) return;
-    if (missing.isEmpty) {
+    // Stationen, die während des Drucks dazukamen (ihr Zettel scheiterte
+    // eben erst), bleiben im Hinweis.
+    final now = state.where((t) => t.receipt.id == receiptId).firstOrNull;
+    if (now == null) return;
+    final added = now.stations.difference(ticket.stations);
+    if (missing.isEmpty && added.isEmpty) {
       dismiss(receiptId);
-    } else {
-      final stations = missing.keys.toList()..sort(compareStations);
-      _replace(
-        LateKitchenTicket(
-          receipt: ticket.receipt,
-          problem: missing[stations.first]!,
-          stations: stations.toSet(),
-        ),
-      );
+      return;
     }
+    final stations = [...missing.keys, ...added]..sort(compareStations);
+    _replace(
+      LateKitchenTicket(
+        receipt: ticket.receipt,
+        problem: missing.isEmpty
+            ? now.problem
+            : missing[(missing.keys.toList()..sort(compareStations)).first]!,
+        stations: stations.toSet(),
+      ),
+    );
   }
 
   void _replace(LateKitchenTicket ticket) => state = [
@@ -293,7 +309,14 @@ class _Notice extends ConsumerWidget {
                 ),
               ],
             ),
-            Text(kitchenProblemText(l, ticket.problem, mode), style: line),
+            Text(
+              kitchenProblemText(
+                l,
+                ticket.problem,
+                kitchenModeFor(ticket.stations, mode),
+              ),
+              style: line,
+            ),
             if (more > 0) ...[
               const SizedBox(height: KassaTokens.spaceXs),
               Text(l.kassaKitchenLateMore(more), style: line),

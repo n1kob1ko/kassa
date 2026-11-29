@@ -18,6 +18,7 @@ import 'package:kassa/data/station_settings.dart';
 import 'package:kassa/devices/card_terminal.dart';
 import 'package:kassa/devices/device_providers.dart';
 import 'package:kassa/devices/escpos.dart';
+import 'package:kassa/devices/kitchen_ticket_image.dart';
 import 'package:kassa/devices/mono_image.dart';
 import 'package:kassa/devices/printer.dart';
 import 'package:kassa/domain/kitchen_ticket.dart';
@@ -28,6 +29,7 @@ import 'package:kassa/features/orders/order_kitchen.dart';
 import 'package:kassa/features/login/session.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/receipt_layout_test.dart' as bon;
 import '../support/cash_pump.dart';
 import '../support/demo_fixtures.dart';
 import '../support/fake_devices.dart';
@@ -150,6 +152,7 @@ List<String> _linesOf(KitchenTicket t) => [
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadBundledFonts);
 
   testWidgets('Imbiss: Kassa, Bezahlen bar, Verkauf fertig, Bons, Bon-Detail, '
       'Abschluss: kein neuer Schlüssel, Entwurf wie in 1.13.0', (t) async {
@@ -207,6 +210,164 @@ void main() {
     await t.tap(find.byKey(const Key('pay-all')));
     await t.pumpAndSettle();
     _expectNoNewKey('Zahl-Ansicht');
+  });
+
+  testWidgets('Restaurant über die Bildschirme: Bestellen, Storno, Tisch '
+      'wechseln: kein neuer Schlüssel, Zettel und Protokoll wie in 1.13.0', (
+    t,
+  ) async {
+    final kitchenPrinter = FakePrinter();
+    final tickets = <KitchenTicket>[];
+    await pumpRestaurant(
+      t,
+      extra: [
+        kitchenPrinterProvider.overrideWithValue(kitchenPrinter),
+        kitchenImageRendererProvider.overrideWithValue((
+          ticket, {
+          required widthDots,
+        }) async {
+          tickets.add(ticket);
+          return MonoImage(8, 2, Uint8List.fromList([0x81, 0x18]));
+        }),
+      ],
+    );
+    await setSettings(
+      t,
+      (s) => s.copyWith(
+        printerKind: PrinterKind.network,
+        printerAddress: '192.168.0.50',
+        kitchenMode: KitchenMode.kitchenPrinter,
+        kitchenPrinterKind: PrinterKind.network,
+        kitchenPrinterAddress: '192.168.0.60',
+      ),
+    );
+    await _expectNothingSet(t);
+    Future<void> tap(String key) async {
+      await t.ensureVisible(find.byKey(Key(key)));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key(key)));
+      await t.pumpAndSettle();
+    }
+
+    // Bestellen: Cola und Bowl.
+    await t.tap(find.byKey(const Key('table-tile-5')));
+    await t.pumpAndSettle();
+    await tapItem(t, 'cola');
+    await tapItem(t, 'huhn-bowl');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(Key('opt-${xxl.id}')));
+    await t.pump();
+    await t.tap(find.byKey(Key('opt-${nudeln.id}')));
+    await t.pump();
+    await tap('add-to-cart');
+    _expectNoNewKey('Bestellung');
+    await tap('place-order');
+    _expectNoNewKey('Übersicht');
+    expect(kitchenPrinter.rasters, hasLength(1));
+    final order = (await ordersOf(t).forBons()).single;
+    final cola = lineOfItem(order, 'cola');
+    final bowl = lineOfItem(order, 'huhn-bowl');
+
+    // Storno der Cola.
+    await t.tap(find.byKey(const Key('table-tile-5')));
+    await t.pumpAndSettle();
+    await tap('ordered-line-${cola.id}');
+    expect(find.byKey(const Key('cancel-sheet')), findsOneWidget);
+    _expectNoNewKey('Storno-Blatt');
+    await tap('cancel-reason-wrongEntry');
+    await tap('cancel-confirm');
+    _expectNoNewKey('Bestellung nach Storno');
+
+    // Tisch wechseln.
+    await tap('order-more');
+    await tap('order-more-move');
+    expect(find.byKey(const Key('move-table-sheet')), findsOneWidget);
+    _expectNoNewKey('Tisch wechseln');
+    await tap('move-table-8');
+    _expectNoNewKey('Bestellung an Tisch 8');
+
+    expect(kitchenPrinter.rasters, hasLength(3));
+    expect(printerOf(t).rasters, isEmpty);
+    expect([for (final k in tickets) k.title], ['KÜCHE', 'KÜCHE', 'KÜCHE']);
+    expect(
+      [for (final k in tickets) k.kind],
+      [
+        KitchenTicketKind.order,
+        KitchenTicketKind.voided,
+        KitchenTicketKind.moved,
+      ],
+    );
+    expect(
+      [for (final k in tickets) k.orderName],
+      ['Tisch 5', 'Tisch 5', 'Tisch 8'],
+    );
+    expect([for (final k in tickets) k.banner], [null, 'STORNO', null]);
+    expect(tickets[2].note, 'Tisch 5 ist jetzt Tisch 8');
+    expect(_linesOf(tickets[0]), [
+      '1 Cola 0,33 l',
+      '1 Huhn Bowl [XXL, Nudeln]',
+    ]);
+    expect(_linesOf(tickets[1]), ['1 Cola 0,33 l']);
+    for (final k in tickets) {
+      expect(k.language, AppLanguage.de);
+      expect(k.number, isNull);
+      expect([for (final l in k.lines) l.heading], everyElement(isNull));
+      expect([for (final l in k.lines) l.info], everyElement(isNull));
+    }
+
+    final events = await ordersOf(t).events(order.id);
+    expect(
+      [for (final e in events) e.kind],
+      [
+        OrderEventKind.opened,
+        OrderEventKind.round,
+        OrderEventKind.lineCancelled,
+        OrderEventKind.moved,
+      ],
+    );
+    expect(events[1].details, {
+      'round': 1,
+      'roundId': isA<String>(),
+      'lines': [
+        {
+          'lineId': cola.id,
+          'itemId': 'cola',
+          'name': 'Cola 0,33 l',
+          'quantity': 1,
+          'unitPriceCents': 290,
+          'unitDepositCents': 25,
+          'taxPercent': 20,
+          'options': <String>[],
+          'forKitchen': true,
+        },
+        {
+          'lineId': bowl.id,
+          'itemId': 'huhn-bowl',
+          'name': 'Huhn Bowl',
+          'quantity': 1,
+          'unitPriceCents': 1190,
+          'unitDepositCents': 0,
+          'taxPercent': 10,
+          'options': ['XXL', 'Nudeln'],
+          'forKitchen': true,
+        },
+      ],
+    });
+    expect(events[2].details, {
+      'lineId': cola.id,
+      'name': 'Cola 0,33 l',
+      'quantity': 1,
+      'reason': 'wrong_entry',
+      'cents': 315,
+    });
+    expect(events[3].details, {
+      'fromKind': 'table',
+      'fromNumber': 5,
+      'toKind': 'table',
+      'toNumber': 8,
+      'fromName': 'Tisch 5',
+      'toName': 'Tisch 8',
+    });
   });
 
   group('gedruckt und gespeichert', () {
@@ -281,15 +442,79 @@ void main() {
         raster,
       ]);
       expect(kitchenT.sent, isEmpty);
+      // Der Bon: die festen Zeilen des Barbons aus `receipt_layout_test.dart`
+      // (1.13.0), nicht das, was der Code von heute daraus macht.
+      expect(
+        bon.texts(layoutReceipt(r.receipt, bon.business)),
+        containsAllInOrder([
+          'Musterstraße 1',
+          '1010 Wien',
+          'UID ATU12345678',
+          '-' * 48,
+          bon.row('Bon Nr. 1', '17.11.2026 11:00'),
+          'Bedienung: Anna',
+          bon.row('2 x Cola 0,33 l', '5,80'),
+          '    je 2,90',
+          bon.row('1 x Huhn Bowl', '11,90'),
+          '    XXL (+2,00)',
+          '    Nudeln',
+          bon.row('Pfand', '0,50'),
+          bon.row('SUMME EUR', '18,20'),
+          bon.row('20 % MwSt 0,97  Netto 4,83', '5,80'),
+          bon.row('10 % MwSt 1,08  Netto 10,82', '11,90'),
+          bon.row('Bar', '18,20'),
+          bon.row('Gegeben', '20,00'),
+          bon.row('Rückgeld', '1,80'),
+          'Danke und bis bald!',
+          'TESTBON',
+          'Keine gültige Rechnung',
+        ]),
+      );
+      // Der Zettel: jedes Feld, auch die neuen, ist wie in 1.13.0.
       final t = rendered.single;
-      expect(t.title, 'KÜCHE');
+      expect(t.language, AppLanguage.de);
       expect(t.kind, KitchenTicketKind.order);
+      expect(t.title, 'KÜCHE');
       expect(t.banner, isNull);
       expect(t.number, r.receipt.number);
+      expect(t.time, r.receipt.createdAt);
+      expect(t.staffName, 'Anna');
       expect(t.orderName, isNull);
       expect(t.note, isNull);
-      expect(t.staffName, 'Anna');
-      expect(_linesOf(t), ['2 Cola 0,33 l', '1 Huhn Bowl [XXL, Nudeln]']);
+      expect(t.lines, hasLength(2));
+      expect(t.lines[0].quantity, 2);
+      expect(t.lines[0].name, 'Cola 0,33 l');
+      expect(t.lines[1].quantity, 1);
+      expect(t.lines[1].name, 'Huhn Bowl');
+      expect(t.lines[1].options, ['XXL', 'Nudeln']);
+      for (final l in t.lines) {
+        expect(l.info, isNull);
+        expect(l.heading, isNull);
+      }
+      // Und das Bild ist das des Zettels, wie 1.13.0 ihn aus diesen Feldern
+      // zeichnet (nur die Felder, die es damals gab).
+      final expected = await renderKitchenTicket(
+        KitchenTicket(
+          language: AppLanguage.de,
+          kind: KitchenTicketKind.order,
+          title: 'KÜCHE',
+          number: r.receipt.number,
+          time: r.receipt.createdAt,
+          staffName: 'Anna',
+          lines: const [
+            KitchenLine(quantity: 2, name: 'Cola 0,33 l'),
+            KitchenLine(
+              quantity: 1,
+              name: 'Huhn Bowl',
+              options: ['XXL', 'Nudeln'],
+            ),
+          ],
+        ),
+        widthDots: 576,
+      );
+      final actual = await renderKitchenTicket(t, widthDots: 576);
+      expect((actual.width, actual.height), (expected.width, expected.height));
+      expect(actual.bits, expected.bits);
     });
 
     test('Restaurant: Bestellung mit zwei Runden, Storno, Tischwechsel, '

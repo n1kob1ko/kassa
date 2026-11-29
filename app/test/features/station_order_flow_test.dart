@@ -243,4 +243,49 @@ void main() {
     expect(slips, hasLength(2), reason: 'keine neuen Zettel');
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('Küche aus, Bar da: eine Runde nur mit Zeilen der Küche (von '
+      'vorher) hat kein "Küchenbon noch einmal", die mit der Bar schon', (
+    t,
+  ) async {
+    final rig = await _pump(t);
+    final anna = await staffOf(t);
+    await ordersOf(t).placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r1',
+      lines: const Cart.empty().add(huhnBowl, options: [xxl, nudeln]),
+      staff: anna,
+      kitchenOn: true,
+      kitchenSkipCategories: const {},
+    );
+    await ordersOf(t).placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r2',
+      lines: const Cart.empty().add(cola),
+      staff: anna,
+      kitchenOn: true,
+      kitchenSkipCategories: const {},
+    );
+    await _allPrinted(t);
+    rig.rendered.clear();
+    // Jetzt steht die Küche auf "Aus".
+    await setSettings(t, StationRig(mode: KitchenMode.off).settings);
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    await _tap(t, 'ordered-round-1');
+    expect(
+      _key('round-reprint'),
+      findsNothing,
+      reason: 'nur Küche, die aus ist',
+    );
+    await _tap(t, 'ordered-round-2');
+    expect(_key('round-reprint'), findsOneWidget);
+    await _tap(t, 'round-reprint');
+    expect(rig.titles, ['BAR']);
+    expect(t.takeException(), isNull);
+  });
 }

@@ -54,6 +54,7 @@ class OrderPanel extends ConsumerStatefulWidget {
     this.onOpenAmount,
     this.onTapLine,
     this.onReprintRound,
+    this.reprintStations,
   });
 
   final String orderId;
@@ -87,6 +88,10 @@ class OrderPanel extends ConsumerStatefulWidget {
   /// "Küchenbon noch einmal" für eine Runde; null: kein Tipp auf die Runden
   /// (die Küche ist aus).
   final ValueChanged<OrderRound>? onReprintRound;
+
+  /// Die Stationen, die gerade drucken (siehe [OrderedLines.reprintStations]);
+  /// `null`: wie in 1.13.0.
+  final Set<String>? reprintStations;
 
   @override
   ConsumerState<OrderPanel> createState() => _OrderPanelState();
@@ -322,6 +327,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
                                     ? null
                                     : r.number,
                               ),
+                        reprintStations: widget.reprintStations,
                         reprintRound: widget.onReprintRound == null
                             ? null
                             : _reprintRound,

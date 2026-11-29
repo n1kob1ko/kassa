@@ -252,9 +252,7 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
     // Nur die Zettel, die fehlen: die Küche, wenn ihrer fehlt, und die
     // Stationen mit gescheitertem Zettel.
     final kitchenFailed = _kitchen != null && !_kitchen!.ok;
-    final kitchen = kitchenFailed
-        ? service.printFor(receipt)
-        : Future<PrintOutcome?>.value(_kitchen);
+    final kitchen = kitchenFailed ? service.printFor(receipt) : _currentKitchen;
     final before = _extra;
     final extra = service
         .printExtraStations(receipt, only: failedExtra)
@@ -425,7 +423,10 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
                       const SizedBox(height: KassaTokens.spaceMd),
                       KitchenStateBox(
                         outcome: kitchen,
-                        mode: settings.kitchenMode,
+                        mode: kitchenModeFor(
+                          failedStations,
+                          settings.kitchenMode,
+                        ),
                         printing: _kitchenAgain,
                         onReprint: _reprintKitchen,
                         // Mit weiteren Stationen steht da, welche.
