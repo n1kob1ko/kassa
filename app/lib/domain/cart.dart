@@ -223,6 +223,7 @@ class CartLine {
     this.isDepositReturn = false,
     this.isVoucherSale = false,
     this.frozen,
+    this.course = 0,
   });
 
   final String lineId;
@@ -247,6 +248,10 @@ class CartLine {
   /// [item] und [options] sind genau die des Schnappschusses, [lineId] ist die
   /// Kennung der Bestellzeile.
   final OrderLineSnapshot? frozen;
+
+  /// Der Gang der Zeile: 0 heißt "sofort", sonst der Gang der Trennlinie
+  /// (2 bis [maxCourse]), nach der sie boniert wurde.
+  final int course;
 
   /// Der Schnappschuss dieser Zeile aus [item] und [options]; [groupNames]
   /// ordnet Options-Ids ihrem Gruppennamen zu (fehlt eine, bleibt er leer).
@@ -313,6 +318,7 @@ class CartLine {
     isDepositReturn: isDepositReturn,
     isVoucherSale: isVoucherSale,
     frozen: frozen,
+    course: course,
   );
 
   CartLine withDiscount(Discount? d) => CartLine(
@@ -325,6 +331,7 @@ class CartLine {
     isDepositReturn: isDepositReturn,
     isVoucherSale: isVoucherSale,
     frozen: frozen,
+    course: course,
   );
 }
 
@@ -425,13 +432,15 @@ class Cart {
     this.discount,
     this.vouchers = const [],
     this.order,
+    this.course = 0,
   ]);
 
   const Cart.empty()
     : lines = const [],
       discount = null,
       vouchers = const [],
-      order = null;
+      order = null,
+      course = 0;
 
   /// Der Bon für Stück einer Bestellung: jede Zeile eingefroren, in der
   /// Reihenfolge von [units]. Wirft [ArgumentError] bei einer leeren Liste,
@@ -464,6 +473,10 @@ class Cart {
   /// Rabatt auf den ganzen Bon. Ein leerer Bon hat keinen.
   final Discount? discount;
 
+  /// Der Gang der letzten Trennlinie, 0 = keine. Neue Zeilen kommen in diesen
+  /// Gang.
+  final int course;
+
   /// Die zum Bezahlen gewählten Gutscheine, in der Reihenfolge des Einlösens.
   /// Ein leerer Bon und ein Bon mit Gutschein-Zeile haben keine.
   final List<AppliedVoucher> vouchers;
@@ -471,11 +484,38 @@ class Cart {
   /// Ein Bon aus [next] mit dem Bon-Rabatt und den Gutscheinen dieses Bons;
   /// ein leerer Bon verliert beides.
   Cart _withLines(List<CartLine> next) => next.isEmpty
-      ? Cart._(next, null, const [], order)
-      : Cart._(next, discount, vouchers, order);
+      ? Cart._(next, null, const [], order, course)
+      : Cart._(next, discount, vouchers, order, course);
 
   Cart _withVouchers(List<AppliedVoucher> next) =>
-      Cart._(lines, discount, List.unmodifiable(next), order);
+      Cart._(lines, discount, List.unmodifiable(next), order, course);
+
+  Cart _withCourse(int next) => Cart._(lines, discount, vouchers, order, next);
+
+  /// Ob [canNextCourse] gilt: nach der letzten Trennlinie liegt etwas (oder
+  /// es gibt noch keine), und der letzte Gang ist nicht erreicht.
+  bool canNextCourse(int courseCalled) {
+    final last = courseCalled > course ? courseCalled : course;
+    return last < maxCourse &&
+        (course == 0 || lines.any((l) => l.course == course));
+  }
+
+  /// Setzt eine Trennlinie mit dem nächsten Gang; geht es nicht
+  /// ([canNextCourse]), bleibt alles gleich.
+  Cart nextCourse(int courseCalled) {
+    _requireNoOrder();
+    if (!canNextCourse(courseCalled)) return this;
+    final last = courseCalled > course ? courseCalled : course;
+    return _withCourse(last + 1);
+  }
+
+  /// Die Gänge mit Trennlinie, aufsteigend: die der Zeilen über 0, dazu der
+  /// Gang der letzten Trennlinie, auch wenn nach ihr noch nichts liegt.
+  List<int> get courseDividers => ({
+    for (final l in lines)
+      if (l.course > 0) l.course,
+    if (course > 0) course,
+  }.toList()..sort());
 
   /// Wirft [StateError] bei einem Bon mit Bestellung: seine Zeilen ändern sich
   /// nicht.
@@ -503,6 +543,7 @@ class Cart {
         (l) =>
             l.item.id == item.id &&
             l.options.isEmpty &&
+            l.course == course &&
             !l.isOpenAmount &&
             !l._takesNoDiscount,
       );
@@ -519,6 +560,7 @@ class Cart {
         item: item,
         quantity: 1,
         options: List.unmodifiable(options),
+        course: course,
       ),
     ]);
   }
@@ -546,6 +588,7 @@ class Cart {
         item: _openAmountItem(amountCents, rate),
         quantity: 1,
         isOpenAmount: true,
+        course: course,
       ),
     ]);
   }
@@ -660,10 +703,25 @@ class Cart {
 
   Cart remove(String lineId) {
     _requireNoOrder();
-    return _withLines([
+    final removed = _line(lineId);
+    final next = _withLines([
       for (final l in lines)
         if (l.lineId != lineId) l,
     ]);
+    // Fällt die letzte Zeile nach der Trennlinie weg, fällt sie mit weg;
+    // ein leerer Bon hat keine.
+    if (next.lines.isEmpty) return next._withCourse(0);
+    if (removed == null ||
+        course == 0 ||
+        removed.course != course ||
+        next.lines.any((l) => l.course == course)) {
+      return next;
+    }
+    var back = 0;
+    for (final l in next.lines) {
+      if (l.course > back) back = l.course;
+    }
+    return next._withCourse(back);
   }
 
   /// Setzt den Rabatt der Zeile [lineId]; null nimmt ihn weg. Wirft
@@ -681,7 +739,7 @@ class Cart {
   /// Setzt den Rabatt auf den ganzen Bon; null nimmt ihn weg. Ein leerer Bon
   /// bekommt keinen.
   Cart setReceiptDiscount(Discount? discount) =>
-      Cart._(lines, lines.isEmpty ? null : discount, vouchers, order);
+      Cart._(lines, lines.isEmpty ? null : discount, vouchers, order, course);
 
   /// Der Bon nach allen Rabatten (Spec 5.4). Bei jedem Aufruf neu gerechnet,
   /// immer gleich für denselben Bon.
@@ -766,6 +824,7 @@ class Cart {
           'itemId': l.item.id,
           'quantity': l.quantity,
           'optionIds': [for (final o in l.options) o.id],
+          if (l.course != 0) 'course': l.course,
           if (l.discount != null) 'discount': l.discount!.toJson(),
           if (l.frozen != null) 'frozen': l.frozen!.toJson(),
           if (l.isOpenAmount && l.frozen == null)
@@ -785,6 +844,7 @@ class Cart {
         for (final v in vouchers)
           {'id': v.voucherId, 'code': v.code, 'balanceCents': v.balanceCents},
       ],
+    if (course != 0) 'course': course,
   };
 
   /// Der Bon gegen einen (geänderten) Katalog neu aufgelöst: Zeilenkennung,
@@ -856,6 +916,7 @@ class Cart {
             quantity: _cap(quantity),
             discount: Discount.fromJson(raw['discount']),
             isOpenAmount: true,
+            course: _courseOf(raw['course']),
           ),
         );
         continue;
@@ -924,10 +985,16 @@ class Cart {
           quantity: _cap(quantity),
           options: options,
           discount: Discount.fromJson(raw['discount']),
+          course: _courseOf(raw['course']),
         ),
       );
     }
     if (lines.isEmpty) return const Cart.empty();
+    // Die letzte Trennlinie ist mindestens der höchste Gang einer Zeile.
+    var course = order != null ? 0 : _courseOf(json['course']);
+    for (final l in lines) {
+      if (l.course > course) course = l.course;
+    }
     return Cart._(
       lines,
       Discount.fromJson(json['discount']),
@@ -935,6 +1002,7 @@ class Cart {
           ? const []
           : _vouchersOf(json['vouchers']),
       order,
+      course,
     );
   }
 }
@@ -993,6 +1061,11 @@ Item? _depositReturnItemOf(Object? raw, String itemId) {
   if (depositReturnItemId(cents) != itemId) return null;
   return _depositReturnItem(cents);
 }
+
+/// Ein Gang aus einem Entwurf: eine Zahl, auf 0 bis [maxCourse] geklemmt;
+/// alles andere ist 0.
+int _courseOf(Object? raw) =>
+    raw is int ? (raw < 0 ? 0 : (raw > maxCourse ? maxCourse : raw)) : 0;
 
 int _cap(int q) => q > maxQuantity ? maxQuantity : q;
 

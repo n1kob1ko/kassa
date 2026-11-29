@@ -84,6 +84,9 @@ String? orderLogSentence(
       return l.bonsLogReopened;
     case OrderEventKind.closed:
       return l.bonsLogClosed;
+    case OrderEventKind.courseCalled:
+      // Der Text kommt in Task 9.
+      return null;
   }
 }
 

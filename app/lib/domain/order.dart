@@ -3,6 +3,7 @@
 
 import 'cart.dart';
 import 'order_line_snapshot.dart';
+import 'station.dart';
 
 enum OrderKind {
   table('table'),
@@ -62,7 +63,8 @@ enum OrderEventKind {
   paid('paid'),
   paymentVoided('payment_voided'),
   reopened('reopened'),
-  closed('closed');
+  closed('closed'),
+  courseCalled('course_called');
 
   const OrderEventKind(this.wire);
 
@@ -94,6 +96,9 @@ const tableCountMin = 1;
 const tableCountMax = 99;
 const tableCountDefault = 12;
 
+/// Der höchste Gang einer Bestellung.
+const maxCourse = 9;
+
 /// Eine bestellte Zeile mit dem, was davon noch offen ist.
 class OrderLine {
   OrderLine({
@@ -106,6 +111,8 @@ class OrderLine {
     int? unitPriceCents,
     int? unitDepositCents,
     required this.forKitchen,
+    String? station,
+    this.course = 1,
     required this.orderedQuantity,
     this.cancelledQuantity = 0,
     this.paidQuantity = 0,
@@ -119,7 +126,8 @@ class OrderLine {
        unitDepositCents =
            unitDepositCents ??
            snapshot.depositCents +
-               snapshot.options.fold(0, (s, o) => s + (o.depositCents ?? 0));
+               snapshot.options.fold(0, (s, o) => s + (o.depositCents ?? 0)),
+       station = station ?? (forKitchen ? kitchenStation : '');
 
   final String id;
   final String orderId;
@@ -134,6 +142,12 @@ class OrderLine {
   /// Pfand eines Stücks mit dem Pfand der Optionen, wie bei CartLine.
   final int unitDepositCents;
   final bool forKitchen;
+
+  /// Die Station dieser Zeile (Schlüssel, leer für keine). Ändert sich nie.
+  final String station;
+
+  /// Der Gang dieser Zeile, 1 bis [maxCourse]. Ändert sich nie.
+  final int course;
   final int orderedQuantity;
   final int cancelledQuantity;
   final int paidQuantity;
@@ -142,6 +156,9 @@ class OrderLine {
   final String staffName;
 
   int get openQuantity => orderedQuantity - cancelledQuantity - paidQuantity;
+
+  /// Ob die ganze bestellte Menge storniert ist.
+  bool get isFullyCancelled => cancelledQuantity == orderedQuantity;
 
   /// Preis plus Pfand eines Stücks.
   int get unitTotalCents => unitPriceCents + unitDepositCents;
@@ -187,6 +204,7 @@ class Order {
     this.lockedByPaymentId,
     this.interimCurrent = false,
     this.cancelReasons = const {},
+    this.courseCalled = 1,
   });
 
   final String id;
@@ -211,6 +229,9 @@ class Order {
   /// Je Zeile mit Storno die Gründe aus dem Protokoll, jeder einmal, in der
   /// Reihenfolge der Stornos. Zeilen ohne Storno fehlen.
   final Map<String, List<CancelReason>> cancelReasons;
+
+  /// Bis zu welchem Gang abgerufen ist. Sinkt nie.
+  final int courseCalled;
 
   String get nameDe => orderNameDe(kind, number);
 
@@ -259,6 +280,30 @@ class Order {
   bool get hasRounds => lines.isNotEmpty;
 
   bool get isLocked => lockedByPaymentId != null;
+
+  /// Ob [line] wartet: ihr Gang ist höher als der abgerufene und sie ist
+  /// nicht ganz storniert. Ob sie bezahlt ist, spielt keine Rolle.
+  bool isWaiting(OrderLine line) =>
+      line.course > courseCalled && !line.isFullyCancelled;
+
+  /// Die Gänge, in denen etwas wartet, aufsteigend, ohne Doppelte.
+  List<int> get waitingCourses => ({
+    for (final l in lines)
+      if (isWaiting(l)) l.course,
+  }.toList()..sort());
+
+  /// Der niedrigste wartende Gang; null, wenn nichts wartet.
+  int? get nextWaitingCourse {
+    final w = waitingCourses;
+    return w.isEmpty ? null : w.first;
+  }
+
+  bool get hasWaiting => lines.any(isWaiting);
+
+  /// Ob die Bestellung zu Ende gehen darf: sie hat bestellte Zeilen, nichts
+  /// ist offen, nichts wartet und unter "Neu" steht nichts. Das ist die
+  /// Bedingung von `_closeIfDone` aus 1.13.0 plus "nichts wartet".
+  bool get isDone => hasRounds && !hasOpen && !hasWaiting && draft.isEmpty;
 }
 
 /// Ein Eintrag im Protokoll einer Bestellung.

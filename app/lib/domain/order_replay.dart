@@ -2,6 +2,7 @@
 // der Stand jeder Zeile. Damit lässt sich die Datenbank prüfen. Reines Dart.
 
 import 'order.dart';
+import 'station.dart';
 
 class ReplayedLine {
   const ReplayedLine({
@@ -9,12 +10,20 @@ class ReplayedLine {
     required this.ordered,
     required this.cancelled,
     required this.paid,
+    this.station = '',
+    this.course = 1,
   });
 
   final String lineId;
   final int ordered;
   final int cancelled;
   final int paid;
+
+  /// Die Station der Zeile (Schlüssel, leer für keine).
+  final String station;
+
+  /// Der Gang der Zeile, 1 bis [maxCourse].
+  final int course;
 }
 
 class ReplayedOrder {
@@ -24,6 +33,7 @@ class ReplayedOrder {
     required this.state,
     required this.lines,
     required this.interimCount,
+    this.courseCalled = 1,
   });
 
   final OrderKind kind;
@@ -33,6 +43,14 @@ class ReplayedOrder {
 
   /// Wie oft eine Zwischenrechnung gedruckt wurde.
   final int interimCount;
+
+  /// Bis zu welchem Gang abgerufen ist.
+  final int courseCalled;
+
+  /// Ob eine Zeile wartet: ihr Gang ist höher als [courseCalled] und sie ist
+  /// nicht ganz storniert.
+  bool get hasWaiting =>
+      lines.any((l) => l.course > courseCalled && l.cancelled < l.ordered);
 }
 
 /// Spielt [events] der Reihe nach ab. Wirft [FormatException] bei einer Lücke
@@ -54,6 +72,9 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
   final ordered = <String, int>{};
   final cancelled = <String, int>{};
   final paid = <String, int>{};
+  final station = <String, String>{};
+  final course = <String, int>{};
+  var courseCalled = 1;
 
   void check(String lineId) {
     final o = ordered[lineId];
@@ -71,6 +92,12 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
   int intOf(Object? v, String what) {
     if (v is int) return v;
     throw FormatException('Unlesbar: $what');
+  }
+
+  int courseOf(Object? v, String what) {
+    final c = intOf(v, what);
+    if (c < 1 || c > maxCourse) throw FormatException('Unlesbar: $what');
+    return c;
   }
 
   String stringOf(Object? v, String what) {
@@ -115,7 +142,20 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
             throw FormatException('Zeile $id doppelt oder leer');
           }
           ordered[id] = q;
+          station[id] = l.containsKey('station')
+              ? stringOf(l['station'], 'station')
+              : (l['forKitchen'] == true ? kitchenStation : '');
+          course[id] = l.containsKey('course')
+              ? courseOf(l['course'], 'course')
+              : 1;
         }
+        if (d.containsKey('courseCalled')) {
+          final c = courseOf(d['courseCalled'], 'courseCalled');
+          if (c > courseCalled) courseCalled = c;
+        }
+      case OrderEventKind.courseCalled:
+        final c = courseOf(d['course'], 'course');
+        if (c > courseCalled) courseCalled = c;
       case OrderEventKind.lineCancelled:
         final id = stringOf(d['lineId'], 'lineId');
         check(id);
@@ -142,6 +182,7 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
     number: number,
     state: state,
     interimCount: interim,
+    courseCalled: courseCalled,
     lines: [
       for (final e in ordered.entries)
         ReplayedLine(
@@ -149,6 +190,8 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
           ordered: e.value,
           cancelled: cancelled[e.key] ?? 0,
           paid: paid[e.key] ?? 0,
+          station: station[e.key]!,
+          course: course[e.key]!,
         ),
     ],
   );
