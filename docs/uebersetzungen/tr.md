@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 575 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 585 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -666,6 +666,21 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € üzerinde faturada müşterinin KDV numarası gerekir. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | Metin çok uzun. | Sonstiges: `customerTooLong` |
 
+## Tische
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Sofort kassieren | Hızlı satış | Tische: `tablesInstantSale` |
+| Neue Bestellung Theke | Yeni tezgâh siparişi | Tische: `tablesNewCounterOrder` |
+| Tisch {number} | Masa {number} | Tische: `tablesTable` |
+| Theke {number} | Tezgâh {number} | Tische: `tablesCounter` |
+| seit {time} | Açılış {time} | Tische: `tablesSince` |
+| Nicht bestellt | Sipariş verilmedi | Tische: `tablesNotOrdered` |
+| Küchenbon fehlt | Mutfak fişi eksik | Tische: `tablesKitchenMissing` |
+| Zwischenrechnung | Ara hesap | Tische: `tablesInterim` |
+| Kartenzahlung offen | Kartlı ödeme açık | Tische: `tablesCardPending` |
+| Tische | Masalar | Tische: `tablesBackToTables` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -675,5 +690,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abschluss: `closeFloatTitle` | Wechselgeld | Bozuk para | Wechselgeld (das Geld, das morgens in der Lade liegt) heißt überall "Bozuk para". Passt das, oder besser "Kasa avansı"? |
 | Kassa: `kassaChange` | Rückgeld | Para üstü | Rückgeld heißt überall "Para üstü". |
 | Küchenbon: `kitchenVoided` | STORNO | İPTAL | Überschrift STORNO am Küchenbon. |
+| Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

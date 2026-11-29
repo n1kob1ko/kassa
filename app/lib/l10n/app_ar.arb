@@ -574,5 +574,15 @@
   "bonsPaymentVoucher": "قسيمة",
   "bonsFilterVoucher": "قسيمة",
   "bonsCashPaidOut": "دُفع نقدًا",
-  "bonsVoucherLeft": "الرصيد المتبقي"
+  "bonsVoucherLeft": "الرصيد المتبقي",
+  "tablesInstantSale": "بيع فوري",
+  "tablesNewCounterOrder": "طلب جديد على الكاونتر",
+  "tablesTable": "طاولة {number}",
+  "tablesCounter": "الكاونتر {number}",
+  "tablesSince": "منذ {time}",
+  "tablesNotOrdered": "لم يُرسل الطلب",
+  "tablesKitchenMissing": "تذكرة المطبخ لم تُطبع",
+  "tablesInterim": "فاتورة مؤقتة",
+  "tablesCardPending": "الدفع بالبطاقة معلّق",
+  "tablesBackToTables": "الطاولات"
 }

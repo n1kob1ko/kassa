@@ -2902,5 +2902,61 @@
   "bonsVoucherLeft": "Restguthaben",
   "@bonsVoucherLeft": {
     "description": "Bon-Detail: unter einer Zahlung mit Gutschein, was nach diesem Bon am Gutschein bleibt (wie am Papier)."
+  },
+  "tablesInstantSale": "Sofort kassieren",
+  "@tablesInstantSale": {
+    "description": "Übersicht Tische (Restaurant): Taste oben, öffnet die Kassa ohne Tisch (für den Gast an der Tür und alles ohne Bestellung)."
+  },
+  "tablesNewCounterOrder": "Neue Bestellung Theke",
+  "@tablesNewCounterOrder": {
+    "description": "Übersicht Tische: Taste oben, beginnt eine neue Bestellung an der Theke (ohne Tisch, Name \"Theke 1\", \"Theke 2\" und so weiter)."
+  },
+  "tablesTable": "Tisch {number}",
+  "@tablesTable": {
+    "description": "Übersicht Tische: Name eines Tischs auf seiner Kachel, in der Bediensprache.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesCounter": "Theke {number}",
+  "@tablesCounter": {
+    "description": "Übersicht Tische: Name einer offenen Bestellung an der Theke auf ihrer Kachel, in der Bediensprache.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tablesSince": "seit {time}",
+  "@tablesSince": {
+    "description": "Kachel eines besetzten Tischs: seit wann die Bestellung offen ist, zum Beispiel \"seit 18:42\".",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:42"
+      }
+    }
+  },
+  "tablesNotOrdered": "Nicht bestellt",
+  "@tablesNotOrdered": {
+    "description": "Zeichen auf einer Kachel: Es liegen Zeilen an der Bestellung, die noch nicht an die Küche gingen."
+  },
+  "tablesKitchenMissing": "Küchenbon fehlt",
+  "@tablesKitchenMissing": {
+    "description": "Zeichen auf einer Kachel: Ein Zettel für die Küche wurde nicht gedruckt (gescheitert, oder unklar nach einem Neustart)."
+  },
+  "tablesInterim": "Zwischenrechnung",
+  "@tablesInterim": {
+    "description": "Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt."
+  },
+  "tablesCardPending": "Kartenzahlung offen",
+  "@tablesCardPending": {
+    "description": "Zeichen auf einer Kachel: Eine Kartenzahlung für diese Bestellung läuft oder ist unklar; die Bestellung lässt sich so lange nicht öffnen."
+  },
+  "tablesBackToTables": "Tische",
+  "@tablesBackToTables": {
+    "description": "Taste im Kopf der Bon-Spalte unter \"Sofort kassieren\" (Restaurant): zurück zur Übersicht der Tische."
   }
 }

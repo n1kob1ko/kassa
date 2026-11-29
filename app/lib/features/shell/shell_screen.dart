@@ -5,6 +5,7 @@ import '../../data/providers.dart';
 import '../../devices/device_providers.dart';
 import '../../rksv/card/card_facts.dart';
 import '../../ui/app_header.dart';
+import '../../core/app_language.dart' show RegisterKind;
 import '../../ui/tokens.dart';
 import '../bons/bons_screen.dart';
 import '../close/close_screen.dart';
@@ -14,6 +15,7 @@ import '../kassa/kassa_screen.dart';
 import '../kassa/sale_service.dart';
 import '../kassa/unclear_card_payment.dart';
 import '../login/session.dart';
+import '../orders/restaurant_kassa.dart';
 import '../overview/overview_screen.dart';
 import '../settings/card_setup_screen.dart' show CardSetupPurpose;
 import '../settings/credentials_screen.dart' show CredentialsRoute;
@@ -271,6 +273,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                           : _areaWidget(
                               _area,
                               () => setState(() => _area = AppArea.kassa),
+                              restaurant:
+                                  ref
+                                      .watch(settingsStreamProvider)
+                                      .value
+                                      ?.registerKind ==
+                                  RegisterKind.restaurant,
                             ),
                     ),
                   ],
@@ -286,12 +294,19 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 }
 
 /// Hier wird das Bild eines Bereichs gewählt. [toKassa] wechselt zur Kassa.
-Widget _areaWidget(AppArea area, VoidCallback toKassa) {
+/// Mit [restaurant] ist die Kassa die Übersicht "Tische" mit ihren Wegen.
+Widget _areaWidget(
+  AppArea area,
+  VoidCallback toKassa, {
+  required bool restaurant,
+}) {
   switch (area) {
     // Die Kassa hält den Platz unten selbst frei, damit die Bon-Spalte bis an
     // den Rand reicht.
     case AppArea.kassa:
-      return const KassaScreen(key: Key('area-kassa'));
+      return restaurant
+          ? const RestaurantKassa(key: Key('area-kassa-restaurant'))
+          : const KassaScreen(key: Key('area-kassa'));
     case AppArea.bons:
       return const _AboveBottomBar(child: BonsScreen(key: Key('area-bons')));
     case AppArea.overview:

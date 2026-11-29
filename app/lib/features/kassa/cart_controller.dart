@@ -6,14 +6,85 @@ import '../../data/providers.dart';
 import '../../domain/cart.dart';
 import '../../domain/catalog.dart';
 import '../../domain/discount.dart';
+import '../../domain/order.dart';
 import '../../domain/voucher.dart';
+import '../login/session.dart';
+
+/// Wofür der offene Bon gerade steht.
+sealed class CartTarget {
+  const CartTarget();
+}
+
+/// Der Sofort-Bon von heute (Imbiss und "Sofort kassieren"): sein Entwurf
+/// liegt in den Einstellungen, wie in 1.12.0.
+class InstantTarget extends CartTarget {
+  const InstantTarget();
+}
+
+/// Der Entwurf (die Zeilen unter "Neu") der Bestellung [orderId] an
+/// [kind] [number]. Jede Änderung schreibt ihn an die Bestellung.
+class OrderDraftTarget extends CartTarget {
+  const OrderDraftTarget({
+    required this.orderId,
+    required this.kind,
+    required this.number,
+  });
+
+  final String orderId;
+  final OrderKind kind;
+  final int number;
+}
+
+/// Die Zahl-Ansicht der Bestellung [orderId]: die Zeilen sind fest, nichts
+/// wird gespeichert.
+class OrderPaymentTarget extends CartTarget {
+  const OrderPaymentTarget({required this.orderId});
+
+  final String orderId;
+}
+
+/// Hält das Ziel des offenen Bons. Nur der [CartController] stellt es um.
+class CartTargetController extends Notifier<CartTarget> {
+  @override
+  CartTarget build() => const InstantTarget();
+
+  void _set(CartTarget target) => state = target;
+}
+
+final cartTargetProvider = NotifierProvider<CartTargetController, CartTarget>(
+  CartTargetController.new,
+);
 
 /// Der offene Bon der Kassa. Er gehört zur Kassa, nicht zur angemeldeten
-/// Person: Abmelden und Anmelden lässt ihn stehen. Jede Änderung schreibt den
-/// Entwurf in die Datenbank (ein leerer Bon löscht ihn), beim Start wird er
-/// einmal gelesen.
+/// Person: Abmelden und Anmelden lässt ihn stehen. Wohin eine Änderung geht,
+/// sagt das Ziel ([cartTargetProvider]):
+///
+/// - [InstantTarget] (Vorgabe): Jede Änderung schreibt den Entwurf in die
+///   Datenbank (ein leerer Bon löscht ihn), beim Start wird er einmal
+///   gelesen. Genau wie in 1.12.0.
+/// - [OrderDraftTarget]: Jede Änderung schreibt den Entwurf der Bestellung
+///   ([OrderRepository.saveDraft]), nie den Sofort-Bon. "Pfand zurück", eine
+///   Gutschein-Zeile, Rabatt und das Einlösen eines Gutscheins nimmt der Bon
+///   hier nicht an (Spec 5.3: nur unter "Sofort kassieren", Rabatt erst beim
+///   Zahlen).
+/// - [OrderPaymentTarget]: Nichts wird gespeichert. Zeilen dazu, weg oder in
+///   der Menge ändern geht nicht (still, ohne Fehler); Rabatt und Gutschein
+///   gehen. [clear] leert nur den Bon im Speicher.
+///
+/// Der Sofort-Bon in der Datenbank wird nur im Ziel [InstantTarget]
+/// angefasst; [backToInstant] liest ihn wieder.
 class CartController extends Notifier<Cart> {
   bool _changed = false;
+
+  /// Steigt bei jedem Wechsel des Ziels: ein Lesen des Sofort-Bons, das vor
+  /// dem Wechsel begann, setzt danach nichts mehr.
+  int _generation = 0;
+
+  CartTarget get _target => ref.read(cartTargetProvider);
+
+  bool get _paying => _target is OrderPaymentTarget;
+
+  bool get _drafting => _target is OrderDraftTarget;
 
   @override
   Cart build() {
@@ -31,22 +102,29 @@ class CartController extends Notifier<Cart> {
     return const Cart.empty();
   }
 
-  void add(Item item, {List<ModifierOption> options = const []}) =>
-      _set(state.add(item, options: options));
+  void add(Item item, {List<ModifierOption> options = const []}) {
+    if (_paying) return;
+    _set(state.add(item, options: options));
+  }
 
   /// Ein freier Betrag als eigene Zeile (siehe [Cart.addOpenAmount]).
-  void addOpenAmount({required int amountCents, required TaxRate rate}) =>
-      _set(state.addOpenAmount(amountCents: amountCents, rate: rate));
+  void addOpenAmount({required int amountCents, required TaxRate rate}) {
+    if (_paying) return;
+    _set(state.addOpenAmount(amountCents: amountCents, rate: rate));
+  }
 
   /// Ein verkaufter Gutschein über [valueCents] als eigene Zeile (siehe
-  /// [Cart.addVoucherSale]).
-  void addVoucherSale({required int valueCents}) =>
-      _set(state.addVoucherSale(valueCents: valueCents));
+  /// [Cart.addVoucherSale]). Nur im Sofort-Bon.
+  void addVoucherSale({required int valueCents}) {
+    if (_target is! InstantTarget) return;
+    _set(state.addVoucherSale(valueCents: valueCents));
+  }
 
   /// Die Menge einer Zeile. Bei einer Zeile "Pfand zurück" geht sie über
   /// [Cart.setDepositReturn]: höchstens 99, 0 nimmt die Zeile weg. Eine
   /// Gutschein-Zeile hat immer die Menge 1: mehr ändert nichts.
   void setQuantity(String lineId, int quantity) {
+    if (_paying) return;
     final line = state.lines.where((l) => l.lineId == lineId).firstOrNull;
     if (line != null && line.isVoucherSale && quantity > 1) return;
     if (line != null && line.isDepositReturn) {
@@ -60,8 +138,9 @@ class CartController extends Notifier<Cart> {
 
   /// Setzt jede Reihe des Blatts "Pfand zurück" in einem Schritt: je Betrag
   /// in Cent die Menge (0 nimmt die Zeile weg). Ändert sich nichts, bleibt
-  /// der Bon, wie er ist.
+  /// der Bon, wie er ist. Nur im Sofort-Bon.
   void setDepositReturns(Map<int, int> quantityByCents) {
+    if (_target is! InstantTarget) return;
     var next = state;
     for (final e in quantityByCents.entries) {
       if (next.depositReturnQuantity(e.key) == e.value) continue;
@@ -71,22 +150,33 @@ class CartController extends Notifier<Cart> {
     _set(next);
   }
 
-  void remove(String lineId) => _set(state.remove(lineId));
+  void remove(String lineId) {
+    if (_paying) return;
+    _set(state.remove(lineId));
+  }
 
-  /// Rabatt auf eine Zeile; null nimmt ihn weg.
-  void setLineDiscount(String lineId, Discount? discount) =>
-      _set(state.setLineDiscount(lineId, discount));
+  /// Rabatt auf eine Zeile; null nimmt ihn weg. Nicht am Entwurf einer
+  /// Bestellung.
+  void setLineDiscount(String lineId, Discount? discount) {
+    if (_drafting) return;
+    _set(state.setLineDiscount(lineId, discount));
+  }
 
-  /// Rabatt auf den ganzen Bon; null nimmt ihn weg.
-  void setReceiptDiscount(Discount? discount) =>
-      _set(state.setReceiptDiscount(discount));
+  /// Rabatt auf den ganzen Bon; null nimmt ihn weg. Nicht am Entwurf einer
+  /// Bestellung.
+  void setReceiptDiscount(Discount? discount) {
+    if (_drafting) return;
+    _set(state.setReceiptDiscount(discount));
+  }
 
+  /// Leert den Bon. In der Zahl-Ansicht nur im Speicher.
   void clear() => _set(const Cart.empty());
 
   /// Wählt [voucher] zum Bezahlen, nach den schon gewählten (siehe
   /// [Cart.applyVoucher]). Ist derselbe Gutschein schon gewählt, ändert sich
-  /// nichts.
+  /// nichts. Nicht am Entwurf einer Bestellung.
   void applyVoucher(AppliedVoucher voucher) {
+    if (_drafting) return;
     if (state.vouchers.any((v) => v.voucherId == voucher.voucherId)) return;
     _set(state.applyVoucher(voucher));
   }
@@ -139,16 +229,115 @@ class CartController extends Notifier<Cart> {
   }
 
   /// Setzt einen früheren Bon wieder ein ("Rückgängig"), aber nur auf einen
-  /// leeren Bon: was inzwischen auf dem Bon liegt, wird nie ersetzt.
+  /// leeren Bon: was inzwischen auf dem Bon liegt, wird nie ersetzt. In der
+  /// Zahl-Ansicht nicht.
   void restore(Cart cart) {
+    if (_paying) return;
     if (!state.isEmpty) return;
     _set(cart);
+  }
+
+  /// Der Bon wird zum Entwurf der Bestellung [orderId] an [kind] [number],
+  /// mit [draft] (dem Entwurf, wie er an der Bestellung steht). Ab jetzt
+  /// schreibt jede Änderung an die Bestellung; der Sofort-Bon bleibt in der
+  /// Datenbank, wie er ist.
+  void editOrder({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required Cart draft,
+  }) {
+    _generation++;
+    // Ein Lesen des Sofort-Bons vom Start setzt danach nichts mehr; ihn liest
+    // [backToInstant].
+    _changed = true;
+    ref
+        .read(cartTargetProvider.notifier)
+        ._set(OrderDraftTarget(orderId: orderId, kind: kind, number: number));
+    state = draft;
+  }
+
+  /// Der Bon wird zur Zahl-Ansicht mit [orderCart] (Zeilen aus einer
+  /// Bestellung, [Cart.order] gesetzt; sonst [ArgumentError]). Nichts wird
+  /// gespeichert.
+  void payOrder(Cart orderCart) {
+    final order = orderCart.order;
+    if (order == null) {
+      throw ArgumentError.value(orderCart, 'orderCart', 'ohne Bestellung');
+    }
+    _generation++;
+    _changed = true;
+    ref
+        .read(cartTargetProvider.notifier)
+        ._set(OrderPaymentTarget(orderId: order.orderId));
+    state = orderCart;
+  }
+
+  /// Zurück zum Sofort-Bon: liest ihn aus der Datenbank wie beim Start, mit
+  /// der Speisekarte von jetzt. Erst wenn er gelesen ist, wechselt das Ziel:
+  /// bis dahin bleibt der Bon, wie er war. Steht der Bon schon auf dem
+  /// Sofort-Bon, geschieht nichts.
+  Future<void> backToInstant() async {
+    if (_target is InstantTarget) return;
+    final generation = ++_generation;
+    final repo = ref.read(settingsRepositoryProvider);
+    var cart = const Cart.empty();
+    var unreadable = false;
+    try {
+      final raw = await repo.readDraft();
+      if (raw != null) {
+        final catalog = await ref.read(catalogRepositoryProvider).current();
+        if (catalog != null) {
+          cart = Cart.fromJson(
+            jsonDecode(raw) as Map<String, dynamic>,
+            catalog,
+          );
+          unreadable = cart.isEmpty;
+        }
+      }
+    } catch (_) {
+      unreadable = true;
+    }
+    if (!ref.mounted || generation != _generation) return;
+    ref.read(cartTargetProvider.notifier)._set(const InstantTarget());
+    _changed = true;
+    state = cart;
+    if (unreadable) {
+      // Wie beim Start: ein Entwurf, den es nicht lesen kann, wird verworfen.
+      await repo.writeDraft(null).catchError((Object _) {});
+    }
+    await refreshVouchers();
   }
 
   void _set(Cart cart) {
     _changed = true;
     state = cart;
-    _writeDraft(cart);
+    switch (_target) {
+      case InstantTarget():
+        _writeDraft(cart);
+      case OrderDraftTarget(:final orderId, :final kind, :final number):
+        _writeOrderDraft(orderId, kind, number, cart);
+      case OrderPaymentTarget():
+        break;
+    }
+  }
+
+  void _writeOrderDraft(String orderId, OrderKind kind, int number, Cart cart) {
+    final staff = ref.read(sessionProvider);
+    // Ohne angemeldete Person entsteht keine Bestellung; es tippt dann auch
+    // niemand.
+    if (staff == null) return;
+    // Wie beim Sofort-Bon wartet der Bildschirm nicht auf die Datenbank.
+    ref
+        .read(orderRepositoryProvider)
+        .saveDraft(
+          orderId: orderId,
+          kind: kind,
+          number: number,
+          draft: cart,
+          staff: staff,
+        )
+        .catchError((Object _) {});
   }
 
   void _writeDraft(Cart cart) {

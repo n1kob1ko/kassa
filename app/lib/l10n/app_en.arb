@@ -574,5 +574,15 @@
   "bonsPaymentVoucher": "Voucher",
   "bonsFilterVoucher": "Voucher",
   "bonsCashPaidOut": "Cash paid out",
-  "bonsVoucherLeft": "Remaining balance"
+  "bonsVoucherLeft": "Remaining balance",
+  "tablesInstantSale": "Quick sale",
+  "tablesNewCounterOrder": "New counter order",
+  "tablesTable": "Table {number}",
+  "tablesCounter": "Counter {number}",
+  "tablesSince": "since {time}",
+  "tablesNotOrdered": "Not sent",
+  "tablesKitchenMissing": "Kitchen ticket missing",
+  "tablesInterim": "Interim bill",
+  "tablesCardPending": "Card payment open",
+  "tablesBackToTables": "Tables"
 }

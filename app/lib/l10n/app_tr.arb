@@ -574,5 +574,15 @@
   "bonsPaymentVoucher": "Hediye çeki",
   "bonsFilterVoucher": "Hediye çeki",
   "bonsCashPaidOut": "Nakit ödendi",
-  "bonsVoucherLeft": "Kalan bakiye"
+  "bonsVoucherLeft": "Kalan bakiye",
+  "tablesInstantSale": "Hızlı satış",
+  "tablesNewCounterOrder": "Yeni tezgâh siparişi",
+  "tablesTable": "Masa {number}",
+  "tablesCounter": "Tezgâh {number}",
+  "tablesSince": "Açılış {time}",
+  "tablesNotOrdered": "Sipariş verilmedi",
+  "tablesKitchenMissing": "Mutfak fişi eksik",
+  "tablesInterim": "Ara hesap",
+  "tablesCardPending": "Kartlı ödeme açık",
+  "tablesBackToTables": "Masalar"
 }

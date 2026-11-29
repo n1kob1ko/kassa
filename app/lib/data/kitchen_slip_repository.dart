@@ -67,6 +67,23 @@ class KitchenSlipRepository {
           .map(kitchenSlipOf)
           .watch();
 
+  /// Die Zettel aller Bestellungen, die wartet oder gescheitert sind (für
+  /// "Küchenbon fehlt" an den Kacheln), der älteste zuerst.
+  Stream<List<KitchenSlip>> watchAllMissing() =>
+      (_db.select(_db.kitchenSlipRows)
+            ..where(
+              (t) => t.state.isIn([
+                KitchenSlipState.pending.name,
+                KitchenSlipState.failed.name,
+              ]),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.eventSeq),
+            ]))
+          .map(kitchenSlipOf)
+          .watch();
+
   Future<KitchenSlip?> find(String id) => (_db.select(
     _db.kitchenSlipRows,
   )..where((t) => t.id.equals(id))).map(kitchenSlipOf).getSingleOrNull();

@@ -41,6 +41,7 @@ const _areas = {
   'close': 'Abschluss',
   'settings': 'Einstellungen',
   'kitchen': 'Küchenbon',
+  'tables': 'Tische',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -54,6 +55,9 @@ const _unsure = <String, Map<String, String>>{
         'Neu "Exact amount" (vorher "Paid exact"). Steht bei "Verkauf fertig", '
         'wenn kein Rückgeld bleibt.',
     'shellTabKassa': 'Der Reiter "Kassa" heißt "Register". Passt das?',
+    'tablesInstantSale':
+        'Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" '
+        'oder besser "Direct sale"?',
   },
   'zh': {
     'closeStillOpen':
@@ -63,8 +67,7 @@ const _unsure = <String, Map<String, String>>{
     'closeSaveCashIn': 'Neu "确认存入" (vorher "保存存入"). Taste.',
     'closeSaveCashOut': 'Neu "确认取出" (vorher "保存取出"). Taste.',
     'bonsNumberShort': 'Bon-Nummer in der Liste, zum Beispiel "128 号".',
-    'bonsVoidOf':
-        'Neu "作废 128 号小票" (vorher "作废小票号 128"). Steht am Storno-Bon.',
+    'bonsVoidOf': 'Neu "作废 128 号小票" (vorher "作废小票号 128"). Steht am Storno-Bon.',
     'kitchenVoided':
         'Neu "作废" (vorher "取消", das auch "Abbrechen" heißt). Überschrift '
         'STORNO am Küchenbon, wie "作废" bei "Stornieren".',
@@ -77,13 +80,18 @@ const _unsure = <String, Map<String, String>>{
         'Anrede: Tasten stehen in der kurzen Befehlsform ("Kaydet", "PIN\'i '
         'yeniden gir"), ganze Sätze höflich ("Lütfen tekrar deneyin"). Ist '
         'das so üblich?',
-    'settingsDeviceTestHelp': 'Neu "Test baskısı, çekmeceyi açma." (vorher '
+    'settingsDeviceTestHelp':
+        'Neu "Test baskısı, çekmeceyi açma." (vorher '
         '"…, çekmeceyi aç.").',
     'closeFloatTitle':
         'Wechselgeld (das Geld, das morgens in der Lade liegt) heißt überall '
         '"Bozuk para". Passt das, oder besser "Kasa avansı"?',
     'kassaChange': 'Rückgeld heißt überall "Para üstü".',
     'kitchenVoided': 'Überschrift STORNO am Küchenbon.',
+    'tablesSince':
+        'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
+        '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
+        'Uhrzeit ändert. Passt das?',
   },
   'ar': {
     'bonsDeposit':
@@ -218,8 +226,10 @@ String _list(
   final same = [
     for (final MapEntry(:key, value: de) in german.entries)
       if (translated[key] == de &&
-          RegExp(r'\p{L}', unicode: true)
-              .hasMatch(de.replaceAll(RegExp(r'\{[^{}]*\}'), '')))
+          RegExp(
+            r'\p{L}',
+            unicode: true,
+          ).hasMatch(de.replaceAll(RegExp(r'\{[^{}]*\}'), '')))
         key,
   ];
   if (same.isNotEmpty) {

@@ -2008,4 +2008,40 @@ class L10nDe extends L10n {
 
   @override
   String get bonsVoucherLeft => 'Restguthaben';
+
+  @override
+  String get tablesInstantSale => 'Sofort kassieren';
+
+  @override
+  String get tablesNewCounterOrder => 'Neue Bestellung Theke';
+
+  @override
+  String tablesTable(int number) {
+    return 'Tisch $number';
+  }
+
+  @override
+  String tablesCounter(int number) {
+    return 'Theke $number';
+  }
+
+  @override
+  String tablesSince(String time) {
+    return 'seit $time';
+  }
+
+  @override
+  String get tablesNotOrdered => 'Nicht bestellt';
+
+  @override
+  String get tablesKitchenMissing => 'Küchenbon fehlt';
+
+  @override
+  String get tablesInterim => 'Zwischenrechnung';
+
+  @override
+  String get tablesCardPending => 'Kartenzahlung offen';
+
+  @override
+  String get tablesBackToTables => 'Tische';
 }

@@ -106,4 +106,24 @@ void main() {
       expect(await slips.forOrder('gibt-es-nicht'), isEmpty);
     },
   );
+
+  test('watchAllMissing: pending und failed aller Bestellungen; printed und '
+      'hidden fehlen; meldet jede Änderung', () async {
+    await tisch5(orders);
+    await tableOrder(orders, number: 7);
+    var missing = await slips.watchAllMissing().first;
+    expect(
+      {for (final s in missing) s.orderId},
+      {tisch5Id, 'bestellung-tisch-7'},
+    );
+    expect(missing, hasLength(3));
+    expect(missing.every((s) => s.state == KitchenSlipState.pending), isTrue);
+
+    await slips.setState(missing[0].id, KitchenSlipState.failed);
+    await slips.setState(missing[1].id, KitchenSlipState.printed);
+    final next = slips.watchAllMissing().skip(1).first;
+    await slips.setState(missing[2].id, KitchenSlipState.hidden);
+    missing = await next;
+    expect([for (final s in missing) s.state], [KitchenSlipState.failed]);
+  });
 }

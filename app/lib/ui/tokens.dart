@@ -91,6 +91,18 @@ class KassaTokens {
   static const double keypadKeyHeight = 56.0;
   static const double keypadInputHeight = 60.0;
 
+  /// Übersicht "Tische": die Kacheln werden mindestens so breit, das Raster
+  /// bekommt so viele Spalten, wie hineinpassen (Abstand [gridGap]).
+  static const double tableTileMinWidth = 200.0;
+
+  /// Mindesthöhe einer Kachel; eine Reihe ist so hoch wie ihre höchste
+  /// Kachel.
+  static const double tableTileMinHeight = 120.0;
+
+  /// Übersicht "Tische": die beiden Tasten oben ("Sofort kassieren", "Neue
+  /// Bestellung Theke").
+  static const double tablesActionHeight = 64.0;
+
   /// Tasten der Sprachauswahl (Einstellungen, Blatt am Anmeldebildschirm).
   static const double languageButtonHeight = 64.0;
 

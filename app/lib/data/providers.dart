@@ -105,6 +105,12 @@ final openOrdersProvider = StreamProvider<List<OrderSummary>>(
   (ref) => ref.watch(orderRepositoryProvider).watchOpen(),
 );
 
+/// Die Zettel für die Küche, die wartet oder gescheitert sind, aller
+/// Bestellungen (siehe [KitchenSlipRepository.watchAllMissing]).
+final missingKitchenSlipsProvider = StreamProvider<List<KitchenSlip>>(
+  (ref) => ref.watch(kitchenSlipRepositoryProvider).watchAllMissing(),
+);
+
 /// Eine Bestellung, neu bei jeder Änderung; `null` ohne.
 final orderProvider = StreamProvider.family<Order?, String>(
   (ref, orderId) => ref.watch(orderRepositoryProvider).watch(orderId),

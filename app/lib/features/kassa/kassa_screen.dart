@@ -78,6 +78,19 @@ String cardSaleFailedText(BuildContext context, CardSaleFailed f) {
   };
 }
 
+/// Wofür der Kassenbildschirm steht.
+sealed class KassaMode {
+  const KassaMode();
+}
+
+/// Der Sofort-Bon. Mit [onTables] (Restaurant) steht im Kopf der Bon-Spalte
+/// die Taste "Tische" (`back-to-tables`); im Imbiss ist sie null.
+class InstantMode extends KassaMode {
+  const InstantMode({this.onTables});
+
+  final VoidCallback? onTables;
+}
+
 /// Ob die Kassa seit dem Start der App schon einmal zu sehen war.
 class _KassaMounts {
   bool seen = false;
@@ -107,8 +120,14 @@ final _kassaMountsProvider = Provider<_KassaMounts>((ref) => _KassaMounts());
 /// sich ein Guthaben beim Abschließen oder vor dem Terminal geändert, liest
 /// die Kassa alle Guthaben neu, zeigt wieder den Bon und sagt es
 /// (`voucher-changed`).
+///
+/// [mode] sagt, wofür die Kassa steht. Ohne Angabe ist es der Sofort-Bon wie
+/// in 1.12.0 (Imbiss); im Restaurant unter "Sofort kassieren" mit der Taste
+/// "Tische" ([InstantMode.onTables]) im Kopf der Bon-Spalte.
 class KassaScreen extends ConsumerStatefulWidget {
-  const KassaScreen({super.key});
+  const KassaScreen({super.key, this.mode = const InstantMode()});
+
+  final KassaMode mode;
 
   @override
   ConsumerState<KassaScreen> createState() => _KassaScreenState();
@@ -756,6 +775,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                   ? () => setState(() => _side = _Side.redeem)
                   : null,
               onFinishVoucher: _finishVoucher,
+              onTables: switch (widget.mode) {
+                InstantMode(:final onTables) => onTables,
+              },
               payNotice: switch (_splitFailed) {
                 null => null,
                 final f => SplitCardFailedNotice(

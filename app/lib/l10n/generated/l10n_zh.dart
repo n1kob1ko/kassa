@@ -1960,4 +1960,40 @@ class L10nZh extends L10n {
 
   @override
   String get bonsVoucherLeft => '剩余余额';
+
+  @override
+  String get tablesInstantSale => '直接收款';
+
+  @override
+  String get tablesNewCounterOrder => '新柜台订单';
+
+  @override
+  String tablesTable(int number) {
+    return '桌 $number';
+  }
+
+  @override
+  String tablesCounter(int number) {
+    return '柜台 $number';
+  }
+
+  @override
+  String tablesSince(String time) {
+    return '$time 起';
+  }
+
+  @override
+  String get tablesNotOrdered => '未下单';
+
+  @override
+  String get tablesKitchenMissing => '厨房单未打印';
+
+  @override
+  String get tablesInterim => '预结单';
+
+  @override
+  String get tablesCardPending => '刷卡付款未完成';
+
+  @override
+  String get tablesBackToTables => '桌台';
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 575 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 585 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -665,6 +665,21 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | 请输入地址。 | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | 超过 10,000 € 时，发票需要客户的增值税号。 | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | 文字太长。 | Sonstiges: `customerTooLong` |
+
+## Tische
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Sofort kassieren | 直接收款 | Tische: `tablesInstantSale` |
+| Neue Bestellung Theke | 新柜台订单 | Tische: `tablesNewCounterOrder` |
+| Tisch {number} | 桌 {number} | Tische: `tablesTable` |
+| Theke {number} | 柜台 {number} | Tische: `tablesCounter` |
+| seit {time} | {time} 起 | Tische: `tablesSince` |
+| Nicht bestellt | 未下单 | Tische: `tablesNotOrdered` |
+| Küchenbon fehlt | 厨房单未打印 | Tische: `tablesKitchenMissing` |
+| Zwischenrechnung | 预结单 | Tische: `tablesInterim` |
+| Kartenzahlung offen | 刷卡付款未完成 | Tische: `tablesCardPending` |
+| Tische | 桌台 | Tische: `tablesBackToTables` |
 
 ## Unsicher
 

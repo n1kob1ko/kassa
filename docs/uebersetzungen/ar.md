@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 575 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 585 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -665,6 +665,21 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | يُرجى إدخال العنوان. | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | النص طويل جدًا. | Sonstiges: `customerTooLong` |
+
+## Tische
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Sofort kassieren | بيع فوري | Tische: `tablesInstantSale` |
+| Neue Bestellung Theke | طلب جديد على الكاونتر | Tische: `tablesNewCounterOrder` |
+| Tisch {number} | طاولة {number} | Tische: `tablesTable` |
+| Theke {number} | الكاونتر {number} | Tische: `tablesCounter` |
+| seit {time} | منذ {time} | Tische: `tablesSince` |
+| Nicht bestellt | لم يُرسل الطلب | Tische: `tablesNotOrdered` |
+| Küchenbon fehlt | تذكرة المطبخ لم تُطبع | Tische: `tablesKitchenMissing` |
+| Zwischenrechnung | فاتورة مؤقتة | Tische: `tablesInterim` |
+| Kartenzahlung offen | الدفع بالبطاقة معلّق | Tische: `tablesCardPending` |
+| Tische | الطاولات | Tische: `tablesBackToTables` |
 
 ## Unsicher
 

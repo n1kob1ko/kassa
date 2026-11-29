@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 575 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 585 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -666,6 +666,21 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | Over 10,000 € the invoice needs the customer's VAT ID. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | The text is too long. | Sonstiges: `customerTooLong` |
 
+## Tische
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Sofort kassieren | Quick sale | Tische: `tablesInstantSale` |
+| Neue Bestellung Theke | New counter order | Tische: `tablesNewCounterOrder` |
+| Tisch {number} | Table {number} | Tische: `tablesTable` |
+| Theke {number} | Counter {number} | Tische: `tablesCounter` |
+| seit {time} | since {time} | Tische: `tablesSince` |
+| Nicht bestellt | Not sent | Tische: `tablesNotOrdered` |
+| Küchenbon fehlt | Kitchen ticket missing | Tische: `tablesKitchenMissing` |
+| Zwischenrechnung | Interim bill | Tische: `tablesInterim` |
+| Kartenzahlung offen | Card payment open | Tische: `tablesCardPending` |
+| Tische | Tables | Tische: `tablesBackToTables` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -673,5 +688,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassa: `kassaStillMissing` | Fehlt noch | Remaining | Neu "Remaining" (vorher "Still due"). Steht, wenn zu wenig Bargeld gegeben wurde, vor dem fehlenden Betrag. |
 | Kassa: `kassaPaidExact` | Passend bezahlt | Exact amount | Neu "Exact amount" (vorher "Paid exact"). Steht bei "Verkauf fertig", wenn kein Rückgeld bleibt. |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | Register | Der Reiter "Kassa" heißt "Register". Passt das? |
+| Tische: `tablesInstantSale` | Sofort kassieren | Quick sale | Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" oder besser "Direct sale"? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

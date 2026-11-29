@@ -3553,6 +3553,66 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Restguthaben'**
   String get bonsVoucherLeft;
+
+  /// Übersicht Tische (Restaurant): Taste oben, öffnet die Kassa ohne Tisch (für den Gast an der Tür und alles ohne Bestellung).
+  ///
+  /// In de, this message translates to:
+  /// **'Sofort kassieren'**
+  String get tablesInstantSale;
+
+  /// Übersicht Tische: Taste oben, beginnt eine neue Bestellung an der Theke (ohne Tisch, Name "Theke 1", "Theke 2" und so weiter).
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Bestellung Theke'**
+  String get tablesNewCounterOrder;
+
+  /// Übersicht Tische: Name eines Tischs auf seiner Kachel, in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch {number}'**
+  String tablesTable(int number);
+
+  /// Übersicht Tische: Name einer offenen Bestellung an der Theke auf ihrer Kachel, in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Theke {number}'**
+  String tablesCounter(int number);
+
+  /// Kachel eines besetzten Tischs: seit wann die Bestellung offen ist, zum Beispiel "seit 18:42".
+  ///
+  /// In de, this message translates to:
+  /// **'seit {time}'**
+  String tablesSince(String time);
+
+  /// Zeichen auf einer Kachel: Es liegen Zeilen an der Bestellung, die noch nicht an die Küche gingen.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht bestellt'**
+  String get tablesNotOrdered;
+
+  /// Zeichen auf einer Kachel: Ein Zettel für die Küche wurde nicht gedruckt (gescheitert, oder unklar nach einem Neustart).
+  ///
+  /// In de, this message translates to:
+  /// **'Küchenbon fehlt'**
+  String get tablesKitchenMissing;
+
+  /// Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung'**
+  String get tablesInterim;
+
+  /// Zeichen auf einer Kachel: Eine Kartenzahlung für diese Bestellung läuft oder ist unklar; die Bestellung lässt sich so lange nicht öffnen.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenzahlung offen'**
+  String get tablesCardPending;
+
+  /// Taste im Kopf der Bon-Spalte unter "Sofort kassieren" (Restaurant): zurück zur Übersicht der Tische.
+  ///
+  /// In de, this message translates to:
+  /// **'Tische'**
+  String get tablesBackToTables;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

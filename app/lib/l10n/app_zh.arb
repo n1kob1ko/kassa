@@ -574,5 +574,15 @@
   "bonsPaymentVoucher": "礼券",
   "bonsFilterVoucher": "礼券",
   "bonsCashPaidOut": "现金支出",
-  "bonsVoucherLeft": "剩余余额"
+  "bonsVoucherLeft": "剩余余额",
+  "tablesInstantSale": "直接收款",
+  "tablesNewCounterOrder": "新柜台订单",
+  "tablesTable": "桌 {number}",
+  "tablesCounter": "柜台 {number}",
+  "tablesSince": "{time} 起",
+  "tablesNotOrdered": "未下单",
+  "tablesKitchenMissing": "厨房单未打印",
+  "tablesInterim": "预结单",
+  "tablesCardPending": "刷卡付款未完成",
+  "tablesBackToTables": "桌台"
 }

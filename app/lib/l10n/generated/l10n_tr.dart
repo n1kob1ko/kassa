@@ -1988,4 +1988,40 @@ class L10nTr extends L10n {
 
   @override
   String get bonsVoucherLeft => 'Kalan bakiye';
+
+  @override
+  String get tablesInstantSale => 'Hızlı satış';
+
+  @override
+  String get tablesNewCounterOrder => 'Yeni tezgâh siparişi';
+
+  @override
+  String tablesTable(int number) {
+    return 'Masa $number';
+  }
+
+  @override
+  String tablesCounter(int number) {
+    return 'Tezgâh $number';
+  }
+
+  @override
+  String tablesSince(String time) {
+    return 'Açılış $time';
+  }
+
+  @override
+  String get tablesNotOrdered => 'Sipariş verilmedi';
+
+  @override
+  String get tablesKitchenMissing => 'Mutfak fişi eksik';
+
+  @override
+  String get tablesInterim => 'Ara hesap';
+
+  @override
+  String get tablesCardPending => 'Kartlı ödeme açık';
+
+  @override
+  String get tablesBackToTables => 'Masalar';
 }

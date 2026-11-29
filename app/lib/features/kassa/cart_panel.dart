@@ -69,6 +69,7 @@ class CartPanel extends ConsumerStatefulWidget {
     this.onDepositReturnDenied,
     this.onPayVoucher,
     this.onFinishVoucher,
+    this.onTables,
   });
 
   final VoidCallback onPayCash;
@@ -110,6 +111,10 @@ class CartPanel extends ConsumerStatefulWidget {
 
   /// "Mit Gutschein abschließen", wenn die gewählten Gutscheine alles decken.
   final VoidCallback? onFinishVoucher;
+
+  /// Zurück zur Übersicht der Tische (Restaurant, "Sofort kassieren"): die
+  /// Taste "Tische" vorn im Kopf. null: keine, der Kopf ist der von 1.12.0.
+  final VoidCallback? onTables;
 
   @override
   ConsumerState<CartPanel> createState() => _CartPanelState();
@@ -296,6 +301,13 @@ class _CartPanelState extends ConsumerState<CartPanel> {
             empty: cart.isEmpty,
             onClear: _clear,
             action: _headAction(l),
+            onTables: switch (widget.onTables) {
+              null => null,
+              final f => () {
+                _dismissToast();
+                f();
+              },
+            },
           ),
           Expanded(
             child: DecoratedBox(
@@ -463,6 +475,7 @@ class _Header extends StatelessWidget {
     required this.empty,
     required this.onClear,
     this.action,
+    this.onTables,
   });
 
   final int count;
@@ -471,6 +484,9 @@ class _Header extends StatelessWidget {
 
   /// "Freier Betrag", "Pfand zurück", "Gutschein" oder "Mehr"; null: keine.
   final _HeadAction? action;
+
+  /// "Tische" vorn im Kopf; null: keine.
+  final VoidCallback? onTables;
 
   @override
   Widget build(BuildContext context) {
@@ -481,7 +497,18 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(l.kassaReceipt, style: text.headlineMedium),
+        // Neben "Tische" wird es eng: der Titel darf dann kürzen.
+        if (onTables == null)
+          Text(l.kassaReceipt, style: text.headlineMedium)
+        else
+          Flexible(
+            child: Text(
+              l.kassaReceipt,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.headlineMedium,
+            ),
+          ),
         const SizedBox(width: KassaTokens.spaceLg),
         Flexible(
           child: Text(
@@ -497,9 +524,18 @@ class _Header extends StatelessWidget {
     return SizedBox(
       height: KassaTokens.receiptHeaderHeight,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          onTables == null ? 16 : 8,
+          0,
+          8,
+          0,
+        ),
         child: Row(
           children: [
+            if (onTables case final onTables?) ...[
+              _TablesButton(onTap: onTables),
+              const SizedBox(width: KassaTokens.spaceLg),
+            ],
             Expanded(
               child: switch (action) {
                 null => titleRow,
@@ -846,6 +882,54 @@ class _HeadButton extends StatelessWidget {
                     : text.labelLarge!.copyWith(height: 1.15),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Tische" vorn im Kopf der Bon-Spalte: zurück zur Übersicht. Wie die Taste
+/// im Kopf gezeichnet, mit dem Pfeil zurück (in Arabisch gespiegelt).
+class _TablesButton extends StatelessWidget {
+  const _TablesButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      key: const Key('back-to-tables'),
+      onTap: onTap,
+      minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: KassaTokens.drawnControlHeight,
+        ),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          KassaTokens.spaceXs,
+          0,
+          KassaTokens.spaceMd,
+          0,
+        ),
+        decoration: BoxDecoration(
+          color: c.fill,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusLg),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? LucideIcons.chevronRight
+                  : LucideIcons.chevronLeft,
+              size: 20,
+              color: c.ink,
+            ),
+            const SizedBox(width: KassaTokens.spaceXxs),
+            Text(L10n.of(context).tablesBackToTables, style: text.labelLarge),
           ],
         ),
       ),

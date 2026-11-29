@@ -2005,4 +2005,40 @@ class L10nAr extends L10n {
 
   @override
   String get bonsVoucherLeft => 'الرصيد المتبقي';
+
+  @override
+  String get tablesInstantSale => 'بيع فوري';
+
+  @override
+  String get tablesNewCounterOrder => 'طلب جديد على الكاونتر';
+
+  @override
+  String tablesTable(int number) {
+    return 'طاولة $number';
+  }
+
+  @override
+  String tablesCounter(int number) {
+    return 'الكاونتر $number';
+  }
+
+  @override
+  String tablesSince(String time) {
+    return 'منذ $time';
+  }
+
+  @override
+  String get tablesNotOrdered => 'لم يُرسل الطلب';
+
+  @override
+  String get tablesKitchenMissing => 'تذكرة المطبخ لم تُطبع';
+
+  @override
+  String get tablesInterim => 'فاتورة مؤقتة';
+
+  @override
+  String get tablesCardPending => 'الدفع بالبطاقة معلّق';
+
+  @override
+  String get tablesBackToTables => 'الطاولات';
 }

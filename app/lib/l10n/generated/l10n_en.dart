@@ -2004,4 +2004,40 @@ class L10nEn extends L10n {
 
   @override
   String get bonsVoucherLeft => 'Remaining balance';
+
+  @override
+  String get tablesInstantSale => 'Quick sale';
+
+  @override
+  String get tablesNewCounterOrder => 'New counter order';
+
+  @override
+  String tablesTable(int number) {
+    return 'Table $number';
+  }
+
+  @override
+  String tablesCounter(int number) {
+    return 'Counter $number';
+  }
+
+  @override
+  String tablesSince(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String get tablesNotOrdered => 'Not sent';
+
+  @override
+  String get tablesKitchenMissing => 'Kitchen ticket missing';
+
+  @override
+  String get tablesInterim => 'Interim bill';
+
+  @override
+  String get tablesCardPending => 'Card payment open';
+
+  @override
+  String get tablesBackToTables => 'Tables';
 }
