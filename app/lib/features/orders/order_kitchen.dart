@@ -223,6 +223,9 @@ class OrderKitchen {
           time: event.at,
           staffName: event.staffName,
         );
+      case KitchenSlipKind.course:
+        // Den Zettel "ABRUF" baut Task 5; bis dahin gibt es keinen.
+        return null;
     }
   }
 }

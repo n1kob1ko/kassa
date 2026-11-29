@@ -5,9 +5,11 @@
 import 'package:drift/drift.dart';
 
 import '../core/clock.dart';
+import '../domain/station.dart';
 import 'database.dart';
 
-enum KitchenSlipKind { round, cancel, move }
+/// `course` ist der Abruf eines Gangs (Stufe 3a).
+enum KitchenSlipKind { round, cancel, move, course }
 
 enum KitchenSlipState { pending, printed, failed, hidden }
 
@@ -19,6 +21,7 @@ class KitchenSlip {
     required this.eventSeq,
     required this.state,
     required this.createdAt,
+    this.station = kitchenStation,
   });
 
   final String id;
@@ -30,6 +33,9 @@ class KitchenSlip {
   final int eventSeq;
   final KitchenSlipState state;
   final DateTime createdAt;
+
+  /// Die Station, für die der Zettel ist (Schlüssel; die Küche `kitchen`).
+  final String station;
 }
 
 /// Liest eine Zeile aus `kitchen_slips`; für das [OrderRepository] offen.
@@ -40,6 +46,7 @@ KitchenSlip kitchenSlipOf(KitchenSlipRow r) => KitchenSlip(
   eventSeq: r.eventSeq,
   state: KitchenSlipState.values.byName(r.state),
   createdAt: r.createdAt,
+  station: r.station,
 );
 
 class KitchenSlipRepository {
@@ -95,6 +102,19 @@ class KitchenSlipRepository {
             ..orderBy([(t) => OrderingTerm.asc(t.eventSeq)]))
           .map(kitchenSlipOf)
           .get();
+
+  /// Die Zettel zu einem Eintrag im Protokoll, einer je Station: die Küche
+  /// zuerst, dann die übrigen Stationen nach Schlüssel.
+  Future<List<KitchenSlip>> forEvent(String orderId, int eventSeq) async {
+    final found =
+        await (_db.select(_db.kitchenSlipRows)..where(
+              (t) => t.orderId.equals(orderId) & t.eventSeq.equals(eventSeq),
+            ))
+            .map(kitchenSlipOf)
+            .get();
+    found.sort((a, b) => compareStations(a.station, b.station));
+    return found;
+  }
 
   Future<void> setState(String id, KitchenSlipState state) =>
       (_db.update(_db.kitchenSlipRows)..where((t) => t.id.equals(id))).write(

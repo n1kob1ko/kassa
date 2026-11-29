@@ -16,6 +16,7 @@ import '../domain/order.dart';
 import '../domain/order_line_snapshot.dart';
 import '../domain/receipt.dart';
 import '../domain/staff.dart';
+import '../domain/station.dart';
 import 'catalog_repository.dart';
 import 'database.dart';
 import 'day_repository.dart';
@@ -86,6 +87,7 @@ class OrderSummary {
     required this.kitchenMissing,
     required this.interimCurrent,
     required this.locked,
+    this.waitingCourse,
   });
 
   final String id;
@@ -104,6 +106,10 @@ class OrderSummary {
 
   /// Eine Kartenzahlung sperrt die Bestellung.
   final bool locked;
+
+  /// Der niedrigste Gang, der an der Bestellung wartet; `null`, wenn nichts
+  /// wartet.
+  final int? waitingCourse;
 }
 
 const _uuid = Uuid();
@@ -122,7 +128,10 @@ class OrderRepository {
         'SELECT o.*, COALESCE((${OrderTotals.openCentsSql}), 0) '
         'AS open_cents, '
         'EXISTS (SELECT 1 FROM kitchen_slips s WHERE s.order_id = o.id '
-        "AND s.state IN ('pending', 'failed')) AS kitchen_missing "
+        "AND s.state IN ('pending', 'failed')) AS kitchen_missing, "
+        '(SELECT MIN(l.course) FROM order_lines l WHERE l.order_id = o.id '
+        'AND l.course > o.course_called '
+        'AND l.cancelled_quantity < l.ordered_quantity) AS waiting_course '
         "FROM orders o WHERE o.state = 'open' "
         "ORDER BY CASE o.kind WHEN 'table' THEN 0 ELSE 1 END, o.number, "
         'o.opened_at',
@@ -136,6 +145,7 @@ class OrderRepository {
               _db.orderRows.map(r.data),
               openCents: r.read<int>('open_cents'),
               kitchenMissing: r.read<bool>('kitchen_missing'),
+              waitingCourse: r.read<int?>('waiting_course'),
             ),
         ],
       );
@@ -170,6 +180,20 @@ class OrderRepository {
         .customSelect(
           "SELECT COUNT(*) AS c FROM orders WHERE state = 'open'",
           readsFrom: {_db.orderRows},
+        )
+        .getSingle();
+    return r.read<int>('c');
+  }
+
+  /// Wie viele offene Bestellungen eine wartende Zeile haben.
+  Future<int> waitingOrderCount() async {
+    final r = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM orders o WHERE o.state = \'open\' '
+          'AND EXISTS (SELECT 1 FROM order_lines l WHERE l.order_id = o.id '
+          'AND l.course > o.course_called '
+          'AND l.cancelled_quantity < l.ordered_quantity)',
+          readsFrom: {_db.orderRows, _db.orderLineRows},
         )
         .getSingle();
     return r.read<int>('c');
@@ -253,6 +277,9 @@ class OrderRepository {
   /// einer Bestellung ohne Zeilen löscht sie. Ein leerer Entwurf an einer
   /// Bestellung mit Zeilen, an der nichts mehr offen ist, beendet sie
   /// (Eintrag `closed`). An einer beendeten Bestellung ändert sich nichts.
+  /// Sperrt eine Kartenzahlung die Bestellung, wirft ein anderer Entwurf als
+  /// der gespeicherte [OrderLockedException] wie [placeRound]; derselbe Entwurf
+  /// ändert nichts.
   Future<void> saveDraft({
     required String orderId,
     required OrderKind kind,
@@ -268,6 +295,10 @@ class OrderRepository {
       return;
     }
     if (row.state != OrderState.open.wire) return;
+    if (row.lockedByPaymentId != null) {
+      if (json == row.draftJson) return;
+      throw const OrderLockedException();
+    }
     if (json == null && !await _hasLines(orderId)) {
       await (_db.delete(
         _db.orderRows,
@@ -290,7 +321,14 @@ class OrderRepository {
     required Staff staff,
     required bool kitchenOn,
     required Set<String> kitchenSkipCategories,
+    StationRouting? routing,
   }) => _db.transaction(() async {
+    final route =
+        routing ??
+        StationRouting.legacy(
+          kitchenOn: kitchenOn,
+          skipCategories: kitchenSkipCategories,
+        );
     final existing =
         await (_db.select(_db.orderLineRows)
               ..where(
@@ -336,15 +374,18 @@ class OrderRepository {
     final groupNames = await _groupNamesOf(lines);
     final now = _clock.now();
     final logged = <Map<String, Object?>>[];
-    var anyKitchen = false;
+    final stations = <String>{};
+    final courseCalled = row.courseCalled;
     for (var i = 0; i < lines.lines.length; i++) {
       final l = lines.lines[i];
       final snapshot = l.frozen ?? l.snapshot(groupNames);
-      final forKitchen =
-          kitchenOn &&
-          !kitchenSkipCategories.contains(snapshot.categoryId) &&
-          !isReservedItemId(snapshot.itemId);
-      anyKitchen |= forKitchen;
+      final station = route.stationOf(
+        snapshot.categoryId,
+        reserved: isReservedItemId(snapshot.itemId),
+      );
+      final forKitchen = station != '';
+      final course = l.course == 0 ? courseCalled : l.course;
+      if (forKitchen) stations.add(station);
       final lineId = _uuid.v4();
       await _db
           .into(_db.orderLineRows)
@@ -360,6 +401,8 @@ class OrderRepository {
               unitPriceCents: l.unitPriceCents,
               unitDepositCents: l.unitDepositCents,
               forKitchen: forKitchen,
+              station: Value(station),
+              course: Value(course),
               orderedQuantity: l.quantity,
               createdAt: now,
               staffId: staff.id,
@@ -376,18 +419,25 @@ class OrderRepository {
         'taxPercent': snapshot.taxRate.percent,
         'options': [for (final o in snapshot.options) o.name],
         'forKitchen': forKitchen,
+        // Nur, was von der Vorgabe abweicht: so bleibt der Eintrag ohne
+        // weitere Station und ohne Gänge wie in 1.13.0.
+        if (station != (forKitchen ? kitchenStation : '')) 'station': station,
+        if (course != 1) 'course': course,
       });
     }
     final seq = await _log(
       orderId,
       OrderEventKind.round,
-      {'round': roundNo, 'roundId': roundId, 'lines': logged},
+      {
+        'round': roundNo,
+        'roundId': roundId,
+        'lines': logged,
+        if (courseCalled != 1) 'courseCalled': courseCalled,
+      },
       staff,
       day,
     );
-    final slip = anyKitchen
-        ? await _addSlip(orderId, KitchenSlipKind.round, seq)
-        : null;
+    final slip = await _addSlips(orderId, KitchenSlipKind.round, seq, stations);
     await _updateOrder(
       orderId,
       const OrderRowsCompanion(
@@ -408,9 +458,11 @@ class OrderRepository {
     required CancelReason reason,
     required Staff staff,
     required bool kitchenOn,
+    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
+    final prints = printing ?? _legacyPrinting(kitchenOn);
     final line =
         await (_db.select(_db.orderLineRows)
               ..where((t) => t.id.equals(lineId) & t.orderId.equals(orderId)))
@@ -420,9 +472,9 @@ class OrderRepository {
     }
     final day = await _days.openOrCreateDay();
     final seq = await _cancelLine(line, quantity, reason, staff, day);
-    final slip = kitchenOn && line.forKitchen
-        ? await _addSlip(orderId, KitchenSlipKind.cancel, seq)
-        : null;
+    final slip = await _addSlips(orderId, KitchenSlipKind.cancel, seq, {
+      if (line.station != '' && prints.contains(line.station)) line.station,
+    });
     await _updateOrder(
       orderId,
       const OrderRowsCompanion(interimCurrent: Value(false)),
@@ -439,9 +491,11 @@ class OrderRepository {
     required CancelReason reason,
     required Staff staff,
     required bool kitchenOn,
+    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
+    final prints = printing ?? _legacyPrinting(kitchenOn);
     final open = [
       for (final l
           in await (_db.select(_db.orderLineRows)
@@ -456,7 +510,7 @@ class OrderRepository {
     if (open.isEmpty) throw const QuantityNotOpenException();
     final day = await _days.openOrCreateDay();
     int? firstSeq;
-    var anyKitchen = false;
+    final stations = <String>{};
     for (final l in open) {
       final seq = await _cancelLine(
         l,
@@ -467,11 +521,16 @@ class OrderRepository {
         all: true,
       );
       firstSeq ??= seq;
-      anyKitchen |= l.forKitchen;
+      if (l.station != '' && prints.contains(l.station)) {
+        stations.add(l.station);
+      }
     }
-    final slip = kitchenOn && anyKitchen
-        ? await _addSlip(orderId, KitchenSlipKind.cancel, firstSeq!)
-        : null;
+    final slip = await _addSlips(
+      orderId,
+      KitchenSlipKind.cancel,
+      firstSeq!,
+      stations,
+    );
     await _updateOrder(
       orderId,
       const OrderRowsCompanion(
@@ -479,7 +538,8 @@ class OrderRepository {
         interimCurrent: Value(false),
       ),
     );
-    await _close(orderId, staff, day);
+    // Bezahlt Wartendes hält die Bestellung offen, bis es abgerufen ist.
+    if (!await _hasWaiting(orderId)) await _close(orderId, staff, day);
     return (order: (await find(orderId))!, slip: slip);
   });
 
@@ -491,9 +551,11 @@ class OrderRepository {
     int tableNumber, {
     required Staff staff,
     required bool kitchenOn,
+    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
+    final prints = printing ?? _legacyPrinting(kitchenOn);
     await _requireFreeTable(tableNumber);
     final from = OrderKind.fromWire(row.kind);
     KitchenSlip? slip;
@@ -513,16 +575,13 @@ class OrderRepository {
         staff,
         day,
       );
-      final hasKitchen =
-          await (_db.select(_db.orderLineRows)
-                ..where(
-                  (t) => t.orderId.equals(orderId) & t.forKitchen.equals(true),
-                )
-                ..limit(1))
-              .getSingleOrNull();
-      if (kitchenOn && hasKitchen != null) {
-        slip = await _addSlip(orderId, KitchenSlipKind.move, seq);
-      }
+      final used = {
+        for (final l in await (_db.select(
+          _db.orderLineRows,
+        )..where((t) => t.orderId.equals(orderId))).get())
+          if (l.station != '' && prints.contains(l.station)) l.station,
+      };
+      slip = await _addSlips(orderId, KitchenSlipKind.move, seq, used);
     }
     await _updateOrder(
       orderId,
@@ -532,6 +591,57 @@ class OrderRepository {
       ),
     );
     return (order: (await find(orderId))!, slip: slip);
+  });
+
+  /// Ruft den niedrigsten wartenden Gang ab: Eintrag `course_called` mit den
+  /// Mengen (bestellt minus storniert) der Zeilen dieses Gangs, der abgerufene
+  /// Gang der Bestellung steigt, und je Station aus [printing] mit solchen
+  /// Zeilen entsteht ein Zettel `course`. Wartet nichts: [StateError]. Ist die
+  /// Bestellung gesperrt oder zu Ende, wirft sie wie [cancel]. Danach geht
+  /// eine ganz bezahlte Bestellung zu Ende ([_closeIfDone]). Im Ergebnis ist
+  /// `slip` der erste Zettel (Küche zuerst), `null` ohne.
+  Future<({Order order, int course, KitchenSlip? slip})> callCourse(
+    String orderId, {
+    required Staff staff,
+    required Set<String> printing,
+  }) => _db.transaction(() async {
+    final row = await _requireOrder(orderId);
+    _requireChangeable(row);
+    final order = (await find(orderId))!;
+    final course = order.nextWaitingCourse;
+    if (course == null) throw StateError('Nichts wartet');
+    final called = [
+      for (final l in order.lines)
+        if (l.course == course && l.orderedQuantity - l.cancelledQuantity > 0)
+          l,
+    ];
+    final day = await _days.openOrCreateDay();
+    final seq = await _log(
+      orderId,
+      OrderEventKind.courseCalled,
+      {
+        'course': course,
+        'lines': [
+          for (final l in called)
+            {
+              'lineId': l.id,
+              'quantity': l.orderedQuantity - l.cancelledQuantity,
+            },
+        ],
+      },
+      staff,
+      day,
+    );
+    await _updateOrder(
+      orderId,
+      OrderRowsCompanion(courseCalled: Value(course)),
+    );
+    final slip = await _addSlips(orderId, KitchenSlipKind.course, seq, {
+      for (final l in called)
+        if (l.station != '' && printing.contains(l.station)) l.station,
+    });
+    await _closeIfDone(orderId, staff, day: day);
+    return (order: (await find(orderId))!, course: course, slip: slip);
   });
 
   /// Vermerkt die gedruckte Zwischenrechnung mit der offenen Summe. Ohne
@@ -986,6 +1096,25 @@ class OrderRepository {
     return lines.any((l) => _openOf(l) > 0);
   }
 
+  /// Ob eine Zeile wartet: ihr Gang ist höher als der abgerufene und sie ist
+  /// nicht ganz storniert (wie [Order.isWaiting]).
+  Future<bool> _hasWaiting(String orderId) async {
+    final row = await _orderRow(orderId);
+    if (row == null) return false;
+    final lines = await (_db.select(
+      _db.orderLineRows,
+    )..where((t) => t.orderId.equals(orderId))).get();
+    return lines.any(
+      (l) =>
+          l.course > row.courseCalled &&
+          l.cancelledQuantity < l.orderedQuantity,
+    );
+  }
+
+  /// Was ohne Angabe druckt: die Küche, wenn [kitchenOn], sonst nichts.
+  static Set<String> _legacyPrinting(bool kitchenOn) =>
+      kitchenOn ? const {kitchenStation} : const {};
+
   static int _openOf(OrderLineRow l) =>
       l.orderedQuantity - l.cancelledQuantity - l.paidQuantity;
 
@@ -1003,6 +1132,7 @@ class OrderRepository {
     final row = await _orderRow(orderId);
     if (row == null || row.state != OrderState.open.wire) return;
     if (!await _hasLines(orderId) || await _hasOpen(orderId)) return;
+    if (await _hasWaiting(orderId)) return;
     final json = row.draftJson;
     if (json != null) {
       if (!_draftOf(json, await _catalog.current()).isEmpty) return;
@@ -1102,10 +1232,27 @@ class OrderRepository {
     );
   }
 
+  /// Je Station in [stations] ein Zettel zum Eintrag [eventSeq]; die Küche
+  /// zuerst. Gibt den ersten zurück, `null` ohne Station.
+  Future<KitchenSlip?> _addSlips(
+    String orderId,
+    KitchenSlipKind kind,
+    int eventSeq,
+    Set<String> stations,
+  ) async {
+    KitchenSlip? first;
+    for (final station in stations.toList()..sort(compareStations)) {
+      final slip = await _addSlip(orderId, kind, eventSeq, station);
+      first ??= slip;
+    }
+    return first;
+  }
+
   Future<KitchenSlip> _addSlip(
     String orderId,
     KitchenSlipKind kind,
     int eventSeq,
+    String station,
   ) async {
     final id = _uuid.v4();
     final now = _clock.now();
@@ -1120,6 +1267,7 @@ class OrderRepository {
             state: KitchenSlipState.pending.name,
             createdAt: now,
             updatedAt: now,
+            station: Value(station),
           ),
         );
     return KitchenSlip(
@@ -1129,6 +1277,7 @@ class OrderRepository {
       eventSeq: eventSeq,
       state: KitchenSlipState.pending,
       createdAt: now,
+      station: station,
     );
   }
 
@@ -1176,6 +1325,7 @@ class OrderRepository {
     OrderRow r, {
     required int openCents,
     required bool kitchenMissing,
+    int? waitingCourse,
   }) => OrderSummary(
     id: r.id,
     kind: OrderKind.fromWire(r.kind),
@@ -1187,6 +1337,7 @@ class OrderRepository {
     kitchenMissing: kitchenMissing,
     interimCurrent: r.interimCurrent,
     locked: r.lockedByPaymentId != null,
+    waitingCourse: waitingCourse,
   );
 
   Future<List<Order>> _hydrate(List<OrderRow> rows) async {
@@ -1213,6 +1364,8 @@ class OrderRepository {
           unitPriceCents: l.unitPriceCents,
           unitDepositCents: l.unitDepositCents,
           forKitchen: l.forKitchen,
+          station: l.station,
+          course: l.course,
           orderedQuantity: l.orderedQuantity,
           cancelledQuantity: l.cancelledQuantity,
           paidQuantity: l.paidQuantity,
@@ -1273,6 +1426,7 @@ class OrderRepository {
                 in (reasonsOf[r.id] ?? const {}).entries)
               key: List.unmodifiable(value),
           },
+          courseCalled: r.courseCalled,
         ),
     ];
   }

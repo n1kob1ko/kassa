@@ -8,6 +8,7 @@ import '../core/app_language.dart';
 import '../core/enums.dart';
 import '../domain/feature_access.dart';
 import 'database.dart';
+import 'kitchen_slip_repository.dart';
 import 'station_settings.dart';
 
 enum AppThemeMode { system, light, dark }
@@ -238,6 +239,19 @@ class RegisterSettings {
   );
 }
 
+/// [SettingsRepository.removeStation] scheitert, weil eine Bestellung offen
+/// ist.
+class StationInUse implements Exception {
+  const StationInUse(this.openOrders);
+
+  /// Wie viele Bestellungen offen sind.
+  final int openOrders;
+
+  @override
+  String toString() =>
+      'StationInUse: $openOrders offene Bestellungen, die Station bleibt.';
+}
+
 class SettingsRepository {
   SettingsRepository(this._db);
 
@@ -295,6 +309,46 @@ class SettingsRepository {
           courses: Value(s.coursesEnabled),
         ),
       );
+
+  /// Entfernt die weitere Station [key]: Sie fällt aus `stations`, ihre
+  /// Kategorien aus `categoryStations` (sie gehören danach wieder zur Küche),
+  /// und ihre Zettel, die noch fehlen (`pending`, `failed`), werden
+  /// `hidden`. Alles in einer Transaktion. Ist eine Bestellung offen, wirft
+  /// sie [StationInUse] und ändert nichts. Ein unbekannter Schlüssel und die
+  /// Küche ändern nichts.
+  Future<void> removeStation(String key) => _db.transaction(() async {
+    final open = await _db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM orders WHERE state = 'open'",
+          readsFrom: {_db.orderRows},
+        )
+        .getSingle();
+    final count = open.read<int>('c');
+    if (count > 0) throw StationInUse(count);
+    final s = await current();
+    if (!s.stations.any((x) => x.key == key)) return;
+    final remaining = [
+      for (final x in s.stations)
+        if (x.key != key) x,
+    ];
+    await save(
+      s.copyWith(
+        stations: remaining,
+        categoryStations: cleanCategoryStations(s.categoryStations, remaining),
+      ),
+    );
+    await (_db.update(_db.kitchenSlipRows)..where(
+          (t) =>
+              t.station.equals(key) &
+              t.state.isIn([
+                KitchenSlipState.pending.name,
+                KitchenSlipState.failed.name,
+              ]),
+        ))
+        .write(
+          KitchenSlipRowsCompanion(state: Value(KitchenSlipState.hidden.name)),
+        );
+  });
 
   Future<String?> readDraft() async => (await _row())?.receiptDraft;
 

@@ -26,6 +26,15 @@ const stationKeys = [
 bool isStationKey(String key) =>
     key == kitchenStation || stationKeys.contains(key);
 
+/// Die Reihenfolge der Zettel eines Eintrags: die Küche zuerst, dann die
+/// übrigen Stationen nach Schlüssel.
+int compareStations(String a, String b) {
+  if (a == b) return 0;
+  if (a == kitchenStation) return -1;
+  if (b == kitchenStation) return 1;
+  return a.compareTo(b);
+}
+
 /// Wer druckt, und welche Kategorie zu welcher Station gehört.
 class StationRouting {
   const StationRouting({
