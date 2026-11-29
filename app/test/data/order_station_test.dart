@@ -166,6 +166,8 @@ void main() {
       'Cola geht an bar', () async {
     await bar();
     final r = await round('t5', 'r1', colaAndBowl);
+    // Die Bar bleibt, die Getränke gehören jetzt zur Küche.
+    await settings.save(withBar(const RegisterSettings(), categories: {}));
     final c = await orders.cancel(
       't5',
       lineId: lineOf(r.order, 'cola').id,
@@ -176,6 +178,8 @@ void main() {
     );
     expect(c.slip!.station, 'bar');
     expect(c.slip!.kind, KitchenSlipKind.cancel);
+    final all = await slips.forEvent('t5', c.slip!.eventSeq);
+    expect([for (final x in all) x.station], ['bar']);
   });
 
   test('Bar gibt es nicht mehr (aus den Einstellungen entfernt): Storno der '

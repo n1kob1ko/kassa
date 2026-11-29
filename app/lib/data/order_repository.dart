@@ -483,8 +483,9 @@ class OrderRepository {
   });
 
   /// Storniert jede offene Zeile (ein Eintrag je Zeile, ein gemeinsamer
-  /// Zettel) und beendet die Bestellung; ein Entwurf geht dabei weg. Ohne
-  /// offene Zeile: [QuantityNotOpenException].
+  /// Zettel) und beendet die Bestellung, es sei denn, eine bezahlte Zeile
+  /// wartet noch (dann bleibt sie offen bis zum Abruf); ein Entwurf geht dabei
+  /// weg. Ohne offene Zeile: [QuantityNotOpenException].
   Future<({Order order, KitchenSlip? slip})> cancelAllOpen(
     String orderId, {
     required CancelReason reason,
