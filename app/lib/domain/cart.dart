@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 import 'catalog.dart';
 import 'discount.dart';
+import 'order.dart';
+import 'order_line_snapshot.dart';
 
 const int maxQuantity = 99;
 
@@ -146,6 +148,15 @@ class VoucherUse {
   final int balanceAfterCents;
 }
 
+/// Die Bestellung, aus der ein Bon entsteht: Kennung und Name am Bon, deutsch
+/// ("Tisch 5").
+class CartOrderRef {
+  const CartOrderRef({required this.orderId, required this.name});
+
+  final String orderId;
+  final String name;
+}
+
 /// Gewählte Optionen für einen Artikel einer Auswahl-Vorlage.
 class Selection {
   const Selection._(this._template, this._chosenIds);
@@ -211,6 +222,7 @@ class CartLine {
     this.isOpenAmount = false,
     this.isDepositReturn = false,
     this.isVoucherSale = false,
+    this.frozen,
   });
 
   final String lineId;
@@ -230,6 +242,35 @@ class CartLine {
 
   /// Eine Gutschein-Zeile: ein verkaufter Gutschein, Menge 1, nie Rabatt.
   final bool isVoucherSale;
+
+  /// Nicht null: die Zeile kommt aus einer Bestellung und ist eingefroren;
+  /// [item] und [options] sind genau die des Schnappschusses, [lineId] ist die
+  /// Kennung der Bestellzeile.
+  final OrderLineSnapshot? frozen;
+
+  /// Der Schnappschuss dieser Zeile aus [item] und [options]; [groupNames]
+  /// ordnet Options-Ids ihrem Gruppennamen zu (fehlt eine, bleibt er leer).
+  OrderLineSnapshot snapshot(Map<String, String> groupNames) =>
+      OrderLineSnapshot(
+        itemId: item.id,
+        name: item.name,
+        info: item.info,
+        priceCents: item.priceCents,
+        taxRate: item.taxRate,
+        depositCents: item.depositCents,
+        categoryId: item.categoryId,
+        options: [
+          for (final o in options)
+            OrderOptionSnapshot(
+              id: o.id,
+              groupName: groupNames[o.id] ?? '',
+              name: o.name,
+              surchargeCents: o.surchargeCents,
+              taxRate: o.taxRate,
+              depositCents: o.depositCents,
+            ),
+        ],
+      );
 
   /// Zeilen, die nie Rabatt bekommen.
   bool get _takesNoDiscount => isDepositReturn || isVoucherSale;
@@ -271,6 +312,7 @@ class CartLine {
     isOpenAmount: isOpenAmount,
     isDepositReturn: isDepositReturn,
     isVoucherSale: isVoucherSale,
+    frozen: frozen,
   );
 
   CartLine withDiscount(Discount? d) => CartLine(
@@ -282,6 +324,7 @@ class CartLine {
     isOpenAmount: isOpenAmount,
     isDepositReturn: isDepositReturn,
     isVoucherSale: isVoucherSale,
+    frozen: frozen,
   );
 }
 
@@ -377,11 +420,46 @@ class CartPricing {
 const _uuid = Uuid();
 
 class Cart {
-  const Cart._(this.lines, [this.discount, this.vouchers = const []]);
+  const Cart._(
+    this.lines, [
+    this.discount,
+    this.vouchers = const [],
+    this.order,
+  ]);
 
-  const Cart.empty() : lines = const [], discount = null, vouchers = const [];
+  const Cart.empty()
+    : lines = const [],
+      discount = null,
+      vouchers = const [],
+      order = null;
+
+  /// Der Bon für Stück einer Bestellung: jede Zeile eingefroren, in der
+  /// Reihenfolge von [units]. Wirft [ArgumentError] bei einer leeren Liste,
+  /// einer Menge unter 1 oder über offen und bei doppelter Bestellzeile.
+  static Cart forOrder(
+    CartOrderRef order,
+    List<({OrderLine line, int quantity})> units,
+  ) {
+    if (units.isEmpty) throw ArgumentError.value(units, 'units', 'leer');
+    final seen = <String>{};
+    final lines = <CartLine>[];
+    for (final u in units) {
+      if (u.quantity < 1 || u.quantity > u.line.openQuantity) {
+        throw ArgumentError.value(u.quantity, 'quantity');
+      }
+      if (!seen.add(u.line.id)) {
+        throw ArgumentError.value(u.line.id, 'line', 'doppelt');
+      }
+      lines.add(_frozenLine(u.line.id, u.line.snapshot, u.quantity, null));
+    }
+    return Cart._(List.unmodifiable(lines), null, const [], order);
+  }
 
   final List<CartLine> lines;
+
+  /// Die Bestellung, aus der dieser Bon entsteht; null beim Bon von heute. Ein
+  /// Bon mit Bestellung hat nur eingefrorene Zeilen.
+  final CartOrderRef? order;
 
   /// Rabatt auf den ganzen Bon. Ein leerer Bon hat keinen.
   final Discount? discount;
@@ -392,11 +470,20 @@ class Cart {
 
   /// Ein Bon aus [next] mit dem Bon-Rabatt und den Gutscheinen dieses Bons;
   /// ein leerer Bon verliert beides.
-  Cart _withLines(List<CartLine> next) =>
-      next.isEmpty ? Cart._(next) : Cart._(next, discount, vouchers);
+  Cart _withLines(List<CartLine> next) => next.isEmpty
+      ? Cart._(next, null, const [], order)
+      : Cart._(next, discount, vouchers, order);
 
   Cart _withVouchers(List<AppliedVoucher> next) =>
-      Cart._(lines, discount, List.unmodifiable(next));
+      Cart._(lines, discount, List.unmodifiable(next), order);
+
+  /// Wirft [StateError] bei einem Bon mit Bestellung: seine Zeilen ändern sich
+  /// nicht.
+  void _requireNoOrder() {
+    if (order != null) {
+      throw StateError('Die Zeilen einer Bestellung sind eingefroren.');
+    }
+  }
 
   CartLine? _line(String lineId) {
     for (final l in lines) {
@@ -410,6 +497,7 @@ class Cart {
     List<ModifierOption> options = const [],
     String? lineId,
   }) {
+    _requireNoOrder();
     if (item.templateId == null && options.isEmpty) {
       final i = lines.indexWhere(
         (l) =>
@@ -444,6 +532,7 @@ class Cart {
     required TaxRate rate,
     String? lineId,
   }) {
+    _requireNoOrder();
     if (!_isOpenAmountCents(amountCents)) {
       throw ArgumentError.value(amountCents, 'amountCents');
     }
@@ -466,6 +555,7 @@ class Cart {
   /// ihrer Stelle. Menge 0 nimmt sie weg. Wirft [ArgumentError] bei einem
   /// Betrag unter 1 Cent oder einer Menge außerhalb 0 bis [maxQuantity].
   Cart setDepositReturn({required int depositCents, required int quantity}) {
+    _requireNoOrder();
     if (depositCents < 1) {
       throw ArgumentError.value(depositCents, 'depositCents');
     }
@@ -501,6 +591,7 @@ class Cart {
   /// bis [voucherMaxCents] und [StateError], wenn Gutscheine zum Bezahlen
   /// gewählt sind.
   Cart addVoucherSale({required int valueCents, String? lineId}) {
+    _requireNoOrder();
     if (vouchers.isNotEmpty) {
       throw StateError('Der Bon wird mit einem Gutschein bezahlt.');
     }
@@ -556,6 +647,7 @@ class Cart {
   /// Menge 0 oder darunter nimmt die Zeile weg. Wirft [ArgumentError] bei
   /// einer Gutschein-Zeile und einer Menge über 1.
   Cart setQuantity(String lineId, int quantity) {
+    _requireNoOrder();
     if (quantity <= 0) return remove(lineId);
     if (quantity > 1 && (_line(lineId)?.isVoucherSale ?? false)) {
       throw ArgumentError.value(quantity, 'quantity', 'Gutschein-Zeile');
@@ -566,10 +658,13 @@ class Cart {
     ]);
   }
 
-  Cart remove(String lineId) => _withLines([
-    for (final l in lines)
-      if (l.lineId != lineId) l,
-  ]);
+  Cart remove(String lineId) {
+    _requireNoOrder();
+    return _withLines([
+      for (final l in lines)
+        if (l.lineId != lineId) l,
+    ]);
+  }
 
   /// Setzt den Rabatt der Zeile [lineId]; null nimmt ihn weg. Wirft
   /// [ArgumentError] bei einem Rabatt auf "Pfand zurück" oder eine
@@ -586,7 +681,7 @@ class Cart {
   /// Setzt den Rabatt auf den ganzen Bon; null nimmt ihn weg. Ein leerer Bon
   /// bekommt keinen.
   Cart setReceiptDiscount(Discount? discount) =>
-      Cart._(lines, lines.isEmpty ? null : discount, vouchers);
+      Cart._(lines, lines.isEmpty ? null : discount, vouchers, order);
 
   /// Der Bon nach allen Rabatten (Spec 5.4). Bei jedem Aufruf neu gerechnet,
   /// immer gleich für denselben Bon.
@@ -672,7 +767,8 @@ class Cart {
           'quantity': l.quantity,
           'optionIds': [for (final o in l.options) o.id],
           if (l.discount != null) 'discount': l.discount!.toJson(),
-          if (l.isOpenAmount)
+          if (l.frozen != null) 'frozen': l.frozen!.toJson(),
+          if (l.isOpenAmount && l.frozen == null)
             'open': {
               'cents': l.item.priceCents,
               'taxPercent': l.item.taxRate.percent,
@@ -682,6 +778,7 @@ class Cart {
           if (l.isVoucherSale) 'voucherSale': {'cents': l.item.priceCents},
         },
     ],
+    if (order != null) 'order': {'id': order!.orderId, 'name': order!.name},
     if (discount != null) 'discount': discount!.toJson(),
     if (vouchers.isNotEmpty)
       'vouchers': [
@@ -696,7 +793,9 @@ class Cart {
   /// Gutscheine fragen den Katalog nicht und bleiben.
   /// Es gelten dieselben Regeln wie in [fromJson], zum Beispiel fallen Zeilen
   /// weg, die es nicht mehr gibt.
-  Cart rebind(Catalog catalog) => fromJson(toJson(), catalog);
+  /// Ein Bon mit Bestellung bleibt, wie er ist: seine Zeilen sind eingefroren.
+  Cart rebind(Catalog catalog) =>
+      order != null ? this : fromJson(toJson(), catalog);
 
   /// Zeilen, deren Artikel oder Option es im Katalog nicht mehr gibt, mit
   /// Menge unter 1, mit falschen Typen oder mit doppelter Kennung fallen weg.
@@ -711,13 +810,35 @@ class Cart {
   /// Ein Entwurf ohne Rabatte und freie Beträge (aus 1.10.0) oder ohne die
   /// Dinge aus Stufe 1b (aus 1.11.0) wird gelesen wie bisher. Das Lesen wirft
   /// nie wegen des Inhalts.
+  /// Mit lesbarem `order` (`id` und `name`) entsteht jede Zeile aus ihrem
+  /// `frozen` ohne den Katalog; eine Zeile ohne lesbares `frozen` fällt weg.
+  /// Ohne lesbares `order` fallen Zeilen mit `frozen` weg.
   static Cart fromJson(Map<String, dynamic> json, Catalog catalog) {
     final rawLines = json['lines'];
     if (rawLines is! List) return const Cart.empty();
+    final order = _orderOf(json['order']);
     final lines = <CartLine>[];
     final seen = <String>{};
     for (final raw in rawLines) {
       if (raw is! Map) continue;
+      if (order != null) {
+        final lineId = raw['lineId'];
+        final quantity = raw['quantity'];
+        final frozen = OrderLineSnapshot.fromJson(raw['frozen']);
+        if (lineId is! String || quantity is! int || frozen == null) continue;
+        if (quantity < 1 || seen.contains(lineId)) continue;
+        seen.add(lineId);
+        lines.add(
+          _frozenLine(
+            lineId,
+            frozen,
+            _cap(quantity),
+            Discount.fromJson(raw['discount']),
+          ),
+        );
+        continue;
+      }
+      if (raw.containsKey('frozen')) continue;
       final lineId = raw['lineId'];
       final itemId = raw['itemId'];
       final quantity = raw['quantity'];
@@ -813,8 +934,34 @@ class Cart {
       lines.any((l) => l.isVoucherSale)
           ? const []
           : _vouchersOf(json['vouchers']),
+      order,
     );
   }
+}
+
+/// Eine eingefrorene Zeile: [item] und [options] kommen aus [frozen].
+CartLine _frozenLine(
+  String lineId,
+  OrderLineSnapshot frozen,
+  int quantity,
+  Discount? discount,
+) => CartLine(
+  lineId: lineId,
+  item: frozen.item,
+  quantity: quantity,
+  options: List.unmodifiable(frozen.modifierOptions),
+  discount: discount,
+  isOpenAmount: isOpenAmountItemId(frozen.itemId),
+  frozen: frozen,
+);
+
+/// Die Bestellung aus dem Feld `order` eines Entwurfs; null, wenn unlesbar.
+CartOrderRef? _orderOf(Object? raw) {
+  if (raw is! Map) return null;
+  final id = raw['id'];
+  final name = raw['name'];
+  if (id is! String || name is! String) return null;
+  return CartOrderRef(orderId: id, name: name);
 }
 
 /// Die gewählten Gutscheine aus dem Feld `vouchers` eines Entwurfs; unlesbare
