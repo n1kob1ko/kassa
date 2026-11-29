@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,19 @@ class CartController extends Notifier<Cart> {
   /// Steigt bei jedem Wechsel des Ziels: ein Lesen des Sofort-Bons, das vor
   /// dem Wechsel begann, setzt danach nichts mehr.
   int _generation = 0;
+
+  /// Die Schreibvorgänge an den Entwurf einer Bestellung, als Kette: jeder
+  /// beginnt erst, wenn der vorige fertig ist, in der Reihenfolge der
+  /// Änderungen. "Bestellen" ([placeOrder]) reiht sich ein.
+  Future<void> _orderWrites = Future.value();
+
+  /// Je Bestellung, wie oft "Bestellen" gelungen ist: ein Schreibvorgang, der
+  /// davor angestoßen wurde und erst danach dran ist, schreibt nichts.
+  final Map<String, int> _placedCount = {};
+
+  /// Bestellungen, an denen "Bestellen" gelungen ist und die seither nicht
+  /// wieder geöffnet wurden ([editOrder]): an sie schreibt der Bon nichts.
+  final Set<String> _sealed = {};
 
   CartTarget get _target => ref.read(cartTargetProvider);
 
@@ -265,6 +279,7 @@ class CartController extends Notifier<Cart> {
   }) {
     if (_imbiss) return;
     _generation++;
+    _sealed.remove(orderId);
     // Ein Lesen des Sofort-Bons vom Start setzt danach nichts mehr; ihn liest
     // [backToInstant].
     _changed = true;
@@ -340,22 +355,64 @@ class CartController extends Notifier<Cart> {
     }
   }
 
+  /// "Bestellen" an der Bestellung, an der der Bon steht: [place] speichert
+  /// die Zeilen des Bons von jetzt als Runde. Davor laufen die schon
+  /// angestoßenen Schreibvorgänge des Entwurfs zu Ende; was danach
+  /// angestoßen wird, wartet auf das Ergebnis. Gelingt es, ist der Bon im
+  /// Speicher leer (ohne zu speichern), und bis die Bestellung wieder
+  /// geöffnet wird ([editOrder]), schreibt nichts mehr an sie: kein Tipp,
+  /// nicht der Abgleich mit der Speisekarte und kein Schreibvorgang, der
+  /// noch wartet. Scheitert [place], bleibt alles, wie es war, und der
+  /// Fehler kommt zurück. Steht der Bon nicht an einer Bestellung:
+  /// [StateError].
+  Future<T> placeOrder<T>(Future<T> Function(Cart lines) place) async {
+    final target = _target;
+    if (target is! OrderDraftTarget) {
+      throw StateError('Der Bon steht an keiner Bestellung.');
+    }
+    final orderId = target.orderId;
+    final lines = state;
+    final before = _orderWrites;
+    final done = Completer<void>();
+    _orderWrites = done.future;
+    try {
+      await before;
+      final result = await place(lines);
+      _placedCount[orderId] = (_placedCount[orderId] ?? 0) + 1;
+      _sealed.add(orderId);
+      if (ref.mounted && identical(_target, target)) {
+        _changed = true;
+        state = const Cart.empty();
+      }
+      return result;
+    } finally {
+      done.complete();
+    }
+  }
+
   void _writeOrderDraft(String orderId, OrderKind kind, int number, Cart cart) {
+    if (_sealed.contains(orderId)) return;
     final staff = ref.read(sessionProvider);
     // Ohne angemeldete Person entsteht keine Bestellung; es tippt dann auch
     // niemand.
     if (staff == null) return;
-    // Wie beim Sofort-Bon wartet der Bildschirm nicht auf die Datenbank.
-    ref
-        .read(orderRepositoryProvider)
-        .saveDraft(
-          orderId: orderId,
-          kind: kind,
-          number: number,
-          draft: cart,
-          staff: staff,
-        )
-        .catchError((Object _) {});
+    final orders = ref.read(orderRepositoryProvider);
+    final placed = _placedCount[orderId] ?? 0;
+    // Wie beim Sofort-Bon wartet der Bildschirm nicht auf die Datenbank. Die
+    // Schreibvorgänge laufen nacheinander: ein älterer Stand überholt nie
+    // einen neueren.
+    _orderWrites = _orderWrites.then((_) {
+      if ((_placedCount[orderId] ?? 0) != placed) return null;
+      return orders
+          .saveDraft(
+            orderId: orderId,
+            kind: kind,
+            number: number,
+            draft: cart,
+            staff: staff,
+          )
+          .catchError((Object _) {});
+    });
   }
 
   void _writeDraft(Cart cart) {

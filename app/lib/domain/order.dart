@@ -139,6 +139,12 @@ class OrderLine {
 
   int get openCents => openQuantity * unitTotalCents;
 
+  /// Der offene Teil ohne Pfand, wie eine Zeile am Bon ihn zeigt.
+  int get openGoodsCents => openQuantity * unitPriceCents;
+
+  /// Das Pfand des offenen Teils.
+  int get openDepositCents => openQuantity * unitDepositCents;
+
   int get cancelledCents => cancelledQuantity * unitTotalCents;
 }
 
@@ -235,6 +241,9 @@ class Order {
   ];
 
   int get openCents => lines.fold(0, (s, l) => s + l.openCents);
+
+  /// Das Pfand in [openCents].
+  int get openDepositCents => lines.fold(0, (s, l) => s + l.openDepositCents);
 
   bool get hasOpen => lines.any((l) => l.openQuantity > 0);
 

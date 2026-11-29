@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../domain/cart.dart';
-import '../../domain/order.dart';
 import '../../domain/pricing.dart';
 import '../../domain/voucher.dart' show formatVoucherCode;
 import '../../l10n/generated/l10n.dart';
@@ -13,11 +12,9 @@ import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
-import '../../ui/undo_toast.dart';
-import '../orders/kitchen_missing_notice.dart';
-import '../orders/ordered_lines.dart';
 import 'card_availability.dart';
 import 'cart_controller.dart';
+import 'cart_edits.dart';
 import 'cart_line_row.dart';
 import 'voucher_redeem_sheet.dart' show VoucherActionButton;
 
@@ -123,58 +120,42 @@ class CartPanel extends ConsumerStatefulWidget {
   ConsumerState<CartPanel> createState() => _CartPanelState();
 }
 
-class _CartPanelState extends ConsumerState<CartPanel> {
-  /// Je Zeile ein Zähler: steigt er, leuchtet die Zeile einmal auf.
-  final Map<String, int> _flash = {};
-
-  /// Schließt den Hinweis "Bon geleert", solange er offen ist.
-  VoidCallback? _closeToast;
-
-  /// Der leere Bon, auf den sich der Hinweis bezieht. Jede andere Änderung
-  /// des Bons schließt ihn.
-  Cart? _clearedCart;
-
-  void _dismissToast() {
-    _closeToast?.call();
-    _closeToast = null;
-    _clearedCart = null;
-  }
-
+class _CartPanelState extends ConsumerState<CartPanel> with CartEdits {
   void _pay() {
-    _dismissToast();
+    dismissToast();
     widget.onPayCash();
   }
 
   void _payCard() {
-    _dismissToast();
+    dismissToast();
     widget.onPayCard();
   }
 
   void _finishFree() {
-    _dismissToast();
+    dismissToast();
     widget.onFinishFree?.call();
   }
 
   void _payOut() {
-    _dismissToast();
+    dismissToast();
     widget.onPayOut?.call();
   }
 
   void _payVoucher() {
-    _dismissToast();
+    dismissToast();
     widget.onPayVoucher?.call();
   }
 
   void _finishVoucher() {
-    _dismissToast();
+    dismissToast();
     widget.onFinishVoucher?.call();
   }
 
   /// Die Taste im Kopf: "Freier Betrag", "Pfand zurück", "Gutschein" oder
   /// "Mehr"; null: keine.
-  _HeadAction? _headAction(L10n l) {
+  HeadButtonAction? _headAction(L10n l) {
     VoidCallback tap(VoidCallback f) => () {
-      _dismissToast();
+      dismissToast();
       f();
     };
     if (widget.onMore case final f?) {
@@ -216,41 +197,13 @@ class _CartPanelState extends ConsumerState<CartPanel> {
     return null;
   }
 
-  void _clear() {
-    final controller = ref.read(cartProvider.notifier);
-    final before = ref.read(cartProvider);
-    if (before.isEmpty) return;
-    controller.clear();
-    _clearedCart = ref.read(cartProvider);
-    _closeToast = showUndoToast(
-      context,
-      message: L10n.of(context).kassaCartCleared,
-      onUndo: () {
-        _closeToast = null;
-        _clearedCart = null;
-        controller.restore(before);
-      },
-    );
-  }
+  void _clear() => clearWithUndo(L10n.of(context).kassaCartCleared);
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final cart = ref.watch(cartProvider);
-    ref.listen(cartProvider, (prev, next) {
-      if (_clearedCart != null && !identical(next, _clearedCart)) {
-        _dismissToast();
-      }
-      final old = {
-        for (final l in prev?.lines ?? const <CartLine>[]) l.lineId: l,
-      };
-      for (final l in next.lines) {
-        final was = old[l.lineId];
-        if (was == null || l.quantity > was.quantity) {
-          _flash[l.lineId] = (_flash[l.lineId] ?? 0) + 1;
-        }
-      }
-    });
+    listenCartEdits();
     final controller = ref.read(cartProvider.notifier);
     final l = L10n.of(context);
     final pricing = cart.pricing;
@@ -307,7 +260,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
             onTables: switch (widget.onTables) {
               null => null,
               final f => () {
-                _dismissToast();
+                dismissToast();
                 f();
               },
             },
@@ -320,7 +273,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 ),
               ),
               child: cart.isEmpty
-                  ? const _EmptyState()
+                  ? const CartEmptyState()
                   : ListView.builder(
                       key: const Key('cart-lines'),
                       itemCount: cart.lines.length,
@@ -329,7 +282,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                         return CartLineRow(
                           key: Key('line-${line.lineId}'),
                           line: line,
-                          flash: _flash[line.lineId] ?? 0,
+                          flash: flash[line.lineId] ?? 0,
                           onQuantity: (q) =>
                               controller.setQuantity(line.lineId, q),
                           onRaiseDenied: widget.onDepositReturnDenied,
@@ -353,7 +306,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
             onDiscount: cart.isEmpty ? null : onReceiptDiscount,
             onRemoveVoucher: widget.canPay
                 ? (id) {
-                    _dismissToast();
+                    dismissToast();
                     controller.removeVoucher(id);
                   }
                 : null,
@@ -378,13 +331,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
                 ),
               ),
             ),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              12,
-              0,
-              12,
-              12 + MediaQuery.paddingOf(context).bottom,
-            ),
+          MainActionPadding(
             child: finishVoucher
                 ? SizedBox(
                     width: double.infinity,
@@ -464,7 +411,7 @@ class _CartPanelState extends ConsumerState<CartPanel> {
 /// Eine Taste im Kopf der Bon-Spalte.
 /// [halfAtMost]: die Taste nimmt höchstens die Hälfte des Kopfs ("Freier
 /// Betrag", wie in 1.11.0); sonst darf sie bis an den Titel "Bon" reichen.
-typedef _HeadAction = ({
+typedef HeadButtonAction = ({
   Key key,
   String label,
   IconData icon,
@@ -486,7 +433,7 @@ class _Header extends StatelessWidget {
   final VoidCallback onClear;
 
   /// "Freier Betrag", "Pfand zurück", "Gutschein" oder "Mehr"; null: keine.
-  final _HeadAction? action;
+  final HeadButtonAction? action;
 
   /// "Tische" vorn im Kopf; null: keine.
   final VoidCallback? onTables;
@@ -536,7 +483,7 @@ class _Header extends StatelessWidget {
         child: Row(
           children: [
             if (onTables case final onTables?) ...[
-              _TablesButton(onTap: onTables),
+              TablesButton(onTap: onTables),
               const SizedBox(width: KassaTokens.spaceLg),
             ],
             Expanded(
@@ -559,7 +506,7 @@ class _Header extends StatelessWidget {
                                 ? half
                                 : room,
                           ),
-                          child: _HeadButton(action: action),
+                          child: HeadButton(action: action),
                         ),
                       ],
                     );
@@ -588,8 +535,9 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+/// Der leere Bon: "Noch nichts auf dem Bon" mit dem Hinweis darunter.
+class CartEmptyState extends StatelessWidget {
+  const CartEmptyState({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -640,13 +588,85 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
-    final small = text.bodySmall!.copyWith(
-      fontWeight: FontWeight.w400,
-      color: c.ink2,
-    );
     final l = L10n.of(context);
+    return TotalsBlock(
+      children: [
+        if (onDiscount case final onDiscount?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _DiscountButton(onTap: onDiscount),
+          ),
+        if (cart.discount case final discount?) ...[
+          DiscountRow(
+            key: const Key('receipt-discount'),
+            discount: discount,
+            cents: receiptDiscountCents,
+            onTap: onDiscount,
+          ),
+          const SizedBox(height: KassaTokens.spaceXs),
+        ],
+        TotalRow(cents: cart.totalCents, amountKey: const Key('cart-total')),
+        const SizedBox(height: KassaTokens.spaceXs),
+        IncludedRow(depositCents: cart.depositCents, taxCents: taxCents),
+        // Die gewählten Gutscheine in ihrer Reihenfolge, mit dem, was jeder
+        // deckt (0,00 €, wenn der Bon kleiner geworden ist), darunter, was
+        // noch zu zahlen ist.
+        if (cart.vouchers.isNotEmpty) ...[
+          const SizedBox(height: KassaTokens.spaceSm),
+          for (final (i, v) in cart.vouchers.indexed)
+            AppliedVoucherRow(
+              key: Key('applied-voucher-$i'),
+              index: i,
+              code: v.code,
+              cents: _useOf(v.voucherId),
+              onRemove: switch (onRemoveVoucher) {
+                null => null,
+                final f => () => f(v.voucherId),
+              },
+            ),
+          const SizedBox(height: KassaTokens.spaceXs),
+          Row(
+            key: const Key('due-row'),
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(child: Text(l.kassaDue, style: text.bodyLarge)),
+              const SizedBox(width: KassaTokens.spaceMd),
+              Ltr(
+                child: Text(
+                  formatEuro(cart.pricing.dueCents),
+                  key: const Key('due-amount'),
+                  maxLines: 1,
+                  style: text.titleLarge!.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  int _useOf(String voucherId) {
+    for (final u in cart.pricing.voucherUses) {
+      if (u.voucherId == voucherId) return u.amountCents;
+    }
+    return 0;
+  }
+}
+
+/// Der Summenblock unten in der Spalte: Linie oben, [children] untereinander.
+class TotalsBlock extends StatelessWidget {
+  const TotalsBlock({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       decoration: BoxDecoration(
@@ -656,118 +676,115 @@ class _Totals extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (onDiscount case final onDiscount?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _DiscountButton(onTap: onDiscount),
-            ),
-          if (cart.discount case final discount?) ...[
-            DiscountRow(
-              key: const Key('receipt-discount'),
-              discount: discount,
-              cents: receiptDiscountCents,
-              onTap: onDiscount,
-            ),
-            const SizedBox(height: KassaTokens.spaceXs),
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(l.kassaTotal, style: text.bodyLarge),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Ltr(
-                    child: Text(
-                      formatEuro(cart.totalCents),
-                      key: const Key('cart-total'),
-                      maxLines: 1,
-                      style: KassaText.amount(context),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: KassaTokens.spaceXs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (cart.depositCents != 0)
-                Flexible(
-                  child: Text(
-                    l.kassaDepositIncluded(
-                      ltrIsolate(context, formatEuro(cart.depositCents)),
-                    ),
-                    key: const Key('cart-deposit'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: small,
-                  ),
-                )
-              else
-                const SizedBox.shrink(),
-              const SizedBox(width: KassaTokens.spaceXl),
-              Flexible(
-                child: Text(
-                  l.kassaTaxIncluded(ltrIsolate(context, formatEuro(taxCents))),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: small,
-                ),
-              ),
-            ],
-          ),
-          // Die gewählten Gutscheine in ihrer Reihenfolge, mit dem, was jeder
-          // deckt (0,00 €, wenn der Bon kleiner geworden ist), darunter, was
-          // noch zu zahlen ist.
-          if (cart.vouchers.isNotEmpty) ...[
-            const SizedBox(height: KassaTokens.spaceSm),
-            for (final (i, v) in cart.vouchers.indexed)
-              AppliedVoucherRow(
-                key: Key('applied-voucher-$i'),
-                index: i,
-                code: v.code,
-                cents: _useOf(v.voucherId),
-                onRemove: switch (onRemoveVoucher) {
-                  null => null,
-                  final f => () => f(v.voucherId),
-                },
-              ),
-            const SizedBox(height: KassaTokens.spaceXs),
-            Row(
-              key: const Key('due-row'),
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Expanded(child: Text(l.kassaDue, style: text.bodyLarge)),
-                const SizedBox(width: KassaTokens.spaceMd),
-                Ltr(
-                  child: Text(
-                    formatEuro(cart.pricing.dueCents),
-                    key: const Key('due-amount'),
-                    maxLines: 1,
-                    style: text.titleLarge!.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
+        children: children,
       ),
     );
   }
+}
 
-  int _useOf(String voucherId) {
-    for (final u in cart.pricing.voucherUses) {
-      if (u.voucherId == voucherId) return u.amountCents;
-    }
-    return 0;
+/// "Summe" und der große Betrag [cents] ([amountKey]); der Betrag wird bei
+/// wenig Platz kleiner.
+class TotalRow extends StatelessWidget {
+  const TotalRow({super.key, required this.cents, required this.amountKey});
+
+  final int cents;
+  final Key amountKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(L10n.of(context).kassaTotal, style: text.bodyLarge),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Ltr(
+              child: Text(
+                formatEuro(cents),
+                key: amountKey,
+                maxLines: 1,
+                style: KassaText.amount(context),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Die kleine Zeile unter der Summe: "inkl. Pfand …" (`cart-deposit`, nur
+/// wenn [depositCents] nicht 0 ist) vorn, mit [taxCents] "inkl. MwSt. …"
+/// am Ende.
+class IncludedRow extends StatelessWidget {
+  const IncludedRow({super.key, required this.depositCents, this.taxCents});
+
+  final int depositCents;
+
+  /// null: keine Steuer in der Zeile.
+  final int? taxCents;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final small = Theme.of(context).textTheme.bodySmall!
+        .copyWith(fontWeight: FontWeight.w400, color: c.ink2);
+    final l = L10n.of(context);
+    final tax = taxCents;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        if (depositCents != 0)
+          Flexible(
+            child: Text(
+              l.kassaDepositIncluded(
+                ltrIsolate(context, formatEuro(depositCents)),
+              ),
+              key: const Key('cart-deposit'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: small,
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+        if (tax != null) ...[
+          const SizedBox(width: KassaTokens.spaceXl),
+          Flexible(
+            child: Text(
+              l.kassaTaxIncluded(ltrIsolate(context, formatEuro(tax))),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: small,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Der Rand um die große Taste unten in der Spalte, über der Gestenleiste.
+class MainActionPadding extends StatelessWidget {
+  const MainActionPadding({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        12,
+        0,
+        12,
+        12 + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: child,
+    );
   }
 }
 
@@ -845,10 +862,10 @@ class AppliedVoucherRow extends StatelessWidget {
 
 /// Die Taste im Kopf der Bon-Spalte ("Freier Betrag", "Pfand zurück" oder
 /// "Mehr"): öffnet ihr Blatt.
-class _HeadButton extends StatelessWidget {
-  const _HeadButton({required this.action});
+class HeadButton extends StatelessWidget {
+  const HeadButton({super.key, required this.action});
 
-  final _HeadAction action;
+  final HeadButtonAction action;
 
   @override
   Widget build(BuildContext context) {
@@ -894,8 +911,8 @@ class _HeadButton extends StatelessWidget {
 
 /// "Tische" vorn im Kopf der Bon-Spalte: zurück zur Übersicht. Wie die Taste
 /// im Kopf gezeichnet, mit dem Pfeil zurück (in Arabisch gespiegelt).
-class _TablesButton extends StatelessWidget {
-  const _TablesButton({required this.onTap});
+class TablesButton extends StatelessWidget {
+  const TablesButton({super.key, required this.onTap});
 
   final VoidCallback onTap;
 
@@ -974,417 +991,6 @@ class _DiscountButton extends StatelessWidget {
                 style: text.labelLarge,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Die rechte Spalte einer Bestellung (Spec 5.3), 392 dp breit wie der Bon.
-/// Von oben: [notice] (wie am Bon), der Kopf mit "Tische"
-/// (`back-to-tables`), dem Namen (`order-header`) und, wenn erlaubt, "Freier
-/// Betrag"; der Hinweis "Küchenbon fehlt"; "Bestellt" nach Runden
-/// ([OrderedLines]); "Neu" (`new-lines`) mit den Zeilen des Entwurfs wie am
-/// Bon (Menge, Optionen, "Leeren" mit Rückgängig); die offene Summe der
-/// Bestellung mit "Neu" (`order-total`); unten eine große Taste.
-///
-/// Die große Taste steht immer an derselben Stelle: Liegt etwas in "Neu",
-/// ist sie "Bestellen" (`place-order`, [onPlace]); sonst, wenn etwas offen
-/// ist, "Zahlen" (`pay-order`, [onPay]); sonst "Bestellen" ohne Wirkung.
-/// Rabatt, "Pfand zurück", "Gutschein", "Bar" und "Karte" gibt es hier nicht.
-class OrderPanel extends ConsumerStatefulWidget {
-  const OrderPanel({
-    super.key,
-    required this.orderId,
-    required this.name,
-    required this.order,
-    required this.onTables,
-    required this.onPlace,
-    required this.onPay,
-    this.placing = false,
-    this.canPlace = true,
-    this.notice,
-    this.onOpenAmount,
-    this.onTapLine,
-    this.onReprintRound,
-  });
-
-  final String orderId;
-
-  /// "Tisch 5" oder "Theke 3" in der Bediensprache.
-  final String name;
-
-  /// Die Bestellung, wie sie gespeichert ist; null, solange es sie nicht gibt
-  /// (ein freier Tisch ohne Zeile).
-  final Order? order;
-  final VoidCallback onTables;
-  final VoidCallback onPlace;
-  final VoidCallback onPay;
-
-  /// "Bestellen" speichert gerade: die Taste nimmt keinen Tipp.
-  final bool placing;
-
-  /// false, solange etwas zusammengestellt wird.
-  final bool canPlace;
-  final Widget? notice;
-
-  /// Öffnet das Blatt "Freier Betrag"; null: keine Taste im Kopf.
-  final VoidCallback? onOpenAmount;
-
-  /// Ein Tipp auf eine bestellte Zeile.
-  final ValueChanged<OrderLine>? onTapLine;
-
-  /// "Küchenbon noch einmal" für eine Runde; null: kein Tipp auf die Runden
-  /// (die Küche ist aus).
-  final ValueChanged<OrderRound>? onReprintRound;
-
-  @override
-  ConsumerState<OrderPanel> createState() => _OrderPanelState();
-}
-
-class _OrderPanelState extends ConsumerState<OrderPanel> {
-  final Map<String, int> _flash = {};
-  final ScrollController _scroll = ScrollController();
-  VoidCallback? _closeToast;
-  Cart? _clearedCart;
-
-  /// Die Runde, unter der "Küchenbon noch einmal" steht.
-  int? _reprintRound;
-
-  /// Die Liste stand schon einmal mit der gelesenen Bestellung da.
-  bool _shown = false;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _dismissToast() {
-    _closeToast?.call();
-    _closeToast = null;
-    _clearedCart = null;
-  }
-
-  void _clear() {
-    final controller = ref.read(cartProvider.notifier);
-    final before = ref.read(cartProvider);
-    if (before.isEmpty) return;
-    controller.clear();
-    _clearedCart = ref.read(cartProvider);
-    _closeToast = showUndoToast(
-      context,
-      message: L10n.of(context).orderNewCleared,
-      onUndo: () {
-        _closeToast = null;
-        _clearedCart = null;
-        controller.restore(before);
-      },
-    );
-  }
-
-  /// Eine neue Zeile in "Neu" steht unten: die Liste rollt hin, damit sie
-  /// zu sehen ist ([jump]: ohne Bewegung).
-  void _showEnd({bool jump = false}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final end = _scroll.position.maxScrollExtent;
-      if (jump || MediaQuery.disableAnimationsOf(context)) {
-        _scroll.jumpTo(end);
-      } else {
-        _scroll.animateTo(
-          end,
-          duration: KassaTokens.motionFade,
-          curve: KassaTokens.motionCurve,
-        );
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
-    final text = Theme.of(context).textTheme;
-    final l = L10n.of(context);
-    final cart = ref.watch(cartProvider);
-    ref.listen(cartProvider, (prev, next) {
-      if (_clearedCart != null && !identical(next, _clearedCart)) {
-        _dismissToast();
-      }
-      final old = {
-        for (final x in prev?.lines ?? const <CartLine>[]) x.lineId: x,
-      };
-      var added = false;
-      for (final x in next.lines) {
-        final was = old[x.lineId];
-        if (was == null || x.quantity > was.quantity) {
-          _flash[x.lineId] = (_flash[x.lineId] ?? 0) + 1;
-          if (was == null) added = true;
-        }
-      }
-      if (added) _showEnd();
-    });
-    final controller = ref.read(cartProvider.notifier);
-    final order = widget.order;
-    // Liegt beim Öffnen schon etwas in "Neu" (nicht bestellt), steht es im
-    // Bild, sobald die Bestellung gelesen ist.
-    if (!_shown && order != null) {
-      _shown = true;
-      if (!cart.isEmpty) _showEnd(jump: true);
-    }
-    final hasRounds = order?.hasRounds ?? false;
-    final openCents = order?.openCents ?? 0;
-    final count = cart.lines.fold<int>(0, (s, x) => s + x.quantity);
-    final VoidCallback? onOpenAmount = switch (widget.onOpenAmount) {
-      null => null,
-      final f => () {
-        _dismissToast();
-        f();
-      },
-    };
-    final newLines = Column(
-      key: const Key('new-lines'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (cart.isEmpty && !hasRounds)
-          const _EmptyState()
-        else if (cart.isEmpty)
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              KassaTokens.spaceXxl,
-              KassaTokens.spaceXs,
-              KassaTokens.spaceXxl,
-              KassaTokens.spaceXxl,
-            ),
-            child: Text(
-              l.orderNewEmpty,
-              style: text.bodyMedium!.copyWith(
-                fontWeight: FontWeight.w400,
-                color: c.ink2,
-              ),
-            ),
-          )
-        else
-          for (final line in cart.lines)
-            CartLineRow(
-              key: Key('line-${line.lineId}'),
-              line: line,
-              flash: _flash[line.lineId] ?? 0,
-              onQuantity: (q) => controller.setQuantity(line.lineId, q),
-            ),
-      ],
-    );
-
-    final Widget action;
-    if (!cart.isEmpty || !(order?.hasOpen ?? false)) {
-      action = PrimaryButton(
-        key: const Key('place-order'),
-        label: l.orderPlace,
-        icon: LucideIcons.send,
-        labelSize: 22,
-        height: KassaTokens.mainActionHeight,
-        onPressed: cart.isEmpty || widget.placing || !widget.canPlace
-            ? null
-            : () {
-                _dismissToast();
-                widget.onPlace();
-              },
-      );
-    } else {
-      action = PrimaryButton(
-        key: const Key('pay-order'),
-        label: l.orderPay,
-        icon: LucideIcons.wallet,
-        solid: true,
-        labelSize: 22,
-        height: KassaTokens.mainActionHeight,
-        onPressed: widget.canPlace
-            ? () {
-                _dismissToast();
-                widget.onPay();
-              }
-            : null,
-      );
-    }
-
-    return Container(
-      width: KassaTokens.receiptColumnWidth,
-      decoration: BoxDecoration(
-        color: c.card,
-        border: BorderDirectional(
-          start: BorderSide(color: c.line, width: KassaTokens.borderThin),
-        ),
-      ),
-      child: Column(
-        children: [
-          ?widget.notice,
-          _OrderHeader(
-            name: widget.name,
-            onTables: () {
-              _dismissToast();
-              widget.onTables();
-            },
-            onOpenAmount: onOpenAmount,
-          ),
-          KitchenMissingNotice(orderId: widget.orderId),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: c.line, width: KassaTokens.borderThin),
-                ),
-              ),
-              child: ListView(
-                key: const Key('order-scroll'),
-                controller: _scroll,
-                padding: EdgeInsets.zero,
-                children: [
-                  if (order != null && hasRounds)
-                    OrderedLines(
-                      order: order,
-                      onTapLine: widget.onTapLine,
-                      onTapRound: widget.onReprintRound == null
-                          ? null
-                          : (r) => setState(
-                              () => _reprintRound = _reprintRound == r.number
-                                  ? null
-                                  : r.number,
-                            ),
-                      reprintRound: widget.onReprintRound == null
-                          ? null
-                          : _reprintRound,
-                      onReprint: (r) {
-                        setState(() => _reprintRound = null);
-                        widget.onReprintRound?.call(r);
-                      },
-                    ),
-                  if (hasRounds || !cart.isEmpty)
-                    OrderSectionTitle(
-                      label: l.orderNew,
-                      current: true,
-                      count: cart.isEmpty ? null : count,
-                      trailing: cart.isEmpty
-                          ? null
-                          : Pressable(
-                              key: const Key('clear-new'),
-                              onTap: _clear,
-                              minTapSize: const Size(0, KassaTokens.minTap),
-                              child: Container(
-                                height: KassaTokens.minTap,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: KassaTokens.spaceXl,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  l.orderClearNew,
-                                  style: text.labelLarge!.copyWith(
-                                    color: c.red,
-                                  ),
-                                ),
-                              ),
-                            ),
-                    ),
-                  newLines,
-                ],
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: c.line, width: KassaTokens.borderThin),
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l.kassaTotal, style: text.bodyLarge),
-                const SizedBox(width: KassaTokens.spaceMd),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Ltr(
-                      child: Text(
-                        formatEuro(openCents + cart.totalCents),
-                        key: const Key('order-total'),
-                        maxLines: 1,
-                        style: KassaText.amount(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              12,
-              0,
-              12,
-              12 + MediaQuery.paddingOf(context).bottom,
-            ),
-            // Die große Taste füllt die Reihe. Kommt "Mehr" dazu (Task 14),
-            // steht es mit fester Breite am Ende dieser Reihe; die große
-            // Taste bleibt in jedem Zustand gleich breit.
-            child: Row(children: [Expanded(child: action)]),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Der Kopf der Bestellung: "Tische", der Name, "Freier Betrag".
-class _OrderHeader extends StatelessWidget {
-  const _OrderHeader({
-    required this.name,
-    required this.onTables,
-    this.onOpenAmount,
-  });
-
-  final String name;
-  final VoidCallback onTables;
-  final VoidCallback? onOpenAmount;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = L10n.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: KassaTokens.receiptHeaderHeight,
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 0),
-        child: Row(
-          children: [
-            _TablesButton(onTap: onTables),
-            const SizedBox(width: KassaTokens.spaceLg),
-            Expanded(
-              child: Text(
-                name,
-                key: const Key('order-header'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.headlineMedium,
-              ),
-            ),
-            if (onOpenAmount case final f?)
-              Flexible(
-                child: _HeadButton(
-                  action: (
-                    key: const Key('open-amount-button'),
-                    label: l.openAmountTitle,
-                    icon: LucideIcons.plus,
-                    onTap: f,
-                    halfAtMost: false,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

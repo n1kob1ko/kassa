@@ -3,12 +3,15 @@
 // der Hinweis "Küchenbon fehlt", "Küchenbon noch einmal" und die Wege
 // zurück zur Übersicht.
 
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/kitchen_slip_repository.dart';
+import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/devices/printer.dart';
@@ -18,6 +21,7 @@ import 'package:kassa/domain/feature_access.dart';
 import 'package:kassa/domain/kitchen_ticket.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/order_line_snapshot.dart';
+import 'package:kassa/domain/staff.dart';
 import 'package:kassa/features/kassa/cart_controller.dart';
 import 'package:kassa/features/kassa/kassa_screen.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
@@ -46,6 +50,64 @@ class _Kitchen extends FakeKitchenService {
   }
 }
 
+/// Hält "Bestellen" und das Speichern des Entwurfs an, bis der Test sie
+/// freigibt, und ruft nach gelungenem "Bestellen" [afterPlace].
+class _Gates {
+  Completer<void>? place;
+  Completer<void>? save;
+  Future<void> Function()? afterPlace;
+}
+
+class _GatedOrders extends OrderRepository {
+  _GatedOrders(super.db, super.clock, super.days, this.gates);
+
+  final _Gates gates;
+
+  @override
+  Future<void> saveDraft({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required Cart draft,
+    required Staff staff,
+  }) async {
+    await gates.save?.future;
+    return super.saveDraft(
+      orderId: orderId,
+      kind: kind,
+      number: number,
+      draft: draft,
+      staff: staff,
+    );
+  }
+
+  @override
+  Future<({Order order, int round, KitchenSlip? slip})> placeRound({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required String roundId,
+    required Cart lines,
+    required Staff staff,
+    required bool kitchenOn,
+    required Set<String> kitchenSkipCategories,
+  }) async {
+    await gates.place?.future;
+    final placed = await super.placeRound(
+      orderId: orderId,
+      kind: kind,
+      number: number,
+      roundId: roundId,
+      lines: lines,
+      staff: staff,
+      kitchenOn: kitchenOn,
+      kitchenSkipCategories: kitchenSkipCategories,
+    );
+    await gates.afterPlace?.call();
+    return placed;
+  }
+}
+
 /// Restaurant mit 12 Tischen, Küchenbon am Bondrucker; Getränke gehen nicht
 /// in die Küche.
 Future<_Kitchen> _pump(
@@ -55,6 +117,7 @@ Future<_Kitchen> _pump(
   double textScale = 1.0,
   AppLanguage language = AppLanguage.de,
   KitchenMode kitchen = KitchenMode.receiptPrinter,
+  _Gates? gates,
 }) async {
   final k = _Kitchen();
   await pumpRestaurant(
@@ -62,7 +125,18 @@ Future<_Kitchen> _pump(
     size: size,
     brightness: brightness,
     textScale: textScale,
-    extra: [kitchenServiceProvider.overrideWithValue(k)],
+    extra: [
+      kitchenServiceProvider.overrideWithValue(k),
+      if (gates != null)
+        orderRepositoryProvider.overrideWith(
+          (ref) => _GatedOrders(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+            ref.watch(dayRepositoryProvider),
+            gates,
+          ),
+        ),
+    ],
   );
   await setSettings(
     t,
@@ -886,6 +960,212 @@ void main() {
       await _tapInList(t, 'clear-new');
       expect(_key('pay-order'), findsOneWidget);
       _expectClean(t, '${language.name}: Zahlen');
+    });
+  }
+
+  // Fix-Runde 1.
+
+  testWidgets('Beträge wie am Bon: Zeilen in "Bestellt" und "Neu" ohne Pfand, '
+      'darunter "davon Pfand", Zeilen plus Pfand ergeben die Summe', (t) async {
+    await _pump(t);
+    await _round1(t);
+    await _allSlips(t, KitchenSlipState.printed);
+    await ordersOf(t).saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: const Cart.empty().add(cola),
+      staff: await staffOf(t),
+    );
+    await t.pumpAndSettle();
+    await _openTable(t, 5);
+
+    final order = (await ordersOf(t).find(tisch5Id))!;
+    final colas = lineOfItem(order, 'cola');
+    // 2 × Cola 2,90 € (ohne 0,25 € Pfand je Stück), Huhn Bowl 11,90 €.
+    expect(_in(_key('ordered-line-${colas.id}'), '5,80 €'), findsOneWidget);
+    expect(_in(_key('ordered-line-${colas.id}'), '6,30 €'), findsNothing);
+    final bowl = lineOfItem(order, 'huhn-bowl');
+    expect(_in(_key('ordered-line-${bowl.id}'), '11,90 €'), findsOneWidget);
+    expect(_in(_key('new-lines'), '2,90 €'), findsOneWidget);
+    // Pfand: 2 × 0,25 bestellt plus 0,25 in "Neu".
+    expect(textOf(t, const Key('cart-deposit')), 'davon Pfand 0,75 €');
+    expect(textOf(t, const Key('order-total')), '21,35 €');
+    expect(580 + 1190 + 290 + 75, 2135);
+
+    // "Neu" leer: nur noch das Pfand der bestellten Cola.
+    await _tapInList(t, 'clear-new');
+    expect(textOf(t, const Key('cart-deposit')), 'davon Pfand 0,50 €');
+    expect(textOf(t, const Key('order-total')), '18,20 €');
+  });
+
+  testWidgets('ohne Pfand an der Bestellung: keine Zeile "davon Pfand"', (
+    t,
+  ) async {
+    await _pump(t);
+    await _openTable(t, 5);
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    expect(textOf(t, const Key('order-total')), '6,50 €');
+    expect(_key('cart-deposit'), findsNothing);
+  });
+
+  testWidgets('Tipps während "Bestellen" speichert ändern nichts; danach steht '
+      'kein Entwurf an der Bestellung, wieder geöffnet ist "Neu" leer', (
+    t,
+  ) async {
+    final gates = _Gates();
+    await _pump(t, gates: gates);
+    await _openTable(t, 5);
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    final line = cartOf(t).lines.single;
+
+    gates.place = Completer<void>();
+    await t.tap(_key('place-order'));
+    await t.pump();
+    // Die ganze Kassa nimmt keinen Tipp: Artikel, Plus, "Leeren".
+    await t.tap(_key('item-teigtaschen'), warnIfMissed: false);
+    await t.pump();
+    await t.tap(_key('qty-plus-${line.lineId}'), warnIfMissed: false);
+    await t.pump();
+    await t.tap(_key('clear-new'), warnIfMissed: false);
+    await t.pump();
+    expect(cartOf(t).lines, hasLength(1));
+    expect(cartOf(t).lines.single.quantity, 1);
+    expect(cartOf(t).lines.single.item.id, 'teigtaschen');
+
+    gates.place!.complete();
+    await t.pumpAndSettle();
+    expect(_key('tables-screen'), findsOneWidget);
+    final order = await _onlyOrder(t);
+    expect(order.draft.isEmpty, isTrue, reason: 'kein Entwurf');
+    expect(order.rounds.single.lines.single.snapshot.name, 'Teigtaschen');
+    expect(_in(_tile(5), 'Nicht bestellt'), findsNothing);
+
+    await _openTable(t, 5);
+    expect(
+      find.descendant(of: _key('new-lines'), matching: find.byType(Text)),
+      findsOneWidget,
+    );
+    expect(_in(_key('new-lines'), 'Noch nichts Neues'), findsOneWidget);
+    expect(_key('pay-order'), findsOneWidget);
+  });
+
+  testWidgets('Speisekarte ändert sich gleich nach gelungenem "Bestellen": '
+      'kein Entwurf an der Bestellung', (t) async {
+    final gates = _Gates();
+    await _pump(t, gates: gates);
+    await _openTable(t, 5);
+    await tapItem(t, 'teigtaschen');
+    await tapItem(t, 'cola');
+    await t.pumpAndSettle();
+    // Die neue Speisekarte kommt beim Bon an, solange er noch an der
+    // Bestellung steht (die Runde ist da schon gespeichert).
+    gates.afterPlace = () async {
+      await containerOf(t)
+          .read(catalogRepositoryProvider)
+          .updateItem('teigtaschen', priceCents: 700);
+      for (var i = 0; i < 50; i++) {
+        if (cartOf(t).lines.first.unitPriceCents == 700) break;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(cartOf(t).lines.first.unitPriceCents, 700);
+    };
+
+    await _tap(t, 'place-order');
+    expect(_key('tables-screen'), findsOneWidget);
+    final order = await _onlyOrder(t);
+    expect(order.rounds, hasLength(1));
+    expect(order.draft.isEmpty, isTrue, reason: 'kein Entwurf');
+    expect(_in(_tile(5), 'Nicht bestellt'), findsNothing);
+    await _openTable(t, 5);
+    expect(_in(_key('new-lines'), 'Noch nichts Neues'), findsOneWidget);
+  });
+
+  testWidgets('ein Speichern des Entwurfs, das noch läuft, wenn "Bestellen" '
+      'getippt wird, füllt den geleerten Entwurf nicht wieder', (t) async {
+    final gates = _Gates();
+    await _pump(t, gates: gates);
+    await _openTable(t, 5);
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    // Das nächste Speichern des Entwurfs hängt; gleich danach "Bestellen".
+    gates.save = Completer<void>();
+    await tapItem(t, 'cola');
+    await t.pump();
+    await t.tap(_key('place-order'));
+    await t.pump();
+    gates.save!.complete();
+    gates.save = null;
+    await t.pumpAndSettle();
+
+    expect(_key('tables-screen'), findsOneWidget);
+    final order = await _onlyOrder(t);
+    expect(order.draft.isEmpty, isTrue, reason: 'kein Entwurf');
+    expect(
+      [for (final l in order.rounds.single.lines) l.snapshot.name],
+      ['Teigtaschen', 'Cola 0,33 l'],
+    );
+    await _openTable(t, 5);
+    expect(_in(_key('new-lines'), 'Noch nichts Neues'), findsOneWidget);
+  });
+
+  for (final size in const [Size(1280, 800), Size(1024, 600)]) {
+    testWidgets('öffnen mit "Neu" (${size.width.toInt()} x '
+        '${size.height.toInt()}): keine Überschrift oben halb angeschnitten, '
+        '"Neu" ganz zu sehen', (t) async {
+      await _pump(t, size: size);
+      final orders = ordersOf(t);
+      final placed = await tisch5(orders, staff: await staffOf(t));
+      await cancelOne(orders, placed, 'cola');
+      await _allSlips(t, KitchenSlipState.printed);
+      await orders.saveDraft(
+        orderId: tisch5Id,
+        kind: OrderKind.table,
+        number: 5,
+        draft: const Cart.empty()
+            .add(teigtaschen)
+            .add(cola)
+            .add(huhnBowl, options: [xxl, nudeln]),
+        staff: await staffOf(t),
+      );
+      await t.pumpAndSettle();
+      await _openTable(t, 5);
+
+      final view = t.getRect(_key('order-scroll'));
+      final titles = find.descendant(
+        of: _key('order-scroll'),
+        matching: find.byWidgetPredicate((w) => w is OrderListTitle),
+      );
+      expect(titles, findsWidgets);
+      for (final e in titles.evaluate()) {
+        final r = t.getRect(find.byElementPredicate((x) => x == e));
+        expect(
+          r.top >= view.top - 0.5 || r.bottom <= view.top + 0.5,
+          isTrue,
+          reason: 'Überschrift $r am oberen Rand $view angeschnitten',
+        );
+      }
+      final newTitle = find.byWidgetPredicate(
+        (w) => w is OrderSectionTitle && w.current,
+      );
+      expect(t.getRect(newTitle).top, greaterThanOrEqualTo(view.top - 0.5));
+      expect(
+        t.getRect(_key('new-lines')).bottom,
+        lessThanOrEqualTo(view.bottom + 0.5),
+      );
+      // Passt nicht alles, ist die Liste wirklich gerollt.
+      final position = t
+          .state<ScrollableState>(
+            find.descendant(
+              of: _key('order-scroll'),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      expect(position.pixels, greaterThan(0));
     });
   }
 }

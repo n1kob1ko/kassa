@@ -29,6 +29,7 @@ import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
 import '../orders/order_kitchen.dart';
+import '../orders/order_panel.dart';
 import 'card_wait.dart';
 import 'cart_controller.dart';
 import 'cart_panel.dart';
@@ -244,22 +245,28 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final staff = ref.read(sessionProvider);
     final cart = ref.read(cartProvider);
     if (staff == null || cart.isEmpty) return;
+    // Bis zum Ergebnis nimmt die ganze Kassa keinen Tipp (`cart-busy`).
     setState(() => _placing = true);
     final roundId = _roundId ??= const Uuid().v4();
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final orders = ref.read(orderRepositoryProvider);
     final kitchen = ref.read(orderKitchenProvider);
+    final cartCtl = ref.read(cartProvider.notifier);
     try {
       final settings = await settingsRepo.current();
-      final placed = await orders.placeRound(
-        orderId: mode.orderId,
-        kind: mode.kind,
-        number: mode.number,
-        roundId: roundId,
-        lines: cart,
-        staff: staff,
-        kitchenOn: settings.kitchenMode != KitchenMode.off,
-        kitchenSkipCategories: settings.kitchenSkipCategories,
+      // Der Bon reiht das Speichern hinter seine Schreibvorgänge des
+      // Entwurfs; danach schreibt er nichts mehr an diese Bestellung.
+      final placed = await cartCtl.placeOrder(
+        (lines) => orders.placeRound(
+          orderId: mode.orderId,
+          kind: mode.kind,
+          number: mode.number,
+          roundId: roundId,
+          lines: lines,
+          staff: staff,
+          kitchenOn: settings.kitchenMode != KitchenMode.off,
+          kitchenSkipCategories: settings.kitchenSkipCategories,
+        ),
       );
       // Wirft nie; scheitert der Druck, zeigt die Kachel "Küchenbon fehlt".
       if (placed.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
@@ -836,7 +843,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           padding: EdgeInsets.only(bottom: bottomBar),
           // Solange "Abschließen" speichert, kommt nichts Neues auf den Bon.
           child: IgnorePointer(
-            ignoring: _finishingFree,
+            ignoring: _finishingFree || _placing,
             child: CategoryRail(
               entries: entries,
               selectedId: selected,
@@ -855,7 +862,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                   : KassaTokens.motionFade,
               curve: KassaTokens.motionCurve,
               child: IgnorePointer(
-                ignoring: side != _Side.cart || _finishingFree,
+                ignoring: side != _Side.cart || _finishingFree || _placing,
                 child: building != null && template != null
                     ? ModifierPanel(
                         key: Key('builder-${building.id}'),
@@ -884,13 +891,19 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ),
         ),
         switch (side) {
-          _Side.cart when orderMode != null => _orderPanel(
-            orderMode,
-            canPlace: building == null,
-            onOpenAmount: single == HeadAction.openAmount
-                ? () => open(HeadAction.openAmount)
-                : null,
-            kitchenOn: stored.kitchenMode != KitchenMode.off,
+          // Solange "Bestellen" speichert, nimmt die Spalte keinen Tipp (wie
+          // bei "Abschließen").
+          _Side.cart when orderMode != null => AbsorbPointer(
+            key: const Key('cart-busy'),
+            absorbing: _placing,
+            child: _orderPanel(
+              orderMode,
+              canPlace: building == null,
+              onOpenAmount: single == HeadAction.openAmount
+                  ? () => open(HeadAction.openAmount)
+                  : null,
+              kitchenOn: stored.kitchenMode != KitchenMode.off,
+            ),
           ),
           _Side.cart => AbsorbPointer(
             key: const Key('cart-busy'),

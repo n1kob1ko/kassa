@@ -112,12 +112,16 @@ class OrderedLines extends StatelessWidget {
   }
 }
 
+/// Eine Überschrift in der Spalte der Bestellung ("Bestellt", "Neu", der
+/// Kopf einer Runde): beim Rollen soll keine halb angeschnitten oben stehen.
+abstract interface class OrderListTitle {}
+
 /// Überschrift eines Teils der Spalte ("Bestellt", "Neu"), mit [trailing]
 /// am Ende (etwa "Leeren"). "Bestellt" ist ruhig (`ink2`), "Neu" ([current])
 /// steht in der Akzentschrift und hat eine Linie darüber: was gerade
 /// boniert wird, findet man auf einen Blick (das Wort sagt es auch ohne
 /// Farbe).
-class OrderSectionTitle extends StatelessWidget {
+class OrderSectionTitle extends StatelessWidget implements OrderListTitle {
   const OrderSectionTitle({
     super.key,
     required this.label,
@@ -189,7 +193,7 @@ class OrderSectionTitle extends StatelessWidget {
 
 /// Der Kopf einer Runde: "Runde 1, 18:42" und wer sie boniert hat. Mit
 /// [onTap] eine Tippfläche mit dem Drucker als Zeichen.
-class _RoundHead extends StatelessWidget {
+class _RoundHead extends StatelessWidget implements OrderListTitle {
   const _RoundHead({required this.round, this.onTap});
 
   final OrderRound round;
@@ -347,7 +351,8 @@ class _OrderedLineRow extends ConsumerWidget {
               const SizedBox(width: KassaTokens.spaceMd),
               Ltr(
                 child: Text(
-                  formatEuro(line.openCents),
+                  // Ohne Pfand, wie am Bon; das Pfand steht unter der Summe.
+                  formatEuro(line.openGoodsCents),
                   maxLines: 1,
                   style: text.bodyLarge!.copyWith(
                     fontWeight: FontWeight.w700,
