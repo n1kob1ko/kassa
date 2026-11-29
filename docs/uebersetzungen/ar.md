@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 566 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 575 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -510,6 +510,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Aus | إيقاف | Einstellungen: `settingsAccessOff` |
 | Alle | الجميع | Einstellungen: `settingsAccessAll` |
 | Nur Chef | للمدير فقط | Einstellungen: `settingsAccessChef` |
+| Art der Kassa | نوع الصندوق | Einstellungen: `settingsKind` |
+| Imbiss | وجبات سريعة | Einstellungen: `settingsKindImbiss` |
+| Bonieren und sofort kassieren | سجّل واقبض فورًا | Einstellungen: `settingsKindImbissHelp` |
+| Restaurant | مطعم | Einstellungen: `settingsKindRestaurant` |
+| Tische und offene Bestellungen | الطاولات والطلبات المفتوحة | Einstellungen: `settingsKindRestaurantHelp` |
+| {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, zero{لا طلبات مفتوحة.} one{طلب واحد مفتوح. ادفعه أو ألغِه أولًا.} two{طلبان مفتوحان. ادفعهما أو ألغِهما أولًا.} few{{count} طلبات مفتوحة. ادفعها أو ألغِها أولًا.} many{{count} طلبًا مفتوحًا. ادفعها أو ألغِها أولًا.} other{{count} طلب مفتوح. ادفعها أو ألغِها أولًا.}} | Einstellungen: `settingsKindBlocked` |
+| Tische | الطاولات | Einstellungen: `settingsTables` |
+| Anzahl Tische | عدد الطاولات | Einstellungen: `settingsTableCount` |
+| Bestelltes stornieren | إلغاء المطلوب | Einstellungen: `settingsOrderCancel` |
 | Pfand zurück | إرجاع الرهن | Einstellungen: `settingsDepositReturn` |
 | Gutschein | قسيمة | Einstellungen: `settingsVoucher` |
 | Wertgutscheine verkaufen und einlösen | بيع القسائم واستخدامها | Einstellungen: `settingsVoucherInfo` |

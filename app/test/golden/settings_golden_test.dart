@@ -4,15 +4,19 @@ import 'package:kassa/app.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/data/outbox_repository.dart';
 import 'package:kassa/data/providers.dart';
+import 'package:kassa/domain/cart.dart';
+import 'package:kassa/domain/order.dart';
 import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/devices/printer.dart';
 import 'package:kassa/devices/printer_discovery.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_devices.dart';
+import '../support/demo_fixtures.dart' show cola;
+import '../support/orders.dart' show orderStaff;
 import '../support/pump.dart' show printerOf, tapKeys;
 import '../support/fake_server.dart';
-import '../support/kassa_pump.dart' show containerOf;
+import '../support/kassa_pump.dart' show containerOf, setSettings;
 import '../support/server_pump.dart';
 import '../support/settings_pump.dart';
 
@@ -320,6 +324,82 @@ void main() {
       );
     });
   }
+
+  // Karte "Art der Kassa" und Karte "Tische" (Stufe 2).
+  Future<void> art(
+    WidgetTester t, {
+    required String file,
+    Brightness brightness = Brightness.light,
+    Size size = const Size(1280, 800),
+    AppLanguage? language,
+    bool restaurant = true,
+    bool blocked = false,
+  }) async {
+    await pumpSettings(t, brightness: brightness, size: size);
+    if (language != null) {
+      await setSettings(t, (s) => s.copyWith(language: language));
+    }
+    if (restaurant) {
+      await t.tap(find.byKey(const Key('register-kind-restaurant')));
+      await t.pumpAndSettle();
+    }
+    if (blocked) {
+      await t.runAsync(
+        () => containerOf(t)
+            .read(orderRepositoryProvider)
+            .placeRound(
+              orderId: 'bestellung-tisch-4',
+              kind: OrderKind.table,
+              number: 4,
+              roundId: 'tisch-4-runde-1',
+              lines: const Cart.empty().add(cola),
+              staff: orderStaff,
+              kitchenOn: false,
+              kitchenSkipCategories: const {},
+            ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('register-kind-imbiss')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('register-kind-blocked')), findsOneWidget);
+    }
+    expect(t.takeException(), isNull);
+    await expectLater(
+      find.byType(KassaApp),
+      matchesGoldenFile('goldens/einstellungen_art_$file.png'),
+    );
+  }
+
+  testWidgets('Einstellungen, Art der Kassa: Imbiss (hell)', (t) async {
+    await art(t, file: 'imbiss_hell', restaurant: false);
+  });
+  testWidgets('Einstellungen, Art der Kassa: Restaurant (hell)', (t) async {
+    await art(t, file: 'restaurant_hell');
+  });
+  testWidgets('Einstellungen, Art der Kassa: Restaurant (dunkel)', (t) async {
+    await art(t, file: 'restaurant_dunkel', brightness: Brightness.dark);
+  });
+  testWidgets('Einstellungen, Art der Kassa: Restaurant (klein)', (t) async {
+    await art(t, file: 'restaurant_klein', size: const Size(1024, 600));
+  });
+  testWidgets('Einstellungen, Art der Kassa: Restaurant (arabisch)', (t) async {
+    await art(t, file: 'restaurant_arabisch', language: AppLanguage.ar);
+  });
+  testWidgets('Einstellungen, Art der Kassa: offene Bestellungen (hell)', (
+    t,
+  ) async {
+    await art(t, file: 'offen_hell', blocked: true);
+  });
+  testWidgets('Einstellungen, Art der Kassa: offene Bestellungen (dunkel)', (
+    t,
+  ) async {
+    await art(
+      t,
+      file: 'offen_dunkel',
+      brightness: Brightness.dark,
+      blocked: true,
+    );
+  });
 }
 
 /// Lässt das Zeichnen der Vorschau (echtes `dart:ui`) zu Ende laufen: wartet,

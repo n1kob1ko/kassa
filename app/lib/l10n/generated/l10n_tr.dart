@@ -1320,6 +1320,41 @@ class L10nTr extends L10n {
   String get settingsAccessChef => 'Yalnızca yönetici';
 
   @override
+  String get settingsKind => 'Kasa türü';
+
+  @override
+  String get settingsKindImbiss => 'Büfe';
+
+  @override
+  String get settingsKindImbissHelp => 'Fişi kes ve hemen tahsil et';
+
+  @override
+  String get settingsKindRestaurant => 'Restoran';
+
+  @override
+  String get settingsKindRestaurantHelp => 'Masalar ve açık siparişler';
+
+  @override
+  String settingsKindBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sipariş açık. Önce ödeme alın veya iptal edin.',
+      one: '1 sipariş açık. Önce ödeme alın veya iptal edin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTables => 'Masalar';
+
+  @override
+  String get settingsTableCount => 'Masa sayısı';
+
+  @override
+  String get settingsOrderCancel => 'Verilen siparişi iptal etme';
+
+  @override
   String get settingsDepositReturn => 'Depozito iadesi';
 
   @override

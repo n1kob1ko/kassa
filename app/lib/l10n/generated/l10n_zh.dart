@@ -1302,6 +1302,40 @@ class L10nZh extends L10n {
   String get settingsAccessChef => '仅店长';
 
   @override
+  String get settingsKind => '收银方式';
+
+  @override
+  String get settingsKindImbiss => '快餐';
+
+  @override
+  String get settingsKindImbissHelp => '点单后立即收款';
+
+  @override
+  String get settingsKindRestaurant => '餐厅';
+
+  @override
+  String get settingsKindRestaurantHelp => '桌台和未结订单';
+
+  @override
+  String settingsKindBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 个订单未结。请先结账或取消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTables => '桌台';
+
+  @override
+  String get settingsTableCount => '桌台数量';
+
+  @override
+  String get settingsOrderCancel => '取消已点菜品';
+
+  @override
   String get settingsDepositReturn => '退押金';
 
   @override

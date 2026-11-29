@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 566 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 575 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -510,6 +510,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Aus | 关闭 | Einstellungen: `settingsAccessOff` |
 | Alle | 所有人 | Einstellungen: `settingsAccessAll` |
 | Nur Chef | 仅店长 | Einstellungen: `settingsAccessChef` |
+| Art der Kassa | 收银方式 | Einstellungen: `settingsKind` |
+| Imbiss | 快餐 | Einstellungen: `settingsKindImbiss` |
+| Bonieren und sofort kassieren | 点单后立即收款 | Einstellungen: `settingsKindImbissHelp` |
+| Restaurant | 餐厅 | Einstellungen: `settingsKindRestaurant` |
+| Tische und offene Bestellungen | 桌台和未结订单 | Einstellungen: `settingsKindRestaurantHelp` |
+| {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, other{有 {count} 个订单未结。请先结账或取消。}} | Einstellungen: `settingsKindBlocked` |
+| Tische | 桌台 | Einstellungen: `settingsTables` |
+| Anzahl Tische | 桌台数量 | Einstellungen: `settingsTableCount` |
+| Bestelltes stornieren | 取消已点菜品 | Einstellungen: `settingsOrderCancel` |
 | Pfand zurück | 退押金 | Einstellungen: `settingsDepositReturn` |
 | Gutschein | 礼券 | Einstellungen: `settingsVoucher` |
 | Wertgutscheine verkaufen und einlösen | 出售和兑换礼券 | Einstellungen: `settingsVoucherInfo` |

@@ -1334,6 +1334,41 @@ class L10nDe extends L10n {
   String get settingsAccessChef => 'Nur Chef';
 
   @override
+  String get settingsKind => 'Art der Kassa';
+
+  @override
+  String get settingsKindImbiss => 'Imbiss';
+
+  @override
+  String get settingsKindImbissHelp => 'Bonieren und sofort kassieren';
+
+  @override
+  String get settingsKindRestaurant => 'Restaurant';
+
+  @override
+  String get settingsKindRestaurantHelp => 'Tische und offene Bestellungen';
+
+  @override
+  String settingsKindBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bestellungen sind offen. Zuerst bezahlen oder stornieren.',
+      one: '1 Bestellung ist offen. Zuerst bezahlen oder stornieren.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTables => 'Tische';
+
+  @override
+  String get settingsTableCount => 'Anzahl Tische';
+
+  @override
+  String get settingsOrderCancel => 'Bestelltes stornieren';
+
+  @override
   String get settingsDepositReturn => 'Pfand zurück';
 
   @override

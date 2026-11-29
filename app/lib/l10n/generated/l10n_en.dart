@@ -1330,6 +1330,41 @@ class L10nEn extends L10n {
   String get settingsAccessChef => 'Manager only';
 
   @override
+  String get settingsKind => 'Register type';
+
+  @override
+  String get settingsKindImbiss => 'Snack bar';
+
+  @override
+  String get settingsKindImbissHelp => 'Ring up and pay straight away';
+
+  @override
+  String get settingsKindRestaurant => 'Restaurant';
+
+  @override
+  String get settingsKindRestaurantHelp => 'Tables and open orders';
+
+  @override
+  String settingsKindBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders are open. Pay or cancel them first.',
+      one: '1 order is open. Pay or cancel it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTables => 'Tables';
+
+  @override
+  String get settingsTableCount => 'Number of tables';
+
+  @override
+  String get settingsOrderCancel => 'Cancel ordered items';
+
+  @override
   String get settingsDepositReturn => 'Deposit return';
 
   @override

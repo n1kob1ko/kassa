@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 566 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 575 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -510,6 +510,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Aus | Kapalı | Einstellungen: `settingsAccessOff` |
 | Alle | Herkes | Einstellungen: `settingsAccessAll` |
 | Nur Chef | Yalnızca yönetici | Einstellungen: `settingsAccessChef` |
+| Art der Kassa | Kasa türü | Einstellungen: `settingsKind` |
+| Imbiss | Büfe | Einstellungen: `settingsKindImbiss` |
+| Bonieren und sofort kassieren | Fişi kes ve hemen tahsil et | Einstellungen: `settingsKindImbissHelp` |
+| Restaurant | Restoran | Einstellungen: `settingsKindRestaurant` |
+| Tische und offene Bestellungen | Masalar ve açık siparişler | Einstellungen: `settingsKindRestaurantHelp` |
+| {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, one{1 sipariş açık. Önce ödeme alın veya iptal edin.} other{{count} sipariş açık. Önce ödeme alın veya iptal edin.}} | Einstellungen: `settingsKindBlocked` |
+| Tische | Masalar | Einstellungen: `settingsTables` |
+| Anzahl Tische | Masa sayısı | Einstellungen: `settingsTableCount` |
+| Bestelltes stornieren | Verilen siparişi iptal etme | Einstellungen: `settingsOrderCancel` |
 | Pfand zurück | Depozito iadesi | Einstellungen: `settingsDepositReturn` |
 | Gutschein | Hediye çeki | Einstellungen: `settingsVoucher` |
 | Wertgutscheine verkaufen und einlösen | Hediye çeki sat ve kullan | Einstellungen: `settingsVoucherInfo` |

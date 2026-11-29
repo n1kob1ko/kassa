@@ -2372,6 +2372,60 @@ abstract class L10n {
   /// **'Nur Chef'**
   String get settingsAccessChef;
 
+  /// Titel der Karte, in der der Chef die Art der Kassa wählt.
+  ///
+  /// In de, this message translates to:
+  /// **'Art der Kassa'**
+  String get settingsKind;
+
+  /// Wahl Imbiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Imbiss'**
+  String get settingsKindImbiss;
+
+  /// Hilfezeile unter Imbiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Bonieren und sofort kassieren'**
+  String get settingsKindImbissHelp;
+
+  /// Wahl Restaurant.
+  ///
+  /// In de, this message translates to:
+  /// **'Restaurant'**
+  String get settingsKindRestaurant;
+
+  /// Hilfezeile unter Restaurant.
+  ///
+  /// In de, this message translates to:
+  /// **'Tische und offene Bestellungen'**
+  String get settingsKindRestaurantHelp;
+
+  /// Hinweis, wenn der Chef bei offenen Bestellungen zurück auf Imbiss tippt; count ist die Zahl der offenen Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}}'**
+  String settingsKindBlocked(int count);
+
+  /// Titel der Karte mit Anzahl der Tische und wer stornieren darf (nur im Restaurant).
+  ///
+  /// In de, this message translates to:
+  /// **'Tische'**
+  String get settingsTables;
+
+  /// Zeile: wie viele Tische es gibt (1 bis 99).
+  ///
+  /// In de, this message translates to:
+  /// **'Anzahl Tische'**
+  String get settingsTableCount;
+
+  /// Zeile: wer Bestelltes stornieren darf (Alle oder Nur Chef).
+  ///
+  /// In de, this message translates to:
+  /// **'Bestelltes stornieren'**
+  String get settingsOrderCancel;
+
   /// Zeile Pfand zurück: wer Pfand zurückgeben darf.
   ///
   /// In de, this message translates to:

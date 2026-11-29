@@ -24,6 +24,7 @@ import 'kitchen_section.dart';
 import 'payment_section.dart';
 import 'printer_panel.dart';
 import 'receipt_section.dart';
+import 'register_kind_section.dart';
 import 'reimport_panel.dart';
 import 'server_panel.dart';
 import 'settings_rows.dart';
@@ -397,6 +398,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    RegisterKindSection(
+                      settings: s,
+                      onChange: (n) => _change(
+                        (cur) => cur.copyWith(
+                          registerKind: n.registerKind,
+                          tableCount: n.tableCount,
+                          orderCancelChefOnly: n.orderCancelChefOnly,
+                        ),
+                      ),
+                    ),
+                    gap,
                     language,
                     gap,
                     devices,

@@ -1332,6 +1332,45 @@ class L10nAr extends L10n {
   String get settingsAccessChef => 'للمدير فقط';
 
   @override
+  String get settingsKind => 'نوع الصندوق';
+
+  @override
+  String get settingsKindImbiss => 'وجبات سريعة';
+
+  @override
+  String get settingsKindImbissHelp => 'سجّل واقبض فورًا';
+
+  @override
+  String get settingsKindRestaurant => 'مطعم';
+
+  @override
+  String get settingsKindRestaurantHelp => 'الطاولات والطلبات المفتوحة';
+
+  @override
+  String settingsKindBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب مفتوح. ادفعها أو ألغِها أولًا.',
+      many: '$count طلبًا مفتوحًا. ادفعها أو ألغِها أولًا.',
+      few: '$count طلبات مفتوحة. ادفعها أو ألغِها أولًا.',
+      two: 'طلبان مفتوحان. ادفعهما أو ألغِهما أولًا.',
+      one: 'طلب واحد مفتوح. ادفعه أو ألغِه أولًا.',
+      zero: 'لا طلبات مفتوحة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsTables => 'الطاولات';
+
+  @override
+  String get settingsTableCount => 'عدد الطاولات';
+
+  @override
+  String get settingsOrderCancel => 'إلغاء المطلوب';
+
+  @override
   String get settingsDepositReturn => 'إرجاع الرهن';
 
   @override

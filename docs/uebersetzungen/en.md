@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 566 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 575 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -510,6 +510,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Aus | Off | Einstellungen: `settingsAccessOff` |
 | Alle | Everyone | Einstellungen: `settingsAccessAll` |
 | Nur Chef | Manager only | Einstellungen: `settingsAccessChef` |
+| Art der Kassa | Register type | Einstellungen: `settingsKind` |
+| Imbiss | Snack bar | Einstellungen: `settingsKindImbiss` |
+| Bonieren und sofort kassieren | Ring up and pay straight away | Einstellungen: `settingsKindImbissHelp` |
+| Restaurant | Restaurant | Einstellungen: `settingsKindRestaurant` |
+| Tische und offene Bestellungen | Tables and open orders | Einstellungen: `settingsKindRestaurantHelp` |
+| {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, one{1 order is open. Pay or cancel it first.} other{{count} orders are open. Pay or cancel them first.}} | Einstellungen: `settingsKindBlocked` |
+| Tische | Tables | Einstellungen: `settingsTables` |
+| Anzahl Tische | Number of tables | Einstellungen: `settingsTableCount` |
+| Bestelltes stornieren | Cancel ordered items | Einstellungen: `settingsOrderCancel` |
 | Pfand zurück | Deposit return | Einstellungen: `settingsDepositReturn` |
 | Gutschein | Voucher | Einstellungen: `settingsVoucher` |
 | Wertgutscheine verkaufen und einlösen | Sell and redeem vouchers | Einstellungen: `settingsVoucherInfo` |
@@ -665,4 +674,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassa: `kassaPaidExact` | Passend bezahlt | Exact amount | Neu "Exact amount" (vorher "Paid exact"). Steht bei "Verkauf fertig", wenn kein Rückgeld bleibt. |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | Register | Der Reiter "Kassa" heißt "Register". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `voucherCode` (Code).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

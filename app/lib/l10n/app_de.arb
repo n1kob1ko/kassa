@@ -1937,6 +1937,47 @@
   "@settingsAccessChef": {
     "description": "Segment Nur Chef: nur der Chef darf es."
   },
+  "settingsKind": "Art der Kassa",
+  "@settingsKind": {
+    "description": "Titel der Karte, in der der Chef die Art der Kassa wählt."
+  },
+  "settingsKindImbiss": "Imbiss",
+  "@settingsKindImbiss": {
+    "description": "Wahl Imbiss."
+  },
+  "settingsKindImbissHelp": "Bonieren und sofort kassieren",
+  "@settingsKindImbissHelp": {
+    "description": "Hilfezeile unter Imbiss."
+  },
+  "settingsKindRestaurant": "Restaurant",
+  "@settingsKindRestaurant": {
+    "description": "Wahl Restaurant."
+  },
+  "settingsKindRestaurantHelp": "Tische und offene Bestellungen",
+  "@settingsKindRestaurantHelp": {
+    "description": "Hilfezeile unter Restaurant."
+  },
+  "settingsKindBlocked": "{count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}}",
+  "@settingsKindBlocked": {
+    "description": "Hinweis, wenn der Chef bei offenen Bestellungen zurück auf Imbiss tippt; count ist die Zahl der offenen Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTables": "Tische",
+  "@settingsTables": {
+    "description": "Titel der Karte mit Anzahl der Tische und wer stornieren darf (nur im Restaurant)."
+  },
+  "settingsTableCount": "Anzahl Tische",
+  "@settingsTableCount": {
+    "description": "Zeile: wie viele Tische es gibt (1 bis 99)."
+  },
+  "settingsOrderCancel": "Bestelltes stornieren",
+  "@settingsOrderCancel": {
+    "description": "Zeile: wer Bestelltes stornieren darf (Alle oder Nur Chef)."
+  },
   "settingsDepositReturn": "Pfand zurück",
   "@settingsDepositReturn": {
     "description": "Zeile Pfand zurück: wer Pfand zurückgeben darf."
