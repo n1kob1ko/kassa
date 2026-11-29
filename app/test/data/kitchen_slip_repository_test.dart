@@ -84,4 +84,26 @@ void main() {
     expect(row.updatedAt, shop.clock.now());
     expect(await slips.find('gibt-es-nicht'), isNull);
   });
+
+  test(
+    'forOrder: alle Zettel der Bestellung nach Eintrag, in jedem Zustand',
+    () async {
+      await tisch5(orders);
+      await orders.moveToTable(tisch5Id, 8, staff: shop.anna, kitchenOn: true);
+      final all = await slips.forOrder(tisch5Id);
+      expect([for (final s in all) s.eventSeq], [2, 3, 4]);
+      await slips.setState(all[0].id, KitchenSlipState.printed);
+      await slips.setState(all[1].id, KitchenSlipState.hidden);
+      final after = await slips.forOrder(tisch5Id);
+      expect(
+        [for (final s in after) s.state],
+        [
+          KitchenSlipState.printed,
+          KitchenSlipState.hidden,
+          KitchenSlipState.pending,
+        ],
+      );
+      expect(await slips.forOrder('gibt-es-nicht'), isEmpty);
+    },
+  );
 }

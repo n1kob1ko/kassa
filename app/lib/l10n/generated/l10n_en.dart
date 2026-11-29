@@ -1393,6 +1393,21 @@ class L10nEn extends L10n {
   String get kitchenSample => 'SAMPLE';
 
   @override
+  String kitchenTable(int number) {
+    return 'Table $number';
+  }
+
+  @override
+  String kitchenCounter(int number) {
+    return 'Counter $number';
+  }
+
+  @override
+  String kitchenMovedTo(String from, String to) {
+    return '$from is now $to';
+  }
+
+  @override
   String get settingsKitchen => 'Kitchen';
 
   @override

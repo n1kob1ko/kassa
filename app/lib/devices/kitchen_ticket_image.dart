@@ -189,15 +189,25 @@ class _TicketLayout {
     }
     y += _margin;
 
-    // Kopf: Überschrift am Anfang, Nummer am Ende, auf einer Grundlinie.
+    // Kopf: Überschrift am Anfang, Nummer am Ende, auf einer Grundlinie. Bei
+    // einem Zettel einer Bestellung steht an ihrer Stelle der Name der
+    // Bestellung.
+    final orderName = ticket.orderName;
     final number = _tight(
-      _text(
-        '${ticket.number}',
-        size: 64,
-        weight: ui.FontWeight.w800,
-        width: _content,
-        direction: ui.TextDirection.ltr,
-      ),
+      orderName != null
+          ? _text(
+              _own(orderName),
+              size: 64,
+              weight: ui.FontWeight.w800,
+              width: _content,
+            )
+          : _text(
+              '${ticket.number}',
+              size: 64,
+              weight: ui.FontWeight.w800,
+              width: _content,
+              direction: ui.TextDirection.ltr,
+            ),
     );
     final numberWidth = number.width;
     final title = _text(
@@ -235,6 +245,20 @@ class _TicketLayout {
     y += _px(14);
     _rules.add(y.roundToDouble());
     y += _ruleThickness + _px(18);
+
+    // Tischwechsel: der Satz statt der Zeilen.
+    final note = ticket.note;
+    if (note != null && note.isNotEmpty) {
+      final p = _text(
+        _own(note),
+        size: 44,
+        weight: ui.FontWeight.w800,
+        width: _content,
+        lineHeight: 1.2,
+      );
+      _texts.add(_Placed(p, _x(0, _content), y));
+      y += p.height + _px(4);
+    }
 
     // Zeilen: Anzahl in einer eigenen Spalte, der Name bricht in seiner
     // Spalte um; Zusatz und Optionen stehen unter dem Namen.

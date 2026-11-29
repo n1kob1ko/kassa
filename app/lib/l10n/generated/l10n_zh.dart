@@ -1361,6 +1361,21 @@ class L10nZh extends L10n {
   String get kitchenSample => '测试';
 
   @override
+  String kitchenTable(int number) {
+    return '桌 $number';
+  }
+
+  @override
+  String kitchenCounter(int number) {
+    return '柜台 $number';
+  }
+
+  @override
+  String kitchenMovedTo(String from, String to) {
+    return '$from 现在是 $to';
+  }
+
+  @override
   String get settingsKitchen => '厨房';
 
   @override

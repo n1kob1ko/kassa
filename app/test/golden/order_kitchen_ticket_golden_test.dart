@@ -1,0 +1,165 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/core/app_language.dart';
+import 'package:kassa/devices/kitchen_ticket_image.dart';
+import 'package:kassa/devices/mono_image.dart';
+import 'package:kassa/domain/kitchen_ticket.dart';
+
+import '../support/pump.dart';
+
+// Bildvergleich der Küchenzettel einer Bestellung, nach der Schwelle wie aus
+// dem Drucker. Neu erzeugen mit
+// `flutter test --update-goldens test/golden/order_kitchen_ticket_golden_test.dart`.
+
+const _lines = [
+  KitchenLine(
+    quantity: 2,
+    name: 'Huhn Bowl',
+    info: 'scharf',
+    options: ['XXL', 'Nudeln'],
+  ),
+  KitchenLine(quantity: 1, name: 'Teigtaschen'),
+];
+
+KitchenTicket _round({
+  String title = 'KÜCHE',
+  String name = 'Tisch 5',
+  String? banner,
+  KitchenTicketKind kind = KitchenTicketKind.order,
+  AppLanguage language = AppLanguage.de,
+  List<KitchenLine> lines = _lines,
+  String? note,
+}) => KitchenTicket(
+  language: language,
+  kind: kind,
+  title: title,
+  banner: banner,
+  time: DateTime(2026, 11, 29, 19, 5),
+  staffName: 'Ayşe',
+  lines: lines,
+  orderName: name,
+  note: note,
+);
+
+Future<ui.Image> _toImage(MonoImage mono) async {
+  final rgba = Uint8List(mono.width * mono.height * 4);
+  for (var y = 0; y < mono.height; y++) {
+    for (var x = 0; x < mono.width; x++) {
+      final v = mono.at(x, y) ? 0 : 255;
+      final i = (y * mono.width + x) * 4;
+      rgba
+        ..[i] = v
+        ..[i + 1] = v
+        ..[i + 2] = v
+        ..[i + 3] = 255;
+    }
+  }
+  final buffer = await ui.ImmutableBuffer.fromUint8List(rgba);
+  final descriptor = ui.ImageDescriptor.raw(
+    buffer,
+    width: mono.width,
+    height: mono.height,
+    pixelFormat: ui.PixelFormat.rgba8888,
+  );
+  final codec = await descriptor.instantiateCodec();
+  return (await codec.getNextFrame()).image;
+}
+
+Future<void> _expectGolden(KitchenTicket ticket, int width, String file) async {
+  final mono = await renderKitchenTicket(ticket, widthDots: width);
+  final image = await _toImage(mono);
+  await expectLater(image, matchesGoldenFile('goldens/$file.png'));
+  image.dispose();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadBundledFonts);
+
+  test('Zettel einer Runde (de) bei 576 Punkten', () async {
+    await _expectGolden(_round(), 576, 'bestellung_runde_de_576');
+  });
+
+  test('Zettel einer Runde, Theke (tr) bei 384 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: 'MUTFAK',
+        name: 'Tezgâh 12',
+        language: AppLanguage.tr,
+        lines: const [
+          KitchenLine(quantity: 2, name: 'Tavuk şiş dürüm', info: 'acılı'),
+          KitchenLine(quantity: 1, name: 'Mercimek çorbası'),
+        ],
+      ),
+      384,
+      'bestellung_runde_tr_384',
+    );
+  });
+
+  test('Zettel einer Runde (zh) bei 576 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: '厨房',
+        name: '桌 5',
+        language: AppLanguage.zh,
+        lines: const [
+          KitchenLine(quantity: 2, name: '鸡肉饭碗', options: ['特大', '面条']),
+          KitchenLine(quantity: 1, name: '饺子'),
+        ],
+      ),
+      576,
+      'bestellung_runde_zh_576',
+    );
+  });
+
+  test('Zettel einer Runde (ar) bei 576 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: 'المطبخ',
+        name: 'طاولة 5',
+        language: AppLanguage.ar,
+        lines: const [
+          KitchenLine(quantity: 2, name: 'طبق دجاج', options: ['كبير جدًا']),
+          KitchenLine(quantity: 1, name: 'زلابية'),
+        ],
+      ),
+      576,
+      'bestellung_runde_ar_576',
+    );
+  });
+
+  test('Storno einer Bestellung (de) bei 576 Punkten', () async {
+    await _expectGolden(
+      _round(
+        banner: 'STORNO',
+        kind: KitchenTicketKind.voided,
+        lines: const [KitchenLine(quantity: 1, name: 'Teigtaschen')],
+      ),
+      576,
+      'bestellung_storno_de_576',
+    );
+  });
+
+  test('Kopie einer Runde (de) bei 576 Punkten', () async {
+    await _expectGolden(
+      _round(banner: 'KOPIE', kind: KitchenTicketKind.copy),
+      576,
+      'bestellung_kopie_de_576',
+    );
+  });
+
+  test('Tischwechsel (de) bei 576 Punkten', () async {
+    await _expectGolden(
+      _round(
+        name: 'Tisch 8',
+        kind: KitchenTicketKind.moved,
+        lines: const [],
+        note: 'Tisch 5 ist jetzt Tisch 8',
+      ),
+      576,
+      'bestellung_tischwechsel_de_576',
+    );
+  });
+}

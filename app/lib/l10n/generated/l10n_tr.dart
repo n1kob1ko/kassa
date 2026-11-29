@@ -1381,6 +1381,21 @@ class L10nTr extends L10n {
   String get kitchenSample => 'DENEME';
 
   @override
+  String kitchenTable(int number) {
+    return 'Masa $number';
+  }
+
+  @override
+  String kitchenCounter(int number) {
+    return 'Tezgâh $number';
+  }
+
+  @override
+  String kitchenMovedTo(String from, String to) {
+    return '$from artık $to';
+  }
+
+  @override
   String get settingsKitchen => 'Mutfak';
 
   @override

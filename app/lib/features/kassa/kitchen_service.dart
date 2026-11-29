@@ -106,6 +106,19 @@ class KitchenService {
     }
   }
 
+  /// Druckt einen fertigen Zettel (einer Bestellung) mit [settings]. Wirft
+  /// nie: jeder Fehler ist ein `failed`.
+  Future<PrintOutcome> printTicket(
+    KitchenTicket ticket,
+    RegisterSettings settings,
+  ) async {
+    try {
+      return await _enqueue(Future.value(ticket), settings);
+    } catch (_) {
+      return const PrintOutcome.failed(PrintProblem.unreachable);
+    }
+  }
+
   /// Druckt den Beispiel-Küchenbon der Vorschau am gewählten Drucker; bei
   /// "Aus" `notSetUp`.
   Future<PrintOutcome> printSample() async {

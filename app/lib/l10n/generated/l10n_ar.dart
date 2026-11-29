@@ -1393,6 +1393,21 @@ class L10nAr extends L10n {
   String get kitchenSample => 'تجربة';
 
   @override
+  String kitchenTable(int number) {
+    return 'طاولة $number';
+  }
+
+  @override
+  String kitchenCounter(int number) {
+    return 'الكاونتر $number';
+  }
+
+  @override
+  String kitchenMovedTo(String from, String to) {
+    return '$from أصبحت الآن $to';
+  }
+
+  @override
   String get settingsKitchen => 'المطبخ';
 
   @override

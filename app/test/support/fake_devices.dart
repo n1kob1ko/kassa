@@ -10,6 +10,7 @@ import 'package:kassa/devices/printer_discovery.dart';
 import 'package:kassa/domain/business_info.dart';
 import 'package:kassa/domain/customer.dart';
 import 'package:kassa/domain/day.dart';
+import 'package:kassa/domain/kitchen_ticket.dart';
 import 'package:kassa/domain/period_report.dart';
 import 'package:kassa/domain/print_document.dart';
 import 'package:kassa/domain/receipt.dart';
@@ -350,6 +351,18 @@ class FakeKitchenService implements KitchenService {
     Receipt receipt,
     RegisterSettings settings,
   ) => printFor(receipt);
+
+  /// Ein fertiger Zettel einer Bestellung; im Protokoll `ticket:<Name>`.
+  @override
+  Future<PrintOutcome> printTicket(
+    KitchenTicket ticket,
+    RegisterSettings settings,
+  ) async {
+    calls.add('ticket:${ticket.orderName}');
+    final h = hold;
+    if (h != null) await h.future;
+    return next ?? const PrintOutcome.ok();
+  }
 
   @override
   Future<PrintOutcome> printSample() async {

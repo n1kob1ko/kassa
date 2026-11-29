@@ -71,6 +71,14 @@ class KitchenSlipRepository {
     _db.kitchenSlipRows,
   )..where((t) => t.id.equals(id))).map(kitchenSlipOf).getSingleOrNull();
 
+  /// Alle Zettel von [orderId], nach dem Eintrag im Protokoll geordnet.
+  Future<List<KitchenSlip>> forOrder(String orderId) =>
+      (_db.select(_db.kitchenSlipRows)
+            ..where((t) => t.orderId.equals(orderId))
+            ..orderBy([(t) => OrderingTerm.asc(t.eventSeq)]))
+          .map(kitchenSlipOf)
+          .get();
+
   Future<void> setState(String id, KitchenSlipState state) =>
       (_db.update(_db.kitchenSlipRows)..where((t) => t.id.equals(id))).write(
         KitchenSlipRowsCompanion(

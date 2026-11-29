@@ -2486,6 +2486,24 @@ abstract class L10n {
   /// **'PROBE'**
   String get kitchenSample;
 
+  /// Name eines Tischs auf dem Küchenbon, in der Küchensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch {number}'**
+  String kitchenTable(int number);
+
+  /// Name einer Bestellung an der Theke auf dem Küchenbon, in der Küchensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Theke {number}'**
+  String kitchenCounter(int number);
+
+  /// Zeile auf dem Küchenbon beim Tischwechsel, zum Beispiel "Tisch 5 ist jetzt Tisch 8". Die Namen stehen schon in der Küchensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'{from} ist jetzt {to}'**
+  String kitchenMovedTo(String from, String to);
+
   /// Überschrift des Abschnitts Küche in den Einstellungen.
   ///
   /// In de, this message translates to:

@@ -12,5 +12,8 @@ KitchenTexts kitchenTextsFor(AppLanguage language) {
     voided: l10n.kitchenVoided,
     copy: l10n.kitchenCopy,
     sample: l10n.kitchenSample,
+    table: (n) => l10n.kitchenTable(n),
+    counter: (n) => l10n.kitchenCounter(n),
+    movedTo: (from, to) => l10n.kitchenMovedTo(from, to),
   );
 }

@@ -2018,6 +2018,36 @@
   "@kitchenSample": {
     "description": "Vermerk auf dem Probe-Küchenbon, in Großbuchstaben."
   },
+  "kitchenTable": "Tisch {number}",
+  "@kitchenTable": {
+    "description": "Name eines Tischs auf dem Küchenbon, in der Küchensprache.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchenCounter": "Theke {number}",
+  "@kitchenCounter": {
+    "description": "Name einer Bestellung an der Theke auf dem Küchenbon, in der Küchensprache.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchenMovedTo": "{from} ist jetzt {to}",
+  "@kitchenMovedTo": {
+    "description": "Zeile auf dem Küchenbon beim Tischwechsel, zum Beispiel \"Tisch 5 ist jetzt Tisch 8\". Die Namen stehen schon in der Küchensprache.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "settingsKitchen": "Küche",
   "@settingsKitchen": {
     "description": "Überschrift des Abschnitts Küche in den Einstellungen."
