@@ -3739,6 +3739,66 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Nicht bezahlt'**
   String get orderReasonNotPaid;
+
+  /// Überschrift des Blatts in der rechten Spalte der Bestellung, das ein Tipp auf eine bestellte Zeile öffnet: Stück davon stornieren, bevor sie bezahlt sind.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get orderCancelTitle;
+
+  /// Im Blatt "Stornieren" unter dem Namen der Zeile: so viele Stück davon sind noch offen (nicht bezahlt, nicht storniert). Mehr lässt sich nicht stornieren.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} offen'**
+  String orderCancelOpenCount(int count);
+
+  /// Im Blatt "Stornieren": Beschriftung über Minus, Anzahl und Plus. Wie viele Stück der Zeile storniert werden.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge'**
+  String get orderCancelQuantity;
+
+  /// Im Blatt "Stornieren": Beschriftung über den großen Tasten mit den Gründen. Ohne Grund geht "Stornieren" nicht.
+  ///
+  /// In de, this message translates to:
+  /// **'Grund'**
+  String get orderCancelReason;
+
+  /// Große rote Taste unten im Blatt "Stornieren": storniert die gewählte Menge mit dem Grund. Lässt sich nicht zurücknehmen.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get orderCancelConfirm;
+
+  /// Kleine Taste unten im Blatt "Stornieren": für eine Bestellung, die niemand zahlt (der Gast ist gegangen). Führt zu einer Rückfrage.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles Offene stornieren'**
+  String get orderCancelAllOpen;
+
+  /// Rückfrage im Blatt "Stornieren" nach "Alles Offene stornieren": count ist die Zahl aller offenen Stück der Bestellung. Danach ist die Bestellung zu Ende und der Tisch frei.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen.'**
+  String orderCancelAllQuestion(int count);
+
+  /// Rote Taste der Rückfrage "Alles Offene stornieren": storniert jedes offene Stück der Bestellung mit dem gewählten Grund.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles stornieren'**
+  String get orderCancelAllConfirm;
+
+  /// Taste im Blatt "Stornieren": bei der Rückfrage "Alles Offene" zurück zum Blatt der Zeile; beim Hinweis "Nur Chef" zurück zur Bestellung.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get orderCancelBack;
+
+  /// Hinweis statt des Blatts "Stornieren", wenn in den Einstellungen "Bestelltes stornieren: Nur Chef" steht und eine andere Person angemeldet ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur der Chef storniert Bestelltes.'**
+  String get orderCancelChefOnly;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

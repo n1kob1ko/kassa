@@ -605,5 +605,15 @@
   "orderReasonGuestDeclined": "Misafir artık istemiyor",
   "orderReasonSoldOut": "Tükendi",
   "orderReasonComplaint": "Şikâyet",
-  "orderReasonNotPaid": "Ödenmedi"
+  "orderReasonNotPaid": "Ödenmedi",
+  "orderCancelTitle": "İptal et",
+  "orderCancelOpenCount": "{count} açık",
+  "orderCancelQuantity": "Adet",
+  "orderCancelReason": "Neden",
+  "orderCancelConfirm": "İptal et",
+  "orderCancelAllOpen": "Açık olanların hepsini iptal et",
+  "orderCancelAllQuestion": "{count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz.",
+  "orderCancelAllConfirm": "Hepsini iptal et",
+  "orderCancelBack": "Geri",
+  "orderCancelChefOnly": "Verilen siparişi yalnızca yönetici iptal edebilir."
 }

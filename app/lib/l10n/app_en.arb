@@ -605,5 +605,15 @@
   "orderReasonGuestDeclined": "Guest no longer wants it",
   "orderReasonSoldOut": "Sold out",
   "orderReasonComplaint": "Complaint",
-  "orderReasonNotPaid": "Not paid"
+  "orderReasonNotPaid": "Not paid",
+  "orderCancelTitle": "Cancel",
+  "orderCancelOpenCount": "{count} open",
+  "orderCancelQuantity": "Quantity",
+  "orderCancelReason": "Reason",
+  "orderCancelConfirm": "Cancel",
+  "orderCancelAllOpen": "Cancel everything open",
+  "orderCancelAllQuestion": "{count, plural, =1{Cancel the open item?} other{Cancel all {count} open items?}} This cannot be undone.",
+  "orderCancelAllConfirm": "Cancel all",
+  "orderCancelBack": "Back",
+  "orderCancelChefOnly": "Only the manager can cancel ordered items."
 }

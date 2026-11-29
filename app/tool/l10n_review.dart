@@ -59,6 +59,10 @@ const _unsure = <String, Map<String, String>>{
     'tablesInstantSale':
         'Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" '
         'oder besser "Direct sale"?',
+    'orderCancelConfirm':
+        'Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der '
+        'Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder '
+        '"Void"?',
   },
   'zh': {
     'closeStillOpen':
@@ -72,6 +76,10 @@ const _unsure = <String, Map<String, String>>{
     'kitchenVoided':
         'Neu "作废" (vorher "取消", das auch "Abbrechen" heißt). Überschrift '
         'STORNO am Küchenbon, wie "作废" bei "Stornieren".',
+    'orderCancelConfirm':
+        'Stornieren in der Bestellung heißt nach der Wortliste "取消" (auch '
+        'Überschrift "orderCancelTitle"); der Küchenbon sagt "作废". Passt '
+        '"取消" hier, oder überall "作废"?',
     'dateMonthNovember':
         'Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt '
         '"十一月". Gilt für alle zwölf Monate.',
@@ -89,6 +97,10 @@ const _unsure = <String, Map<String, String>>{
         '"Bozuk para". Passt das, oder besser "Kasa avansı"?',
     'kassaChange': 'Rückgeld heißt überall "Para üstü".',
     'kitchenVoided': 'Überschrift STORNO am Küchenbon.',
+    'orderCancelAllQuestion':
+        'Rückfrage vor "Alles Offene stornieren", zum Beispiel "Açık 4 '
+        'ürünün hepsi iptal edilsin mi? Bu geri alınamaz." Klingt das '
+        'natürlich?',
     'tablesSince':
         'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
         '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
@@ -108,6 +120,10 @@ const _unsure = <String, Map<String, String>>{
     'closeFloatTitle':
         'Wechselgeld heißt überall "الفكة", Rückgeld überall "الباقي".',
     'shellTabKassa': 'Der Reiter "Kassa" heißt "البيع" (Verkauf). Passt das?',
+    'orderCancelAllQuestion':
+        'Rückfrage vor "Alles Offene stornieren" mit der Zahl der Stück: '
+        'eigene Formen für 1 und 2, sonst "إلغاء كل القطع المفتوحة (4)؟". '
+        'Bitte alle Formen ansehen.',
   },
 };
 

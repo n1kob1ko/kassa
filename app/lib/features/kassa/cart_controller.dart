@@ -390,6 +390,22 @@ class CartController extends Notifier<Cart> {
     }
   }
 
+  /// Führt [run] aus, wenn die schon angestoßenen Schreibvorgänge des
+  /// Entwurfs zu Ende sind; was danach angestoßen wird, wartet auf das
+  /// Ergebnis. So liest ein Storno an der Bestellung den Entwurf, wie ihn der
+  /// Bon zeigt. Der Bon selbst ändert sich nicht. Ein Fehler kommt zurück.
+  Future<T> afterDraftWrites<T>(Future<T> Function() run) async {
+    final before = _orderWrites;
+    final done = Completer<void>();
+    _orderWrites = done.future;
+    try {
+      await before;
+      return await run();
+    } finally {
+      done.complete();
+    }
+  }
+
   void _writeOrderDraft(String orderId, OrderKind kind, int number, Cart cart) {
     if (_sealed.contains(orderId)) return;
     final staff = ref.read(sessionProvider);

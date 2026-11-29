@@ -2117,4 +2117,45 @@ class L10nEn extends L10n {
 
   @override
   String get orderReasonNotPaid => 'Not paid';
+
+  @override
+  String get orderCancelTitle => 'Cancel';
+
+  @override
+  String orderCancelOpenCount(int count) {
+    return '$count open';
+  }
+
+  @override
+  String get orderCancelQuantity => 'Quantity';
+
+  @override
+  String get orderCancelReason => 'Reason';
+
+  @override
+  String get orderCancelConfirm => 'Cancel';
+
+  @override
+  String get orderCancelAllOpen => 'Cancel everything open';
+
+  @override
+  String orderCancelAllQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cancel all $count open items?',
+      one: 'Cancel the open item?',
+    );
+    return '$_temp0 This cannot be undone.';
+  }
+
+  @override
+  String get orderCancelAllConfirm => 'Cancel all';
+
+  @override
+  String get orderCancelBack => 'Back';
+
+  @override
+  String get orderCancelChefOnly =>
+      'Only the manager can cancel ordered items.';
 }

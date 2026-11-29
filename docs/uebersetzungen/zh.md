@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 606 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 616 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -706,6 +706,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ist aus | 已售完 | Bestellung: `orderReasonSoldOut` |
 | Reklamation | 投诉 | Bestellung: `orderReasonComplaint` |
 | Nicht bezahlt | 未付款 | Bestellung: `orderReasonNotPaid` |
+| Stornieren | 取消 | Bestellung: `orderCancelTitle` |
+| {count} offen | 未结 {count} 份 | Bestellung: `orderCancelOpenCount` |
+| Menge | 数量 | Bestellung: `orderCancelQuantity` |
+| Grund | 原因 | Bestellung: `orderCancelReason` |
+| Stornieren | 取消 | Bestellung: `orderCancelConfirm` |
+| Alles Offene stornieren | 取消全部未结 | Bestellung: `orderCancelAllOpen` |
+| {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, other{取消全部 {count} 份未结菜品？}}此操作无法撤销。 | Bestellung: `orderCancelAllQuestion` |
+| Alles stornieren | 全部取消 | Bestellung: `orderCancelAllConfirm` |
+| Zurück | 返回 | Bestellung: `orderCancelBack` |
+| Nur der Chef storniert Bestelltes. | 只有店长可以取消已点菜品。 | Bestellung: `orderCancelChefOnly` |
 
 ## Unsicher
 
@@ -717,4 +727,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons: `bonsNumberShort` | Nr. {number} | {number} 号 | Bon-Nummer in der Liste, zum Beispiel "128 号". |
 | Bons: `bonsVoidOf` | Storno zu Bon Nr. {number} | 作废 {number} 号小票 | Neu "作废 128 号小票" (vorher "作废小票号 128"). Steht am Storno-Bon. |
 | Küchenbon: `kitchenVoided` | STORNO | 作废 | Neu "作废" (vorher "取消", das auch "Abbrechen" heißt). Überschrift STORNO am Küchenbon, wie "作废" bei "Stornieren". |
+| Bestellung: `orderCancelConfirm` | Stornieren | 取消 | Stornieren in der Bestellung heißt nach der Wortliste "取消" (auch Überschrift "orderCancelTitle"); der Küchenbon sagt "作废". Passt "取消" hier, oder überall "作废"? |
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |

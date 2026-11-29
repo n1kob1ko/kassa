@@ -2101,4 +2101,45 @@ class L10nTr extends L10n {
 
   @override
   String get orderReasonNotPaid => 'Ödenmedi';
+
+  @override
+  String get orderCancelTitle => 'İptal et';
+
+  @override
+  String orderCancelOpenCount(int count) {
+    return '$count açık';
+  }
+
+  @override
+  String get orderCancelQuantity => 'Adet';
+
+  @override
+  String get orderCancelReason => 'Neden';
+
+  @override
+  String get orderCancelConfirm => 'İptal et';
+
+  @override
+  String get orderCancelAllOpen => 'Açık olanların hepsini iptal et';
+
+  @override
+  String orderCancelAllQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Açık $count ürünün hepsi iptal edilsin mi?',
+      one: 'Açık ürün iptal edilsin mi?',
+    );
+    return '$_temp0 Bu geri alınamaz.';
+  }
+
+  @override
+  String get orderCancelAllConfirm => 'Hepsini iptal et';
+
+  @override
+  String get orderCancelBack => 'Geri';
+
+  @override
+  String get orderCancelChefOnly =>
+      'Verilen siparişi yalnızca yönetici iptal edebilir.';
 }

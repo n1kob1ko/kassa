@@ -1,6 +1,6 @@
 // "Bestellt" in der Bestellung am Bildschirm (Spec 5.3): alles, was schon an
 // die Küche ging, nach Runden mit Uhrzeit. Die Zeilen lassen sich nicht in
-// der Menge ändern; ein Tipp auf eine Zeile führt (ab Task 11) zum
+// der Menge ändern; ein Tipp auf eine Zeile mit offener Menge führt zum
 // Stornieren, ein Tipp auf den Kopf einer Runde zu "Küchenbon noch einmal".
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +26,31 @@ String cancelReasonText(L10n l, CancelReason reason) => switch (reason) {
   CancelReason.notPaid => l.orderReasonNotPaid,
 };
 
+/// Der Name einer bestellten Zeile in der Bediensprache: der Artikel, wie
+/// die Speisekarte ihn übersetzt, oder "Freier Betrag 10 %".
+String orderedLineName(
+  L10n l,
+  String Function(String) menuText,
+  OrderLine line,
+) => isOpenAmountItemId(line.snapshot.itemId)
+    ? l.openAmountLine(line.snapshot.taxRate.percent)
+    : menuText(line.snapshot.name);
+
+/// Was unter dem Namen einer bestellten Zeile steht: die Optionen, sonst
+/// die Info des Artikels; null ohne beides.
+String? orderedLineSub(
+  L10n l,
+  String Function(String) menuText,
+  OrderLine line,
+) {
+  final s = line.snapshot;
+  final info = s.info;
+  final sub = s.options.isNotEmpty
+      ? s.options.map((o) => menuText(o.name)).join(l.uiListSeparator)
+      : (info == null ? null : menuText(info));
+  return sub == null || sub.isEmpty ? null : sub;
+}
+
 /// Die Uhrzeit "18:42" in Ortszeit.
 String orderClock(DateTime at) {
   final local = at.toLocal();
@@ -39,8 +64,9 @@ String orderClock(DateTime at) {
 /// ist, mit dem offenen Betrag und "2 bezahlt", wenn Stück bezahlt sind;
 /// darunter, was storniert ist, durchgestrichen und mit dem Grund als Text.
 ///
-/// [onTapLine] macht jede Zeile zur Tippfläche. [onTapRound] macht den Kopf
-/// einer Runde zur Tippfläche, aber nur bei Runden mit etwas für die Küche.
+/// [onTapLine] macht jede Zeile mit offener Menge zur Tippfläche.
+/// [onTapRound] macht den Kopf einer Runde zur Tippfläche, aber nur bei
+/// Runden mit etwas für die Küche.
 /// Unter dem Kopf der Runde [reprintRound] steht "Küchenbon noch einmal"
 /// (`round-reprint`), das [onReprint] ruft.
 class OrderedLines extends StatelessWidget {
@@ -101,9 +127,10 @@ class OrderedLines extends StatelessWidget {
               key: Key('ordered-line-${line.id}'),
               line: line,
               reasons: order.cancelReasons[line.id] ?? const [],
+              // Ganz bezahlt oder storniert: nichts mehr zu stornieren.
               onTap: switch (onTapLine) {
-                null => null,
-                final f => () => f(line),
+                final f? when line.openQuantity > 0 => () => f(line),
+                _ => null,
               },
             ),
         ],
@@ -281,14 +308,8 @@ class _OrderedLineRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final menuText = ref.watch(menuTextProvider);
-    final s = line.snapshot;
-    final name = isOpenAmountItemId(s.itemId)
-        ? l.openAmountLine(s.taxRate.percent)
-        : menuText(s.name);
-    final info = s.info;
-    final sub = s.options.isNotEmpty
-        ? s.options.map((o) => menuText(o.name)).join(l.uiListSeparator)
-        : (info == null ? null : menuText(info));
+    final name = orderedLineName(l, menuText, line);
+    final sub = orderedLineSub(l, menuText, line);
     final standing = line.orderedQuantity - line.cancelledQuantity;
     final tabular = const [FontFeature.tabularFigures()];
     final subStyle = text.bodySmall!.copyWith(
@@ -332,7 +353,7 @@ class _OrderedLineRow extends ConsumerWidget {
                       color: line.openQuantity > 0 ? c.ink : c.ink2,
                     ),
                   ),
-                  if (sub != null && sub.isNotEmpty) ...[
+                  if (sub != null) ...[
                     const SizedBox(height: KassaTokens.spaceXxs),
                     Text(sub, style: subStyle),
                   ],

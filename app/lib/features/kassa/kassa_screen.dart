@@ -28,6 +28,7 @@ import '../../ui/print_problem_text.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
+import '../orders/cancel_sheet.dart';
 import '../orders/order_kitchen.dart';
 import '../orders/order_panel.dart';
 import 'card_wait.dart';
@@ -171,6 +172,7 @@ enum _Side {
   depositReturn,
   voucher,
   redeem,
+  cancelLine,
   waitingForCard,
   done,
 }
@@ -305,9 +307,30 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     );
   }
 
-  /// Ein Tipp auf eine bestellte Zeile. Das Blatt "Stornieren" kommt mit
-  /// Task 11; bis dahin geschieht nichts.
-  void _tapOrderedLine(OrderLine line) {}
+  /// Die bestellte Zeile, für die das Blatt "Stornieren" offen ist.
+  String? _cancelLineId;
+
+  /// Ein Tipp auf eine bestellte Zeile mit offener Menge: das Blatt
+  /// "Stornieren" (oder der Hinweis "Nur Chef").
+  void _tapOrderedLine(OrderLine line) {
+    if (widget.mode is! OrderMode || line.openQuantity <= 0) return;
+    setState(() {
+      _cancelLineId = line.id;
+      _side = _Side.cancelLine;
+    });
+  }
+
+  /// Nach dem Storno: zurück in die Bestellung; ist sie damit zu Ende,
+  /// zurück zur Übersicht.
+  Future<void> _cancelDone() async {
+    final mode = widget.mode;
+    if (mode is! OrderMode || !mounted) return;
+    setState(() => _side = _Side.cart);
+    final order = await ref.read(orderRepositoryProvider).find(mode.orderId);
+    if (mounted && (order == null || order.state == OrderState.closed)) {
+      _leaveOrder();
+    }
+  }
 
   void _selectCategory(String id) => setState(() {
     _categoryId = id;
@@ -774,6 +797,22 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ];
     final mayDepositReturn = actions.contains(HeadAction.depositReturn);
     final mayVoucher = actions.contains(HeadAction.voucher);
+    // Die Zeile des Blatts "Stornieren", wie sie gerade gespeichert ist.
+    final order = orderMode == null
+        ? null
+        : ref.watch(orderProvider(orderMode.orderId)).value;
+    final cancelLine = order?.lines
+        .where((x) => x.id == _cancelLineId)
+        .firstOrNull;
+    // Ist von der Zeile nichts mehr offen (oder die Bestellung zu Ende),
+    // steht wieder die Bestellung da.
+    if (_side == _Side.cancelLine &&
+        (order == null ||
+            order.state != OrderState.open ||
+            cancelLine == null ||
+            cancelLine.openQuantity <= 0)) {
+      _side = _Side.cart;
+    }
     // Wird der Rabatt, der freie Betrag oder "Pfand zurück" ausgeschaltet,
     // während sein Blatt offen ist, steht wieder der Bon da, auch wenn das
     // Recht später zurückkommt: das Blatt öffnet sich nicht von selbst. Ebenso
@@ -1007,6 +1046,15 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onClose: () => setState(() => _side = _Side.cart),
               onPaid: _onPaid,
               onVoucherChanged: _voucherChanged,
+            ),
+          ),
+          _Side.cancelLine => _AboveBottomBar(
+            child: CancelSheet(
+              key: ValueKey(_cancelLineId),
+              order: order!,
+              line: cancelLine!,
+              onDone: _cancelDone,
+              onBack: () => setState(() => _side = _Side.cart),
             ),
           ),
           _Side.waitingForCard => _AboveBottomBar(

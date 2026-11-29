@@ -2122,4 +2122,45 @@ class L10nAr extends L10n {
 
   @override
   String get orderReasonNotPaid => 'لم يُدفع';
+
+  @override
+  String get orderCancelTitle => 'إلغاء';
+
+  @override
+  String orderCancelOpenCount(int count) {
+    return 'المفتوح: $count';
+  }
+
+  @override
+  String get orderCancelQuantity => 'الكمية';
+
+  @override
+  String get orderCancelReason => 'السبب';
+
+  @override
+  String get orderCancelConfirm => 'إلغاء';
+
+  @override
+  String get orderCancelAllOpen => 'إلغاء كل المفتوح';
+
+  @override
+  String orderCancelAllQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إلغاء كل القطع المفتوحة ($count)؟',
+      two: 'إلغاء القطعتين المفتوحتين؟',
+      one: 'إلغاء القطعة المفتوحة؟',
+    );
+    return '$_temp0 لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get orderCancelAllConfirm => 'إلغاء الكل';
+
+  @override
+  String get orderCancelBack => 'رجوع';
+
+  @override
+  String get orderCancelChefOnly => 'المدير فقط يمكنه إلغاء المطلوب.';
 }

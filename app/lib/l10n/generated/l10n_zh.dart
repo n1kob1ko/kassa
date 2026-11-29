@@ -2072,4 +2072,43 @@ class L10nZh extends L10n {
 
   @override
   String get orderReasonNotPaid => '未付款';
+
+  @override
+  String get orderCancelTitle => '取消';
+
+  @override
+  String orderCancelOpenCount(int count) {
+    return '未结 $count 份';
+  }
+
+  @override
+  String get orderCancelQuantity => '数量';
+
+  @override
+  String get orderCancelReason => '原因';
+
+  @override
+  String get orderCancelConfirm => '取消';
+
+  @override
+  String get orderCancelAllOpen => '取消全部未结';
+
+  @override
+  String orderCancelAllQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '取消全部 $count 份未结菜品？',
+    );
+    return '$_temp0此操作无法撤销。';
+  }
+
+  @override
+  String get orderCancelAllConfirm => '全部取消';
+
+  @override
+  String get orderCancelBack => '返回';
+
+  @override
+  String get orderCancelChefOnly => '只有店长可以取消已点菜品。';
 }

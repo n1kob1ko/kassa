@@ -605,5 +605,15 @@
   "orderReasonGuestDeclined": "客人不要了",
   "orderReasonSoldOut": "已售完",
   "orderReasonComplaint": "投诉",
-  "orderReasonNotPaid": "未付款"
+  "orderReasonNotPaid": "未付款",
+  "orderCancelTitle": "取消",
+  "orderCancelOpenCount": "未结 {count} 份",
+  "orderCancelQuantity": "数量",
+  "orderCancelReason": "原因",
+  "orderCancelConfirm": "取消",
+  "orderCancelAllOpen": "取消全部未结",
+  "orderCancelAllQuestion": "{count, plural, other{取消全部 {count} 份未结菜品？}}此操作无法撤销。",
+  "orderCancelAllConfirm": "全部取消",
+  "orderCancelBack": "返回",
+  "orderCancelChefOnly": "只有店长可以取消已点菜品。"
 }

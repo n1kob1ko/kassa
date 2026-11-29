@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 606 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 616 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -706,6 +706,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ist aus | نفد | Bestellung: `orderReasonSoldOut` |
 | Reklamation | شكوى | Bestellung: `orderReasonComplaint` |
 | Nicht bezahlt | لم يُدفع | Bestellung: `orderReasonNotPaid` |
+| Stornieren | إلغاء | Bestellung: `orderCancelTitle` |
+| {count} offen | المفتوح: {count} | Bestellung: `orderCancelOpenCount` |
+| Menge | الكمية | Bestellung: `orderCancelQuantity` |
+| Grund | السبب | Bestellung: `orderCancelReason` |
+| Stornieren | إلغاء | Bestellung: `orderCancelConfirm` |
+| Alles Offene stornieren | إلغاء كل المفتوح | Bestellung: `orderCancelAllOpen` |
+| {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك. | Bestellung: `orderCancelAllQuestion` |
+| Alles stornieren | إلغاء الكل | Bestellung: `orderCancelAllConfirm` |
+| Zurück | رجوع | Bestellung: `orderCancelBack` |
+| Nur der Chef storniert Bestelltes. | المدير فقط يمكنه إلغاء المطلوب. | Bestellung: `orderCancelChefOnly` |
 
 ## Unsicher
 
@@ -716,3 +726,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenVoided` | STORNO | إلغاء | Überschrift STORNO am Küchenbon. "إلغاء" heißt auch "Abbrechen" (Taste). |
 | Abschluss: `closeFloatTitle` | Wechselgeld | الفكة | Wechselgeld heißt überall "الفكة", Rückgeld überall "الباقي". |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | البيع | Der Reiter "Kassa" heißt "البيع" (Verkauf). Passt das? |
+| Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك. | Rückfrage vor "Alles Offene stornieren" mit der Zahl der Stück: eigene Formen für 1 und 2, sonst "إلغاء كل القطع المفتوحة (4)؟". Bitte alle Formen ansehen. |

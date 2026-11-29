@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 606 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 616 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -706,6 +706,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ist aus | Sold out | Bestellung: `orderReasonSoldOut` |
 | Reklamation | Complaint | Bestellung: `orderReasonComplaint` |
 | Nicht bezahlt | Not paid | Bestellung: `orderReasonNotPaid` |
+| Stornieren | Cancel | Bestellung: `orderCancelTitle` |
+| {count} offen | {count} open | Bestellung: `orderCancelOpenCount` |
+| Menge | Quantity | Bestellung: `orderCancelQuantity` |
+| Grund | Reason | Bestellung: `orderCancelReason` |
+| Stornieren | Cancel | Bestellung: `orderCancelConfirm` |
+| Alles Offene stornieren | Cancel everything open | Bestellung: `orderCancelAllOpen` |
+| {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Cancel the open item?} other{Cancel all {count} open items?}} This cannot be undone. | Bestellung: `orderCancelAllQuestion` |
+| Alles stornieren | Cancel all | Bestellung: `orderCancelAllConfirm` |
+| Zurück | Back | Bestellung: `orderCancelBack` |
+| Nur der Chef storniert Bestelltes. | Only the manager can cancel ordered items. | Bestellung: `orderCancelChefOnly` |
 
 ## Unsicher
 
@@ -715,5 +725,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassa: `kassaPaidExact` | Passend bezahlt | Exact amount | Neu "Exact amount" (vorher "Paid exact"). Steht bei "Verkauf fertig", wenn kein Rückgeld bleibt. |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | Register | Der Reiter "Kassa" heißt "Register". Passt das? |
 | Tische: `tablesInstantSale` | Sofort kassieren | Quick sale | Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" oder besser "Direct sale"? |
+| Bestellung: `orderCancelConfirm` | Stornieren | Cancel | Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder "Void"? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

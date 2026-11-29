@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 606 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 616 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -706,6 +706,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ist aus | Tükendi | Bestellung: `orderReasonSoldOut` |
 | Reklamation | Şikâyet | Bestellung: `orderReasonComplaint` |
 | Nicht bezahlt | Ödenmedi | Bestellung: `orderReasonNotPaid` |
+| Stornieren | İptal et | Bestellung: `orderCancelTitle` |
+| {count} offen | {count} açık | Bestellung: `orderCancelOpenCount` |
+| Menge | Adet | Bestellung: `orderCancelQuantity` |
+| Grund | Neden | Bestellung: `orderCancelReason` |
+| Stornieren | İptal et | Bestellung: `orderCancelConfirm` |
+| Alles Offene stornieren | Açık olanların hepsini iptal et | Bestellung: `orderCancelAllOpen` |
+| {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz. | Bestellung: `orderCancelAllQuestion` |
+| Alles stornieren | Hepsini iptal et | Bestellung: `orderCancelAllConfirm` |
+| Zurück | Geri | Bestellung: `orderCancelBack` |
+| Nur der Chef storniert Bestelltes. | Verilen siparişi yalnızca yönetici iptal edebilir. | Bestellung: `orderCancelChefOnly` |
 
 ## Unsicher
 
@@ -716,6 +726,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abschluss: `closeFloatTitle` | Wechselgeld | Bozuk para | Wechselgeld (das Geld, das morgens in der Lade liegt) heißt überall "Bozuk para". Passt das, oder besser "Kasa avansı"? |
 | Kassa: `kassaChange` | Rückgeld | Para üstü | Rückgeld heißt überall "Para üstü". |
 | Küchenbon: `kitchenVoided` | STORNO | İPTAL | Überschrift STORNO am Küchenbon. |
+| Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz. | Rückfrage vor "Alles Offene stornieren", zum Beispiel "Açık 4 ürünün hepsi iptal edilsin mi? Bu geri alınamaz." Klingt das natürlich? |
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

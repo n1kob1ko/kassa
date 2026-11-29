@@ -2121,4 +2121,44 @@ class L10nDe extends L10n {
 
   @override
   String get orderReasonNotPaid => 'Nicht bezahlt';
+
+  @override
+  String get orderCancelTitle => 'Stornieren';
+
+  @override
+  String orderCancelOpenCount(int count) {
+    return '$count offen';
+  }
+
+  @override
+  String get orderCancelQuantity => 'Menge';
+
+  @override
+  String get orderCancelReason => 'Grund';
+
+  @override
+  String get orderCancelConfirm => 'Stornieren';
+
+  @override
+  String get orderCancelAllOpen => 'Alles Offene stornieren';
+
+  @override
+  String orderCancelAllQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count offenen Stück stornieren?',
+      one: 'Das offene Stück stornieren?',
+    );
+    return '$_temp0 Das lässt sich nicht zurücknehmen.';
+  }
+
+  @override
+  String get orderCancelAllConfirm => 'Alles stornieren';
+
+  @override
+  String get orderCancelBack => 'Zurück';
+
+  @override
+  String get orderCancelChefOnly => 'Nur der Chef storniert Bestelltes.';
 }

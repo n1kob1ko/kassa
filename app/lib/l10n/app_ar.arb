@@ -605,5 +605,15 @@
   "orderReasonGuestDeclined": "الضيف لم يعد يريده",
   "orderReasonSoldOut": "نفد",
   "orderReasonComplaint": "شكوى",
-  "orderReasonNotPaid": "لم يُدفع"
+  "orderReasonNotPaid": "لم يُدفع",
+  "orderCancelTitle": "إلغاء",
+  "orderCancelOpenCount": "المفتوح: {count}",
+  "orderCancelQuantity": "الكمية",
+  "orderCancelReason": "السبب",
+  "orderCancelConfirm": "إلغاء",
+  "orderCancelAllOpen": "إلغاء كل المفتوح",
+  "orderCancelAllQuestion": "{count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك.",
+  "orderCancelAllConfirm": "إلغاء الكل",
+  "orderCancelBack": "رجوع",
+  "orderCancelChefOnly": "المدير فقط يمكنه إلغاء المطلوب."
 }
