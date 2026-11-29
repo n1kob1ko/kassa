@@ -32,6 +32,7 @@ import 'receipt_repository.dart';
 import 'report_repository.dart';
 import 'rksv_repository.dart';
 import 'settings_repository.dart';
+import 'sold_out_repository.dart';
 import 'staff_repository.dart';
 import 'stats_repository.dart';
 import 'sync_state_repository.dart';
@@ -326,6 +327,27 @@ final setupCompleteProvider = FutureProvider<bool>((ref) async {
   if (catalog == null) return false;
   final staff = await ref.read(staffRepositoryProvider).all();
   return staff.any((s) => s.isChef);
+});
+
+/// Ausverkauft (Stufe 3a): die gesperrten Artikel von heute.
+final soldOutRepositoryProvider = Provider(
+  (ref) => SoldOutRepository(
+    ref.watch(databaseProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+/// Die Kennungen der gesperrten Artikel als Strom.
+final soldOutProvider = StreamProvider<Set<String>>(
+  (ref) => ref.watch(soldOutRepositoryProvider).watch(),
+);
+
+/// Wie viele gesperrte Artikel es in der Speisekarte noch gibt; folgt der
+/// Sperre und der Speisekarte (für den Satz im Abschluss).
+final soldOutCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  ref.watch(soldOutProvider);
+  ref.watch(catalogStreamProvider);
+  return ref.read(soldOutRepositoryProvider).countInCatalog();
 });
 
 /// Die Speisekarte als Strom: ändert sich ein Artikel (zum Beispiel "im

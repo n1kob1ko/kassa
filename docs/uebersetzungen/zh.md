@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 713 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 718 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -824,6 +824,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {n}. Gang abgerufen | 第{n}道已起 | Gänge: `courseCalledLog` |
 | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | 起菜未保存，请再试一次。 | Gänge: `courseCallFailed` |
 
+## Ausverkauft
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Heute ausverkauft | 今日售罄 | Ausverkauft: `soldOutToday` |
+| Wieder da | 恢复供应 | Ausverkauft: `soldOutBack` |
+| Ausverkauft | 售罄 | Ausverkauft: `soldOutLabel` |
+| Für heute sperren | 今日停售 | Ausverkauft: `soldOutLockToday` |
+| {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Ausverkauft: `soldOutCloseHint` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -855,3 +865,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseCalledLog` | {n}. Gang abgerufen | 第{n}道已起 | Satz im Protokoll: "第2道已起" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
 | Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | 起菜未保存，请再试一次。 | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "起菜未保存，请再试一次。" (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | 等叫 · 第{n}道 | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫"). |
+| Ausverkauft: `soldOutLockToday` | Für heute sperren | 今日停售 | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das? |
+| Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |

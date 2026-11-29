@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
@@ -138,6 +139,7 @@ class LeaveInDrawerSheet extends StatelessWidget {
     required this.onBack,
     required this.onClose,
     required this.failed,
+    this.soldOutCount = 0,
   });
 
   final bool drawer;
@@ -151,6 +153,10 @@ class LeaveInDrawerSheet extends StatelessWidget {
   /// geschrieben wird.
   final VoidCallback? onClose;
   final bool failed;
+
+  /// Wie viele gesperrte Artikel es in der Speisekarte gibt (Ausverkauft,
+  /// Stufe 3a). Bei mehr als 0 steht vor "Jetzt abschließen" ein Satz dazu.
+  final int soldOutCount;
 
   @override
   Widget build(BuildContext context) {
@@ -212,27 +218,62 @@ class LeaveInDrawerSheet extends StatelessWidget {
                 ),
         ),
       ],
-      bottom: Row(
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 2,
-            child: PrimaryButton(
-              key: const Key('count-back'),
-              label: l.closeBack,
-              filled: false,
-              height: KassaTokens.mainActionHeight,
-              onPressed: onBack,
+          if (soldOutCount > 0) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: KassaTokens.spaceXl,
+                vertical: KassaTokens.spaceMd,
+              ),
+              decoration: BoxDecoration(
+                color: c.fill,
+                borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
+              ),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.ban, size: 18, color: c.ink2),
+                  const SizedBox(width: KassaTokens.spaceMd),
+                  Expanded(
+                    child: Text(
+                      l.soldOutCloseHint(soldOutCount),
+                      key: const Key('close-sold-out-hint'),
+                      style: text.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: KassaTokens.spaceXl),
-          Expanded(
-            flex: 5,
-            child: PrimaryButton(
-              key: const Key('close-day'),
-              label: l.closeCloseDay,
-              height: KassaTokens.mainActionHeight,
-              onPressed: input.isEmpty || over ? null : onClose,
-            ),
+            const SizedBox(height: KassaTokens.spaceMd),
+          ],
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: PrimaryButton(
+                  key: const Key('count-back'),
+                  label: l.closeBack,
+                  filled: false,
+                  height: KassaTokens.mainActionHeight,
+                  onPressed: onBack,
+                ),
+              ),
+              const SizedBox(width: KassaTokens.spaceXl),
+              Expanded(
+                flex: 5,
+                child: PrimaryButton(
+                  key: const Key('close-day'),
+                  label: l.closeCloseDay,
+                  height: KassaTokens.mainActionHeight,
+                  onPressed: input.isEmpty || over ? null : onClose,
+                ),
+              ),
+            ],
           ),
         ],
       ),

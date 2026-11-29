@@ -15,8 +15,10 @@ import '../../ui/tokens.dart';
 
 /// Artikeltaste: mit Bild (ca. 157 x 157) oder kompakt (Zeilenhöhe 90).
 /// [quantity] ist die Menge dieses Artikels auf dem Bon (0: nicht darauf).
-/// Ein Artikel, der nicht im Verkauf ist, ist ausgeschaltet. Name und Zusatz
-/// stehen in der Bediensprache.
+/// Ein Artikel, der nicht im Verkauf ist, ist ausgeschaltet. Ein Artikel, der
+/// heute ausverkauft ist ([soldOut]), ist es auch, zeigt aber "Ausverkauft"
+/// statt des Preises und öffnet mit einem langen Tipp ([onLongPress]) das
+/// Blatt zum Freigeben. Name und Zusatz stehen in der Bediensprache.
 class ItemTile extends ConsumerWidget {
   const ItemTile({
     super.key,
@@ -24,12 +26,21 @@ class ItemTile extends ConsumerWidget {
     required this.quantity,
     required this.showImage,
     required this.onTap,
+    this.soldOut = false,
+    this.onLongPress,
   });
 
   final Item item;
   final int quantity;
   final bool showImage;
   final VoidCallback onTap;
+
+  /// Heute ausverkauft. Bei einem Artikel, der nicht im Verkauf ist, ohne
+  /// Wirkung: er zeigt weiter "Nicht im Verkauf".
+  final bool soldOut;
+
+  /// Ein langer Tipp; `null` ohne Blatt (nicht im Verkauf).
+  final VoidCallback? onLongPress;
 
   /// Zusatz rechts unten: die Zusatzangabe des Artikels ([info], schon in der
   /// Bediensprache), sonst der Hinweis auf Pfand.
@@ -45,17 +56,24 @@ class ItemTile extends ConsumerWidget {
     final menuText = ref.watch(menuTextProvider);
     final name = menuText(item.name);
     final info = item.info == null ? null : menuText(item.info!);
+    final blocked = soldOut && item.inSale;
     final label = [
       name,
-      if (item.inSale) formatEuro(item.priceCents) else l.kassaNotForSale,
+      if (!item.inSale)
+        l.kassaNotForSale
+      else if (blocked)
+        l.soldOutLabel
+      else
+        formatEuro(item.priceCents),
       if (selected) l.kassaOnReceipt(quantity),
     ].join(l.uiListSeparator);
     final radius = showImage ? KassaTokens.radiusXxl : KassaTokens.radiusXl;
     final body = showImage
-        ? _ImageBody(item: item, name: name, info: info)
-        : _CompactBody(item: item, name: name, info: info);
+        ? _ImageBody(item: item, name: name, info: info, soldOut: blocked)
+        : _CompactBody(item: item, name: name, info: info, soldOut: blocked);
     return Pressable(
-      onTap: item.inSale ? onTap : null,
+      onTap: item.inSale && !blocked ? onTap : null,
+      onLongPress: item.inSale ? onLongPress : null,
       semanticLabel: label,
       child: Stack(
         clipBehavior: Clip.none,
@@ -176,11 +194,13 @@ class _ImageBody extends StatelessWidget {
     required this.item,
     required this.name,
     required this.info,
+    required this.soldOut,
   });
 
   final Item item;
   final String name;
   final String? info;
+  final bool soldOut;
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +254,7 @@ class _ImageBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                _PriceRow(item: item, info: info, tag: null),
+                _PriceRow(item: item, info: info, tag: null, soldOut: soldOut),
               ],
             ),
           ),
@@ -249,11 +269,13 @@ class _CompactBody extends StatelessWidget {
     required this.item,
     required this.name,
     required this.info,
+    required this.soldOut,
   });
 
   final Item item;
   final String name;
   final String? info;
+  final bool soldOut;
 
   @override
   Widget build(BuildContext context) {
@@ -278,6 +300,7 @@ class _CompactBody extends StatelessWidget {
           item: item,
           info: info,
           tag: tags.isEmpty ? null : tags.first,
+          soldOut: soldOut,
         ),
       ],
     );
@@ -286,26 +309,49 @@ class _CompactBody extends StatelessWidget {
 
 /// Unterste Zeile der Taste: Preis, Marke (nur kompakt), rechts der Zusatz.
 class _PriceRow extends StatelessWidget {
-  const _PriceRow({required this.item, required this.info, required this.tag});
+  const _PriceRow({
+    required this.item,
+    required this.info,
+    required this.tag,
+    required this.soldOut,
+  });
 
   final Item item;
   final String? info;
   final ItemTag? tag;
+  final bool soldOut;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
-    final extra = item.inSale
-        ? ItemTile.extraText(l, item, info)
-        : l.kassaNotForSale;
+    final extra = !item.inSale
+        ? l.kassaNotForSale
+        : soldOut
+        ? null
+        : ItemTile.extraText(l, item, info);
     // Preis und Marke behalten ihre Größe. Der Zusatz weicht zuerst: erst
     // gekürzt, dann ganz abgeschnitten.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (item.inSale)
+        // Heute ausverkauft: das Wort steht an der Stelle des Preises.
+        if (soldOut)
+          Expanded(
+            child: Text(
+              l.soldOutLabel,
+              key: Key('sold-out-label-${item.id}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium!.copyWith(
+                fontSize: 15,
+                height: 1.0,
+                color: c.ink,
+              ),
+            ),
+          )
+        else if (item.inSale)
           Ltr(
             child: Text(
               formatEuro(item.priceCents),
@@ -317,36 +363,37 @@ class _PriceRow extends StatelessWidget {
               ),
             ),
           ),
-        if (tag != null && item.inSale) ...[
+        if (tag != null && item.inSale && !soldOut) ...[
           const SizedBox(width: KassaTokens.spaceSm),
           _TagPill(tag: tag!, small: true),
         ],
-        Expanded(
-          child: extra == null
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: KassaTokens.spaceSm,
-                  ),
-                  child: ClipRect(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Text(
-                        extra,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: text.bodySmall!.copyWith(
-                          fontSize: 12,
-                          height: 1.0,
-                          color: c.ink2,
+        if (!soldOut)
+          Expanded(
+            child: extra == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: KassaTokens.spaceSm,
+                    ),
+                    child: ClipRect(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          extra,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: text.bodySmall!.copyWith(
+                            fontSize: 12,
+                            height: 1.0,
+                            color: c.ink2,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-        ),
+          ),
       ],
     );
   }

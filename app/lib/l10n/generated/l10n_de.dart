@@ -2519,4 +2519,27 @@ class L10nDe extends L10n {
   @override
   String get courseCallFailed =>
       'Der Abruf wurde nicht gespeichert. Bitte noch einmal.';
+
+  @override
+  String get soldOutToday => 'Heute ausverkauft';
+
+  @override
+  String get soldOutBack => 'Wieder da';
+
+  @override
+  String get soldOutLabel => 'Ausverkauft';
+
+  @override
+  String get soldOutLockToday => 'Für heute sperren';
+
+  @override
+  String soldOutCloseHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Artikel sind heute ausverkauft und morgen wieder da.',
+      one: '$count Artikel ist heute ausverkauft und morgen wieder da.',
+    );
+    return '$_temp0';
+  }
 }

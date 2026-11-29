@@ -11,9 +11,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_language.dart' show KitchenMode;
 import '../../data/kitchen_slip_repository.dart' show KitchenSlip;
 import '../../data/providers.dart';
+import '../../domain/cart.dart' show isOpenAmountItemId;
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
+import '../../ui/app_toggle.dart';
 import '../../ui/menu_text.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
@@ -81,6 +83,9 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
   bool _all = false;
   CancelReason _allReason = CancelReason.notPaid;
 
+  /// Der Schalter "Für heute sperren" (bei "Ist aus"), schon eingeschaltet.
+  bool _lock = true;
+
   /// Ab dem ersten Tipp auf "Stornieren" bis zum Ergebnis: ein zweiter Tipp
   /// tut nichts.
   bool _busy = false;
@@ -92,9 +97,26 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     return !(settings?.orderCancelChefOnly ?? false) || staff.isChef;
   }
 
+  /// Sperrt die Artikel [itemIds] für heute (Stufe 3a). Der Storno ist da
+  /// schon gespeichert: scheitert das Sperren, bleibt er gültig, und es
+  /// erscheint kein Fehler.
+  Future<void> _lockItems(Iterable<String> itemIds) async {
+    final staff = ref.read(sessionProvider);
+    if (staff == null) return;
+    final repo = ref.read(soldOutRepositoryProvider);
+    for (final id in itemIds) {
+      try {
+        await repo.mark(id, staff: staff);
+      } catch (_) {
+        // Der Storno gilt; die Person kann den Artikel in der Kassa sperren.
+      }
+    }
+  }
+
   Future<void> _save(
-    Future<({Order order, KitchenSlip? slip})> Function(bool kitchenOn) run,
-  ) async {
+    Future<({Order order, KitchenSlip? slip})> Function(bool kitchenOn) run, {
+    Iterable<String> lockItems = const [],
+  }) async {
     if (_busy || !_mayCancel()) return;
     setState(() => _busy = true);
     final kitchen = ref.read(orderKitchenProvider);
@@ -111,6 +133,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
       if (done.slip case final slip?) {
         unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
       }
+      await _lockItems(lockItems);
       onDone();
     } catch (_) {
       if (!mounted) return;
@@ -121,6 +144,32 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
         viewKey: const Key('cancel-failed'),
       );
     }
+  }
+
+  /// Der Schalter "Für heute sperren" steht nur bei "Ist aus".
+  bool _lockOffered(CancelReason? reason) => reason == CancelReason.soldOut;
+
+  /// Ein freier Betrag ist kein Artikel: er lässt sich nicht sperren.
+  bool _lockable(OrderLine line) => !isOpenAmountItemId(line.snapshot.itemId);
+
+  /// Die Artikel aller Zeilen, von denen noch etwas offen ist (ohne freie
+  /// Beträge); "Alles Offene stornieren" storniert genau diese.
+  Set<String> _allOpenItemIds() => {
+    for (final l in widget.order.lines)
+      if (l.openQuantity > 0 && _lockable(l)) l.snapshot.itemId,
+  };
+
+  /// Der Schalter unter den Gründen, wenn er gilt.
+  Widget _lockSwitch(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: KassaTokens.spaceMd),
+      child: AppToggle(
+        key: const Key('cancel-sold-out-toggle'),
+        label: L10n.of(context).soldOutLockToday,
+        value: _lock,
+        onChanged: (on) => setState(() => _lock = on),
+      ),
+    );
   }
 
   void _cancelLine(int quantity) {
@@ -137,6 +186,9 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
         staff: staff,
         kitchenOn: kitchenOn,
       ),
+      lockItems: _lockOffered(reason) && _lock && _lockable(widget.line)
+          ? [widget.line.snapshot.itemId]
+          : const [],
     );
   }
 
@@ -152,6 +204,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
         staff: staff,
         kitchenOn: kitchenOn,
       ),
+      lockItems: _lockOffered(reason) && _lock ? _allOpenItemIds() : const [],
     );
   }
 
@@ -257,6 +310,8 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
             selected: _reason,
             onChoose: (r) => setState(() => _reason = r),
           ),
+          // Nur bei "Ist aus", und nicht bei einem freien Betrag.
+          if (_lockOffered(_reason) && _lockable(line)) _lockSwitch(context),
           const SizedBox(height: KassaTokens.spaceHuge),
           Center(
             child: Pressable(
@@ -336,6 +391,9 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
             selected: _allReason,
             onChoose: (r) => setState(() => _allReason = r),
           ),
+          // Nur bei "Ist aus", und nur wenn es einen Artikel zu sperren gibt.
+          if (_lockOffered(_allReason) && _allOpenItemIds().isNotEmpty)
+            _lockSwitch(context),
         ],
       ),
     );

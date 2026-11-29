@@ -26,6 +26,8 @@ class ItemArea extends StatelessWidget {
     required this.showImages,
     required this.onShowImages,
     required this.onItem,
+    this.soldOut = const {},
+    this.onItemLongPress,
   });
 
   final String title;
@@ -36,6 +38,13 @@ class ItemArea extends StatelessWidget {
   final bool showImages;
   final ValueChanged<bool> onShowImages;
   final ValueChanged<Item> onItem;
+
+  /// Die Kennungen der Artikel, die heute ausverkauft sind (grau, ohne Preis).
+  final Set<String> soldOut;
+
+  /// Ein langer Tipp auf einen Artikel (das Blatt "Heute ausverkauft"); `null`
+  /// ohne.
+  final ValueChanged<Item>? onItemLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +140,10 @@ class ItemArea extends StatelessWidget {
                     quantity: quantities[item.id] ?? 0,
                     showImage: showImages,
                     onTap: () => onItem(item),
+                    soldOut: soldOut.contains(item.id),
+                    onLongPress: onItemLongPress == null
+                        ? null
+                        : () => onItemLongPress!(item),
                   );
                 },
               );

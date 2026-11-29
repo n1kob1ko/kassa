@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 713 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 718 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -824,6 +824,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {n}. Gang abgerufen | تم بدء الطبق {n} | Gänge: `courseCalledLog` |
 | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | لم يتم حفظ بدء الطبق. حاول مرة أخرى. | Gänge: `courseCallFailed` |
 
+## Ausverkauft
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Heute ausverkauft | نفد اليوم | Ausverkauft: `soldOutToday` |
+| Wieder da | متوفر من جديد | Ausverkauft: `soldOutBack` |
+| Ausverkauft | نفد | Ausverkauft: `soldOutLabel` |
+| Für heute sperren | إيقاف البيع لهذا اليوم | Ausverkauft: `soldOutLockToday` |
+| {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}} | Ausverkauft: `soldOutCloseHint` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -855,3 +865,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseCalledLog` | {n}. Gang abgerufen | تم بدء الطبق {n} | Satz im Protokoll: "تم بدء الطبق 2" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
 | Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | لم يتم حفظ بدء الطبق. حاول مرة أخرى. | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "لم يتم حفظ بدء الطبق. حاول مرة أخرى." (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | ينتظر · الطبق {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر"). |
+| Ausverkauft: `soldOutLockToday` | Für heute sperren | إيقاف البيع لهذا اليوم | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das? |
+| Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}} | Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |

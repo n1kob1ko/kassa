@@ -2459,4 +2459,26 @@ class L10nZh extends L10n {
 
   @override
   String get courseCallFailed => '起菜未保存，请再试一次。';
+
+  @override
+  String get soldOutToday => '今日售罄';
+
+  @override
+  String get soldOutBack => '恢复供应';
+
+  @override
+  String get soldOutLabel => '售罄';
+
+  @override
+  String get soldOutLockToday => '今日停售';
+
+  @override
+  String soldOutCloseHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今天有 $count 件商品售罄，明天恢复供应。',
+    );
+    return '$_temp0';
+  }
 }

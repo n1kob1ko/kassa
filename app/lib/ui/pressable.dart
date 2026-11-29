@@ -18,9 +18,14 @@ class Pressable extends StatefulWidget {
     this.semanticLabel,
     this.dimWhenDisabled = true,
     this.selected,
+    this.onLongPress,
   });
 
   final VoidCallback? onTap;
+
+  /// Ein langer Tipp. Er verzögert den kurzen Tipp nicht. Auch ohne [onTap]
+  /// zeigt die Fläche den Druck (sie bleibt abgeblendet), wenn es ihn gibt.
+  final VoidCallback? onLongPress;
   final Widget child;
   final Size minTapSize;
   final String? semanticLabel;
@@ -46,9 +51,10 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
+    final reacts = enabled || widget.onLongPress != null;
     final instant = MediaQuery.disableAnimationsOf(context);
     final duration = instant ? Duration.zero : KassaTokens.motionFast;
-    final pressed = _down && enabled;
+    final pressed = _down && reacts;
 
     Widget content = AnimatedScale(
       scale: pressed ? KassaTokens.pressScale : 1.0,
@@ -94,12 +100,14 @@ class _PressableState extends State<Pressable> {
       label: widget.semanticLabel,
       excludeSemantics: widget.semanticLabel != null,
       onTap: widget.onTap,
+      onLongPress: widget.onLongPress,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: enabled ? (_) => _set(true) : null,
-        onTapUp: enabled ? (_) => _set(false) : null,
-        onTapCancel: enabled ? () => _set(false) : null,
+        onTapDown: reacts ? (_) => _set(true) : null,
+        onTapUp: reacts ? (_) => _set(false) : null,
+        onTapCancel: reacts ? () => _set(false) : null,
         onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
         child: content,
       ),
     );

@@ -2521,4 +2521,31 @@ class L10nAr extends L10n {
 
   @override
   String get courseCallFailed => 'لم يتم حفظ بدء الطبق. حاول مرة أخرى.';
+
+  @override
+  String get soldOutToday => 'نفد اليوم';
+
+  @override
+  String get soldOutBack => 'متوفر من جديد';
+
+  @override
+  String get soldOutLabel => 'نفد';
+
+  @override
+  String get soldOutLockToday => 'إيقاف البيع لهذا اليوم';
+
+  @override
+  String soldOutCloseHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف نفد اليوم ويعود غدًا.',
+      many: '$count صنفًا نفدت اليوم وتعود غدًا.',
+      few: '$count أصناف نفدت اليوم وتعود غدًا.',
+      two: 'صنفان نفدا اليوم ويعودان غدًا.',
+      one: 'صنف واحد نفد اليوم ويعود غدًا.',
+      zero: 'لا توجد أصناف نافدة اليوم.',
+    );
+    return '$_temp0';
+  }
 }

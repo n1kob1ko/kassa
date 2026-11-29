@@ -54,6 +54,7 @@ import 'open_amount_sheet.dart';
 import 'outage_banner.dart';
 import 'sale_done.dart';
 import 'sale_service.dart';
+import 'sold_out_sheet.dart';
 import 'tip_sheet.dart';
 import 'unclear_card_payment.dart' show unclearCardPaymentsProvider;
 import 'voucher_redeem_sheet.dart';
@@ -1136,6 +1137,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
             for (final i in catalog.items)
               if (i.categoryId == selected) i,
           ];
+    final soldOut = ref.watch(soldOutProvider).value ?? const <String>{};
     final quantities = <String, int>{};
     for (final l in cart.lines) {
       quantities[l.item.id] = (quantities[l.item.id] ?? 0) + l.quantity;
@@ -1222,6 +1224,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                           showImages: showImages,
                           onShowImages: _setImages,
                           onItem: (item) => _tapItem(catalog, item),
+                          soldOut: soldOut,
+                          onItemLongPress: (item) =>
+                              showSoldOutSheet(context, item),
                         ),
                 ),
               ),

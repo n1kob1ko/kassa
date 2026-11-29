@@ -69,8 +69,17 @@ const _newKeys = <String>[
   'call-course-failed',
   'tile-waiting-',
   'log-course-called-',
-  // Ausverkauft: die späteren Aufgaben ersetzen diesen Platzhalter.
-  'sold-out-toggle',
+  // Ausverkauft (Task 10): Das Zeichen an der Kachel, die Zeile unter
+  // "Artikel", die Taste "Wieder da" und der Satz im Abschluss stehen nur mit
+  // einem gesperrten Artikel. Nicht hier stehen `sold-out-sheet` und
+  // `sold-out-mark` (das Blatt gibt es nach einem langen Tipp immer),
+  // `sold-out-detail-toggle` (der Schalter im Detail von "Artikel" ist immer
+  // da) und `cancel-sold-out-toggle` (er steht nach dem Grund "Ist aus" immer
+  // da, auch wenn nichts gesperrt ist).
+  'sold-out-label-',
+  'sold-out-row-',
+  'sold-out-clear',
+  'close-sold-out-hint',
 ];
 
 void _expectNoNewKey(String where) {

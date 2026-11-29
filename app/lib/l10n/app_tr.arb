@@ -712,5 +712,10 @@
   "courseCall": "{n}. servisi başlat",
   "courseWaiting": "{n}. servis bekliyor",
   "courseCalledLog": "{n}. servis başlatıldı",
-  "courseCallFailed": "Başlatma kaydedilmedi. Lütfen tekrar deneyin."
+  "courseCallFailed": "Başlatma kaydedilmedi. Lütfen tekrar deneyin.",
+  "soldOutToday": "Bugün tükendi",
+  "soldOutBack": "Yeniden var",
+  "soldOutLabel": "Tükendi",
+  "soldOutLockToday": "Bugün için kapat",
+  "soldOutCloseHint": "{count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}}"
 }

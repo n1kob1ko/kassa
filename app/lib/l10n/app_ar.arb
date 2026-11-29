@@ -712,5 +712,10 @@
   "courseCall": "ابدأ الطبق {n}",
   "courseWaiting": "الطبق {n} ينتظر",
   "courseCalledLog": "تم بدء الطبق {n}",
-  "courseCallFailed": "لم يتم حفظ بدء الطبق. حاول مرة أخرى."
+  "courseCallFailed": "لم يتم حفظ بدء الطبق. حاول مرة أخرى.",
+  "soldOutToday": "نفد اليوم",
+  "soldOutBack": "متوفر من جديد",
+  "soldOutLabel": "نفد",
+  "soldOutLockToday": "إيقاف البيع لهذا اليوم",
+  "soldOutCloseHint": "{count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}}"
 }

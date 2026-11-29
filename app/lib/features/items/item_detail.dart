@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
+import '../../data/providers.dart';
 import '../../domain/catalog.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/app_toggle.dart';
@@ -9,6 +10,8 @@ import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
+import '../../ui/undo_toast.dart';
+import '../login/session.dart';
 import 'item_row.dart';
 import 'price_entry.dart';
 
@@ -85,6 +88,8 @@ class _Normal extends ConsumerWidget {
     final l = L10n.of(context);
     final menuText = ref.watch(menuTextProvider);
     final template = d.template;
+    final soldOut =
+        ref.watch(soldOutProvider).value?.contains(item.id) ?? false;
     final hasDeposit = item.depositCents > 0;
     Widget row(Widget child) => Container(
       constraints: const BoxConstraints(minHeight: 56),
@@ -176,6 +181,17 @@ class _Normal extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: KassaTokens.spaceMd),
+                // Heute ausverkauft (Stufe 3a): dieselbe Sperre wie der lange
+                // Tipp in der Kassa; sie gilt bis zum Tagesabschluss.
+                row(
+                  AppToggle(
+                    key: const Key('sold-out-detail-toggle'),
+                    label: l.soldOutToday,
+                    value: soldOut,
+                    onChanged: (on) =>
+                        _setSoldOutFor(context, ref, item.id, on),
+                  ),
+                ),
                 row(
                   AppToggle(
                     key: const Key('toggle-deposit'),
@@ -267,6 +283,33 @@ class _Normal extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Sperrt oder gibt frei, mit der angemeldeten Person. Scheitert das
+/// Schreiben, steht der Schalter weiter, wie er war, und ein Hinweis erscheint.
+Future<void> _setSoldOutFor(
+  BuildContext context,
+  WidgetRef ref,
+  String itemId,
+  bool on,
+) async {
+  final staff = ref.read(sessionProvider);
+  if (staff == null) return;
+  final repo = ref.read(soldOutRepositoryProvider);
+  try {
+    if (on) {
+      await repo.mark(itemId, staff: staff);
+    } else {
+      await repo.clear(itemId);
+    }
+  } catch (_) {
+    if (!context.mounted) return;
+    showUndoToast(
+      context,
+      message: L10n.of(context).itemsWriteFailed,
+      viewKey: const Key('sold-out-write-failed'),
     );
   }
 }

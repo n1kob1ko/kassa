@@ -259,6 +259,7 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
         }),
         onClose: _closeDay,
         failed: _failed,
+        soldOutCount: ref.watch(soldOutCountProvider).value ?? 0,
       );
     } else {
       column = CountCashSheet(

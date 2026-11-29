@@ -4381,6 +4381,36 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Der Abruf wurde nicht gespeichert. Bitte noch einmal.'**
   String get courseCallFailed;
+
+  /// Große Taste im Blatt nach einem langen Tipp auf einen Artikel, und Schalter unter "Artikel": sperrt den Artikel für heute.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute ausverkauft'**
+  String get soldOutToday;
+
+  /// Große Taste im Blatt eines gesperrten Artikels: hebt die Sperre auf.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder da'**
+  String get soldOutBack;
+
+  /// Steht an der Kachel eines gesperrten Artikels statt des Preises, und in der Zeile unter "Artikel".
+  ///
+  /// In de, this message translates to:
+  /// **'Ausverkauft'**
+  String get soldOutLabel;
+
+  /// Schalter im Blatt "Stornieren" unter dem Grund "Ist aus": sperrt den Artikel mit dem Storno für heute.
+  ///
+  /// In de, this message translates to:
+  /// **'Für heute sperren'**
+  String get soldOutLockToday;
+
+  /// Satz im Tagesabschluss vor "Jetzt abschließen" (nur wenn es welche gibt). count ist die Zahl der gesperrten Artikel.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}}'**
+  String soldOutCloseHint(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

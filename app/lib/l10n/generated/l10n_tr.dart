@@ -2498,4 +2498,27 @@ class L10nTr extends L10n {
   @override
   String get courseCallFailed =>
       'Başlatma kaydedilmedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get soldOutToday => 'Bugün tükendi';
+
+  @override
+  String get soldOutBack => 'Yeniden var';
+
+  @override
+  String get soldOutLabel => 'Tükendi';
+
+  @override
+  String get soldOutLockToday => 'Bugün için kapat';
+
+  @override
+  String soldOutCloseHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ürün bugün tükendi, yarın yeniden var.',
+      one: '$count ürün bugün tükendi, yarın yeniden var.',
+    );
+    return '$_temp0';
+  }
 }

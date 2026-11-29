@@ -44,6 +44,7 @@ const _areas = {
   'tables': 'Tische',
   'station': 'Stationen',
   'course': 'Gänge',
+  'sold': 'Ausverkauft',
   'order': 'Bestellung',
 };
 
@@ -97,6 +98,8 @@ const _unsure = <String, Map<String, String>>{
     'courseCalledLog': 'Satz im Protokoll: "Course 2 fired" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
     'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "The call was not saved. Please try again." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste.',
+    'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das?',
+    'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
   },
   'zh': {
     'closeStillOpen':
@@ -154,6 +157,8 @@ const _unsure = <String, Map<String, String>>{
     'courseCalledLog': 'Satz im Protokoll: "第2道已起" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
     'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "起菜未保存，请再试一次。" (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫").',
+    'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das?',
+    'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
   },
   'tr': {
     'outageRepin':
@@ -213,6 +218,8 @@ const _unsure = <String, Map<String, String>>{
     'courseCalledLog': 'Satz im Protokoll: "2. servis başlatıldı" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
     'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "Başlatma kaydedilmedi. Lütfen tekrar deneyin." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor").',
+    'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das?',
+    'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
   },
   'ar': {
     'bonsDeposit':
@@ -272,6 +279,8 @@ const _unsure = <String, Map<String, String>>{
     'courseCalledLog': 'Satz im Protokoll: "تم بدء الطبق 2" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
     'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "لم يتم حفظ بدء الطبق. حاول مرة أخرى." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر").',
+    'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das?',
+    'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
   },
 };
 

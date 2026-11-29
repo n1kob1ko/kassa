@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../domain/catalog.dart';
+import '../../data/providers.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/app_toggle.dart';
 import '../../ui/hex_color.dart';
@@ -201,6 +202,11 @@ class ItemRow extends ConsumerWidget {
     final info = item.info == null ? null : menuText(item.info!);
     final ink = item.inSale ? c.ink : c.ink2;
     final second = itemSecondLine(context, item, template, info);
+    // Heute ausverkauft (Stufe 3a): ein Zeichen statt der zweiten Zeile. Ein
+    // Artikel, der nicht im Verkauf ist, zeigt weiter das.
+    final soldOut =
+        item.inSale &&
+        (ref.watch(soldOutProvider).value?.contains(item.id) ?? false);
     return Container(
       height: _rowHeight,
       padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
@@ -262,7 +268,30 @@ class ItemRow extends ConsumerWidget {
                                   ],
                                 ],
                               ),
-                              if (second != null)
+                              if (soldOut)
+                                Row(
+                                  children: [
+                                    Icon(
+                                      LucideIcons.ban,
+                                      size: 14,
+                                      color: c.warnInk,
+                                    ),
+                                    const SizedBox(width: KassaTokens.spaceXs),
+                                    Flexible(
+                                      child: Text(
+                                        l.soldOutLabel,
+                                        key: Key('sold-out-row-${item.id}'),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.bodySmall!.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: c.warnInk,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else if (second != null)
                                 Text(
                                   second,
                                   maxLines: 1,

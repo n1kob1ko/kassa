@@ -712,5 +712,10 @@
   "courseCall": "起第{n}道",
   "courseWaiting": "第{n}道等叫",
   "courseCalledLog": "第{n}道已起",
-  "courseCallFailed": "起菜未保存，请再试一次。"
+  "courseCallFailed": "起菜未保存，请再试一次。",
+  "soldOutToday": "今日售罄",
+  "soldOutBack": "恢复供应",
+  "soldOutLabel": "售罄",
+  "soldOutLockToday": "今日停售",
+  "soldOutCloseHint": "{count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}}"
 }

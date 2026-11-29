@@ -3656,5 +3656,30 @@
   "courseCallFailed": "Der Abruf wurde nicht gespeichert. Bitte noch einmal.",
   "@courseCallFailed": {
     "description": "Satz unter der Taste \"Gang abrufen\", wenn das Speichern scheitert. Nichts ist abgerufen."
+  },
+  "soldOutToday": "Heute ausverkauft",
+  "@soldOutToday": {
+    "description": "Große Taste im Blatt nach einem langen Tipp auf einen Artikel, und Schalter unter \"Artikel\": sperrt den Artikel für heute."
+  },
+  "soldOutBack": "Wieder da",
+  "@soldOutBack": {
+    "description": "Große Taste im Blatt eines gesperrten Artikels: hebt die Sperre auf."
+  },
+  "soldOutLabel": "Ausverkauft",
+  "@soldOutLabel": {
+    "description": "Steht an der Kachel eines gesperrten Artikels statt des Preises, und in der Zeile unter \"Artikel\"."
+  },
+  "soldOutLockToday": "Für heute sperren",
+  "@soldOutLockToday": {
+    "description": "Schalter im Blatt \"Stornieren\" unter dem Grund \"Ist aus\": sperrt den Artikel mit dem Storno für heute."
+  },
+  "soldOutCloseHint": "{count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}}",
+  "@soldOutCloseHint": {
+    "description": "Satz im Tagesabschluss vor \"Jetzt abschließen\" (nur wenn es welche gibt). count ist die Zahl der gesperrten Artikel.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

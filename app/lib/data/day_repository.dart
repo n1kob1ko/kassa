@@ -180,6 +180,8 @@ class DayRepository {
           openOrderCents: Value(open.cents),
         ),
       );
+      // Was heute ausverkauft war, ist morgen wieder da (Stufe 3a).
+      await _db.delete(_db.soldOutItemRows).go();
       final row = await (_db.select(
         _db.businessDayRows,
       )..where((t) => t.id.equals(day.id))).getSingle();

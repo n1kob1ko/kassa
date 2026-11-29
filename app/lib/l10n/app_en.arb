@@ -712,5 +712,10 @@
   "courseCall": "Fire course {n}",
   "courseWaiting": "Course {n} on hold",
   "courseCalledLog": "Course {n} fired",
-  "courseCallFailed": "The call was not saved. Please try again."
+  "courseCallFailed": "The call was not saved. Please try again.",
+  "soldOutToday": "Sold out today",
+  "soldOutBack": "Back again",
+  "soldOutLabel": "Sold out",
+  "soldOutLockToday": "Block for today",
+  "soldOutCloseHint": "{count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}}"
 }
