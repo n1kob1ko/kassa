@@ -3,6 +3,7 @@
 // eingefrorenen Zeilen. Nach "Bezahlt" heißt die Taste "Nächste Rechnung"
 // (noch etwas offen, weiter zu "Getrennt") oder "Fertig" (zur Übersicht).
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/rendering.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/clock.dart';
+import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/devices/card_terminal.dart';
@@ -31,6 +33,31 @@ import '../support/signature_pump.dart';
 
 Finder _key(String key) => find.byKey(Key(key));
 
+/// Bestellungen wie in der Datenbank; mit [gate] wartet (oder scheitert)
+/// jedes [find] zuerst an diesem.
+class _GatedOrders extends OrderRepository {
+  _GatedOrders(super.db, super.clock, super.days);
+
+  Future<void> Function()? gate;
+
+  @override
+  Future<Order?> find(String orderId) async {
+    final gate = this.gate;
+    if (gate != null) await gate();
+    return super.find(orderId);
+  }
+}
+
+_GatedOrders _orders(WidgetTester t) =>
+    containerOf(t).read(orderRepositoryProvider) as _GatedOrders;
+
+/// Tippt [key], auch wenn nichts den Tipp annimmt.
+Future<void> _tryTap(WidgetTester t, String key) async {
+  if (_key(key).evaluate().isEmpty) return;
+  await t.tap(_key(key), warnIfMissed: false);
+  await t.pumpAndSettle();
+}
+
 Finder _in(Finder of, String text) =>
     find.descendant(of: of, matching: find.text(text));
 
@@ -51,6 +78,7 @@ Future<FakeKitchenService> _pump(
   AppLanguage language = AppLanguage.de,
   RegisterSettings Function(RegisterSettings s)? settings,
   List<Override>? base,
+  bool gated = false,
 }) async {
   final kitchen = FakeKitchenService();
   await pumpKassa(
@@ -63,6 +91,14 @@ Future<FakeKitchenService> _pump(
             clock: FixedClock(DateTime(2026, 11, 17, 18, 42)),
           ),
       kitchenServiceProvider.overrideWithValue(kitchen),
+      if (gated)
+        orderRepositoryProvider.overrideWith(
+          (ref) => _GatedOrders(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+            ref.watch(dayRepositoryProvider),
+          ),
+        ),
     ],
   );
   await setUpPrinter(t);
@@ -388,8 +424,8 @@ void main() {
     await _tap(t, 'unclear-not-paid');
     expect(
       textOf(t, const Key('unclear-effect')),
-      'Die Kassa verwirft die Zahlung. Tisch 5 ist wieder frei wie vorher; '
-      'der Bon auf der Kassa bleibt, wie er ist.',
+      'Die Kassa verwirft die Zahlung. Tisch 5 bleibt offen und lässt sich '
+      'neu kassieren; der Bon auf der Kassa bleibt, wie er ist.',
     );
     await _tap(t, 'unclear-confirm');
     expect(_key('unclear-card'), findsNothing);
@@ -574,7 +610,8 @@ void main() {
     expect(_key('unclear-card'), findsOneWidget);
     expect(textOf(t, const Key('unclear-order')), 'Tisch 5');
     final note = textOf(t, const Key('unclear-unreadable'));
-    expect(note, contains('Tisch 5'));
+    expect(note, contains('Tisch 5 bleibt offen und lässt sich neu kassieren'));
+    expect(note, isNot(contains('frei')));
     expect(note, isNot(contains('Speisekarte')));
     expect(_key('unclear-paid'), findsNothing);
     await _tap(t, 'unclear-not-paid');
@@ -621,6 +658,119 @@ void main() {
       [for (final l in (await _stored(t)).draft.lines) l.item.id],
       ['cola'],
     );
+  });
+
+  for (final gesture in [false, true]) {
+    final how = gesture ? 'Zurück des Tablets' : '"Zurück"';
+    testWidgets('"Nächste Rechnung", dann $how in "Getrennt": die Bestellung '
+        'mit ihrem Entwurf; ein Artikel landet an der Bestellung, der '
+        'Sofort-Bon bleibt', (t) async {
+      await _pump(t);
+      final other = const Cart.empty().add(teigtaschen);
+      await containerOf(t)
+          .read(settingsRepositoryProvider)
+          .writeDraft(jsonEncode(other.toJson()));
+      final order = await _stored(t);
+      await _paySplit(t, order, ['cola']);
+      await _payCashExact(t);
+      await _tap(t, 'next-bill');
+      expect(_key('split-screen'), findsOneWidget);
+
+      if (gesture) {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      } else {
+        await _tap(t, 'split-back');
+      }
+      expect(_key('order-panel'), findsOneWidget);
+      expect(
+        containerOf(t).read(cartTargetProvider),
+        isA<OrderDraftTarget>().having((x) => x.orderId, 'orderId', tisch5Id),
+      );
+      expect(cartOf(t).lines, isEmpty);
+      expect(await draftOf(t), jsonEncode(other.toJson()));
+
+      await tapItem(t, 'cola');
+      await t.pumpAndSettle();
+      expect(
+        [for (final l in cartOf(t).lines) (l.item.id, l.quantity)],
+        [('cola', 1)],
+      );
+      expect(
+        [for (final l in (await _stored(t)).draft.lines) l.item.id],
+        ['cola'],
+      );
+      expect(await draftOf(t), jsonEncode(other.toJson()));
+    });
+  }
+
+  testWidgets('"Zurück" der Zahl-Ansicht, die Bestellung lässt sich nicht '
+      'lesen: Übersicht, der Bon ist der Sofort-Bon', (t) async {
+    await _pump(t, gated: true);
+    await _payAll(t);
+    _orders(t).gate = () async => throw StateError('Datenbank weg');
+    await _tap(t, 'order-pay-back');
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    _orders(t).gate = null;
+    await _tap(t, 'table-tile-5');
+    expect(_key('order-panel'), findsOneWidget);
+  });
+
+  testWidgets('"Nächste Rechnung", die Bestellung lässt sich nicht lesen: '
+      'Übersicht, der Bon ist der Sofort-Bon', (t) async {
+    await _pump(t, gated: true);
+    final order = await _stored(t);
+    await _paySplit(t, order, ['cola']);
+    await _payCashExact(t);
+    expect(_key('next-bill'), findsOneWidget);
+    _orders(t).gate = () async => throw StateError('Datenbank weg');
+    await _tap(t, 'next-bill');
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+  });
+
+  testWidgets('Zurück des Tablets im Blatt "Bar", das Lesen hängt: '
+      '"Passend" schreibt keinen Bon', (t) async {
+    await _pump(t, gated: true);
+    await _payAll(t);
+    await _tap(t, 'pay-cash');
+    final receipts = await _receipts(t);
+    final hang = Completer<void>();
+    _orders(t).gate = () => hang.future;
+    // Mit offenem Blatt nimmt die linke Fläche keinen Tipp; es bleibt das
+    // Zurück des Tablets.
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(_key('order-pay-header'), findsOneWidget);
+    expect(_key('finish-sale'), findsOneWidget);
+    await _tryTap(t, 'finish-sale');
+    expect(await _receipts(t), receipts);
+    _orders(t).gate = null;
+    hang.complete();
+    await t.pumpAndSettle();
+    expect(_key('order-panel'), findsOneWidget);
+    expect(await _receipts(t), receipts);
+    expect((await _stored(t)).hasOpen, isTrue);
+  });
+
+  testWidgets('"Zurück" getippt, das Lesen hängt: "Karte" startet nichts', (
+    t,
+  ) async {
+    await _pump(t, gated: true);
+    await _payAll(t);
+    final hang = Completer<void>();
+    _orders(t).gate = () => hang.future;
+    await _tap(t, 'order-pay-back');
+    await _tryTap(t, 'pay-card');
+    await _tryTap(t, 'pay-cash');
+    expect(terminalOf(t).payments, isEmpty);
+    expect(_key('finish-sale'), findsNothing);
+    _orders(t).gate = null;
+    hang.complete();
+    await t.pumpAndSettle();
+    expect(_key('order-panel'), findsOneWidget);
+    expect(terminalOf(t).payments, isEmpty);
   });
 
   for (final language in AppLanguage.values) {

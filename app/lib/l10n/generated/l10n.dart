@@ -3911,7 +3911,7 @@ abstract class L10n {
   /// Im Blatt zur unklaren Kartenzahlung einer Bestellung, wenn sich ihr Bon nicht mehr bauen lässt.
   ///
   /// In de, this message translates to:
-  /// **'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu.'**
+  /// **'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} bleibt offen und lässt sich neu kassieren. Ist das Geld bei SumUp angekommen, buche es vorher in der SumUp-App zurück.'**
   String unclearOrderUnreadable(String name);
 
   /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Ja", mit Drucker.
@@ -3926,11 +3926,11 @@ abstract class L10n {
   /// **'Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt.'**
   String unclearOrderEffectPaid(String name);
 
-  /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Nein": die Bestellung ist wieder frei, nichts kommt auf den Bon von "Sofort kassieren".
+  /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Nein": die Stück bleiben offen und lassen sich neu kassieren (nicht "frei": das heißt im Projekt "nichts mehr offen"); nichts kommt auf den Bon von "Sofort kassieren".
   ///
   /// In de, this message translates to:
-  /// **'Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist.'**
-  String unclearOrderEffectFree(String name);
+  /// **'Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist.'**
+  String unclearOrderEffectOpen(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

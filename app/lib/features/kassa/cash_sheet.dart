@@ -76,6 +76,7 @@ class CashSheet extends ConsumerStatefulWidget {
     this.onVoucherChanged,
     this.onOrderChanged,
     this.onBusy,
+    this.canFinish,
   });
 
   final Cart cart;
@@ -93,6 +94,10 @@ class CashSheet extends ConsumerStatefulWidget {
 
   /// true, sobald das Blatt speichert; false, wenn es wieder Tipps nimmt.
   final ValueChanged<bool>? onBusy;
+
+  /// false: "Abschließen" tut nichts (die Zahl-Ansicht wird gerade
+  /// verlassen). Ohne: immer erlaubt.
+  final bool Function()? canFinish;
 
   @override
   ConsumerState<CashSheet> createState() => _CashSheetState();
@@ -164,6 +169,7 @@ class _CashSheetState extends ConsumerState<CashSheet> {
   Future<void> _finish() async {
     // Der erste Tipp sperrt sofort, noch vor dem nächsten Bild.
     if (_saving || _given < _total) return;
+    if (widget.canFinish?.call() == false) return;
     final staff = ref.read(sessionProvider);
     final service = ref.read(saleServiceProvider);
     final cartCtl = ref.read(cartProvider.notifier);

@@ -2224,7 +2224,7 @@ class L10nDe extends L10n {
 
   @override
   String unclearOrderUnreadable(String name) {
-    return 'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: $name ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu.';
+    return 'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: $name bleibt offen und lässt sich neu kassieren. Ist das Geld bei SumUp angekommen, buche es vorher in der SumUp-App zurück.';
   }
 
   @override
@@ -2238,7 +2238,7 @@ class L10nDe extends L10n {
   }
 
   @override
-  String unclearOrderEffectFree(String name) {
-    return 'Die Kassa verwirft die Zahlung. $name ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist.';
+  String unclearOrderEffectOpen(String name) {
+    return 'Die Kassa verwirft die Zahlung. $name bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist.';
   }
 }

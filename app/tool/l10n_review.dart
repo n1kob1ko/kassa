@@ -121,10 +121,10 @@ const _unsure = <String, Map<String, String>>{
     'orderPayNextBill':
         'Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist: '
         '"Sonraki hesap", wie "Bu hesap" beim Aufteilen. Passt das?',
-    'unclearOrderEffectFree':
+    'unclearOrderEffectOpen':
         'Bei "Nein" im Blatt zur unklaren Kartenzahlung: "Kassa ödemeyi '
-        'siler." (die Zahlung wird verworfen). Klingt "siler" zu hart, '
-        'besser "iptal eder"?',
+        'iptal eder. Masa 5 açık kalır ve yeniden tahsil edilebilir". '
+        '"açık" (offen) heißt hier: noch nicht bezahlt. Passt das?',
     'tablesSince':
         'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
         '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
@@ -154,9 +154,10 @@ const _unsure = <String, Map<String, String>>{
     'orderPayDone':
         'Taste "Fertig" nach dem Bezahlen einer Bestellung: nur "تم". Ist '
         'das als Taste klar, oder besser "إنهاء"?',
-    'unclearOrderEffectFree':
-        'Ein Tisch oder eine Theke "ist wieder frei" heißt hier "يعود '
-        '{name} متاحًا". Passt "متاح" für einen Tisch?',
+    'unclearOrderEffectOpen':
+        'Bei "Nein": "يبقى {name} مفتوحًا ويمكن تحصيله من جديد" (bleibt '
+        'offen, lässt sich neu kassieren). Heißt "مفتوح" hier klar "noch '
+        'nicht bezahlt"?',
   },
 };
 

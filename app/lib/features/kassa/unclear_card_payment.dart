@@ -439,7 +439,7 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
                   ? (printing
                         ? l.unclearOrderEffectPaidPrint(shown)
                         : l.unclearOrderEffectPaid(shown))
-                  : l.unclearOrderEffectFree(shown);
+                  : l.unclearOrderEffectOpen(shown);
             }(),
             null =>
               paid

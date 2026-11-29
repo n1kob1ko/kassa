@@ -2224,7 +2224,7 @@ class L10nAr extends L10n {
 
   @override
   String unclearOrderUnreadable(String name) {
-    return 'لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يصبح $name متاحًا من جديد. إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد.';
+    return 'لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يبقى $name مفتوحًا ويمكن تحصيله من جديد. إذا وصل المبلغ إلى SumUp، فأعِده أولًا من تطبيق SumUp.';
   }
 
   @override
@@ -2238,7 +2238,7 @@ class L10nAr extends L10n {
   }
 
   @override
-  String unclearOrderEffectFree(String name) {
-    return 'يتجاهل Kassa الدفع. يعود $name متاحًا كما كان؛ تبقى الفاتورة الحالية كما هي.';
+  String unclearOrderEffectOpen(String name) {
+    return 'يتجاهل Kassa الدفع. يبقى $name مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي.';
   }
 }

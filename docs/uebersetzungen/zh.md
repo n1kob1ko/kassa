@@ -198,10 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | 现金部分 {amount} 已收取。 | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | 请退还现金 {amount}。 | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | 礼券支付 {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
-| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | 小票无法再重建。请选择“否”：{name} 随后恢复可用。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。 | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} bleibt offen und lässt sich neu kassieren. Ist das Geld bei SumUp angekommen, buche es vorher in der SumUp-App zurück. | 小票无法再重建。请选择“否”：{name} 仍未结，可重新收款。如果款项已到 SumUp，请先在 SumUp 应用中退款。 | Unklare Kartenzahlung: `unclearOrderUnreadable` |
 | Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | Kassa 将小票记为刷卡付款并打印。{name} 的这些菜品随后记为已付。 | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
 | Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | Kassa 将小票记为刷卡付款。{name} 的这些菜品随后记为已付。 | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
-| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa 放弃这笔付款。{name} 恢复原样可用；当前小票保持不变。 | Unklare Kartenzahlung: `unclearOrderEffectFree` |
+| Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | Kassa 放弃这笔付款。{name} 仍未结，可重新收款；当前小票保持不变。 | Unklare Kartenzahlung: `unclearOrderEffectOpen` |
 
 ## Datum
 

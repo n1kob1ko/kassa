@@ -56,6 +56,7 @@ class VoucherRedeemSheet extends ConsumerStatefulWidget {
     required this.onVoucherChanged,
     this.onOrderChanged,
     this.onBusy,
+    this.canFinish,
   });
 
   final VoidCallback onClose;
@@ -68,6 +69,10 @@ class VoucherRedeemSheet extends ConsumerStatefulWidget {
   /// true, sobald das Blatt den Bon abschließt; false, wenn es wieder Tipps
   /// nimmt.
   final ValueChanged<bool>? onBusy;
+
+  /// false: "Einlösen" tut nichts (die Zahl-Ansicht wird gerade verlassen).
+  /// Ohne: immer erlaubt.
+  final bool Function()? canFinish;
 
   @override
   ConsumerState<VoucherRedeemSheet> createState() => _VoucherRedeemSheetState();
@@ -140,6 +145,7 @@ class _VoucherRedeemSheetState extends ConsumerState<VoucherRedeemSheet> {
   Future<void> _redeem(Voucher voucher, int dueCents) async {
     // Der erste Tipp sperrt sofort, noch vor dem nächsten Bild.
     if (_busy) return;
+    if (widget.canFinish?.call() == false) return;
     final staff = ref.read(sessionProvider);
     if (staff == null) return;
     final before = ref.read(cartProvider);

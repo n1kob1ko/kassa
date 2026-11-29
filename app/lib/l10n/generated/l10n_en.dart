@@ -2219,7 +2219,7 @@ class L10nEn extends L10n {
 
   @override
   String unclearOrderUnreadable(String name) {
-    return 'The receipt can no longer be rebuilt. Choose No: $name is then free again. If the money arrived at SumUp, refund it in the SumUp app and charge again.';
+    return 'The receipt can no longer be rebuilt. Choose No: $name stays open and can be charged again. If the money arrived at SumUp, first refund it in the SumUp app.';
   }
 
   @override
@@ -2233,7 +2233,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String unclearOrderEffectFree(String name) {
-    return 'Kassa discards the payment. $name is free again as before; the current receipt stays as it is.';
+  String unclearOrderEffectOpen(String name) {
+    return 'Kassa discards the payment. $name stays open and can be charged again; the current receipt stays as it is.';
   }
 }

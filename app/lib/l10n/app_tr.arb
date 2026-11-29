@@ -634,8 +634,8 @@
   "orderPayNextBill": "Sonraki hesap",
   "orderPayDone": "Bitti",
   "orderPayChanged": "Bu sipariş değişti. Lütfen yeniden seçin.",
-  "unclearOrderUnreadable": "Fiş artık oluşturulamıyor. Hayır'ı seçin: {name} sonra yeniden serbest olur. Para SumUp'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.",
+  "unclearOrderUnreadable": "Fiş artık oluşturulamıyor. Hayır'ı seçin: {name} açık kalır ve yeniden tahsil edilebilir. Para SumUp'a ulaştıysa önce SumUp uygulamasında iade edin.",
   "unclearOrderEffectPaidPrint": "Kassa fişi kartla ödeme olarak kaydeder ve yazdırır. {name} ürünleri böylece ödenmiş olur.",
   "unclearOrderEffectPaid": "Kassa fişi kartla ödeme olarak kaydeder. {name} ürünleri böylece ödenmiş olur.",
-  "unclearOrderEffectFree": "Kassa ödemeyi siler. {name} eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır."
+  "unclearOrderEffectOpen": "Kassa ödemeyi iptal eder. {name} açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır."
 }

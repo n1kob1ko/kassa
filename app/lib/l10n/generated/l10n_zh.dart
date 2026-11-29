@@ -2172,7 +2172,7 @@ class L10nZh extends L10n {
 
   @override
   String unclearOrderUnreadable(String name) {
-    return '小票无法再重建。请选择“否”：$name 随后恢复可用。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
+    return '小票无法再重建。请选择“否”：$name 仍未结，可重新收款。如果款项已到 SumUp，请先在 SumUp 应用中退款。';
   }
 
   @override
@@ -2186,7 +2186,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String unclearOrderEffectFree(String name) {
-    return 'Kassa 放弃这笔付款。$name 恢复原样可用；当前小票保持不变。';
+  String unclearOrderEffectOpen(String name) {
+    return 'Kassa 放弃这笔付款。$name 仍未结，可重新收款；当前小票保持不变。';
   }
 }

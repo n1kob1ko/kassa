@@ -91,8 +91,10 @@ class _Pay extends _View {
 /// ([OrderPayMode]). "Zurück" der Zahl-Ansicht führt zur Bestellung (die
 /// Auswahl ist weg); nach "Verkauf fertig" führt "Nächste Rechnung" zu
 /// "Getrennt" mit dem Rest, frisch aus der Datenbank, und "Fertig" zur
-/// Übersicht. In jedem Fall steht der Bon danach wieder auf dem Sofort-Bon,
-/// bevor die Bestellung neu geöffnet wird.
+/// Übersicht. Wohin es auch geht: Die Bestellung steht nur mit dem Bon auf
+/// ihrem Entwurf da, die Übersicht nur mit dem Sofort-Bon (gesichert an
+/// einer Stelle, `_show`). Lässt sich die Bestellung dabei nicht lesen,
+/// geht es zur Übersicht.
 class RestaurantKassa extends ConsumerStatefulWidget {
   const RestaurantKassa({super.key});
 
@@ -115,7 +117,46 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   /// Für [dispose]: dort gibt es kein `ref` mehr.
   late final CartController _cart = ref.read(cartProvider.notifier);
 
-  void _show(_View view) => setState(() => _view = view);
+  /// Die einzige Stelle, die die Ansicht wechselt. Sie sichert das Ziel des
+  /// Bons: Die Übersicht (wie "Getrennt" und "Sofort kassieren") geht nie mit
+  /// dem Bon einer Bestellung einher ([CartController.backToInstant], tut
+  /// nichts, wenn er schon der Sofort-Bon ist). Die Bestellung zeigt sie nur,
+  /// wenn der Bon auf ihrem Entwurf steht; sonst liest sie die Bestellung
+  /// frisch und öffnet sie mit ihrem Entwurf ([_reopen]).
+  void _show(_View view) {
+    if (view is _Order && !_editing(view.orderId)) {
+      unawaited(_reopen(view.orderId));
+      return;
+    }
+    setState(() => _view = view);
+    if (view is _Tables) unawaited(_cart.backToInstant());
+  }
+
+  /// Der Bon steht auf dem Entwurf der Bestellung [orderId].
+  bool _editing(String orderId) => switch (ref.read(cartTargetProvider)) {
+    OrderDraftTarget(orderId: final id) => id == orderId,
+    _ => false,
+  };
+
+  /// Öffnet die Bestellung [orderId] mit ihrem Entwurf, frisch gelesen. Ist
+  /// sie weg, gesperrt oder zu Ende, oder lässt sie sich nicht lesen: die
+  /// Übersicht mit dem Sofort-Bon. Hat inzwischen etwas anderes die Ansicht
+  /// gewechselt, bleibt diese.
+  Future<void> _reopen(String orderId) async {
+    final from = _view;
+    Order? order;
+    try {
+      order = await ref.read(orderRepositoryProvider).find(orderId);
+    } catch (_) {
+      order = null;
+    }
+    if (!mounted || !identical(_view, from)) return;
+    if (order == null || order.isLocked || order.state != OrderState.open) {
+      _leaveOrder();
+      return;
+    }
+    _edit(order.id, order.kind, order.number, order.draft);
+  }
 
   @override
   void initState() {
@@ -168,15 +209,17 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     _edit(const Uuid().v4(), OrderKind.counter, number, const Cart.empty());
   }
 
-  /// Zurück zur Übersicht; der Bon wird wieder der Sofort-Bon. Die Übersicht
-  /// steht sofort da, sie wartet nicht auf das Lesen des Sofort-Bons.
+  /// Zurück zur Übersicht; der Bon wird wieder der Sofort-Bon ([_show]). Die
+  /// Übersicht steht sofort da, sie wartet nicht auf das Lesen des
+  /// Sofort-Bons.
   void _leaveOrder() {
     if (!mounted) return;
     _show(const _Tables());
-    unawaited(_cart.backToInstant());
   }
 
-  /// Zurück in die Bestellung von [order], ohne Wahl.
+  /// Zurück in die Bestellung von [order], ohne Wahl. Steht der Bon nicht
+  /// mehr auf ihrem Entwurf (etwa "Getrennt" nach "Nächste Rechnung"),
+  /// öffnet [_show] sie frisch gelesen mit ihrem Entwurf.
   void _backToOrder(Order order) =>
       _show(_Order(orderId: order.id, kind: order.kind, number: order.number));
 
@@ -226,35 +269,33 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   /// Sofort-Bon hat die Zahl-Ansicht nie angefasst, er liegt unverändert in
   /// der Datenbank. (Ein [CartController.backToInstant] davor würde nur für
   /// einen Augenblick den Sofort-Bon in der Zahl-Ansicht zeigen.) Ist die
-  /// Bestellung inzwischen gesperrt oder zu Ende: die Übersicht, mit dem
-  /// Sofort-Bon.
-  Future<void> _payBack(String orderId) async {
-    final order = await ref.read(orderRepositoryProvider).find(orderId);
-    if (!mounted || _view is! _Pay) return;
-    if (order == null || order.isLocked || order.state != OrderState.open) {
-      _leaveOrder();
-      return;
-    }
-    _edit(order.id, order.kind, order.number, order.draft);
-  }
+  /// Bestellung inzwischen gesperrt oder zu Ende, oder lässt sie sich nicht
+  /// lesen: die Übersicht, mit dem Sofort-Bon ([_reopen]).
+  Future<void> _payBack(String orderId) => _reopen(orderId);
 
   /// Nach "Verkauf fertig" (oder einer unklaren Kartenzahlung): der Bon wird
   /// wieder der Sofort-Bon. Mit [orderOpen] "Getrennt" mit dem, was jetzt
-  /// noch offen ist (frisch gelesen); sonst, oder wenn doch nichts mehr
-  /// offen ist, die Übersicht.
+  /// noch offen ist (frisch gelesen); sonst, wenn doch nichts mehr offen ist
+  /// oder sich nichts lesen lässt, die Übersicht.
   Future<void> _payNext(String orderId, {required bool orderOpen}) async {
     if (!orderOpen) {
       _leaveOrder();
       return;
     }
-    await _cart.backToInstant();
-    final order = await ref.read(orderRepositoryProvider).find(orderId);
-    if (!mounted || _view is! _Pay) return;
+    final from = _view;
+    Order? order;
+    try {
+      await _cart.backToInstant();
+      order = await ref.read(orderRepositoryProvider).find(orderId);
+    } catch (_) {
+      order = null;
+    }
+    if (!mounted || !identical(_view, from)) return;
     if (order == null ||
         order.isLocked ||
         order.state != OrderState.open ||
         !order.hasOpen) {
-      _show(const _Tables());
+      _leaveOrder();
       return;
     }
     _show(_Split(order));

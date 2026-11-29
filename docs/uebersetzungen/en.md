@@ -198,10 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | Cash part {amount} has already been taken. | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | Give back {amount} in cash. | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | With voucher {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
-| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | The receipt can no longer be rebuilt. Choose No: {name} is then free again. If the money arrived at SumUp, refund it in the SumUp app and charge again. | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} bleibt offen und lässt sich neu kassieren. Ist das Geld bei SumUp angekommen, buche es vorher in der SumUp-App zurück. | The receipt can no longer be rebuilt. Choose No: {name} stays open and can be charged again. If the money arrived at SumUp, first refund it in the SumUp app. | Unklare Kartenzahlung: `unclearOrderUnreadable` |
 | Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | Kassa records the receipt as a card payment and prints it. The items of {name} are then paid. | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
 | Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | Kassa records the receipt as a card payment. The items of {name} are then paid. | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
-| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa discards the payment. {name} is free again as before; the current receipt stays as it is. | Unklare Kartenzahlung: `unclearOrderEffectFree` |
+| Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | Kassa discards the payment. {name} stays open and can be charged again; the current receipt stays as it is. | Unklare Kartenzahlung: `unclearOrderEffectOpen` |
 
 ## Datum
 

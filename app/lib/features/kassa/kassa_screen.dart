@@ -288,19 +288,24 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   bool _orderOpen = false;
 
   /// "Zurück" der Zahl-Ansicht, genau einmal: zur Bestellung, nichts bezahlt.
+  /// Ab sofort nimmt die Zahl-Ansicht keinen Tipp mehr, auch wenn der
+  /// Wechsel noch liest.
   void _backFromPay() {
     final mode = widget.mode;
     if (mode is! OrderPayMode || _left) return;
     _left = true;
+    if (mounted) setState(() {});
     mode.onBack();
   }
 
   /// Nach "Verkauf fertig" (oder einer unklaren Kartenzahlung) aus der
-  /// Zahl-Ansicht weiter, genau einmal.
+  /// Zahl-Ansicht weiter, genau einmal; wie [_backFromPay] ab sofort ohne
+  /// Tipps.
   void _nextFromPay({required bool orderOpen}) {
     final mode = widget.mode;
     if (mode is! OrderPayMode || _left) return;
     _left = true;
+    if (mounted) setState(() {});
     mode.onNext(orderOpen: orderOpen);
   }
 
@@ -621,11 +626,15 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   }
 
   /// "Bar": das Blatt "Bar bezahlen"; ein Hinweis nach einer gescheiterten
-  /// Karte mit Bar-Teil geht weg.
-  void _tapCash() => setState(() {
-    _splitFailed = null;
-    _side = _Side.paying;
-  });
+  /// Karte mit Bar-Teil geht weg. Nicht mehr, sobald die Zahl-Ansicht
+  /// verlassen wird.
+  void _tapCash() {
+    if (_left) return;
+    setState(() {
+      _splitFailed = null;
+      _side = _Side.paying;
+    });
+  }
 
   /// "Karte": mit Trinkgeld bei Kartenzahlung zuerst das Blatt "Trinkgeld",
   /// sonst direkt zum Terminal. Steht der Hinweis nach einer gescheiterten
@@ -635,6 +644,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   /// "Weiter zur Karte" im Blatt "Bar bezahlen": der Rest nach [cashPartCents]
   /// geht wie "Karte" weiter.
   void _toCard(int cashPartCents) {
+    if (_left) return;
     final settings =
         ref.read(settingsStreamProvider).value ?? const RegisterSettings();
     if (settings.cardTipEnabled) {
@@ -672,6 +682,8 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final staff = ref.read(sessionProvider);
     final cart = ref.read(cartProvider);
     final cashPartCents = _cashPartCents;
+    // Die Zahl-Ansicht wird verlassen: nichts geht mehr an das Terminal.
+    if (_left) return;
     if (_cardRunning || staff == null || cart.isEmpty) {
       if (_side == _Side.tip || _side == _Side.paying) {
         setState(() => _side = _Side.cart);
@@ -783,7 +795,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   Future<void> _finishVoucher() async {
     final staff = ref.read(sessionProvider);
     final cart = ref.read(cartProvider);
-    if (_finishingFree || staff == null || cart.isEmpty) return;
+    if (_left || _finishingFree || staff == null || cart.isEmpty) return;
     if (cart.vouchers.isEmpty || cart.pricing.dueCents != 0) return;
     setState(() => _finishingFree = true);
     final saleId = _freeSaleId ??= const Uuid().v4();
@@ -836,7 +848,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   Future<void> _finishWithout({required bool payOut}) async {
     final staff = ref.read(sessionProvider);
     final cart = ref.read(cartProvider);
-    if (_finishingFree || staff == null || cart.isEmpty) return;
+    if (_left || _finishingFree || staff == null || cart.isEmpty) return;
     if (payOut ? cart.totalCents >= 0 : cart.totalCents != 0) return;
     // "Bar auszahlen" nur, wer "Pfand zurück" darf ("Nur Chef").
     if (payOut && !_mayDepositReturn(staff)) {
@@ -1186,6 +1198,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onVoucherChanged: _voucherChanged,
               onOrderChanged: payMode == null ? null : _orderChanged,
               onBusy: payMode == null ? null : (busy) => _saleBusy = busy,
+              canFinish: payMode == null ? null : () => !_left,
             ),
           ),
           _Side.tip => _AboveBottomBar(
@@ -1236,6 +1249,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onVoucherChanged: _voucherChanged,
               onOrderChanged: payMode == null ? null : _orderChanged,
               onBusy: payMode == null ? null : (busy) => _saleBusy = busy,
+              canFinish: payMode == null ? null : () => !_left,
             ),
           ),
           _Side.cancelLine => _AboveBottomBar(

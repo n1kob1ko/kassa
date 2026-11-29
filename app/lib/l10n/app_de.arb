@@ -3202,7 +3202,7 @@
   "@orderPayChanged": {
     "description": "Kurzer Hinweis, wenn die gewählten Stück beim Bezahlen nicht mehr offen sind (etwa inzwischen storniert). Es ist nichts bezahlt, die Kassa zeigt wieder die Bestellung."
   },
-  "unclearOrderUnreadable": "Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu.",
+  "unclearOrderUnreadable": "Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} bleibt offen und lässt sich neu kassieren. Ist das Geld bei SumUp angekommen, buche es vorher in der SumUp-App zurück.",
   "@unclearOrderUnreadable": {
     "description": "Im Blatt zur unklaren Kartenzahlung einer Bestellung, wenn sich ihr Bon nicht mehr bauen lässt.",
     "placeholders": {
@@ -3232,9 +3232,9 @@
       }
     }
   },
-  "unclearOrderEffectFree": "Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist.",
-  "@unclearOrderEffectFree": {
-    "description": "Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach \"Nein\": die Bestellung ist wieder frei, nichts kommt auf den Bon von \"Sofort kassieren\".",
+  "unclearOrderEffectOpen": "Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist.",
+  "@unclearOrderEffectOpen": {
+    "description": "Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach \"Nein\": die Stück bleiben offen und lassen sich neu kassieren (nicht \"frei\": das heißt im Projekt \"nichts mehr offen\"); nichts kommt auf den Bon von \"Sofort kassieren\".",
     "placeholders": {
       "name": {
         "type": "String",

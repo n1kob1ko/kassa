@@ -2203,7 +2203,7 @@ class L10nTr extends L10n {
 
   @override
   String unclearOrderUnreadable(String name) {
-    return 'Fiş artık oluşturulamıyor. Hayır\'ı seçin: $name sonra yeniden serbest olur. Para SumUp\'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.';
+    return 'Fiş artık oluşturulamıyor. Hayır\'ı seçin: $name açık kalır ve yeniden tahsil edilebilir. Para SumUp\'a ulaştıysa önce SumUp uygulamasında iade edin.';
   }
 
   @override
@@ -2217,7 +2217,7 @@ class L10nTr extends L10n {
   }
 
   @override
-  String unclearOrderEffectFree(String name) {
-    return 'Kassa ödemeyi siler. $name eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır.';
+  String unclearOrderEffectOpen(String name) {
+    return 'Kassa ödemeyi iptal eder. $name açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır.';
   }
 }

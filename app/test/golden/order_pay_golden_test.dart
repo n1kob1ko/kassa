@@ -116,12 +116,15 @@ void main() {
     await _expectImage(t, 'zahl_ansicht_fertig_hell');
   });
 
-  testWidgets('Karte unklar: Blatt nennt "Tisch 5" (hell)', (t) async {
+  testWidgets('Karte unklar: Blatt nennt "Tisch 5"; "Nein" gewählt: Tisch 5 '
+      'bleibt offen (hell)', (t) async {
     await _pump(t);
     terminalOf(t).next = const CardUnknown();
     await _payAll(t);
     await _tap(t, 'pay-card');
     expect(find.byKey(const Key('unclear-card')), findsOneWidget);
+    await _tap(t, 'unclear-not-paid');
+    expect(find.byKey(const Key('unclear-effect')), findsOneWidget);
     await _expectImage(t, 'zahl_ansicht_karte_unklar_hell');
   });
 }
