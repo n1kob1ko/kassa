@@ -727,6 +727,51 @@ void main() {
     },
   );
 
+  test('Theke 1 mit Runde wechselt an Tisch 3: die nächste Bestellung an der '
+      'Theke ist 2, nicht 1', () async {
+    expect(await orders.nextCounterNumber(), 1);
+    await round(
+      'theke-1',
+      'r1',
+      const Cart.empty().add(teigtaschen),
+      kind: OrderKind.counter,
+      number: 1,
+    );
+    await orders.moveToTable('theke-1', 3, staff: shop.anna, kitchenOn: false);
+    expect(await orders.nextCounterNumber(), 2);
+    // Auch nachdem die Bestellung zu Ende ist.
+    await orders.cancelAllOpen(
+      'theke-1',
+      reason: CancelReason.notPaid,
+      staff: shop.anna,
+      kitchenOn: false,
+    );
+    expect(await orders.nextCounterNumber(), 2);
+    // Am nächsten Kassentag zählt das alte Protokoll nicht mehr.
+    shop.clock.value = shop.clock.value.add(const Duration(hours: 1));
+    await shop.days.close(
+      countedCents: 0,
+      leftInDrawerCents: 0,
+      staff: shop.chef,
+    );
+    shop.clock.value = shop.clock.value.add(const Duration(hours: 20));
+    expect(await orders.nextCounterNumber(), 1);
+  });
+
+  test('Theke 1 nur mit Entwurf wechselt an Tisch 3: die nächste ist wieder '
+      '1', () async {
+    await orders.saveDraft(
+      orderId: 'theke-1',
+      kind: OrderKind.counter,
+      number: 1,
+      draft: const Cart.empty().add(cola),
+      staff: shop.anna,
+    );
+    expect(await orders.nextCounterNumber(), 2);
+    await orders.moveToTable('theke-1', 3, staff: shop.anna, kitchenOn: false);
+    expect(await orders.nextCounterNumber(), 1);
+  });
+
   test('watchOpen: Tische vor Theke, mit Summe, hasDraft, kitchenMissing, '
       'interimCurrent', () async {
     await orders.saveDraft(

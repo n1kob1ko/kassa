@@ -192,8 +192,11 @@ class OrderRepository {
   }
 
   /// 1 + die höchste Nummer der Theke seit Beginn des Kassentags (offener
-  /// Tag: sein Beginn; sonst das Ende des letzten Tages; sonst immer). Trägt
-  /// eine offene Bestellung an der Theke die Nummer, die nächste freie.
+  /// Tag: sein Beginn; sonst das Ende des letzten Tages; sonst immer): aus
+  /// den Bestellungen an der Theke, die seither geöffnet wurden, und aus den
+  /// Einträgen `opened` und `reopened` an der Theke seither (so vergibt ein
+  /// Tischwechsel die Nummer nicht neu). Trägt eine offene Bestellung an der
+  /// Theke die Nummer, die nächste freie.
   Future<int> nextCounterNumber() async {
     final start =
         (await _days.openDay())?.openedAt ??
@@ -208,7 +211,26 @@ class OrderRepository {
                 ? const Constant(true)
                 : o.openedAt.isBiggerOrEqualValue(start)),
       );
-    final max = await query.map((r) => r.read(highest)).getSingle() ?? 0;
+    var max = await query.map((r) => r.read(highest)).getSingle() ?? 0;
+    final e = _db.orderEventRows;
+    final logged =
+        await (_db.select(e)..where(
+              (t) =>
+                  t.kind.isIn([
+                    OrderEventKind.opened.wire,
+                    OrderEventKind.reopened.wire,
+                  ]) &
+                  (start == null
+                      ? const Constant(true)
+                      : t.at.isBiggerOrEqualValue(start)),
+            ))
+            .get();
+    for (final r in logged) {
+      final d = jsonDecode(r.detailsJson);
+      if (d is! Map || d['kind'] != OrderKind.counter.wire) continue;
+      final n = d['number'];
+      if (n is int && n > max) max = n;
+    }
     final taken = {
       for (final r
           in await (_db.select(o)..where(
