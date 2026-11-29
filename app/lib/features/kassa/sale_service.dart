@@ -12,6 +12,7 @@ import '../../app_sync_providers.dart'
 import '../../core/app_language.dart';
 import '../../data/card_payment_repository.dart';
 import '../../data/delivery_repository.dart';
+import '../../data/order_repository.dart' show OrderPaymentConflictException;
 import '../../data/providers.dart';
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
@@ -418,7 +419,7 @@ class SaleService {
         }
         final open = await pending.pending();
         if (open.any((p) => p.id == paymentId)) {
-          return await _unclear(paymentId);
+          return await _unclear(paymentId, cart);
         }
       } catch (_) {
         return const CardSaleFailed(CardSaleProblem.notStarted);
@@ -435,7 +436,10 @@ class SaleService {
           return const CardSaleFailed(CardSaleProblem.notStarted);
         }
       }
-      // (2) Die offene Zahlung, mit den Gutscheinen im Bon.
+      // (2) Die offene Zahlung, mit den Gutscheinen im Bon. Kommt der Bon
+      // aus einer Bestellung, sperrt sie im selben Schritt die Bestellung;
+      // ist sie zu Ende, schon gesperrt oder sind die Stück nicht mehr
+      // offen, ist nichts geschrieben und das Terminal weiß nichts.
       try {
         await pending.begin(
           paymentId: paymentId,
@@ -443,6 +447,7 @@ class SaleService {
           staff: staff,
           cashPartCents: cashPartCents,
           tipCents: tipCents,
+          orderId: cart.order?.orderId,
         );
       } catch (_) {
         return const CardSaleFailed(CardSaleProblem.notStarted);
@@ -461,7 +466,7 @@ class SaleService {
           title: 'Bon ${await _businessName()}',
         );
       } catch (_) {
-        return await _unclear(paymentId);
+        return await _unclear(paymentId, cart);
       }
       switch (result) {
         case CardPaid():
@@ -486,9 +491,9 @@ class SaleService {
                 );
           } catch (_) {
             // Bezahlt, aber nicht gespeichert: die offene Zahlung bleibt.
-            return await _unclear(paymentId);
+            return await _unclear(paymentId, cart);
           }
-          _clearRegister();
+          _clearRegister(cart);
           return CardSaleDone(await _printCard(receipt));
         case CardFailed():
           try {
@@ -499,7 +504,7 @@ class SaleService {
           }
           return CardSaleFailed(CardSaleProblem.terminal, terminal: result);
         case CardUnknown():
-          return await _unclear(paymentId);
+          return await _unclear(paymentId, cart);
       }
     } catch (e) {
       if (!terminalAsked) {
@@ -508,7 +513,7 @@ class SaleService {
         if (e is VoucherBalanceException) rethrow;
         return const CardSaleFailed(CardSaleProblem.notStarted);
       }
-      return await _unclear(paymentId);
+      return await _unclear(paymentId, cart);
     } finally {
       active.set(null);
     }
@@ -517,16 +522,19 @@ class SaleService {
   /// Der Ausgang ist unklar: der offene Bon wird geleert (er steckt in der
   /// offenen Zahlung), dann wird die Zahlung als unklar markiert. Scheitert
   /// das Markieren, bleibt sie "gestartet"; auch so fragt das Blatt danach.
-  /// Wirft nie.
-  Future<CardSaleOutcome> _unclear(String paymentId) async {
-    _clearRegister();
+  /// Ein Bon aus einer Bestellung lässt den Sofort-Bon stehen. Wirft nie.
+  Future<CardSaleOutcome> _unclear(String paymentId, Cart cart) async {
+    _clearRegister(cart);
     try {
       await _ref.read(cardPaymentRepositoryProvider).markUnknown(paymentId);
     } catch (_) {}
     return CardSaleUnclear(paymentId);
   }
 
-  void _clearRegister() {
+  /// Leert den offenen Bon der Kassa nach dem Bezahlen von [paid], außer
+  /// [paid] kommt aus einer Bestellung: Dann bleibt der Sofort-Bon liegen.
+  void _clearRegister(Cart paid) {
+    if (paid.order != null) return;
     try {
       _ref.read(cartProvider.notifier).clear();
     } catch (_) {}
@@ -607,9 +615,15 @@ class SaleService {
           );
     } on VoucherBalanceException {
       throw const UnreadableCardPaymentException();
+    } on OrderPaymentConflictException {
+      // Solange die Sperre steht, kann sich an der Bestellung nichts
+      // ändern; fehlt sie (Fehler im Bestand) und sind die Stück nicht mehr
+      // offen, lässt sich der Bon nicht bauen. Die offene Zahlung bleibt.
+      throw const UnreadableCardPaymentException();
     }
     final onRegister = _ref.read(cartProvider);
-    if (!onRegister.isEmpty) {
+    // Ein Bon aus einer Bestellung lag nie auf dem Sofort-Bon: der bleibt.
+    if (cart.order == null && !onRegister.isEmpty) {
       // Beide Seiten so verglichen, wie die Kassa sie liest: Zeilen, die es
       // nicht mehr gibt, fehlen auf beiden. Die gewählten Gutscheine zählen
       // dabei nicht (die Kassa liest sie nach dem Neustart neu).
@@ -644,15 +658,18 @@ class SaleService {
   /// Der Kunde hat nicht bezahlt: die offene Zahlung geht weg, der Bon kommt
   /// zurück auf die Kassa, aber nur auf eine leere (derselbe Bon wird nicht
   /// verdoppelt, ein anderer nicht ersetzt). Gewählte Gutscheine kommen mit
-  /// und bekommen ihr Guthaben von jetzt.
+  /// und bekommen ihr Guthaben von jetzt. Gehört die Zahlung zu einer
+  /// Bestellung, ist die im selben Schritt wieder frei wie vorher, und nichts
+  /// kommt auf den Sofort-Bon.
   Future<void> discardUnclear(PendingCardPayment p) async {
     await _requireDecidable(p);
     await _ref.read(cardPaymentRepositoryProvider).discard(p.id);
+    if (p.orderId != null) return;
     try {
       final catalog = await _ref.read(catalogRepositoryProvider).current();
       if (catalog == null) return;
       final cart = cartToRestore(p, catalog);
-      if (cart == null) return;
+      if (cart == null || cart.order != null) return;
       final register = _ref.read(cartProvider.notifier);
       final before = _ref.read(cartProvider);
       register.restore(cart);
@@ -813,7 +830,7 @@ class SaleService {
     final first = _firstPrint.putIfAbsent(receipt.id, Completer.new);
     if (openDrawer) unawaited(_kickDrawer(receipt.id, settings));
     unawaited(_yearBefore(receipt, settings));
-    final kitchen = settings.kitchenMode == KitchenMode.off
+    final kitchen = !_kitchenDue(receipt, settings)
         ? Future<PrintOutcome?>.value()
         : _startKitchen(receipt, settings);
     final vouchers = _vouchersAfter(
@@ -1083,12 +1100,17 @@ class SaleService {
   /// Drucker gewählt ist) kommt der Küchenbon direkt dahinter in dieselbe
   /// Warteschlange (eigener Auftrag, eigener Schnitt), also vor den Bon eines
   /// nächsten Verkaufs; an einem eigenen Küchendrucker geht er gleichzeitig
-  /// los. Bei "Aus" wird nichts gerufen. Der Küchenbon wirft nie.
+  /// los. Bei "Aus" und für einen Bon aus einer Bestellung (Verkauf und
+  /// Storno: die Küche hat ihre Zettel schon beim Bestellen bekommen) wird
+  /// nichts gerufen. Der Küchenbon wirft nie.
   (Future<PrintOutcome>, Future<PrintOutcome?>) _withKitchen(
     Receipt receipt,
     RegisterSettings settings,
     Future<PrintOutcome> Function(void Function() queued) customer,
   ) {
+    if (!_kitchenDue(receipt, settings)) {
+      return (customer(() {}), Future.value());
+    }
     switch (settings.kitchenMode) {
       case KitchenMode.off:
         return (customer(() {}), Future.value());
@@ -1111,6 +1133,11 @@ class SaleService {
         return (print, started.future.then((kitchen) => kitchen));
     }
   }
+
+  /// Ob zu [receipt] ein Küchenbon gehört: nicht bei "Aus" und nie für einen
+  /// Bon aus einer Bestellung.
+  static bool _kitchenDue(Receipt receipt, RegisterSettings settings) =>
+      settings.kitchenMode != KitchenMode.off && receipt.orderId == null;
 
   /// Stellt den Küchenbon sofort in die Warteschlange. Wirft nie.
   Future<PrintOutcome?> _startKitchen(

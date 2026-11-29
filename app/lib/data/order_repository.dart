@@ -581,6 +581,37 @@ class OrderRepository {
     await _payable(cart, paymentId);
   }
 
+  /// Sperrt die Bestellung von [cart] für die Kartenzahlung [paymentId] (die
+  /// Id der offenen Zahlung und des späteren Bons). Ist sie zu Ende:
+  /// [OrderClosedException]; sperrt sie schon eine Zahlung:
+  /// [OrderLockedException]; sind die Stück von [cart] nicht mehr offen:
+  /// [OrderPaymentConflictException]. Dann ist nichts geschrieben. Die Sperre
+  /// ist kein Vorgang der Bestellung: kein Eintrag im Protokoll. Nur
+  /// innerhalb der Transaktion aufrufen, die die offene Zahlung schreibt.
+  Future<void> lockForPayment({
+    required Cart cart,
+    required String paymentId,
+  }) => _db.transaction(() async {
+    final ref = cart.order;
+    if (ref == null) {
+      throw ArgumentError.value(cart, 'cart', 'Der Bon hat keine Bestellung');
+    }
+    _requireChangeable(await _requireOrder(ref.orderId));
+    await _payable(cart, paymentId);
+    await _updateOrder(
+      ref.orderId,
+      OrderRowsCompanion(lockedByPaymentId: Value(paymentId)),
+    );
+  });
+
+  /// Gibt die Bestellung frei, die die Zahlung [paymentId] sperrt (die
+  /// Zahlung ist verworfen). Sperrt sie keine: nichts geschieht. Kein Eintrag
+  /// im Protokoll.
+  Future<void> unlockByPayment(String paymentId) =>
+      (_db.update(_db.orderRows)
+            ..where((t) => t.lockedByPaymentId.equals(paymentId)))
+          .write(const OrderRowsCompanion(lockedByPaymentId: Value(null)));
+
   /// Die eine Stelle der Regeln für [requirePayable] und [applyPayment]: die
   /// Bestellung ist offen und nicht von einer anderen Zahlung als
   /// [paymentId] gesperrt, jede Zeile gibt es und so viele Stück sind offen.
