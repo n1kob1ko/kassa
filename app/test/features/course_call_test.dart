@@ -214,6 +214,18 @@ void main() {
     final bowl = lineOfItem(o, 'huhn-bowl');
     expect(_key('line-waiting-${bowl.id}'), findsOneWidget);
 
+    // Liegt etwas in "Neu", bleibt "Bestellen" die große Taste; "Abrufen"
+    // steht darüber und geht.
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    expect(_key('place-order'), findsOneWidget);
+    expect(_key('pay-order'), findsNothing);
+    expect(
+      t.getBottomLeft(call).dy,
+      lessThan(t.getTopLeft(_key('place-order')).dy),
+    );
+    expect(_callOn(t), isTrue);
+
     final before = rig.rendered.length;
     await _tap(t, 'call-course');
     expect(rig.rendered.length - before, 1);
@@ -378,11 +390,16 @@ void main() {
         .lockForPayment(cart: billOf(o, {'cola': 1}), paymentId: 'zahlung-1');
     final locked = (await ordersOf(t).find(tisch5GaengeId))!;
     expect(locked.isLocked, isTrue);
+    final db = containerOf(t).read(databaseProvider);
     // Die Bestellung am Bildschirm verlässt eine gesperrte Bestellung von
     // selbst; die Taste für sich wird darum mit der gesperrten Bestellung
     // gebaut.
     await t.pumpWidget(const SizedBox());
-    await pumpApp(t, CourseCallButton(order: locked));
+    await pumpApp(
+      t,
+      CourseCallButton(order: locked),
+      overrides: [databaseProvider.overrideWithValue(db)],
+    );
     await t.pumpAndSettle();
     expect(_key('call-course'), findsOneWidget);
     expect(_in(_key('call-course'), '2. Gang abrufen'), findsOneWidget);
@@ -390,6 +407,12 @@ void main() {
     await t.tap(_key('call-course'));
     await t.pumpAndSettle();
     expect(_key('call-course-failed'), findsNothing);
+    final events = await db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM order_events WHERE kind = 'course_called'",
+        )
+        .getSingle();
+    expect(events.data['c'], 0);
   });
 
   testWidgets('Speicherfehler: Satz steht da, kein Eintrag, Taste geht '

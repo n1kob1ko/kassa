@@ -850,6 +850,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationCategories` | Station je Kategorie | Kategori başına istasyon | Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das? |
 | Gänge: `courseSetting` | Gänge | Servisler | Schalter "Gänge": "Servisler" (Wortliste: Gang = Servis). Passt das für Vorspeise und Hauptspeise? |
 | Gänge: `courseCall` | {n}. Gang abrufen | {n}. servisi başlat | Große Taste "2. Gang abrufen": "2. servisi başlat" (Wortliste). Passt "başlat" für den Abruf? |
+| Gänge: `courseCalledLog` | {n}. Gang abgerufen | {n}. servis başlatıldı | Satz im Protokoll: "2. servis başlatıldı" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
+| Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | Başlatma kaydedilmedi. Lütfen tekrar deneyin. | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "Başlatma kaydedilmedi. Lütfen tekrar deneyin." (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | bekliyor · {n}. servis | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor"). |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

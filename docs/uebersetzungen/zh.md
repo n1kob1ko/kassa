@@ -852,4 +852,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseSetting` | Gänge | 分道上菜 | Schalter "Gänge" (Vorspeise, Hauptspeise nacheinander): "分道上菜". Verstehen Kellner das so? |
 | Gänge: `courseNext` | Nächster Gang | 下一道 | Taste "Nächster Gang": "下一道". Passt das? |
 | Gänge: `courseCall` | {n}. Gang abrufen | 起第{n}道 | Große Taste "2. Gang abrufen": "起第2道" (Wortliste). Verstehen Kellner "起" als Abruf? |
+| Gänge: `courseCalledLog` | {n}. Gang abgerufen | 第{n}道已起 | Satz im Protokoll: "第2道已起" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
+| Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | 起菜未保存，请再试一次。 | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "起菜未保存，请再试一次。" (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | 等叫 · 第{n}道 | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫"). |

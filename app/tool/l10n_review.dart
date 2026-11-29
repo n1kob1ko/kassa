@@ -94,6 +94,8 @@ const _unsure = <String, Map<String, String>>{
     'stationCategories': 'Überschrift der Kategorien mit Stationen: "Station per category". Passt das?',
     'courseNext': 'Taste "Nächster Gang": "Next course". Passt das?',
     'courseCall': 'Große Taste "2. Gang abrufen": "Fire course 2". Verstehen Kellner "fire" so?',
+    'courseCalledLog': 'Satz im Protokoll: "Course 2 fired" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
+    'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "The call was not saved. Please try again." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste.',
   },
   'zh': {
@@ -149,6 +151,8 @@ const _unsure = <String, Map<String, String>>{
     'courseSetting': 'Schalter "Gänge" (Vorspeise, Hauptspeise nacheinander): "分道上菜". Verstehen Kellner das so?',
     'courseNext': 'Taste "Nächster Gang": "下一道". Passt das?',
     'courseCall': 'Große Taste "2. Gang abrufen": "起第2道" (Wortliste). Verstehen Kellner "起" als Abruf?',
+    'courseCalledLog': 'Satz im Protokoll: "第2道已起" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
+    'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "起菜未保存，请再试一次。" (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫").',
   },
   'tr': {
@@ -206,6 +210,8 @@ const _unsure = <String, Map<String, String>>{
     'stationCategories': 'Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das?',
     'courseSetting': 'Schalter "Gänge": "Servisler" (Wortliste: Gang = Servis). Passt das für Vorspeise und Hauptspeise?',
     'courseCall': 'Große Taste "2. Gang abrufen": "2. servisi başlat" (Wortliste). Passt "başlat" für den Abruf?',
+    'courseCalledLog': 'Satz im Protokoll: "2. servis başlatıldı" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
+    'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "Başlatma kaydedilmedi. Lütfen tekrar deneyin." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor").',
   },
   'ar': {
@@ -263,6 +269,8 @@ const _unsure = <String, Map<String, String>>{
     'courseSetting': 'Schalter "Gänge": "الأطباق" (Wortliste: Gang = طبق). Passt das als Name eines Schalters?',
     'courseBlocked': 'Satz unter dem Schalter "Gänge" mit allen sechs Mehrzahlformen. Bitte jede Form lesen.',
     'courseCall': 'Große Taste "2. Gang abrufen": "ابدأ الطبق 2" (Wortliste). Passt "ابدأ" für den Abruf?',
+    'courseCalledLog': 'Satz im Protokoll: "تم بدء الطبق 2" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das?',
+    'courseCallFailed': 'Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "لم يتم حفظ بدء الطبق. حاول مرة أخرى." (nicht in der Wortliste). Passt das?',
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر").',
   },
 };
