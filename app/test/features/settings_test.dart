@@ -66,6 +66,8 @@ bool _toggleValue(WidgetTester t, String key) => t
 void main() {
   testWidgets('Geldlade aus wird gespeichert', (t) async {
     await pumpSettings(t);
+    await t.ensureVisible(find.byKey(const Key('toggle-drawer')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('toggle-drawer')));
     await t.pump();
     expect((await settingsOf(t)).cashDrawerEnabled, isFalse);
@@ -291,6 +293,8 @@ void main() {
         ),
       ],
     );
+    await t.ensureVisible(find.byKey(const Key('toggle-drawer')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('toggle-drawer')));
     await t.pumpAndSettle();
     expect(find.text(_failText), findsOneWidget);

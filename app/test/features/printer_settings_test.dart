@@ -44,6 +44,8 @@ Future<void> _tapKind(WidgetTester t, String kind) async {
 }
 
 Future<void> _typeAddress(WidgetTester t, String address) async {
+  await t.ensureVisible(find.byKey(const Key('printer-address-open')));
+  await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('printer-address-open')));
   await t.pumpAndSettle();
   // Seit dem Abschnitt "Sprache" oben rechts steht das Zahlenfeld tiefer:
@@ -180,6 +182,8 @@ void main() {
     await _openPanel(t);
     await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('printer-width-42')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('printer-remove')));
@@ -310,6 +314,8 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('printer-result')), findsNothing);
 
+    await t.ensureVisible(find.byKey(const Key('printer-test')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-test')));
     await t.pumpAndSettle();
     expect(printer.log, ['test']);
@@ -334,6 +340,8 @@ void main() {
     await _openPanel(t);
     await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('printer-test')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-test')));
     await t.pump();
     await t.tap(find.byKey(const Key('printer-test')));
@@ -353,6 +361,8 @@ void main() {
       find.text('Schmal wählen, wenn der Testdruck am Rand umbricht.'),
       findsOneWidget,
     );
+    await t.ensureVisible(find.byKey(const Key('printer-width-42')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
     expect((await settingsOf(t)).printerColumns, 42);
@@ -406,6 +416,8 @@ void main() {
     expect(discovery.calls, ['network', 'usb', 'bluetooth']);
 
     discovery.foundBluetooth = [_bt];
+    await t.ensureVisible(find.byKey(const Key('printer-search')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
     expect(discovery.calls, ['network', 'usb', 'bluetooth', 'bluetooth']);
@@ -427,6 +439,8 @@ void main() {
     discovery
       ..error = null
       ..foundUsb = [_usb];
+    await t.ensureVisible(find.byKey(const Key('printer-search')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
     expect(find.text('Die Suche hat nicht geklappt.'), findsNothing);

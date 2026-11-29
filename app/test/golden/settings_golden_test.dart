@@ -95,6 +95,8 @@ void main() {
     testWidgets('Geräte testen, ein Ergebnis in Ordnung, eines mit Problem '
         '($name)', (t) async {
       await pumpSettings(t, brightness: brightness);
+      await t.ensureVisible(find.byKey(const Key('open-device-test')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('open-device-test')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('test-printer')));

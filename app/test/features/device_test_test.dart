@@ -106,6 +106,8 @@ void main() {
     'Geldlade in den Einstellungen aus: "Ausgeschaltet", keine Taste',
     (t) async {
       await pumpSettings(t);
+      await t.ensureVisible(find.byKey(const Key('toggle-drawer')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('toggle-drawer')));
       await t.pumpAndSettle();
       expect((await settingsOf(t)).cashDrawerEnabled, isFalse);

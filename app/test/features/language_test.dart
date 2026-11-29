@@ -28,9 +28,13 @@ void main() {
     await pumpSettings(t);
     final title = find.text('Sprache');
     expect(title, findsOneWidget);
-    // Oben in der rechten Spalte, auf einer Höhe mit "Signatur" (die links
-    // oben ohne Scrollen ganz im Bild bleiben muss), über den Geräten.
-    expect(t.getTopLeft(title).dy, t.getTopLeft(find.text('Signatur')).dy);
+    // Oben in der rechten Spalte steht "Art der Kassa" auf einer Höhe mit
+    // "Signatur" (die links oben ohne Scrollen ganz im Bild bleiben muss),
+    // direkt danach "Sprache", über den Geräten.
+    final kind = find.text('Art der Kassa');
+    expect(kind, findsOneWidget);
+    expect(t.getTopLeft(kind).dy, t.getTopLeft(find.text('Signatur')).dy);
+    expect(t.getTopLeft(title).dy, greaterThan(t.getTopLeft(kind).dy));
     expect(
       t.getTopLeft(title).dy,
       lessThan(t.getTopLeft(find.text('Geräte an dieser Kassa')).dy),
