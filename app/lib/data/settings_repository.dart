@@ -13,6 +13,10 @@ enum AppThemeMode { system, light, dark }
 
 enum PrinterKind { none, network, usb, bluetooth }
 
+/// Die Zahl der Tische liegt zwischen diesen Grenzen.
+const minTableCount = 1;
+const maxTableCount = 99;
+
 class RegisterSettings {
   const RegisterSettings({
     this.cashDrawerEnabled = true,
@@ -40,6 +44,9 @@ class RegisterSettings {
     this.voucherEnabled = false,
     this.invoiceEnabled = false,
     this.receiptMode = ReceiptMode.alwaysPrint,
+    this.registerKind = RegisterKind.imbiss,
+    this.tableCount = 12,
+    this.orderCancelChefOnly = false,
   });
 
   final bool cashDrawerEnabled;
@@ -83,6 +90,12 @@ class RegisterSettings {
   final bool invoiceEnabled;
   final ReceiptMode receiptMode;
 
+  /// Stufe 2: Art der Kassa, Zahl der Tische (1 bis 99) und ob nur der Chef
+  /// eine bestellte Zeile stornieren darf (sonst alle).
+  final RegisterKind registerKind;
+  final int tableCount;
+  final bool orderCancelChefOnly;
+
   RegisterSettings copyWith({
     bool? cashDrawerEnabled,
     bool? showImages,
@@ -109,6 +122,9 @@ class RegisterSettings {
     bool? voucherEnabled,
     bool? invoiceEnabled,
     ReceiptMode? receiptMode,
+    RegisterKind? registerKind,
+    int? tableCount,
+    bool? orderCancelChefOnly,
   }) => RegisterSettings(
     cashDrawerEnabled: cashDrawerEnabled ?? this.cashDrawerEnabled,
     showImages: showImages ?? this.showImages,
@@ -135,6 +151,9 @@ class RegisterSettings {
     voucherEnabled: voucherEnabled ?? this.voucherEnabled,
     invoiceEnabled: invoiceEnabled ?? this.invoiceEnabled,
     receiptMode: receiptMode ?? this.receiptMode,
+    registerKind: registerKind ?? this.registerKind,
+    tableCount: tableCount ?? this.tableCount,
+    orderCancelChefOnly: orderCancelChefOnly ?? this.orderCancelChefOnly,
   );
 
   /// Kein Drucker mehr: Art `none`, Adresse und Name leer (`copyWith` kann
@@ -162,6 +181,9 @@ class RegisterSettings {
     voucherEnabled: voucherEnabled,
     invoiceEnabled: invoiceEnabled,
     receiptMode: receiptMode,
+    registerKind: registerKind,
+    tableCount: tableCount,
+    orderCancelChefOnly: orderCancelChefOnly,
   );
 
   /// Kein Küchendrucker mehr: Art `none`, Adresse und Name leer.
@@ -188,6 +210,9 @@ class RegisterSettings {
     voucherEnabled: voucherEnabled,
     invoiceEnabled: invoiceEnabled,
     receiptMode: receiptMode,
+    registerKind: registerKind,
+    tableCount: tableCount,
+    orderCancelChefOnly: orderCancelChefOnly,
   );
 }
 
@@ -235,6 +260,9 @@ class SettingsRepository {
           voucher: Value(s.voucherEnabled),
           invoice: Value(s.invoiceEnabled),
           receiptMode: Value(s.receiptMode.name),
+          registerKind: Value(s.registerKind.name),
+          tableCount: Value(s.tableCount.clamp(minTableCount, maxTableCount)),
+          orderCancelChefOnly: Value(s.orderCancelChefOnly),
         ),
       );
 
@@ -313,6 +341,13 @@ class SettingsRepository {
             r.receiptMode,
             ReceiptMode.alwaysPrint,
           ),
+          registerKind: enumByNameOr(
+            RegisterKind.values,
+            r.registerKind,
+            RegisterKind.imbiss,
+          ),
+          tableCount: r.tableCount,
+          orderCancelChefOnly: r.orderCancelChefOnly,
         );
 
   /// Kaputtes JSON oder etwas anderes als eine Liste: leere Menge.

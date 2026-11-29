@@ -35,3 +35,7 @@ enum KitchenMode { off, receiptPrinter, kitchenPrinter }
 /// Wie der Kunde seinen Beleg bekommt: immer gedruckt, gedruckt und digital,
 /// oder digital und gedruckt nur auf Wunsch.
 enum ReceiptMode { alwaysPrint, printAndDigital, digitalOnRequest }
+
+/// Art der Kassa: Imbiss (nur Sofort-Bon) oder Restaurant (offene
+/// Bestellungen an Tischen und an der Theke).
+enum RegisterKind { imbiss, restaurant }

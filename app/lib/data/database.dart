@@ -199,6 +199,14 @@ class SettingsRows extends Table {
   TextColumn get receiptMode =>
       text().withDefault(const Constant('alwaysPrint'))();
 
+  /// Stufe 2: Art der Kassa (`imbiss` oder `restaurant`, siehe
+  /// `RegisterKind`), Zahl der Tische (1 bis 99) und ob nur der Chef eine
+  /// bestellte Zeile stornieren darf.
+  TextColumn get registerKind => text().withDefault(const Constant('imbiss'))();
+  IntColumn get tableCount => integer().withDefault(const Constant(12))();
+  BoolColumn get orderCancelChefOnly =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -233,6 +241,11 @@ class BusinessDayRows extends Table {
   IntColumn get expectedCents => integer().nullable()();
   IntColumn get differenceCents => integer().nullable()();
   TextColumn get closedByName => text().nullable()();
+
+  /// Beim Abschließen geschrieben: wie viele Bestellungen noch offen sind und
+  /// ihr offener Betrag. Leer bei Tagen aus 1.12.0 und bei offenen Tagen.
+  IntColumn get openOrderCount => integer().nullable()();
+  IntColumn get openOrderCents => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -304,6 +317,12 @@ class ReceiptRows extends Table {
   /// Schlüssel der öffentlichen Seite des Belegs; leer, solange es keine
   /// gibt (bei allen Bons aus 1.11.0).
   TextColumn get publicToken => text().nullable()();
+
+  /// Stufe 2: die Bestellung, aus der der Bon kommt, und ihr Name am Bon
+  /// ("Tisch 5", "Theke 3"). Leer bei jedem anderen Bon, auch bei allen aus
+  /// 1.12.0.
+  TextColumn get orderId => text().nullable()();
+  TextColumn get orderName => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -524,6 +543,10 @@ class PendingCardPaymentRows extends Table {
   IntColumn get cashPartCents => integer().withDefault(const Constant(0))();
   IntColumn get tipCents => integer().withDefault(const Constant(0))();
 
+  /// Stufe 2: die Bestellung, die mit dieser Zahlung bezahlt wird; leer beim
+  /// Sofort-Bon.
+  TextColumn get orderId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -718,6 +741,138 @@ class ReportRows extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Eine Bestellung (Stufe 2): am Tisch oder an der Theke, offen oder beendet.
+/// Höchstens eine offene Bestellung je Tisch (eindeutiger Teil-Index
+/// `orders_open_table`, siehe `_createStep10Guards`).
+class OrderRows extends Table {
+  @override
+  String get tableName => 'orders';
+
+  TextColumn get id => text()();
+
+  /// `table` oder `counter`.
+  TextColumn get kind => text()();
+
+  /// Die Nummer des Tischs oder der Theke.
+  IntColumn get number => integer()();
+
+  /// `open` oder `closed`.
+  TextColumn get state => text()();
+  DateTimeColumn get openedAt => dateTime()();
+  TextColumn get openedById => text()();
+  TextColumn get openedByName => text()();
+  DateTimeColumn get closedAt => dateTime().nullable()();
+
+  /// Der Entwurf der nächsten Runde als JSON; leer ohne.
+  TextColumn get draftJson => text().nullable()();
+
+  /// Die Kartenzahlung, die die Bestellung sperrt; leer, solange sie frei ist.
+  TextColumn get lockedByPaymentId => text().nullable()();
+
+  /// Ob die letzte Zwischenrechnung noch zum Stand der Bestellung passt.
+  BoolColumn get interimCurrent =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Die nächste Nummer im Protokoll der Bestellung.
+  IntColumn get nextSeq => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Eine bestellte Zeile. Schnappschuss, Preis, Pfand und bestellte Menge
+/// ändern sich nie (Trigger); `ordered = paid + cancelled + open` mit
+/// `open >= 0` prüft die Tabelle selbst.
+@TableIndex(name: 'order_lines_order_id', columns: {#orderId})
+class OrderLineRows extends Table {
+  @override
+  String get tableName => 'order_lines';
+
+  TextColumn get id => text()();
+  TextColumn get orderId => text()();
+  TextColumn get roundId => text()();
+  IntColumn get round => integer()();
+  IntColumn get position => integer()();
+  TextColumn get itemId => text()();
+
+  /// Der Artikel, wie er beim Bestellen war (JSON).
+  TextColumn get snapshotJson => text()();
+  IntColumn get unitPriceCents => integer()();
+  IntColumn get unitDepositCents => integer()();
+  BoolColumn get forKitchen => boolean()();
+  IntColumn get orderedQuantity => integer()();
+  IntColumn get cancelledQuantity => integer().withDefault(const Constant(0))();
+  IntColumn get paidQuantity => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get staffId => text()();
+  TextColumn get staffName => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (cancelled_quantity >= 0 AND paid_quantity >= 0 AND '
+        'cancelled_quantity + paid_quantity <= ordered_quantity)',
+  ];
+}
+
+/// Das Protokoll einer Bestellung: nur anfügen (Trigger). Jeder Eintrag
+/// gehört zu einem Kassentag.
+@TableIndex(name: 'order_events_business_day_id', columns: {#businessDayId})
+class OrderEventRows extends Table {
+  @override
+  String get tableName => 'order_events';
+
+  TextColumn get orderId => text()();
+  IntColumn get seq => integer()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get businessDayId => text()();
+  TextColumn get staffId => text()();
+  TextColumn get staffName => text()();
+  TextColumn get kind => text()();
+  TextColumn get detailsJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {orderId, seq};
+}
+
+/// Welche Stück einer Bestellung ein Bon bezahlt hat, mit Vorzeichen: der
+/// Storno-Bon trägt Minus. Nur anfügen (Trigger).
+class OrderPaymentRows extends Table {
+  @override
+  String get tableName => 'order_payments';
+
+  TextColumn get receiptId => text()();
+  TextColumn get orderLineId => text()();
+  IntColumn get quantity => integer()();
+  TextColumn get orderId => text()();
+
+  @override
+  Set<Column> get primaryKey => {receiptId, orderLineId};
+}
+
+/// Ein Zettel für die Küche: Runde, Storno oder Tischwechsel.
+class KitchenSlipRows extends Table {
+  @override
+  String get tableName => 'kitchen_slips';
+
+  TextColumn get id => text()();
+  TextColumn get orderId => text()();
+
+  /// `round`, `cancel` oder `move`.
+  TextColumn get kind => text()();
+  IntColumn get eventSeq => integer()();
+
+  /// `pending`, `printed`, `failed` oder `hidden`.
+  TextColumn get state => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     BusinessRows,
@@ -748,13 +903,18 @@ class ReportRows extends Table {
     CustomerRows,
     ReceiptRecipientRows,
     ReceiptDeliveryRows,
+    OrderRows,
+    OrderLineRows,
+    OrderEventRows,
+    OrderPaymentRows,
+    KitchenSlipRows,
   ],
 )
 class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -797,6 +957,7 @@ class KassaDatabase extends _$KassaDatabase {
       await _createOutboxIndex();
       await _createOutboxTriggers();
       await _createStep9Guards();
+      await _createStep10Guards();
     },
     // Jeder Schritt prüft auch [to], damit die Tests der älteren Schritte
     // genau bis zu ihrer Version migrieren.
@@ -925,6 +1086,15 @@ class KassaDatabase extends _$KassaDatabase {
         ).get();
         if (done.isEmpty) await _stepTo9(m);
       }
+      if (from < 10 && to >= 10) {
+        // Wie Schritt 9: ganz oder gar nicht, und wiederholbar. Erledigt ist
+        // er, wenn es die Tabelle `orders` gibt.
+        final done = await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'orders'",
+        ).get();
+        if (done.isEmpty) await _stepTo10(m);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -1051,6 +1221,65 @@ class KassaDatabase extends _$KassaDatabase {
         'UPDATE sync_state SET catch_up_pending = 1 WHERE initial_pull_done = 1',
       );
     });
+  }
+
+  /// Schritt 10 in einer Transaktion: offene Bestellungen. Neue Spalten mit
+  /// Vorgabe (kein Bon bekommt eine Bestellung, der Entwurf, die offenen
+  /// Kartenzahlungen, die Kopplung und der Stand des Abgleichs bleiben), fünf
+  /// neue Tabellen mit ihren Schutz-Triggern (keine für die Liste "noch zu
+  /// senden": die Einträge schreibt der Code selbst).
+  Future<void> _stepTo10(Migrator m) async {
+    await transaction(() async {
+      await m.addColumn(settingsRows, settingsRows.registerKind);
+      await m.addColumn(settingsRows, settingsRows.tableCount);
+      await m.addColumn(settingsRows, settingsRows.orderCancelChefOnly);
+      await m.addColumn(receiptRows, receiptRows.orderId);
+      await m.addColumn(receiptRows, receiptRows.orderName);
+      await m.addColumn(businessDayRows, businessDayRows.openOrderCount);
+      await m.addColumn(businessDayRows, businessDayRows.openOrderCents);
+      await m.addColumn(pendingCardPaymentRows, pendingCardPaymentRows.orderId);
+      await m.createTable(orderRows);
+      await m.createTable(orderLineRows);
+      await m.createIndex(orderLinesOrderId);
+      await m.createTable(orderEventRows);
+      await m.createIndex(orderEventsBusinessDayId);
+      await m.createTable(orderPaymentRows);
+      await m.createTable(kitchenSlipRows);
+      await _createStep10Guards();
+    });
+  }
+
+  /// Höchstens eine offene Bestellung je Tisch (an der Theke darf eine Nummer
+  /// doppelt vorkommen), Protokoll und Zahlungen der Bestellungen sind
+  /// unveränderlich, eine bestellte Zeile behält Schnappschuss, Preise und
+  /// bestellte Menge und wird nie gelöscht.
+  Future<void> _createStep10Guards() async {
+    await customStatement(
+      'CREATE UNIQUE INDEX orders_open_table ON orders (number) '
+      "WHERE kind = 'table' AND state = 'open'",
+    );
+    for (final table in const ['order_events', 'order_payments']) {
+      for (final action in const ['UPDATE', 'DELETE']) {
+        await customStatement(
+          'CREATE TRIGGER ${table}_no_${action.toLowerCase()} '
+          'BEFORE $action ON $table BEGIN '
+          "SELECT RAISE(ABORT, 'Das Protokoll der Bestellungen ist "
+          "unveränderlich'); END",
+        );
+      }
+    }
+    await customStatement(
+      'CREATE TRIGGER order_lines_no_delete BEFORE DELETE ON order_lines BEGIN '
+      "SELECT RAISE(ABORT, 'Bestellte Zeilen können nicht gelöscht werden'); "
+      'END',
+    );
+    await customStatement(
+      'CREATE TRIGGER order_lines_no_update_fixed BEFORE UPDATE OF '
+      'snapshot_json, unit_price_cents, unit_deposit_cents, ordered_quantity '
+      'ON order_lines BEGIN '
+      "SELECT RAISE(ABORT, 'Eine bestellte Zeile behält Schnappschuss, Preis "
+      "und bestellte Menge'); END",
+    );
   }
 
   /// Bewegungen, Empfänger und Belegerteilung sind unveränderlich. Ein

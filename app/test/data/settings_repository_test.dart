@@ -374,4 +374,66 @@ void main() {
       );
     });
   });
+
+  group('Art der Kassa (Stufe 2)', () {
+    test('Art der Kassa: Vorgabe Imbiss, 12 Tische, alle stornieren; '
+        'speichern und lesen', () async {
+      final s = await settings.current();
+      expect(
+        (s.registerKind, s.tableCount, s.orderCancelChefOnly),
+        (RegisterKind.imbiss, 12, false),
+      );
+      await settings.save(
+        s.copyWith(
+          registerKind: RegisterKind.restaurant,
+          tableCount: 30,
+          orderCancelChefOnly: true,
+        ),
+      );
+      final back = await settings.current();
+      expect(
+        (back.registerKind, back.tableCount, back.orderCancelChefOnly),
+        (RegisterKind.restaurant, 30, true),
+      );
+    });
+
+    test('tableCount außerhalb 1 bis 99 wird beim Speichern auf die Grenze '
+        'gesetzt', () async {
+      final s = await settings.current();
+      await settings.save(s.copyWith(tableCount: 0));
+      expect((await settings.current()).tableCount, 1);
+      await settings.save(s.copyWith(tableCount: -5));
+      expect((await settings.current()).tableCount, 1);
+      await settings.save(s.copyWith(tableCount: 100));
+      expect((await settings.current()).tableCount, 99);
+      await settings.save(s.copyWith(tableCount: 99));
+      expect((await settings.current()).tableCount, 99);
+      await settings.save(s.copyWith(tableCount: 1));
+      expect((await settings.current()).tableCount, 1);
+    });
+
+    test('withoutPrinter und withoutKitchenPrinter reichen die neuen Felder '
+        'durch', () {
+      const s = RegisterSettings(
+        registerKind: RegisterKind.restaurant,
+        tableCount: 7,
+        orderCancelChefOnly: true,
+      );
+      for (final t in [s.withoutPrinter(), s.withoutKitchenPrinter()]) {
+        expect(
+          (t.registerKind, t.tableCount, t.orderCancelChefOnly),
+          (RegisterKind.restaurant, 7, true),
+        );
+      }
+    });
+
+    test(
+      'eine unbekannte Art in der Datenbank liest sich als Imbiss',
+      () async {
+        await settings.save(const RegisterSettings());
+        await db.customStatement("UPDATE settings SET register_kind = 'xyz'");
+        expect((await settings.current()).registerKind, RegisterKind.imbiss);
+      },
+    );
+  });
 }
