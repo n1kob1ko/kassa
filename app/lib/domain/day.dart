@@ -121,6 +121,10 @@ class DaySummary {
     this.voucherSoldCents = 0,
     this.depositReturnCount = 0,
     this.depositReturnCents = 0,
+    this.openOrderCount = 0,
+    this.openOrderCents = 0,
+    this.cancelledBeforeUnits = 0,
+    this.cancelledBeforeCents = 0,
   });
 
   final BusinessDay day;
@@ -187,6 +191,17 @@ class DaySummary {
   /// ein Storno zieht ab.
   final int depositReturnCount;
   final int depositReturnCents;
+
+  /// Offene Bestellungen (Anzahl und offener Betrag): am offenen Tag der
+  /// Stand von jetzt, am beendeten Tag der beim Abschließen festgehaltene.
+  /// Sie zählen in keiner Summe des Tages.
+  final int openOrderCount;
+  final int openOrderCents;
+
+  /// Vor der Rechnung storniert (Stück und Summe), aus dem Protokoll der
+  /// Bestellungen des Kassentags. Kein Geld des Tages.
+  final int cancelledBeforeUnits;
+  final int cancelledBeforeCents;
 
   /// Was am Kartenkonto ankommt: Kartenumsatz und Trinkgeld.
   int get cardAccountCents => cardRevenueCents + cardTipCents;

@@ -3613,6 +3613,30 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Tische'**
   String get tablesBackToTables;
+
+  /// Titel der Karte im Abschluss und in der Monatsabrechnung (Restaurant), unter den Summen: offene Bestellungen und was vor der Rechnung storniert wurde. Kein Geld des Tages.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellungen'**
+  String get closeOrders;
+
+  /// Zeile im Abschluss (Restaurant), unter den Summen des Tages: Anzahl und offener Betrag der Bestellungen, die beim Abschließen offen sind. Kein Umsatz. Nur, wenn nicht 0.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Bestellungen'**
+  String get closeOpenOrders;
+
+  /// Satz im Abschluss vor dem Abschließen, unter der Zeile "Offene Bestellungen": Abschließen ist erlaubt, die Bestellungen bleiben offen. count ist die Zahl der offenen Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}}'**
+  String closeOpenOrdersHint(int count);
+
+  /// Zeile im Abschluss und in der Monatsabrechnung (Restaurant): Stück und Summe, die an Bestellungen storniert wurden, bevor ein Bon geschrieben war. Kein Umsatz. Nur, wenn nicht 0.
+  ///
+  /// In de, this message translates to:
+  /// **'Vor der Rechnung storniert'**
+  String get closeCancelledBefore;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

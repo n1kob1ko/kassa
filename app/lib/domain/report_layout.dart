@@ -122,6 +122,33 @@ void _tax(
   if (depositCents != 0) b.row('Pfand, ohne MwSt', amount(depositCents));
 }
 
+/// Offene Bestellungen und was vor der Rechnung storniert wurde: kein Geld
+/// des Tages, deshalb ein eigener Teil am Ende. Jede Zeile nur, wenn sie
+/// nicht 0 ist; ohne beide gibt es den Teil nicht. Endet mit einer Linie.
+void _orders(
+  PrintBuilder b, {
+  int openCount = 0,
+  int openCents = 0,
+  int cancelledUnits = 0,
+  int cancelledCents = 0,
+}) {
+  final open = openCount != 0 || openCents != 0;
+  final cancelled = cancelledUnits != 0 || cancelledCents != 0;
+  if (!open && !cancelled) return;
+  b.text('BESTELLUNGEN', bold: true);
+  if (open) {
+    b.row3('Offene Bestellungen', groupThousands(openCount), amount(openCents));
+  }
+  if (cancelled) {
+    b.row3(
+      'Vor der Rechnung storniert',
+      groupThousands(cancelledUnits),
+      amount(cancelledCents),
+    );
+  }
+  b.rule();
+}
+
 void _end(PrintBuilder b, DateTime printedAt) {
   b.centered('Gedruckt ${dateTimeText(printedAt)}');
   b.centered('Kein Beleg');
@@ -218,17 +245,27 @@ List<PrintOp> layoutDayReport(
     b.row('Entnommen', amount(counted - left));
   }
   b.rule();
+  _orders(
+    b,
+    openCount: s.openOrderCount,
+    openCents: s.openOrderCents,
+    cancelledUnits: s.cancelledBeforeUnits,
+    cancelledCents: s.cancelledBeforeCents,
+  );
   _end(b, printedAt);
   return b.ops;
 }
 
 /// Monatsabrechnung (ein Monat) oder Abrechnung (mehrere Monate).
+/// [cancelledBefore]: vor der Rechnung storniert im Zeitraum (Stück, Summe);
+/// `null` oder 0 lässt die Zeile weg.
 List<PrintOp> layoutPeriodReport(
   PeriodReport r,
   BusinessInfo business, {
   required String? registerName,
   required DateTime printedAt,
   int columns = 48,
+  ({int units, int cents})? cancelledBefore,
 }) {
   final b = PrintBuilder(columns);
   _head(
@@ -287,6 +324,11 @@ List<PrintOp> layoutPeriodReport(
     }
     b.rule();
   }
+  _orders(
+    b,
+    cancelledUnits: cancelledBefore?.units ?? 0,
+    cancelledCents: cancelledBefore?.cents ?? 0,
+  );
   _end(b, printedAt);
   return b.ops;
 }

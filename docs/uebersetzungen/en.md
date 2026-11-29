@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 585 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 589 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -479,6 +479,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutscheine verkauft | Vouchers sold | Abschluss: `closeVoucherSold` |
 | Pfand zurück | Deposit return | Abschluss: `closeDepositReturn` |
 | davon Gutscheine | of which vouchers | Abschluss: `closeTaxVouchers` |
+| Bestellungen | Orders | Abschluss: `closeOrders` |
+| Offene Bestellungen | Open orders | Abschluss: `closeOpenOrders` |
+| {count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}} | {count, plural, one{1 order stays open and will be there again tomorrow.} other{{count} orders stay open and will be there again tomorrow.}} | Abschluss: `closeOpenOrdersHint` |
+| Vor der Rechnung storniert | Cancelled before the bill | Abschluss: `closeCancelledBefore` |
 
 ## Einstellungen
 

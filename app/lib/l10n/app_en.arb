@@ -584,5 +584,9 @@
   "tablesKitchenMissing": "Kitchen ticket missing",
   "tablesInterim": "Interim bill",
   "tablesCardPending": "Card payment open",
-  "tablesBackToTables": "Tables"
+  "tablesBackToTables": "Tables",
+  "closeOrders": "Orders",
+  "closeOpenOrders":"Open orders",
+  "closeOpenOrdersHint": "{count, plural, one{1 order stays open and will be there again tomorrow.} other{{count} orders stay open and will be there again tomorrow.}}",
+  "closeCancelledBefore": "Cancelled before the bill"
 }

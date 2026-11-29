@@ -1996,4 +1996,23 @@ class L10nZh extends L10n {
 
   @override
   String get tablesBackToTables => '桌台';
+
+  @override
+  String get closeOrders => '订单';
+
+  @override
+  String get closeOpenOrders => '未结订单';
+
+  @override
+  String closeOpenOrdersHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个订单保持未结，明天还会显示。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeCancelledBefore => '结账前取消';
 }

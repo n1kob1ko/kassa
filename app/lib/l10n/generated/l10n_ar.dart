@@ -2041,4 +2041,28 @@ class L10nAr extends L10n {
 
   @override
   String get tablesBackToTables => 'الطاولات';
+
+  @override
+  String get closeOrders => 'الطلبات';
+
+  @override
+  String get closeOpenOrders => 'طلبات مفتوحة';
+
+  @override
+  String closeOpenOrdersHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يبقى $count طلب مفتوحًا وستظهر غدًا من جديد.',
+      many: 'يبقى $count طلبًا مفتوحًا وستظهر غدًا من جديد.',
+      few: 'تبقى $count طلبات مفتوحة وستظهر غدًا من جديد.',
+      two: 'يبقى طلبان مفتوحين وسيظهران غدًا من جديد.',
+      one: 'يبقى طلب واحد مفتوحًا وسيظهر غدًا من جديد.',
+      zero: 'لا تبقى طلبات مفتوحة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeCancelledBefore => 'أُلغي قبل الفاتورة';
 }

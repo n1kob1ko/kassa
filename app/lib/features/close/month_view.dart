@@ -192,6 +192,12 @@ class _MonthViewState extends ConsumerState<MonthView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           IncomeCard(IncomeFigures.ofPeriod(shown)),
+          // Vor der Rechnung storniert: kein Geld des Zeitraums, eigene
+          // Karte; ohne (immer im Imbiss) nichts.
+          if (!OrdersCard.ofPeriod(shown).isEmpty) ...[
+            const SizedBox(height: KassaTokens.spaceXxl),
+            OrdersCard.ofPeriod(shown),
+          ],
           if (beleg != null) ...[
             const SizedBox(height: KassaTokens.spaceXxl),
             SignatureReceiptCard(

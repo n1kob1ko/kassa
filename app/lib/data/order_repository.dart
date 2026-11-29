@@ -20,6 +20,7 @@ import 'catalog_repository.dart';
 import 'database.dart';
 import 'day_repository.dart';
 import 'kitchen_slip_repository.dart';
+import 'order_totals.dart';
 
 class TableTakenException implements Exception {
   const TableTakenException(this.number);
@@ -107,12 +108,6 @@ class OrderSummary {
 
 const _uuid = Uuid();
 
-/// Offen mal Preis plus Pfand der Zeilen von `o`, als SQL.
-const _openCentsSql =
-    'SELECT SUM((l.ordered_quantity - l.cancelled_quantity - '
-    'l.paid_quantity) * (l.unit_price_cents + l.unit_deposit_cents)) '
-    'FROM order_lines l WHERE l.order_id = o.id';
-
 class OrderRepository {
   OrderRepository(this._db, this._clock, this._days);
 
@@ -124,7 +119,8 @@ class OrderRepository {
   /// Die offenen Bestellungen: Tische nach Nummer, dann Theke nach Nummer.
   Stream<List<OrderSummary>> watchOpen() => _db
       .customSelect(
-        'SELECT o.*, COALESCE(($_openCentsSql), 0) AS open_cents, '
+        'SELECT o.*, COALESCE((${OrderTotals.openCentsSql}), 0) '
+        'AS open_cents, '
         'EXISTS (SELECT 1 FROM kitchen_slips s WHERE s.order_id = o.id '
         "AND s.state IN ('pending', 'failed')) AS kitchen_missing "
         "FROM orders o WHERE o.state = 'open' "
@@ -179,17 +175,9 @@ class OrderRepository {
     return r.read<int>('c');
   }
 
-  /// Wie viele Bestellungen offen sind und ihr offener Betrag.
-  Future<({int count, int cents})> openTotals() async {
-    final r = await _db
-        .customSelect(
-          'SELECT COUNT(*) AS c, COALESCE(SUM(($_openCentsSql)), 0) AS cents '
-          "FROM orders o WHERE o.state = 'open'",
-          readsFrom: {_db.orderRows, _db.orderLineRows},
-        )
-        .getSingle();
-    return (count: r.read<int>('c'), cents: r.read<int>('cents'));
-  }
+  /// Wie viele Bestellungen offen sind und ihr offener Betrag
+  /// ([OrderTotals.open]).
+  Future<({int count, int cents})> openTotals() => OrderTotals.open(_db);
 
   /// Die höchste Nummer eines Tischs mit offener Bestellung, 0 ohne.
   Future<int> highestOpenTable() async {
@@ -828,48 +816,18 @@ class OrderRepository {
   }
 
   /// Stück und Summe der Stornos vor der Rechnung am Kassentag
-  /// [businessDayId].
-  Future<({int units, int cents})> cancelledOn(String businessDayId) async {
-    final rows =
-        await (_db.select(_db.orderEventRows)..where(
-              (t) =>
-                  t.businessDayId.equals(businessDayId) &
-                  t.kind.equals(OrderEventKind.lineCancelled.wire),
-            ))
-            .get();
-    return _sumCancelled(rows);
-  }
+  /// [businessDayId] ([OrderTotals.cancelledOn]).
+  Future<({int units, int cents})> cancelledOn(String businessDayId) =>
+      OrderTotals.cancelledOn(_db, businessDayId);
 
   /// Wie [cancelledOn], über die Kassentage, die in [from, to) geöffnet
-  /// wurden.
+  /// wurden ([OrderTotals.cancelledBetween]).
   Future<({int units, int cents})> cancelledBetween(
     DateTime from,
     DateTime to,
-  ) async {
-    final e = _db.orderEventRows;
-    final d = _db.businessDayRows;
-    final query =
-        _db.select(e).join([innerJoin(d, d.id.equalsExp(e.businessDayId))])
-          ..where(
-            e.kind.equals(OrderEventKind.lineCancelled.wire) &
-                d.openedAt.isBiggerOrEqualValue(from) &
-                d.openedAt.isSmallerThanValue(to),
-          );
-    return _sumCancelled([for (final r in await query.get()) r.readTable(e)]);
-  }
+  ) => OrderTotals.cancelledBetween(_db, from, to);
 
   // --- intern ---
-
-  ({int units, int cents}) _sumCancelled(List<OrderEventRow> rows) {
-    var units = 0;
-    var cents = 0;
-    for (final r in rows) {
-      final d = jsonDecode(r.detailsJson) as Map<String, dynamic>;
-      units += d['quantity'] as int;
-      cents += d['cents'] as int;
-    }
-    return (units: units, cents: cents);
-  }
 
   Future<OrderRow?> _orderRow(String orderId) => (_db.select(
     _db.orderRows,

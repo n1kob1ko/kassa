@@ -584,5 +584,9 @@
   "tablesKitchenMissing": "تذكرة المطبخ لم تُطبع",
   "tablesInterim": "فاتورة مؤقتة",
   "tablesCardPending": "الدفع بالبطاقة معلّق",
-  "tablesBackToTables": "الطاولات"
+  "tablesBackToTables": "الطاولات",
+  "closeOrders": "الطلبات",
+  "closeOpenOrders":"طلبات مفتوحة",
+  "closeOpenOrdersHint": "{count, plural, zero{لا تبقى طلبات مفتوحة.} one{يبقى طلب واحد مفتوحًا وسيظهر غدًا من جديد.} two{يبقى طلبان مفتوحين وسيظهران غدًا من جديد.} few{تبقى {count} طلبات مفتوحة وستظهر غدًا من جديد.} many{يبقى {count} طلبًا مفتوحًا وستظهر غدًا من جديد.} other{يبقى {count} طلب مفتوحًا وستظهر غدًا من جديد.}}",
+  "closeCancelledBefore": "أُلغي قبل الفاتورة"
 }

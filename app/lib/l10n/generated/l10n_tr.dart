@@ -2024,4 +2024,24 @@ class L10nTr extends L10n {
 
   @override
   String get tablesBackToTables => 'Masalar';
+
+  @override
+  String get closeOrders => 'Siparişler';
+
+  @override
+  String get closeOpenOrders => 'Açık siparişler';
+
+  @override
+  String closeOpenOrdersHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sipariş açık kalıyor ve yarın yine burada olacak.',
+      one: '1 sipariş açık kalıyor ve yarın yine burada olacak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeCancelledBefore => 'Hesaptan önce iptal edilen';
 }

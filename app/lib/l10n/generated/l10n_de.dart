@@ -2044,4 +2044,24 @@ class L10nDe extends L10n {
 
   @override
   String get tablesBackToTables => 'Tische';
+
+  @override
+  String get closeOrders => 'Bestellungen';
+
+  @override
+  String get closeOpenOrders => 'Offene Bestellungen';
+
+  @override
+  String closeOpenOrdersHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bestellungen bleiben offen und stehen morgen wieder da.',
+      one: '1 Bestellung bleibt offen und steht morgen wieder da.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeCancelledBefore => 'Vor der Rechnung storniert';
 }

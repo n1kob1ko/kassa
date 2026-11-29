@@ -143,6 +143,7 @@ class PeriodReport {
     this.voucherSoldCents = 0,
     this.depositReturnCount = 0,
     this.depositReturnCents = 0,
+    this.cancelledBefore,
   });
 
   final MonthRange range;
@@ -206,6 +207,12 @@ class PeriodReport {
   /// ein Storno zieht ab.
   final int depositReturnCount;
   final int depositReturnCents;
+
+  /// Vor der Rechnung storniert (Stück, Summe) an den Kassentagen, die im
+  /// Zeitraum begannen; aus dem Protokoll der Bestellungen, beim Anzeigen
+  /// gerechnet. Kein Geld des Zeitraums, nirgends gespeichert oder gesendet.
+  /// `null`: nicht gerechnet.
+  final ({int units, int cents})? cancelledBefore;
 
   /// Was am Kartenkonto ankommt: Kartenumsatz und Trinkgeld.
   int get cardAccountCents => cardRevenueCents + cardTipCents;

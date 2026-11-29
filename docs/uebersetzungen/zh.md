@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 585 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 589 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -479,6 +479,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutscheine verkauft | 已售礼券 | Abschluss: `closeVoucherSold` |
 | Pfand zurück | 退押金 | Abschluss: `closeDepositReturn` |
 | davon Gutscheine | 其中礼券 | Abschluss: `closeTaxVouchers` |
+| Bestellungen | 订单 | Abschluss: `closeOrders` |
+| Offene Bestellungen | 未结订单 | Abschluss: `closeOpenOrders` |
+| {count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}} | {count, plural, other{{count} 个订单保持未结，明天还会显示。}} | Abschluss: `closeOpenOrdersHint` |
+| Vor der Rechnung storniert | 结账前取消 | Abschluss: `closeCancelledBefore` |
 
 ## Einstellungen
 

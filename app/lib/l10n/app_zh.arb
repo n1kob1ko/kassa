@@ -584,5 +584,9 @@
   "tablesKitchenMissing": "厨房单未打印",
   "tablesInterim": "预结单",
   "tablesCardPending": "刷卡付款未完成",
-  "tablesBackToTables": "桌台"
+  "tablesBackToTables": "桌台",
+  "closeOrders": "订单",
+  "closeOpenOrders":"未结订单",
+  "closeOpenOrdersHint": "{count, plural, other{{count} 个订单保持未结，明天还会显示。}}",
+  "closeCancelledBefore": "结账前取消"
 }

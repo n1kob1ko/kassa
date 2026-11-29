@@ -584,5 +584,9 @@
   "tablesKitchenMissing": "Mutfak fişi eksik",
   "tablesInterim": "Ara hesap",
   "tablesCardPending": "Kartlı ödeme açık",
-  "tablesBackToTables": "Masalar"
+  "tablesBackToTables": "Masalar",
+  "closeOrders": "Siparişler",
+  "closeOpenOrders":"Açık siparişler",
+  "closeOpenOrdersHint": "{count, plural, one{1 sipariş açık kalıyor ve yarın yine burada olacak.} other{{count} sipariş açık kalıyor ve yarın yine burada olacak.}}",
+  "closeCancelledBefore": "Hesaptan önce iptal edilen"
 }

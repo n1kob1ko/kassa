@@ -9,6 +9,7 @@ import '../domain/period_report.dart';
 import '../domain/pricing.dart';
 import '../domain/receipt.dart';
 import 'database.dart';
+import 'order_totals.dart';
 import 'receipt_tally.dart';
 
 typedef _CountedReceipt = ({
@@ -134,6 +135,11 @@ class PeriodReportRepository {
       voucherSoldCents: tally.voucherSoldCents,
       depositReturnCount: tally.depositReturnCount,
       depositReturnCents: tally.depositReturnCents,
+      cancelledBefore: await OrderTotals.cancelledBetween(
+        _db,
+        range.from.start,
+        range.to.end,
+      ),
     );
   }
 

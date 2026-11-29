@@ -266,6 +266,95 @@ class IncomeCard extends StatelessWidget {
   }
 }
 
+/// Karte "Bestellungen" (Restaurant) unter den Summen: offene Bestellungen
+/// und was vor der Rechnung storniert wurde. Beides ist kein Geld des Tages
+/// oder Zeitraums. Jede Zeile nur, wenn sie nicht 0 ist; ohne Zeile gibt es
+/// die Karte nicht (im Imbiss also nie). Mit [hint] steht unter den offenen
+/// Bestellungen der Satz, dass sie morgen wieder da sind.
+class OrdersCard extends StatelessWidget {
+  const OrdersCard({
+    super.key,
+    this.openCount = 0,
+    this.openCents = 0,
+    this.cancelledUnits = 0,
+    this.cancelledCents = 0,
+    this.hint = false,
+    required this.cancelledKey,
+  });
+
+  factory OrdersCard.ofDay(DaySummary s) => OrdersCard(
+    openCount: s.openOrderCount,
+    openCents: s.openOrderCents,
+    cancelledUnits: s.cancelledBeforeUnits,
+    cancelledCents: s.cancelledBeforeCents,
+    hint: s.day.isOpen,
+    cancelledKey: const Key('close-cancelled-before'),
+  );
+
+  factory OrdersCard.ofPeriod(PeriodReport r) => OrdersCard(
+    cancelledUnits: r.cancelledBefore?.units ?? 0,
+    cancelledCents: r.cancelledBefore?.cents ?? 0,
+    cancelledKey: const Key('month-cancelled-before'),
+  );
+
+  final int openCount;
+  final int openCents;
+  final int cancelledUnits;
+  final int cancelledCents;
+  final bool hint;
+  final Key cancelledKey;
+
+  bool get _open => openCount != 0 || openCents != 0;
+  bool get _cancelled => cancelledUnits != 0 || cancelledCents != 0;
+
+  /// Ob die Karte etwas zeigt.
+  bool get isEmpty => !_open && !_cancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isEmpty) return const SizedBox.shrink();
+    final c = KassaColors.of(context);
+    final l = L10n.of(context);
+    return OverviewCard(
+      child: _Section(
+        title: l.closeOrders,
+        rows: [
+          if (_open) ...[
+            SummaryLine(
+              key: const Key('close-open-orders'),
+              label: l.closeOpenOrders,
+              middle: countText(openCount),
+              amount: formatEuro(openCents),
+              amountMuted: true,
+            ),
+            if (hint)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: KassaTokens.spaceSm,
+                  bottom: KassaTokens.spaceMd,
+                ),
+                child: Text(
+                  l.closeOpenOrdersHint(openCount),
+                  key: const Key('close-open-orders-hint'),
+                  style: Theme.of(context).textTheme.bodyMedium!
+                      .copyWith(fontWeight: FontWeight.w600, color: c.ink2),
+                ),
+              ),
+          ],
+          if (_cancelled)
+            SummaryLine(
+              key: cancelledKey,
+              label: l.closeCancelledBefore,
+              middle: countText(cancelledUnits),
+              amount: formatEuro(cancelledCents),
+              amountMuted: true,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TaxLine extends StatelessWidget {
   const _TaxLine(this.label, this.gross, this.tax, {this.grossKey});
 

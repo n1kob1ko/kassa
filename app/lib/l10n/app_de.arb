@@ -2958,5 +2958,26 @@
   "tablesBackToTables": "Tische",
   "@tablesBackToTables": {
     "description": "Taste im Kopf der Bon-Spalte unter \"Sofort kassieren\" (Restaurant): zurück zur Übersicht der Tische."
+  },
+  "closeOrders": "Bestellungen",
+  "@closeOrders": {
+    "description": "Titel der Karte im Abschluss und in der Monatsabrechnung (Restaurant), unter den Summen: offene Bestellungen und was vor der Rechnung storniert wurde. Kein Geld des Tages."
+  },
+  "closeOpenOrders": "Offene Bestellungen",
+  "@closeOpenOrders": {
+    "description": "Zeile im Abschluss (Restaurant), unter den Summen des Tages: Anzahl und offener Betrag der Bestellungen, die beim Abschließen offen sind. Kein Umsatz. Nur, wenn nicht 0."
+  },
+  "closeOpenOrdersHint": "{count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}}",
+  "@closeOpenOrdersHint": {
+    "description": "Satz im Abschluss vor dem Abschließen, unter der Zeile \"Offene Bestellungen\": Abschließen ist erlaubt, die Bestellungen bleiben offen. count ist die Zahl der offenen Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeCancelledBefore": "Vor der Rechnung storniert",
+  "@closeCancelledBefore": {
+    "description": "Zeile im Abschluss und in der Monatsabrechnung (Restaurant): Stück und Summe, die an Bestellungen storniert wurden, bevor ein Bon geschrieben war. Kein Umsatz. Nur, wenn nicht 0."
   }
 }

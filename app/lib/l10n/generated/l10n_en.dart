@@ -2040,4 +2040,24 @@ class L10nEn extends L10n {
 
   @override
   String get tablesBackToTables => 'Tables';
+
+  @override
+  String get closeOrders => 'Orders';
+
+  @override
+  String get closeOpenOrders => 'Open orders';
+
+  @override
+  String closeOpenOrdersHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders stay open and will be there again tomorrow.',
+      one: '1 order stays open and will be there again tomorrow.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get closeCancelledBefore => 'Cancelled before the bill';
 }

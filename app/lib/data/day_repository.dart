@@ -10,6 +10,7 @@ import '../domain/pricing.dart';
 import '../domain/receipt.dart';
 import '../domain/staff.dart';
 import 'database.dart';
+import 'order_totals.dart';
 import 'receipt_tally.dart';
 
 class NoOpenDayException implements Exception {
@@ -162,6 +163,9 @@ class DayRepository {
         throw const LeftInDrawerTooHighException();
       }
       final expected = (await _summarize(day)).expectedCashCents;
+      // Die offenen Bestellungen bleiben offen; der Tag hält fest, wie viele
+      // es beim Abschließen waren, damit sein Ausdruck später gleich bleibt.
+      final open = await OrderTotals.open(_db);
       await (_db.update(
         _db.businessDayRows,
       )..where((t) => t.id.equals(day.id))).write(
@@ -172,6 +176,8 @@ class DayRepository {
           expectedCents: Value(expected),
           differenceCents: Value(countedCents - expected),
           closedByName: Value(staff.name),
+          openOrderCount: Value(open.count),
+          openOrderCents: Value(open.cents),
         ),
       );
       final row = await (_db.select(
@@ -269,6 +275,10 @@ class DayRepository {
     final cashIn = sumOf(CashMovementKind.deposit);
     final cashOut = sumOf(CashMovementKind.withdrawal);
     final float = day.openingFloatCents ?? 0;
+    final openOrders = day.isOpen
+        ? await OrderTotals.open(_db)
+        : await _openOrdersAtClose(day.id);
+    final cancelled = await OrderTotals.cancelledOn(_db, day.id);
     return DaySummary(
       day: day,
       receiptCount: tally.count,
@@ -297,7 +307,20 @@ class DayRepository {
       voucherSoldCents: tally.voucherSoldCents,
       depositReturnCount: tally.depositReturnCount,
       depositReturnCents: tally.depositReturnCents,
+      openOrderCount: openOrders.count,
+      openOrderCents: openOrders.cents,
+      cancelledBeforeUnits: cancelled.units,
+      cancelledBeforeCents: cancelled.cents,
     );
+  }
+
+  /// Was [close] festgehalten hat; ein Tag aus der Zeit vor den Bestellungen
+  /// hat nichts und zählt 0.
+  Future<({int count, int cents})> _openOrdersAtClose(String dayId) async {
+    final row = await (_db.select(
+      _db.businessDayRows,
+    )..where((t) => t.id.equals(dayId))).getSingle();
+    return (count: row.openOrderCount ?? 0, cents: row.openOrderCents ?? 0);
   }
 
   BusinessDay _toDay(BusinessDayRow r) => BusinessDay(

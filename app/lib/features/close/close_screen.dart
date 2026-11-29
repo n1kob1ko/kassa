@@ -20,6 +20,7 @@ import 'cash_movement_sheet.dart';
 import 'count_cash_sheet.dart';
 import 'day_closed_view.dart';
 import 'day_summary_cards.dart';
+import 'income_card.dart' show OrdersCard;
 import 'month_view.dart';
 import 'report_print.dart';
 import 'opening_float_sheet.dart';
@@ -328,6 +329,7 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
                             onCashOut: () =>
                                 _toggleMove(CashMovementKind.withdrawal),
                           ),
+                          _OrdersBelow(summary),
                           const _RksvTasksCard(),
                         ],
                       ),
@@ -339,6 +341,25 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
         ),
         column,
       ],
+    );
+  }
+}
+
+/// Die Karte "Bestellungen" mit Abstand unter Einnahmen und Geldlade, weil
+/// sie kein Geld des Tages zeigt. Ohne offene und ohne stornierte Bestellung
+/// (immer im Imbiss) ist nichts da.
+class _OrdersBelow extends StatelessWidget {
+  const _OrdersBelow(this.summary);
+
+  final DaySummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = OrdersCard.ofDay(summary);
+    if (card.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: KassaTokens.spaceXxl),
+      child: card,
     );
   }
 }

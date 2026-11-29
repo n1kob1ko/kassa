@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 585 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 589 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -479,6 +479,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutscheine verkauft | قسائم مباعة | Abschluss: `closeVoucherSold` |
 | Pfand zurück | إرجاع الرهن | Abschluss: `closeDepositReturn` |
 | davon Gutscheine | منها قسائم | Abschluss: `closeTaxVouchers` |
+| Bestellungen | الطلبات | Abschluss: `closeOrders` |
+| Offene Bestellungen | طلبات مفتوحة | Abschluss: `closeOpenOrders` |
+| {count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}} | {count, plural, zero{لا تبقى طلبات مفتوحة.} one{يبقى طلب واحد مفتوحًا وسيظهر غدًا من جديد.} two{يبقى طلبان مفتوحين وسيظهران غدًا من جديد.} few{تبقى {count} طلبات مفتوحة وستظهر غدًا من جديد.} many{يبقى {count} طلبًا مفتوحًا وستظهر غدًا من جديد.} other{يبقى {count} طلب مفتوحًا وستظهر غدًا من جديد.}} | Abschluss: `closeOpenOrdersHint` |
+| Vor der Rechnung storniert | أُلغي قبل الفاتورة | Abschluss: `closeCancelledBefore` |
 
 ## Einstellungen
 

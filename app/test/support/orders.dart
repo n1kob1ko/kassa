@@ -74,6 +74,22 @@ Future<Order> tableOrder(
 OrderLine lineOfItem(Order order, String itemId) =>
     order.lines.firstWhere((l) => l.snapshot.itemId == itemId);
 
+/// Storniert vor der Rechnung 1 Stück des Artikels [itemId] von [order]
+/// (Grund "Falsch boniert", Küche aus).
+Future<Order> cancelOne(
+  OrderRepository orders,
+  Order order,
+  String itemId, {
+  Staff? staff,
+}) async => (await orders.cancel(
+  order.id,
+  lineId: lineOfItem(order, itemId).id,
+  quantity: 1,
+  reason: CancelReason.wrongEntry,
+  staff: staff ?? orderStaff,
+  kitchenOn: false,
+)).order;
+
 /// Der Bon für [order]: je Artikel-Kennung in [units] so viele Stück; ohne
 /// [units] alles Offene.
 Cart billOf(Order order, [Map<String, int>? units]) =>

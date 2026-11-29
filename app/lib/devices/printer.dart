@@ -284,6 +284,7 @@ class EscPosPrinter implements ReceiptPrinter {
         registerName: registerName,
         printedAt: clock.now(),
         columns: columns,
+        cancelledBefore: report.cancelledBefore,
       ),
       qrAsImage: qrAsImage,
       columns: columns,

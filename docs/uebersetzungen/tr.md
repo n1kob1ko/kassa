@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 585 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 589 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -479,6 +479,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutscheine verkauft | Satılan hediye çekleri | Abschluss: `closeVoucherSold` |
 | Pfand zurück | Depozito iadesi | Abschluss: `closeDepositReturn` |
 | davon Gutscheine | bunun hediye çekleri | Abschluss: `closeTaxVouchers` |
+| Bestellungen | Siparişler | Abschluss: `closeOrders` |
+| Offene Bestellungen | Açık siparişler | Abschluss: `closeOpenOrders` |
+| {count, plural, one{1 Bestellung bleibt offen und steht morgen wieder da.} other{{count} Bestellungen bleiben offen und stehen morgen wieder da.}} | {count, plural, one{1 sipariş açık kalıyor ve yarın yine burada olacak.} other{{count} sipariş açık kalıyor ve yarın yine burada olacak.}} | Abschluss: `closeOpenOrdersHint` |
+| Vor der Rechnung storniert | Hesaptan önce iptal edilen | Abschluss: `closeCancelledBefore` |
 
 ## Einstellungen
 
