@@ -126,6 +126,19 @@ void main() {
     _expectSoldOutTile(t, 'huhn-bowl');
     // Die anderen Kacheln bleiben, wie sie sind.
     _expectNormalTile(t, 'tofu-bowl');
+    // Der Name sitzt auf der gesperrten Kachel wie auf der daneben.
+    Offset nameInTile(String id, String name) {
+      final tile = _key('item-$id');
+      return t.getTopLeft(
+            find.descendant(of: tile, matching: find.text(name)),
+          ) -
+          t.getTopLeft(tile);
+    }
+
+    expect(
+      nameInTile('huhn-bowl', 'Huhn Bowl'),
+      nameInTile('tofu-bowl', 'Tofu Bowl'),
+    );
 
     // Ein Tipp boniert nichts: auch das Zusammenstellen öffnet sich nicht.
     await t.tap(_key('item-huhn-bowl'));

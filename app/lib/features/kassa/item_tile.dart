@@ -108,7 +108,13 @@ class ItemTile extends ConsumerWidget {
               ),
             ),
             Positioned.fill(
-              child: Padding(padding: padding, child: body),
+              // Wie ein Container mit Rand: der Rand zählt zum Innenabstand.
+              child: Padding(
+                padding: padding.add(
+                  const EdgeInsets.all(KassaTokens.borderButton),
+                ),
+                child: body,
+              ),
             ),
           ] else
             Positioned.fill(
