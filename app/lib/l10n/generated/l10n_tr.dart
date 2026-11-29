@@ -2044,4 +2044,61 @@ class L10nTr extends L10n {
 
   @override
   String get closeCancelledBefore => 'Hesaptan önce iptal edilen';
+
+  @override
+  String get orderOrdered => 'Sipariş verildi';
+
+  @override
+  String get orderNew => 'Yeni';
+
+  @override
+  String orderRound(int round, String time) {
+    return '$round. tur, $time';
+  }
+
+  @override
+  String get orderPlace => 'Sipariş ver';
+
+  @override
+  String get orderPay => 'Öde';
+
+  @override
+  String orderLinePaid(int count) {
+    return '$count ödendi';
+  }
+
+  @override
+  String get orderNewEmpty => 'Henüz yeni bir şey yok';
+
+  @override
+  String get orderClearNew => 'Temizle';
+
+  @override
+  String get orderNewCleared => 'Yeni satırlar kaldırıldı';
+
+  @override
+  String orderKitchenMissing(String name) {
+    return '$name için bir mutfak fişi yazdırılmadı. Lütfen mutfağa bakın.';
+  }
+
+  @override
+  String get orderKitchenPrint => 'Yazdır';
+
+  @override
+  String get orderRoundReprint => 'Mutfak fişi tekrar';
+
+  @override
+  String get orderReasonWrongEntry => 'Yanlış girildi';
+
+  @override
+  String get orderReasonGuestDeclined => 'Misafir artık istemiyor';
+
+  @override
+  String get orderReasonSoldOut => 'Tükendi';
+
+  @override
+  String get orderReasonComplaint => 'Şikâyet';
+
+  @override
+  String get orderReasonNotPaid => 'Ödenmedi';
 }

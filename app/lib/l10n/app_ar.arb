@@ -588,5 +588,22 @@
   "closeOrders": "الطلبات",
   "closeOpenOrders":"طلبات مفتوحة",
   "closeOpenOrdersHint": "{count, plural, zero{لا تبقى طلبات مفتوحة.} one{يبقى طلب واحد مفتوحًا وسيظهر غدًا من جديد.} two{يبقى طلبان مفتوحين وسيظهران غدًا من جديد.} few{تبقى {count} طلبات مفتوحة وستظهر غدًا من جديد.} many{يبقى {count} طلبًا مفتوحًا وستظهر غدًا من جديد.} other{يبقى {count} طلب مفتوحًا وستظهر غدًا من جديد.}}",
-  "closeCancelledBefore": "أُلغي قبل الفاتورة"
+  "closeCancelledBefore": "أُلغي قبل الفاتورة",
+  "orderOrdered": "تم الطلب",
+  "orderNew": "جديد",
+  "orderRound": "الجولة {round}، {time}",
+  "orderPlace": "إرسال الطلب",
+  "orderPay": "دفع",
+  "orderLinePaid": "مدفوع: {count}",
+  "orderNewEmpty": "لا جديد بعد",
+  "orderClearNew": "مسح",
+  "orderNewCleared": "أُزيلت الأسطر الجديدة",
+  "orderKitchenMissing": "لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في المطبخ.",
+  "orderKitchenPrint": "طباعة",
+  "orderRoundReprint": "تذكرة المطبخ مرة أخرى",
+  "orderReasonWrongEntry": "أُدخل بالخطأ",
+  "orderReasonGuestDeclined": "الضيف لم يعد يريده",
+  "orderReasonSoldOut": "نفد",
+  "orderReasonComplaint": "شكوى",
+  "orderReasonNotPaid": "لم يُدفع"
 }

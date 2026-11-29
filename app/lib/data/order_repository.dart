@@ -1147,6 +1147,34 @@ class OrderRepository {
     final catalog = rows.any((r) => r.draftJson != null)
         ? await _catalog.current()
         : null;
+    // Die Gründe der Stornos stehen nur im Protokoll.
+    final reasonsOf = <String, Map<String, List<CancelReason>>>{};
+    if (lineRows.any((l) => l.cancelledQuantity > 0)) {
+      final cancelled =
+          await (_db.select(_db.orderEventRows)
+                ..where(
+                  (t) =>
+                      t.orderId.isIn(ids) &
+                      t.kind.equals(OrderEventKind.lineCancelled.wire),
+                )
+                ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+              .get();
+      for (final e in cancelled) {
+        final d = jsonDecode(e.detailsJson);
+        if (d is! Map) continue;
+        final lineId = d['lineId'];
+        final wire = d['reason'];
+        if (lineId is! String || wire is! String) continue;
+        final CancelReason reason;
+        try {
+          reason = CancelReason.fromWire(wire);
+        } on FormatException {
+          continue;
+        }
+        final list = (reasonsOf[e.orderId] ??= {})[lineId] ??= [];
+        if (!list.contains(reason)) list.add(reason);
+      }
+    }
     return [
       for (final r in rows)
         Order(
@@ -1162,6 +1190,11 @@ class OrderRepository {
           draft: _draftOf(r.draftJson, catalog),
           lockedByPaymentId: r.lockedByPaymentId,
           interimCurrent: r.interimCurrent,
+          cancelReasons: {
+            for (final MapEntry(:key, :value)
+                in (reasonsOf[r.id] ?? const {}).entries)
+              key: List.unmodifiable(value),
+          },
         ),
     ];
   }

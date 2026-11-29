@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 589 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 606 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -684,6 +684,28 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | 预结单 | Tische: `tablesInterim` |
 | Kartenzahlung offen | 刷卡付款未完成 | Tische: `tablesCardPending` |
 | Tische | 桌台 | Tische: `tablesBackToTables` |
+
+## Bestellung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Bestellt | 已下单 | Bestellung: `orderOrdered` |
+| Neu | 新增 | Bestellung: `orderNew` |
+| Runde {round}, {time} | 第 {round} 轮，{time} | Bestellung: `orderRound` |
+| Bestellen | 下单 | Bestellung: `orderPlace` |
+| Zahlen | 结账 | Bestellung: `orderPay` |
+| {count} bezahlt | 已付 {count} | Bestellung: `orderLinePaid` |
+| Noch nichts Neues | 暂无新增 | Bestellung: `orderNewEmpty` |
+| Leeren | 清空 | Bestellung: `orderClearNew` |
+| Neue Zeilen entfernt | 已清空新增 | Bestellung: `orderNewCleared` |
+| Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen. | {name} 的厨房单未打印。请到厨房确认。 | Bestellung: `orderKitchenMissing` |
+| Drucken | 打印 | Bestellung: `orderKitchenPrint` |
+| Küchenbon noch einmal | 再打厨房单 | Bestellung: `orderRoundReprint` |
+| Falsch boniert | 点错了 | Bestellung: `orderReasonWrongEntry` |
+| Gast will es nicht mehr | 客人不要了 | Bestellung: `orderReasonGuestDeclined` |
+| Ist aus | 已售完 | Bestellung: `orderReasonSoldOut` |
+| Reklamation | 投诉 | Bestellung: `orderReasonComplaint` |
+| Nicht bezahlt | 未付款 | Bestellung: `orderReasonNotPaid` |
 
 ## Unsicher
 

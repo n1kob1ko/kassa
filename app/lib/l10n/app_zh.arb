@@ -588,5 +588,22 @@
   "closeOrders": "订单",
   "closeOpenOrders":"未结订单",
   "closeOpenOrdersHint": "{count, plural, other{{count} 个订单保持未结，明天还会显示。}}",
-  "closeCancelledBefore": "结账前取消"
+  "closeCancelledBefore": "结账前取消",
+  "orderOrdered": "已下单",
+  "orderNew": "新增",
+  "orderRound": "第 {round} 轮，{time}",
+  "orderPlace": "下单",
+  "orderPay": "结账",
+  "orderLinePaid": "已付 {count}",
+  "orderNewEmpty": "暂无新增",
+  "orderClearNew": "清空",
+  "orderNewCleared": "已清空新增",
+  "orderKitchenMissing": "{name} 的厨房单未打印。请到厨房确认。",
+  "orderKitchenPrint": "打印",
+  "orderRoundReprint": "再打厨房单",
+  "orderReasonWrongEntry": "点错了",
+  "orderReasonGuestDeclined": "客人不要了",
+  "orderReasonSoldOut": "已售完",
+  "orderReasonComplaint": "投诉",
+  "orderReasonNotPaid": "未付款"
 }

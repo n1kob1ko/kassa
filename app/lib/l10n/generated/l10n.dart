@@ -3637,6 +3637,108 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Vor der Rechnung storniert'**
   String get closeCancelledBefore;
+
+  /// Bestellung am Bildschirm, rechte Spalte: Überschrift über allem, was schon an die Küche ging (nach Runden). Diese Zeilen lassen sich nicht mehr ändern.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellt'**
+  String get orderOrdered;
+
+  /// Bestellung am Bildschirm, rechte Spalte: Überschrift über den Zeilen, die gerade boniert werden und noch nicht bestellt sind.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu'**
+  String get orderNew;
+
+  /// Bestellung am Bildschirm: Kopf einer Runde unter "Bestellt", mit der Uhrzeit, zu der sie bestellt wurde. Ein Tipp darauf bietet "Küchenbon noch einmal" an.
+  ///
+  /// In de, this message translates to:
+  /// **'Runde {round}, {time}'**
+  String orderRound(int round, String time);
+
+  /// Große Taste unten in der Bestellung: speichert die Zeilen unter "Neu" als Runde, schickt den Küchenbon und geht zurück zur Übersicht der Tische.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellen'**
+  String get orderPlace;
+
+  /// Große Taste unten in der Bestellung, wenn unter "Neu" nichts liegt und etwas offen ist: weiter zum Bezahlen.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahlen'**
+  String get orderPay;
+
+  /// Zeichen an einer bestellten Zeile: so viele Stück davon sind schon bezahlt.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} bezahlt'**
+  String orderLinePaid(int count);
+
+  /// Unter der Überschrift "Neu", solange nichts nachboniert ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts Neues'**
+  String get orderNewEmpty;
+
+  /// Kleine Taste neben der Überschrift "Neu": nimmt alle neuen Zeilen weg (mit Rückgängig). Bestelltes bleibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Leeren'**
+  String get orderClearNew;
+
+  /// Hinweis mit Rückgängig, nachdem "Leeren" die Zeilen unter "Neu" weggenommen hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Zeilen entfernt'**
+  String get orderNewCleared;
+
+  /// Hinweis oben in der Bestellung: Ein Zettel für die Küche ist gescheitert oder sein Ergebnis ist unklar (nach einem Neustart). name ist der Name der Bestellung, zum Beispiel "Tisch 5".
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen.'**
+  String orderKitchenMissing(String name);
+
+  /// Taste im Hinweis "Küchenbon fehlt" der Bestellung: druckt den Zettel jetzt.
+  ///
+  /// In de, this message translates to:
+  /// **'Drucken'**
+  String get orderKitchenPrint;
+
+  /// Taste unter dem Kopf einer Runde: druckt den Küchenbon dieser Runde noch einmal, mit "KOPIE".
+  ///
+  /// In de, this message translates to:
+  /// **'Küchenbon noch einmal'**
+  String get orderRoundReprint;
+
+  /// Grund eines Stornos vor der Rechnung: die Zeile war ein Versehen. Steht neben dem durchgestrichenen Stück.
+  ///
+  /// In de, this message translates to:
+  /// **'Falsch boniert'**
+  String get orderReasonWrongEntry;
+
+  /// Grund eines Stornos vor der Rechnung: der Gast hat es abbestellt.
+  ///
+  /// In de, this message translates to:
+  /// **'Gast will es nicht mehr'**
+  String get orderReasonGuestDeclined;
+
+  /// Grund eines Stornos vor der Rechnung: der Artikel ist ausverkauft.
+  ///
+  /// In de, this message translates to:
+  /// **'Ist aus'**
+  String get orderReasonSoldOut;
+
+  /// Grund eines Stornos vor der Rechnung: der Gast hat reklamiert.
+  ///
+  /// In de, this message translates to:
+  /// **'Reklamation'**
+  String get orderReasonComplaint;
+
+  /// Grund eines Stornos vor der Rechnung: der Gast ist gegangen, ohne zu zahlen (alles Offene storniert).
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht bezahlt'**
+  String get orderReasonNotPaid;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

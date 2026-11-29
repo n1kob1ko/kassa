@@ -1,5 +1,6 @@
 // Helfer für Tests rund um Bestellungen. Keine Erwartungen.
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/order_repository.dart';
@@ -103,7 +104,8 @@ Cart billOf(Order order, [Map<String, int>? units]) =>
 
 /// Startet die Kassa wie [pumpKassa] (Anna ist angemeldet) mit der Uhr auf
 /// [at] (Vorgabe 17.11.2026, 18:42) und stellt sie auf Restaurant mit
-/// [tables] Tischen.
+/// [tables] Tischen. [extra] kommt zu den Ersatzteilen dazu (etwa eine
+/// falsche Küche).
 Future<void> pumpRestaurant(
   WidgetTester t, {
   DateTime? at,
@@ -111,12 +113,16 @@ Future<void> pumpRestaurant(
   Size size = const Size(1280, 800),
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
+  List<Override> extra = const [],
 }) async {
   await pumpKassa(
     t,
-    overrides: await memoryOverrides(
-      clock: FixedClock(at ?? DateTime(2026, 11, 17, 18, 42)),
-    ),
+    overrides: [
+      ...await memoryOverrides(
+        clock: FixedClock(at ?? DateTime(2026, 11, 17, 18, 42)),
+      ),
+      ...extra,
+    ],
     size: size,
     brightness: brightness,
     textScale: textScale,

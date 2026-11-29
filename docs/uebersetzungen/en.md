@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 589 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 606 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -684,6 +684,28 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | Interim bill | Tische: `tablesInterim` |
 | Kartenzahlung offen | Card payment open | Tische: `tablesCardPending` |
 | Tische | Tables | Tische: `tablesBackToTables` |
+
+## Bestellung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Bestellt | Ordered | Bestellung: `orderOrdered` |
+| Neu | New | Bestellung: `orderNew` |
+| Runde {round}, {time} | Round {round}, {time} | Bestellung: `orderRound` |
+| Bestellen | Send order | Bestellung: `orderPlace` |
+| Zahlen | Pay | Bestellung: `orderPay` |
+| {count} bezahlt | {count} paid | Bestellung: `orderLinePaid` |
+| Noch nichts Neues | Nothing new yet | Bestellung: `orderNewEmpty` |
+| Leeren | Clear | Bestellung: `orderClearNew` |
+| Neue Zeilen entfernt | New lines removed | Bestellung: `orderNewCleared` |
+| Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen. | A kitchen ticket for {name} was not printed. Please check in the kitchen. | Bestellung: `orderKitchenMissing` |
+| Drucken | Print | Bestellung: `orderKitchenPrint` |
+| Küchenbon noch einmal | Kitchen ticket again | Bestellung: `orderRoundReprint` |
+| Falsch boniert | Entered by mistake | Bestellung: `orderReasonWrongEntry` |
+| Gast will es nicht mehr | Guest no longer wants it | Bestellung: `orderReasonGuestDeclined` |
+| Ist aus | Sold out | Bestellung: `orderReasonSoldOut` |
+| Reklamation | Complaint | Bestellung: `orderReasonComplaint` |
+| Nicht bezahlt | Not paid | Bestellung: `orderReasonNotPaid` |
 
 ## Unsicher
 

@@ -2979,5 +2979,93 @@
   "closeCancelledBefore": "Vor der Rechnung storniert",
   "@closeCancelledBefore": {
     "description": "Zeile im Abschluss und in der Monatsabrechnung (Restaurant): Stück und Summe, die an Bestellungen storniert wurden, bevor ein Bon geschrieben war. Kein Umsatz. Nur, wenn nicht 0."
+  },
+  "orderOrdered": "Bestellt",
+  "@orderOrdered": {
+    "description": "Bestellung am Bildschirm, rechte Spalte: Überschrift über allem, was schon an die Küche ging (nach Runden). Diese Zeilen lassen sich nicht mehr ändern."
+  },
+  "orderNew": "Neu",
+  "@orderNew": {
+    "description": "Bestellung am Bildschirm, rechte Spalte: Überschrift über den Zeilen, die gerade boniert werden und noch nicht bestellt sind."
+  },
+  "orderRound": "Runde {round}, {time}",
+  "@orderRound": {
+    "description": "Bestellung am Bildschirm: Kopf einer Runde unter \"Bestellt\", mit der Uhrzeit, zu der sie bestellt wurde. Ein Tipp darauf bietet \"Küchenbon noch einmal\" an.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String",
+        "example": "18:42"
+      }
+    }
+  },
+  "orderPlace": "Bestellen",
+  "@orderPlace": {
+    "description": "Große Taste unten in der Bestellung: speichert die Zeilen unter \"Neu\" als Runde, schickt den Küchenbon und geht zurück zur Übersicht der Tische."
+  },
+  "orderPay": "Zahlen",
+  "@orderPay": {
+    "description": "Große Taste unten in der Bestellung, wenn unter \"Neu\" nichts liegt und etwas offen ist: weiter zum Bezahlen."
+  },
+  "orderLinePaid": "{count} bezahlt",
+  "@orderLinePaid": {
+    "description": "Zeichen an einer bestellten Zeile: so viele Stück davon sind schon bezahlt.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderNewEmpty": "Noch nichts Neues",
+  "@orderNewEmpty": {
+    "description": "Unter der Überschrift \"Neu\", solange nichts nachboniert ist."
+  },
+  "orderClearNew": "Leeren",
+  "@orderClearNew": {
+    "description": "Kleine Taste neben der Überschrift \"Neu\": nimmt alle neuen Zeilen weg (mit Rückgängig). Bestelltes bleibt."
+  },
+  "orderNewCleared": "Neue Zeilen entfernt",
+  "@orderNewCleared": {
+    "description": "Hinweis mit Rückgängig, nachdem \"Leeren\" die Zeilen unter \"Neu\" weggenommen hat."
+  },
+  "orderKitchenMissing": "Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen.",
+  "@orderKitchenMissing": {
+    "description": "Hinweis oben in der Bestellung: Ein Zettel für die Küche ist gescheitert oder sein Ergebnis ist unklar (nach einem Neustart). name ist der Name der Bestellung, zum Beispiel \"Tisch 5\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "orderKitchenPrint": "Drucken",
+  "@orderKitchenPrint": {
+    "description": "Taste im Hinweis \"Küchenbon fehlt\" der Bestellung: druckt den Zettel jetzt."
+  },
+  "orderRoundReprint": "Küchenbon noch einmal",
+  "@orderRoundReprint": {
+    "description": "Taste unter dem Kopf einer Runde: druckt den Küchenbon dieser Runde noch einmal, mit \"KOPIE\"."
+  },
+  "orderReasonWrongEntry": "Falsch boniert",
+  "@orderReasonWrongEntry": {
+    "description": "Grund eines Stornos vor der Rechnung: die Zeile war ein Versehen. Steht neben dem durchgestrichenen Stück."
+  },
+  "orderReasonGuestDeclined": "Gast will es nicht mehr",
+  "@orderReasonGuestDeclined": {
+    "description": "Grund eines Stornos vor der Rechnung: der Gast hat es abbestellt."
+  },
+  "orderReasonSoldOut": "Ist aus",
+  "@orderReasonSoldOut": {
+    "description": "Grund eines Stornos vor der Rechnung: der Artikel ist ausverkauft."
+  },
+  "orderReasonComplaint": "Reklamation",
+  "@orderReasonComplaint": {
+    "description": "Grund eines Stornos vor der Rechnung: der Gast hat reklamiert."
+  },
+  "orderReasonNotPaid": "Nicht bezahlt",
+  "@orderReasonNotPaid": {
+    "description": "Grund eines Stornos vor der Rechnung: der Gast ist gegangen, ohne zu zahlen (alles Offene storniert)."
   }
 }

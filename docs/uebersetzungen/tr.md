@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 589 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 606 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -684,6 +684,28 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | Ara hesap | Tische: `tablesInterim` |
 | Kartenzahlung offen | Kartlı ödeme açık | Tische: `tablesCardPending` |
 | Tische | Masalar | Tische: `tablesBackToTables` |
+
+## Bestellung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Bestellt | Sipariş verildi | Bestellung: `orderOrdered` |
+| Neu | Yeni | Bestellung: `orderNew` |
+| Runde {round}, {time} | {round}. tur, {time} | Bestellung: `orderRound` |
+| Bestellen | Sipariş ver | Bestellung: `orderPlace` |
+| Zahlen | Öde | Bestellung: `orderPay` |
+| {count} bezahlt | {count} ödendi | Bestellung: `orderLinePaid` |
+| Noch nichts Neues | Henüz yeni bir şey yok | Bestellung: `orderNewEmpty` |
+| Leeren | Temizle | Bestellung: `orderClearNew` |
+| Neue Zeilen entfernt | Yeni satırlar kaldırıldı | Bestellung: `orderNewCleared` |
+| Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen. | {name} için bir mutfak fişi yazdırılmadı. Lütfen mutfağa bakın. | Bestellung: `orderKitchenMissing` |
+| Drucken | Yazdır | Bestellung: `orderKitchenPrint` |
+| Küchenbon noch einmal | Mutfak fişi tekrar | Bestellung: `orderRoundReprint` |
+| Falsch boniert | Yanlış girildi | Bestellung: `orderReasonWrongEntry` |
+| Gast will es nicht mehr | Misafir artık istemiyor | Bestellung: `orderReasonGuestDeclined` |
+| Ist aus | Tükendi | Bestellung: `orderReasonSoldOut` |
+| Reklamation | Şikâyet | Bestellung: `orderReasonComplaint` |
+| Nicht bezahlt | Ödenmedi | Bestellung: `orderReasonNotPaid` |
 
 ## Unsicher
 

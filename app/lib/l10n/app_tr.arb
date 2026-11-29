@@ -588,5 +588,22 @@
   "closeOrders": "Siparişler",
   "closeOpenOrders":"Açık siparişler",
   "closeOpenOrdersHint": "{count, plural, one{1 sipariş açık kalıyor ve yarın yine burada olacak.} other{{count} sipariş açık kalıyor ve yarın yine burada olacak.}}",
-  "closeCancelledBefore": "Hesaptan önce iptal edilen"
+  "closeCancelledBefore": "Hesaptan önce iptal edilen",
+  "orderOrdered": "Sipariş verildi",
+  "orderNew": "Yeni",
+  "orderRound": "{round}. tur, {time}",
+  "orderPlace": "Sipariş ver",
+  "orderPay": "Öde",
+  "orderLinePaid": "{count} ödendi",
+  "orderNewEmpty": "Henüz yeni bir şey yok",
+  "orderClearNew": "Temizle",
+  "orderNewCleared": "Yeni satırlar kaldırıldı",
+  "orderKitchenMissing": "{name} için bir mutfak fişi yazdırılmadı. Lütfen mutfağa bakın.",
+  "orderKitchenPrint": "Yazdır",
+  "orderRoundReprint": "Mutfak fişi tekrar",
+  "orderReasonWrongEntry": "Yanlış girildi",
+  "orderReasonGuestDeclined": "Misafir artık istemiyor",
+  "orderReasonSoldOut": "Tükendi",
+  "orderReasonComplaint": "Şikâyet",
+  "orderReasonNotPaid": "Ödenmedi"
 }

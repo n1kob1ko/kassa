@@ -42,6 +42,7 @@ const _areas = {
   'settings': 'Einstellungen',
   'kitchen': 'Küchenbon',
   'tables': 'Tische',
+  'order': 'Bestellung',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel

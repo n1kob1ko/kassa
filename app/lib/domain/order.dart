@@ -171,6 +171,7 @@ class Order {
     this.draft = const Cart.empty(),
     this.lockedByPaymentId,
     this.interimCurrent = false,
+    this.cancelReasons = const {},
   });
 
   final String id;
@@ -191,6 +192,10 @@ class Order {
 
   /// Ob die letzte Zwischenrechnung noch zum Stand der Bestellung passt.
   final bool interimCurrent;
+
+  /// Je Zeile mit Storno die Gründe aus dem Protokoll, jeder einmal, in der
+  /// Reihenfolge der Stornos. Zeilen ohne Storno fehlen.
+  final Map<String, List<CancelReason>> cancelReasons;
 
   String get nameDe => orderNameDe(kind, number);
 

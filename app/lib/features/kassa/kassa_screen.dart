@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/app_language.dart' show KitchenMode;
 import '../../core/money.dart';
 import '../../data/card_payment_repository.dart';
 import '../../data/providers.dart';
@@ -13,6 +14,7 @@ import '../../devices/card_terminal.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/printer_discovery.dart';
 import '../../domain/catalog.dart';
+import '../../domain/order.dart';
 import '../../domain/staff.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../rksv/card/card_providers.dart';
@@ -22,9 +24,11 @@ import '../../rksv/rksv_providers.dart';
 import '../../rksv/rksv_state.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
+import '../../ui/print_problem_text.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
+import '../orders/order_kitchen.dart';
 import 'card_wait.dart';
 import 'cart_controller.dart';
 import 'cart_panel.dart';
@@ -89,6 +93,28 @@ class InstantMode extends KassaMode {
   const InstantMode({this.onTables});
 
   final VoidCallback? onTables;
+}
+
+/// Die Bestellung [orderId] an [kind] [number] (Restaurant): links bonieren
+/// wie heute, rechts "Bestellt" und "Neu" ([OrderPanel]). Der Bon steht dafür
+/// schon auf dem Entwurf der Bestellung ([CartController.editOrder]).
+/// [onTables] verlässt die Bestellung: nach "Tische", nach "Bestellen" und
+/// wenn sie gesperrt oder zu Ende ist, während sie offen am Bildschirm ist.
+/// [onPay] bekommt die Bestellung, wenn "Zahlen" getippt wird.
+class OrderMode extends KassaMode {
+  const OrderMode({
+    required this.orderId,
+    required this.kind,
+    required this.number,
+    required this.onTables,
+    required this.onPay,
+  });
+
+  final String orderId;
+  final OrderKind kind;
+  final int number;
+  final VoidCallback onTables;
+  final void Function(Order order) onPay;
 }
 
 /// Ob die Kassa seit dem Start der App schon einmal zu sehen war.
@@ -189,6 +215,93 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   /// wechselt die Ansicht im selben Bild.
   bool? _imagesOverride;
 
+  /// "Bestellen" speichert gerade; ein zweiter Tipp tut nichts. Nach dem
+  /// Speichern bleibt es stehen, bis die Bestellung weg ist.
+  bool _placing = false;
+
+  /// Die Kennung der Runde für "Bestellen": ein neuer Versuch nach einem
+  /// Fehler schreibt dieselbe Runde.
+  String? _roundId;
+
+  /// Die Bestellung wurde verlassen ([OrderMode.onTables] ist gerufen).
+  bool _left = false;
+
+  /// Verlässt die Bestellung genau einmal.
+  void _leaveOrder() {
+    final mode = widget.mode;
+    if (mode is! OrderMode || _left) return;
+    _left = true;
+    mode.onTables();
+  }
+
+  /// "Bestellen": die Zeilen unter "Neu" als Runde speichern, mit den
+  /// Küchen-Einstellungen von jetzt, den Küchenbon anstoßen (ohne auf den
+  /// Drucker zu warten) und zurück zur Übersicht. Scheitert das Speichern,
+  /// bleibt die Bestellung offen und "Neu" unverändert.
+  Future<void> _placeOrder() async {
+    final mode = widget.mode;
+    if (mode is! OrderMode || _placing || _left) return;
+    final staff = ref.read(sessionProvider);
+    final cart = ref.read(cartProvider);
+    if (staff == null || cart.isEmpty) return;
+    setState(() => _placing = true);
+    final roundId = _roundId ??= const Uuid().v4();
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final orders = ref.read(orderRepositoryProvider);
+    final kitchen = ref.read(orderKitchenProvider);
+    try {
+      final settings = await settingsRepo.current();
+      final placed = await orders.placeRound(
+        orderId: mode.orderId,
+        kind: mode.kind,
+        number: mode.number,
+        roundId: roundId,
+        lines: cart,
+        staff: staff,
+        kitchenOn: settings.kitchenMode != KitchenMode.off,
+        kitchenSkipCategories: settings.kitchenSkipCategories,
+      );
+      // Wirft nie; scheitert der Druck, zeigt die Kachel "Küchenbon fehlt".
+      if (placed.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
+      if (mounted) _leaveOrder();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _placing = false);
+      showUndoToast(
+        context,
+        message: L10n.of(context).kassaSaveFailed,
+        stay: _cardMessageStay,
+        viewKey: const Key('place-order-failed'),
+      );
+    }
+  }
+
+  /// "Küchenbon noch einmal": druckt die Runde mit "KOPIE" und sagt, wie es
+  /// ausging.
+  Future<void> _reprintRound(OrderRound round) async {
+    final mode = widget.mode;
+    if (mode is! OrderMode) return;
+    final outcome = await ref
+        .read(orderKitchenProvider)
+        .reprintRound(mode.orderId, round.number);
+    if (!mounted || outcome == null) return;
+    final l = L10n.of(context);
+    final kitchenMode =
+        (ref.read(settingsStreamProvider).value ?? const RegisterSettings())
+            .kitchenMode;
+    showUndoToast(
+      context,
+      message: outcome.ok
+          ? l.kassaKitchenPrinted
+          : kitchenProblemText(l, outcome.problem!, kitchenMode),
+      viewKey: const Key('round-reprint-result'),
+    );
+  }
+
+  /// Ein Tipp auf eine bestellte Zeile. Das Blatt "Stornieren" kommt mit
+  /// Task 11; bis dahin geschieht nichts.
+  void _tapOrderedLine(OrderLine line) {}
+
   void _selectCategory(String id) => setState(() {
     _categoryId = id;
     _building = null;
@@ -214,6 +327,20 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final first = ref.read(_kassaMountsProvider);
     _warmUpSignature(ask: !first.seen);
     first.seen = true;
+    // Wird die Bestellung gesperrt (Kartenzahlung) oder ist sie zu Ende,
+    // während sie hier offen ist: zurück zur Übersicht. Nur der Wechsel
+    // zählt: ein Stand, den der Strom vom letzten Öffnen noch hält, nicht
+    // (geöffnet wird ohnehin nur, was offen und frei ist).
+    if (widget.mode case OrderMode(:final orderId)) {
+      bool gone(Order? o) =>
+          o != null && (o.isLocked || o.state == OrderState.closed);
+      ref.listenManual(orderProvider(orderId), (prev, next) {
+        if (!gone(next.value) || gone(prev?.value)) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _leaveOrder();
+        });
+      });
+    }
   }
 
   @override
@@ -623,9 +750,21 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       ref.watch(sessionProvider),
     );
     final staff = ref.watch(sessionProvider);
-    final actions = staff == null || catalog == null
+    final orderMode = switch (widget.mode) {
+      final OrderMode m => m,
+      _ => null,
+    };
+    final allActions = staff == null || catalog == null
         ? const <HeadAction>[]
         : headActions(settings: stored, staff: staff, catalog: catalog);
+    // In einer Bestellung nur der freie Betrag: "Pfand zurück" und
+    // "Gutschein" gibt es nur unter "Sofort kassieren".
+    final actions = orderMode == null
+        ? allActions
+        : [
+            for (final a in allActions)
+              if (a == HeadAction.openAmount) a,
+          ];
     final mayDepositReturn = actions.contains(HeadAction.depositReturn);
     final mayVoucher = actions.contains(HeadAction.voucher);
     // Wird der Rabatt, der freie Betrag oder "Pfand zurück" ausgeschaltet,
@@ -745,6 +884,14 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ),
         ),
         switch (side) {
+          _Side.cart when orderMode != null => _orderPanel(
+            orderMode,
+            canPlace: building == null,
+            onOpenAmount: single == HeadAction.openAmount
+                ? () => open(HeadAction.openAmount)
+                : null,
+            kitchenOn: stored.kitchenMode != KitchenMode.off,
+          ),
           _Side.cart => AbsorbPointer(
             key: const Key('cart-busy'),
             absorbing: _finishingFree,
@@ -777,6 +924,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onFinishVoucher: _finishVoucher,
               onTables: switch (widget.mode) {
                 InstantMode(:final onTables) => onTables,
+                OrderMode() => null,
               },
               payNotice: switch (_splitFailed) {
                 null => null,
@@ -862,6 +1010,39 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ),
         },
       ],
+    );
+  }
+}
+
+extension on _KassaScreenState {
+  /// Die rechte Spalte der Bestellung [mode].
+  Widget _orderPanel(
+    OrderMode mode, {
+    required bool canPlace,
+    required VoidCallback? onOpenAmount,
+    required bool kitchenOn,
+  }) {
+    final l = L10n.of(context);
+    final order = ref.watch(orderProvider(mode.orderId)).value;
+    return OrderPanel(
+      key: const Key('order-panel'),
+      orderId: mode.orderId,
+      name: switch (mode.kind) {
+        OrderKind.table => l.tablesTable(mode.number),
+        OrderKind.counter => l.tablesCounter(mode.number),
+      },
+      order: order,
+      placing: _placing,
+      canPlace: canPlace,
+      onTables: _leaveOrder,
+      onPlace: _placeOrder,
+      onPay: () {
+        if (order != null && order.hasOpen) mode.onPay(order);
+      },
+      onOpenAmount: onOpenAmount,
+      onTapLine: _tapOrderedLine,
+      onReprintRound: kitchenOn ? _reprintRound : null,
+      notice: const OutageBanner(),
     );
   }
 }

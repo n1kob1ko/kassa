@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 589 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 606 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -684,6 +684,28 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | فاتورة مؤقتة | Tische: `tablesInterim` |
 | Kartenzahlung offen | الدفع بالبطاقة معلّق | Tische: `tablesCardPending` |
 | Tische | الطاولات | Tische: `tablesBackToTables` |
+
+## Bestellung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Bestellt | تم الطلب | Bestellung: `orderOrdered` |
+| Neu | جديد | Bestellung: `orderNew` |
+| Runde {round}, {time} | الجولة {round}، {time} | Bestellung: `orderRound` |
+| Bestellen | إرسال الطلب | Bestellung: `orderPlace` |
+| Zahlen | دفع | Bestellung: `orderPay` |
+| {count} bezahlt | مدفوع: {count} | Bestellung: `orderLinePaid` |
+| Noch nichts Neues | لا جديد بعد | Bestellung: `orderNewEmpty` |
+| Leeren | مسح | Bestellung: `orderClearNew` |
+| Neue Zeilen entfernt | أُزيلت الأسطر الجديدة | Bestellung: `orderNewCleared` |
+| Ein Küchenbon für {name} ist nicht gedruckt. Bitte in der Küche nachsehen. | لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في المطبخ. | Bestellung: `orderKitchenMissing` |
+| Drucken | طباعة | Bestellung: `orderKitchenPrint` |
+| Küchenbon noch einmal | تذكرة المطبخ مرة أخرى | Bestellung: `orderRoundReprint` |
+| Falsch boniert | أُدخل بالخطأ | Bestellung: `orderReasonWrongEntry` |
+| Gast will es nicht mehr | الضيف لم يعد يريده | Bestellung: `orderReasonGuestDeclined` |
+| Ist aus | نفد | Bestellung: `orderReasonSoldOut` |
+| Reklamation | شكوى | Bestellung: `orderReasonComplaint` |
+| Nicht bezahlt | لم يُدفع | Bestellung: `orderReasonNotPaid` |
 
 ## Unsicher
 

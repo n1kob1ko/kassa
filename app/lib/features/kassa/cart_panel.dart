@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../domain/cart.dart';
+import '../../domain/order.dart';
 import '../../domain/pricing.dart';
 import '../../domain/voucher.dart' show formatVoucherCode;
 import '../../l10n/generated/l10n.dart';
@@ -13,6 +14,8 @@ import '../../ui/primary_button.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
+import '../orders/kitchen_missing_notice.dart';
+import '../orders/ordered_lines.dart';
 import 'card_availability.dart';
 import 'cart_controller.dart';
 import 'cart_line_row.dart';
@@ -971,6 +974,417 @@ class _DiscountButton extends StatelessWidget {
                 style: text.labelLarge,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Die rechte Spalte einer Bestellung (Spec 5.3), 392 dp breit wie der Bon.
+/// Von oben: [notice] (wie am Bon), der Kopf mit "Tische"
+/// (`back-to-tables`), dem Namen (`order-header`) und, wenn erlaubt, "Freier
+/// Betrag"; der Hinweis "Küchenbon fehlt"; "Bestellt" nach Runden
+/// ([OrderedLines]); "Neu" (`new-lines`) mit den Zeilen des Entwurfs wie am
+/// Bon (Menge, Optionen, "Leeren" mit Rückgängig); die offene Summe der
+/// Bestellung mit "Neu" (`order-total`); unten eine große Taste.
+///
+/// Die große Taste steht immer an derselben Stelle: Liegt etwas in "Neu",
+/// ist sie "Bestellen" (`place-order`, [onPlace]); sonst, wenn etwas offen
+/// ist, "Zahlen" (`pay-order`, [onPay]); sonst "Bestellen" ohne Wirkung.
+/// Rabatt, "Pfand zurück", "Gutschein", "Bar" und "Karte" gibt es hier nicht.
+class OrderPanel extends ConsumerStatefulWidget {
+  const OrderPanel({
+    super.key,
+    required this.orderId,
+    required this.name,
+    required this.order,
+    required this.onTables,
+    required this.onPlace,
+    required this.onPay,
+    this.placing = false,
+    this.canPlace = true,
+    this.notice,
+    this.onOpenAmount,
+    this.onTapLine,
+    this.onReprintRound,
+  });
+
+  final String orderId;
+
+  /// "Tisch 5" oder "Theke 3" in der Bediensprache.
+  final String name;
+
+  /// Die Bestellung, wie sie gespeichert ist; null, solange es sie nicht gibt
+  /// (ein freier Tisch ohne Zeile).
+  final Order? order;
+  final VoidCallback onTables;
+  final VoidCallback onPlace;
+  final VoidCallback onPay;
+
+  /// "Bestellen" speichert gerade: die Taste nimmt keinen Tipp.
+  final bool placing;
+
+  /// false, solange etwas zusammengestellt wird.
+  final bool canPlace;
+  final Widget? notice;
+
+  /// Öffnet das Blatt "Freier Betrag"; null: keine Taste im Kopf.
+  final VoidCallback? onOpenAmount;
+
+  /// Ein Tipp auf eine bestellte Zeile.
+  final ValueChanged<OrderLine>? onTapLine;
+
+  /// "Küchenbon noch einmal" für eine Runde; null: kein Tipp auf die Runden
+  /// (die Küche ist aus).
+  final ValueChanged<OrderRound>? onReprintRound;
+
+  @override
+  ConsumerState<OrderPanel> createState() => _OrderPanelState();
+}
+
+class _OrderPanelState extends ConsumerState<OrderPanel> {
+  final Map<String, int> _flash = {};
+  final ScrollController _scroll = ScrollController();
+  VoidCallback? _closeToast;
+  Cart? _clearedCart;
+
+  /// Die Runde, unter der "Küchenbon noch einmal" steht.
+  int? _reprintRound;
+
+  /// Die Liste stand schon einmal mit der gelesenen Bestellung da.
+  bool _shown = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _dismissToast() {
+    _closeToast?.call();
+    _closeToast = null;
+    _clearedCart = null;
+  }
+
+  void _clear() {
+    final controller = ref.read(cartProvider.notifier);
+    final before = ref.read(cartProvider);
+    if (before.isEmpty) return;
+    controller.clear();
+    _clearedCart = ref.read(cartProvider);
+    _closeToast = showUndoToast(
+      context,
+      message: L10n.of(context).orderNewCleared,
+      onUndo: () {
+        _closeToast = null;
+        _clearedCart = null;
+        controller.restore(before);
+      },
+    );
+  }
+
+  /// Eine neue Zeile in "Neu" steht unten: die Liste rollt hin, damit sie
+  /// zu sehen ist ([jump]: ohne Bewegung).
+  void _showEnd({bool jump = false}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (jump || MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(end);
+      } else {
+        _scroll.animateTo(
+          end,
+          duration: KassaTokens.motionFade,
+          curve: KassaTokens.motionCurve,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    final cart = ref.watch(cartProvider);
+    ref.listen(cartProvider, (prev, next) {
+      if (_clearedCart != null && !identical(next, _clearedCart)) {
+        _dismissToast();
+      }
+      final old = {
+        for (final x in prev?.lines ?? const <CartLine>[]) x.lineId: x,
+      };
+      var added = false;
+      for (final x in next.lines) {
+        final was = old[x.lineId];
+        if (was == null || x.quantity > was.quantity) {
+          _flash[x.lineId] = (_flash[x.lineId] ?? 0) + 1;
+          if (was == null) added = true;
+        }
+      }
+      if (added) _showEnd();
+    });
+    final controller = ref.read(cartProvider.notifier);
+    final order = widget.order;
+    // Liegt beim Öffnen schon etwas in "Neu" (nicht bestellt), steht es im
+    // Bild, sobald die Bestellung gelesen ist.
+    if (!_shown && order != null) {
+      _shown = true;
+      if (!cart.isEmpty) _showEnd(jump: true);
+    }
+    final hasRounds = order?.hasRounds ?? false;
+    final openCents = order?.openCents ?? 0;
+    final count = cart.lines.fold<int>(0, (s, x) => s + x.quantity);
+    final VoidCallback? onOpenAmount = switch (widget.onOpenAmount) {
+      null => null,
+      final f => () {
+        _dismissToast();
+        f();
+      },
+    };
+    final newLines = Column(
+      key: const Key('new-lines'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (cart.isEmpty && !hasRounds)
+          const _EmptyState()
+        else if (cart.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              KassaTokens.spaceXxl,
+              KassaTokens.spaceXs,
+              KassaTokens.spaceXxl,
+              KassaTokens.spaceXxl,
+            ),
+            child: Text(
+              l.orderNewEmpty,
+              style: text.bodyMedium!.copyWith(
+                fontWeight: FontWeight.w400,
+                color: c.ink2,
+              ),
+            ),
+          )
+        else
+          for (final line in cart.lines)
+            CartLineRow(
+              key: Key('line-${line.lineId}'),
+              line: line,
+              flash: _flash[line.lineId] ?? 0,
+              onQuantity: (q) => controller.setQuantity(line.lineId, q),
+            ),
+      ],
+    );
+
+    final Widget action;
+    if (!cart.isEmpty || !(order?.hasOpen ?? false)) {
+      action = PrimaryButton(
+        key: const Key('place-order'),
+        label: l.orderPlace,
+        icon: LucideIcons.send,
+        labelSize: 22,
+        height: KassaTokens.mainActionHeight,
+        onPressed: cart.isEmpty || widget.placing || !widget.canPlace
+            ? null
+            : () {
+                _dismissToast();
+                widget.onPlace();
+              },
+      );
+    } else {
+      action = PrimaryButton(
+        key: const Key('pay-order'),
+        label: l.orderPay,
+        icon: LucideIcons.wallet,
+        solid: true,
+        labelSize: 22,
+        height: KassaTokens.mainActionHeight,
+        onPressed: widget.canPlace
+            ? () {
+                _dismissToast();
+                widget.onPay();
+              }
+            : null,
+      );
+    }
+
+    return Container(
+      width: KassaTokens.receiptColumnWidth,
+      decoration: BoxDecoration(
+        color: c.card,
+        border: BorderDirectional(
+          start: BorderSide(color: c.line, width: KassaTokens.borderThin),
+        ),
+      ),
+      child: Column(
+        children: [
+          ?widget.notice,
+          _OrderHeader(
+            name: widget.name,
+            onTables: () {
+              _dismissToast();
+              widget.onTables();
+            },
+            onOpenAmount: onOpenAmount,
+          ),
+          KitchenMissingNotice(orderId: widget.orderId),
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: c.line, width: KassaTokens.borderThin),
+                ),
+              ),
+              child: ListView(
+                key: const Key('order-scroll'),
+                controller: _scroll,
+                padding: EdgeInsets.zero,
+                children: [
+                  if (order != null && hasRounds)
+                    OrderedLines(
+                      order: order,
+                      onTapLine: widget.onTapLine,
+                      onTapRound: widget.onReprintRound == null
+                          ? null
+                          : (r) => setState(
+                              () => _reprintRound = _reprintRound == r.number
+                                  ? null
+                                  : r.number,
+                            ),
+                      reprintRound: widget.onReprintRound == null
+                          ? null
+                          : _reprintRound,
+                      onReprint: (r) {
+                        setState(() => _reprintRound = null);
+                        widget.onReprintRound?.call(r);
+                      },
+                    ),
+                  if (hasRounds || !cart.isEmpty)
+                    OrderSectionTitle(
+                      label: l.orderNew,
+                      current: true,
+                      count: cart.isEmpty ? null : count,
+                      trailing: cart.isEmpty
+                          ? null
+                          : Pressable(
+                              key: const Key('clear-new'),
+                              onTap: _clear,
+                              minTapSize: const Size(0, KassaTokens.minTap),
+                              child: Container(
+                                height: KassaTokens.minTap,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: KassaTokens.spaceXl,
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  l.orderClearNew,
+                                  style: text.labelLarge!.copyWith(
+                                    color: c.red,
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                  newLines,
+                ],
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: c.line, width: KassaTokens.borderThin),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(l.kassaTotal, style: text.bodyLarge),
+                const SizedBox(width: KassaTokens.spaceMd),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Ltr(
+                      child: Text(
+                        formatEuro(openCents + cart.totalCents),
+                        key: const Key('order-total'),
+                        maxLines: 1,
+                        style: KassaText.amount(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              12,
+              0,
+              12,
+              12 + MediaQuery.paddingOf(context).bottom,
+            ),
+            // Die große Taste füllt die Reihe. Kommt "Mehr" dazu (Task 14),
+            // steht es mit fester Breite am Ende dieser Reihe; die große
+            // Taste bleibt in jedem Zustand gleich breit.
+            child: Row(children: [Expanded(child: action)]),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Der Kopf der Bestellung: "Tische", der Name, "Freier Betrag".
+class _OrderHeader extends StatelessWidget {
+  const _OrderHeader({
+    required this.name,
+    required this.onTables,
+    this.onOpenAmount,
+  });
+
+  final String name;
+  final VoidCallback onTables;
+  final VoidCallback? onOpenAmount;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: KassaTokens.receiptHeaderHeight,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 0),
+        child: Row(
+          children: [
+            _TablesButton(onTap: onTables),
+            const SizedBox(width: KassaTokens.spaceLg),
+            Expanded(
+              child: Text(
+                name,
+                key: const Key('order-header'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.headlineMedium,
+              ),
+            ),
+            if (onOpenAmount case final f?)
+              Flexible(
+                child: _HeadButton(
+                  action: (
+                    key: const Key('open-amount-button'),
+                    label: l.openAmountTitle,
+                    icon: LucideIcons.plus,
+                    onTap: f,
+                    halfAtMost: false,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

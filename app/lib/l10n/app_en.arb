@@ -588,5 +588,22 @@
   "closeOrders": "Orders",
   "closeOpenOrders":"Open orders",
   "closeOpenOrdersHint": "{count, plural, one{1 order stays open and will be there again tomorrow.} other{{count} orders stay open and will be there again tomorrow.}}",
-  "closeCancelledBefore": "Cancelled before the bill"
+  "closeCancelledBefore": "Cancelled before the bill",
+  "orderOrdered": "Ordered",
+  "orderNew": "New",
+  "orderRound": "Round {round}, {time}",
+  "orderPlace": "Send order",
+  "orderPay": "Pay",
+  "orderLinePaid": "{count} paid",
+  "orderNewEmpty": "Nothing new yet",
+  "orderClearNew": "Clear",
+  "orderNewCleared": "New lines removed",
+  "orderKitchenMissing": "A kitchen ticket for {name} was not printed. Please check in the kitchen.",
+  "orderKitchenPrint": "Print",
+  "orderRoundReprint": "Kitchen ticket again",
+  "orderReasonWrongEntry": "Entered by mistake",
+  "orderReasonGuestDeclined": "Guest no longer wants it",
+  "orderReasonSoldOut": "Sold out",
+  "orderReasonComplaint": "Complaint",
+  "orderReasonNotPaid": "Not paid"
 }

@@ -2060,4 +2060,61 @@ class L10nEn extends L10n {
 
   @override
   String get closeCancelledBefore => 'Cancelled before the bill';
+
+  @override
+  String get orderOrdered => 'Ordered';
+
+  @override
+  String get orderNew => 'New';
+
+  @override
+  String orderRound(int round, String time) {
+    return 'Round $round, $time';
+  }
+
+  @override
+  String get orderPlace => 'Send order';
+
+  @override
+  String get orderPay => 'Pay';
+
+  @override
+  String orderLinePaid(int count) {
+    return '$count paid';
+  }
+
+  @override
+  String get orderNewEmpty => 'Nothing new yet';
+
+  @override
+  String get orderClearNew => 'Clear';
+
+  @override
+  String get orderNewCleared => 'New lines removed';
+
+  @override
+  String orderKitchenMissing(String name) {
+    return 'A kitchen ticket for $name was not printed. Please check in the kitchen.';
+  }
+
+  @override
+  String get orderKitchenPrint => 'Print';
+
+  @override
+  String get orderRoundReprint => 'Kitchen ticket again';
+
+  @override
+  String get orderReasonWrongEntry => 'Entered by mistake';
+
+  @override
+  String get orderReasonGuestDeclined => 'Guest no longer wants it';
+
+  @override
+  String get orderReasonSoldOut => 'Sold out';
+
+  @override
+  String get orderReasonComplaint => 'Complaint';
+
+  @override
+  String get orderReasonNotPaid => 'Not paid';
 }

@@ -2065,4 +2065,61 @@ class L10nAr extends L10n {
 
   @override
   String get closeCancelledBefore => 'أُلغي قبل الفاتورة';
+
+  @override
+  String get orderOrdered => 'تم الطلب';
+
+  @override
+  String get orderNew => 'جديد';
+
+  @override
+  String orderRound(int round, String time) {
+    return 'الجولة $round، $time';
+  }
+
+  @override
+  String get orderPlace => 'إرسال الطلب';
+
+  @override
+  String get orderPay => 'دفع';
+
+  @override
+  String orderLinePaid(int count) {
+    return 'مدفوع: $count';
+  }
+
+  @override
+  String get orderNewEmpty => 'لا جديد بعد';
+
+  @override
+  String get orderClearNew => 'مسح';
+
+  @override
+  String get orderNewCleared => 'أُزيلت الأسطر الجديدة';
+
+  @override
+  String orderKitchenMissing(String name) {
+    return 'لم تُطبع تذكرة مطبخ لـ $name. يرجى التحقق في المطبخ.';
+  }
+
+  @override
+  String get orderKitchenPrint => 'طباعة';
+
+  @override
+  String get orderRoundReprint => 'تذكرة المطبخ مرة أخرى';
+
+  @override
+  String get orderReasonWrongEntry => 'أُدخل بالخطأ';
+
+  @override
+  String get orderReasonGuestDeclined => 'الضيف لم يعد يريده';
+
+  @override
+  String get orderReasonSoldOut => 'نفد';
+
+  @override
+  String get orderReasonComplaint => 'شكوى';
+
+  @override
+  String get orderReasonNotPaid => 'لم يُدفع';
 }

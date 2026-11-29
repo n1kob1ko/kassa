@@ -2015,4 +2015,61 @@ class L10nZh extends L10n {
 
   @override
   String get closeCancelledBefore => '结账前取消';
+
+  @override
+  String get orderOrdered => '已下单';
+
+  @override
+  String get orderNew => '新增';
+
+  @override
+  String orderRound(int round, String time) {
+    return '第 $round 轮，$time';
+  }
+
+  @override
+  String get orderPlace => '下单';
+
+  @override
+  String get orderPay => '结账';
+
+  @override
+  String orderLinePaid(int count) {
+    return '已付 $count';
+  }
+
+  @override
+  String get orderNewEmpty => '暂无新增';
+
+  @override
+  String get orderClearNew => '清空';
+
+  @override
+  String get orderNewCleared => '已清空新增';
+
+  @override
+  String orderKitchenMissing(String name) {
+    return '$name 的厨房单未打印。请到厨房确认。';
+  }
+
+  @override
+  String get orderKitchenPrint => '打印';
+
+  @override
+  String get orderRoundReprint => '再打厨房单';
+
+  @override
+  String get orderReasonWrongEntry => '点错了';
+
+  @override
+  String get orderReasonGuestDeclined => '客人不要了';
+
+  @override
+  String get orderReasonSoldOut => '已售完';
+
+  @override
+  String get orderReasonComplaint => '投诉';
+
+  @override
+  String get orderReasonNotPaid => '未付款';
 }

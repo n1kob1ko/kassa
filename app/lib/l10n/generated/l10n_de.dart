@@ -2064,4 +2064,61 @@ class L10nDe extends L10n {
 
   @override
   String get closeCancelledBefore => 'Vor der Rechnung storniert';
+
+  @override
+  String get orderOrdered => 'Bestellt';
+
+  @override
+  String get orderNew => 'Neu';
+
+  @override
+  String orderRound(int round, String time) {
+    return 'Runde $round, $time';
+  }
+
+  @override
+  String get orderPlace => 'Bestellen';
+
+  @override
+  String get orderPay => 'Zahlen';
+
+  @override
+  String orderLinePaid(int count) {
+    return '$count bezahlt';
+  }
+
+  @override
+  String get orderNewEmpty => 'Noch nichts Neues';
+
+  @override
+  String get orderClearNew => 'Leeren';
+
+  @override
+  String get orderNewCleared => 'Neue Zeilen entfernt';
+
+  @override
+  String orderKitchenMissing(String name) {
+    return 'Ein Küchenbon für $name ist nicht gedruckt. Bitte in der Küche nachsehen.';
+  }
+
+  @override
+  String get orderKitchenPrint => 'Drucken';
+
+  @override
+  String get orderRoundReprint => 'Küchenbon noch einmal';
+
+  @override
+  String get orderReasonWrongEntry => 'Falsch boniert';
+
+  @override
+  String get orderReasonGuestDeclined => 'Gast will es nicht mehr';
+
+  @override
+  String get orderReasonSoldOut => 'Ist aus';
+
+  @override
+  String get orderReasonComplaint => 'Reklamation';
+
+  @override
+  String get orderReasonNotPaid => 'Nicht bezahlt';
 }
