@@ -95,9 +95,12 @@ class KassaTokens {
   /// bekommt so viele Spalten, wie hineinpassen (Abstand [gridGap]).
   static const double tableTileMinWidth = 200.0;
 
-  /// Mindesthöhe einer Kachel; eine Reihe ist so hoch wie ihre höchste
-  /// Kachel.
-  static const double tableTileMinHeight = 120.0;
+  /// Mindesthöhe einer Kachel auf dem kleinen Tablet (1024 x 600: zwölf
+  /// Tische in drei Reihen ohne Scrollen); wächst mit der Schrift.
+  static const double tableTileMinHeight = 112.0;
+
+  /// Mindesthöhe einer Kachel ab der Höhe des Entwurfs (800): luftiger.
+  static const double tableTileRoomyHeight = 136.0;
 
   /// Übersicht "Tische": die beiden Tasten oben ("Sofort kassieren", "Neue
   /// Bestellung Theke").

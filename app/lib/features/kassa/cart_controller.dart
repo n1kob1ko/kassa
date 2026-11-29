@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_language.dart' show RegisterKind;
 import '../../data/providers.dart';
 import '../../domain/cart.dart';
 import '../../domain/catalog.dart';
@@ -86,6 +87,12 @@ class CartController extends Notifier<Cart> {
 
   bool get _drafting => _target is OrderDraftTarget;
 
+  /// Die Kassa steht (nach den gelesenen Einstellungen) auf Imbiss: dann
+  /// gibt es kein anderes Ziel als "Sofort".
+  bool get _imbiss =>
+      ref.read(settingsStreamProvider).value?.registerKind ==
+      RegisterKind.imbiss;
+
   @override
   Cart build() {
     _restoreDraft();
@@ -99,6 +106,15 @@ class CartController extends Notifier<Cart> {
     // Der Abgleich brachte Neues zu Gutscheinen (eine Einlösung an einer
     // anderen Kassa): die gewählten Gutscheine mit dem Guthaben von jetzt.
     ref.listen(voucherArrivalsProvider, (_, _) => refreshVouchers());
+    // Im Imbiss gibt es nur den Sofort-Bon: Steht die Art auf Imbiss (auch
+    // nach einem Wechsel in den Einstellungen, während der Bon für eine
+    // Bestellung stand), ist das Ziel wieder "Sofort" und der Sofort-Bon wird
+    // neu gelesen. Gleich, welcher Bildschirm gerade zu sehen ist.
+    ref.listen(settingsStreamProvider, (_, next) {
+      if (next.value?.registerKind != RegisterKind.imbiss) return;
+      if (_target is InstantTarget) return;
+      backToInstant();
+    });
     return const Cart.empty();
   }
 
@@ -240,13 +256,14 @@ class CartController extends Notifier<Cart> {
   /// Der Bon wird zum Entwurf der Bestellung [orderId] an [kind] [number],
   /// mit [draft] (dem Entwurf, wie er an der Bestellung steht). Ab jetzt
   /// schreibt jede Änderung an die Bestellung; der Sofort-Bon bleibt in der
-  /// Datenbank, wie er ist.
+  /// Datenbank, wie er ist. Im Imbiss geschieht nichts.
   void editOrder({
     required String orderId,
     required OrderKind kind,
     required int number,
     required Cart draft,
   }) {
+    if (_imbiss) return;
     _generation++;
     // Ein Lesen des Sofort-Bons vom Start setzt danach nichts mehr; ihn liest
     // [backToInstant].
@@ -259,12 +276,13 @@ class CartController extends Notifier<Cart> {
 
   /// Der Bon wird zur Zahl-Ansicht mit [orderCart] (Zeilen aus einer
   /// Bestellung, [Cart.order] gesetzt; sonst [ArgumentError]). Nichts wird
-  /// gespeichert.
+  /// gespeichert. Im Imbiss geschieht nichts.
   void payOrder(Cart orderCart) {
     final order = orderCart.order;
     if (order == null) {
       throw ArgumentError.value(orderCart, 'orderCart', 'ohne Bestellung');
     }
+    if (_imbiss) return;
     _generation++;
     _changed = true;
     ref

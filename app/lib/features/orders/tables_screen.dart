@@ -163,9 +163,20 @@ class TablesScreen extends ConsumerWidget {
   }
 }
 
+/// Mindesthöhe einer Kachel: auf dem großen Format (ab der Höhe des
+/// Entwurfs) luftig, sonst kompakt; wächst mit der Schrift. Eine freie
+/// Kachel ist genau so hoch.
+double _tileMinHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(
+      MediaQuery.sizeOf(context).height >= KassaTokens.designHeight
+          ? KassaTokens.tableTileRoomyHeight
+          : KassaTokens.tableTileMinHeight,
+    );
+
 /// Kacheln in Reihen: so viele Spalten, wie Kacheln von mindestens
-/// [KassaTokens.tableTileMinWidth] hineinpassen; eine Reihe ist so hoch wie
-/// ihre höchste Kachel (große Schrift, mehrere Zeichen).
+/// [KassaTokens.tableTileMinWidth] hineinpassen. Jede Kachel ist so hoch wie
+/// nötig, mindestens [_tileMinHeight]; eine besetzte Kachel mit vielen
+/// Zeichen wird höher, die freien daneben nicht.
 class _TileGrid extends StatelessWidget {
   const _TileGrid({required this.tiles});
 
@@ -186,21 +197,17 @@ class _TileGrid extends StatelessWidget {
           children: [
             for (var start = 0; start < tiles.length; start += columns) ...[
               if (start > 0) const SizedBox(height: gap),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < columns; i++) ...[
-                      if (i > 0) const SizedBox(width: gap),
-                      SizedBox(
-                        width: width,
-                        child: start + i < tiles.length
-                            ? tiles[start + i]
-                            : null,
-                      ),
-                    ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < columns; i++) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    SizedBox(
+                      width: width,
+                      child: start + i < tiles.length ? tiles[start + i] : null,
+                    ),
                   ],
-                ),
+                ],
               ),
             ],
           ],
@@ -290,6 +297,11 @@ class _TopAction extends StatelessWidget {
   }
 }
 
+const _tilePadding = EdgeInsets.symmetric(
+  horizontal: KassaTokens.spaceXxl,
+  vertical: KassaTokens.spaceXl,
+);
+
 /// Ein freier Tisch: nur der Name, ruhig auf dem Grund.
 class _FreeTile extends StatelessWidget {
   const _FreeTile({super.key, required this.name, required this.onTap});
@@ -304,10 +316,8 @@ class _FreeTile extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: KassaTokens.tableTileMinHeight,
-        ),
-        padding: const EdgeInsets.all(KassaTokens.spaceXxl),
+        constraints: BoxConstraints(minHeight: _tileMinHeight(context)),
+        padding: _tilePadding,
         alignment: AlignmentDirectional.topStart,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
@@ -360,14 +370,16 @@ class _OrderTile extends StatelessWidget {
         _Mark(label: l.tablesInterim, bg: c.fill2, fg: c.ink),
     ];
     final meta = text.bodySmall!.copyWith(color: c.ink2);
+    // Noch keine Runde: offen ist nichts, es liegt nur ein Entwurf darauf.
+    // (Die Übersicht kennt die Runden nicht; ohne offenen Betrag mit
+    // Entwurf ist nichts bestellt oder alles Bestellte erledigt.)
+    final onlyDraft = order.hasDraft && order.openCents == 0;
     return Pressable(
       onTap: onTap,
       dimWhenDisabled: false,
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: KassaTokens.tableTileMinHeight,
-        ),
-        padding: const EdgeInsets.all(KassaTokens.spaceXxl),
+        constraints: BoxConstraints(minHeight: _tileMinHeight(context)),
+        padding: _tilePadding,
         decoration: BoxDecoration(
           color: c.card,
           borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
@@ -378,11 +390,28 @@ class _OrderTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(name, style: text.titleLarge),
-            const SizedBox(height: KassaTokens.spaceMd),
-            Text(
-              ltrIsolate(context, formatEuro(order.openCents)),
-              style: text.headlineMedium!.copyWith(fontSize: 24, height: 1.1),
+            // Name und offene Summe in einer Zeile. Ist noch nichts
+            // bestellt (nur ein Entwurf), steht keine Summe da: "0,00 €"
+            // läse sich wie "nichts offen".
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(child: Text(name, style: text.titleLarge)),
+                if (!onlyDraft) ...[
+                  const SizedBox(width: KassaTokens.spaceMd),
+                  // Der Betrag steht in jeder Sprache von links nach rechts
+                  // und bricht nie um.
+                  Ltr(
+                    child: Text(
+                      formatEuro(order.openCents),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: text.headlineMedium,
+                    ),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: KassaTokens.spaceXs),
             Row(
@@ -400,7 +429,7 @@ class _OrderTile extends StatelessWidget {
               ],
             ),
             if (marks.isNotEmpty) ...[
-              const SizedBox(height: KassaTokens.spaceLg),
+              const SizedBox(height: KassaTokens.spaceMd),
               Wrap(
                 spacing: KassaTokens.spaceSm,
                 runSpacing: KassaTokens.spaceSm,

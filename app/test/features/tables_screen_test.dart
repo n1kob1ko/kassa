@@ -12,6 +12,7 @@ import 'package:kassa/data/providers.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/feature_access.dart';
 import 'package:kassa/domain/order.dart';
+import 'package:kassa/features/kassa/cart_controller.dart';
 import 'package:kassa/features/kassa/kassa_screen.dart';
 import 'package:kassa/features/orders/order_kitchen.dart';
 import 'package:kassa/features/orders/tables_screen.dart';
@@ -206,6 +207,100 @@ void main() {
     await t.pumpAndSettle();
     expect(_in(_tile(5), 'Zwischenrechnung'), findsOneWidget);
     expect(_in(_tile(2), 'Zwischenrechnung'), findsNothing);
+  });
+
+  testWidgets('nur ein Entwurf: keine Summe, nur Name, "seit", Person und '
+      '"Nicht bestellt"; mit Runde und Entwurf: die offene Summe', (t) async {
+    await pumpRestaurant(t);
+    await draftOrder(t, orderId: 'tisch-2', kind: OrderKind.table, number: 2);
+    final texts = [
+      for (final e
+          in find
+              .descendant(of: _tile(2), matching: find.byType(Text))
+              .evaluate())
+        (e.widget as Text).data,
+    ];
+    expect(texts, ['Tisch 2', 'seit 18:42', 'Anna', 'Nicht bestellt']);
+    expect(_in(_tile(2), '0,00 €'), findsNothing);
+
+    final orders = ordersOf(t);
+    final anna = await staffOf(t);
+    await tisch5(orders, staff: anna);
+    await orders.saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: const Cart.empty().add(cola),
+      staff: anna,
+    );
+    await t.pumpAndSettle();
+    expect(_in(_tile(5), '24,70 €'), findsOneWidget);
+    expect(_in(_tile(5), 'Nicht bestellt'), findsOneWidget);
+  });
+
+  testWidgets('1024 x 600, Schrift 1,0, 12 Tische: alle Kacheln ohne '
+      'Scrollen im Bild; freie Kacheln nicht höher als eine Reihe', (t) async {
+    await pumpRestaurant(t, size: const Size(1024, 600));
+    final orders = ordersOf(t);
+    final anna = await staffOf(t);
+    // Die höchste Kachel: drei Zeichen.
+    await tisch5(orders, staff: anna);
+    await orders.recordInterim(tisch5Id, staff: anna);
+    await orders.saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: const Cart.empty().add(cola),
+      staff: anna,
+    );
+    await t.pumpAndSettle();
+    expect(_in(_tile(5), 'Küchenbon fehlt'), findsOneWidget);
+    final screen = t.getRect(find.byType(TablesScreen));
+    for (var n = 1; n <= 12; n++) {
+      final tile = t.getRect(_tile(n));
+      expect(tile.bottom, lessThanOrEqualTo(screen.bottom), reason: 'Tisch $n');
+      expect(tile.top, greaterThanOrEqualTo(screen.top), reason: 'Tisch $n');
+      expect(tile.height, greaterThanOrEqualTo(48), reason: 'Tisch $n');
+    }
+    // Eine Reihe ohne besetzte Kachel bleibt so niedrig wie möglich.
+    expect(t.getSize(_tile(12)).height, lessThanOrEqualTo(120));
+    _expectClean(t, '1024 x 600');
+  });
+
+  testWidgets('Art auf Imbiss während der Bon für eine Bestellung steht, '
+      'dann zurück auf Restaurant: Übersicht, Ziel "Sofort"', (t) async {
+    await pumpRestaurant(t);
+    containerOf(t)
+        .read(cartProvider.notifier)
+        .editOrder(
+          orderId: 'tisch-3',
+          kind: OrderKind.table,
+          number: 3,
+          draft: const Cart.empty(),
+        );
+    expect(containerOf(t).read(cartTargetProvider), isA<OrderDraftTarget>());
+
+    await setSettings(t, (s) => s.copyWith(registerKind: RegisterKind.imbiss));
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(find.byType(KassaScreen), findsOneWidget);
+    await tapItem(t, 'cola');
+    await t.pumpAndSettle();
+    expect(await draftOf(t), isNotNull);
+    expect(await ordersOf(t).openCount(), 0);
+
+    await setSettings(
+      t,
+      (s) => s.copyWith(registerKind: RegisterKind.restaurant),
+    );
+    expect(find.byKey(const Key('tables-screen')), findsOneWidget);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('instant-sale-count')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Theke 1 und Theke 2 stehen nach den Tischen', (t) async {
