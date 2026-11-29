@@ -701,5 +701,12 @@
   "stationRemoveBack": "Geri",
   "stationRemoveBlocked": "Bu, hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}.",
   "stationNone": "Fiş yok",
-  "stationCategories": "Kategori başına istasyon"
+  "stationCategories": "Kategori başına istasyon",
+  "courseSetting": "Servisler",
+  "courseSettingHelp": "Başlangıç ve ana yemek birlikte sipariş edilir. Mutfak, siz başlatana kadar bekler.",
+  "courseBlocked": "{count, plural, one{1 siparişte bir servis hâlâ bekliyor. Önce başlatın.} other{{count} siparişte bir servis hâlâ bekliyor. Önce başlatın.}}",
+  "courseNext": "Sonraki servis",
+  "courseNumber": "{n}. servis",
+  "courseWaitingMark": "bekliyor · {n}. servis",
+  "courseRemove": "Ayırıcıyı kaldır"
 }

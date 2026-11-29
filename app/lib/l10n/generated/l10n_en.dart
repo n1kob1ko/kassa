@@ -2460,4 +2460,38 @@ class L10nEn extends L10n {
 
   @override
   String get stationCategories => 'Station per category';
+
+  @override
+  String get courseSetting => 'Courses';
+
+  @override
+  String get courseSettingHelp =>
+      'Order starter and main course together. The kitchen waits until you fire the course.';
+
+  @override
+  String courseBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A course is still on hold on $count orders. Fire it first.',
+      one: 'A course is still on hold on 1 order. Fire it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseNext => 'Next course';
+
+  @override
+  String courseNumber(int n) {
+    return 'Course $n';
+  }
+
+  @override
+  String courseWaitingMark(int n) {
+    return 'on hold · Course $n';
+  }
+
+  @override
+  String get courseRemove => 'Remove divider';
 }

@@ -2409,4 +2409,36 @@ class L10nZh extends L10n {
 
   @override
   String get stationCategories => '各分类的档口';
+
+  @override
+  String get courseSetting => '分道上菜';
+
+  @override
+  String get courseSettingHelp => '前菜和主菜一起下单，厨房等起菜后再做。';
+
+  @override
+  String courseBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 个订单还有一道在等叫。请先起菜。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseNext => '下一道';
+
+  @override
+  String courseNumber(int n) {
+    return '第$n道';
+  }
+
+  @override
+  String courseWaitingMark(int n) {
+    return '等叫 · 第$n道';
+  }
+
+  @override
+  String get courseRemove => '删除分隔线';
 }

@@ -55,6 +55,7 @@ class OrderPanel extends ConsumerStatefulWidget {
     this.onTapLine,
     this.onReprintRound,
     this.reprintStations,
+    this.courses = false,
   });
 
   final String orderId;
@@ -92,6 +93,11 @@ class OrderPanel extends ConsumerStatefulWidget {
   /// Die Stationen, die gerade drucken (siehe [OrderedLines.reprintStations]);
   /// `null`: wie in 1.13.0.
   final Set<String>? reprintStations;
+
+  /// "Gänge" ist an: unter den Zeilen von "Neu" steht "Nächster Gang"
+  /// (`next-course`). Trennlinien zeigt "Neu" auch ohne, wenn der Entwurf
+  /// welche hat.
+  final bool courses;
 
   @override
   ConsumerState<OrderPanel> createState() => _OrderPanelState();
@@ -214,13 +220,18 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
         f();
       },
     };
+    // Die offene letzte Trennlinie: nach ihr liegt noch nichts.
+    final openCourse =
+        cart.course > 0 && !cart.lines.any((l) => l.course == cart.course);
+    final called = order?.courseCalled ?? 1;
+    final lastCourse = called > cart.course ? called : cart.course;
     final newLines = Column(
       key: const Key('new-lines'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (cart.isEmpty && !hasRounds)
+        if (cart.isEmpty && !hasRounds && !openCourse)
           const CartEmptyState()
-        else if (cart.isEmpty)
+        else if (cart.isEmpty && !openCourse)
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               KassaTokens.spaceXxl,
@@ -237,13 +248,57 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
             ),
           )
         else
-          for (final line in cart.lines)
+          for (final (i, line) in cart.lines.indexed) ...[
+            // Vor der ersten Zeile eines Gangs steht seine Trennlinie.
+            if (line.course > 0 &&
+                (i == 0 || cart.lines[i - 1].course != line.course))
+              _CourseDivider(
+                key: Key('course-divider-${line.course}'),
+                course: line.course,
+              ),
             CartLineRow(
               key: Key('line-${line.lineId}'),
               line: line,
               flash: flash[line.lineId] ?? 0,
               onQuantity: (q) => controller.setQuantity(line.lineId, q),
             ),
+          ],
+        // Die offene letzte Trennlinie steht auch ohne Zeile da; ihr "x"
+        // nimmt sie ohne Rückfrage wieder weg.
+        if (openCourse)
+          _CourseDivider(
+            key: Key('course-divider-${cart.course}'),
+            course: cart.course,
+            onRemove: () {
+              dismissToast();
+              controller.removeOpenCourse();
+            },
+          ),
+        // Nach dem 9. Gang gibt es die Taste nicht mehr.
+        if (widget.courses && lastCourse < maxCourse)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              KassaTokens.spaceXxl,
+              KassaTokens.spaceXl,
+              KassaTokens.spaceXxl,
+              KassaTokens.spaceXxl,
+            ),
+            child: PrimaryButton(
+              key: const Key('next-course'),
+              label: l.courseNext,
+              icon: LucideIcons.chevronsDown,
+              filled: false,
+              labelSize: 16,
+              height: KassaTokens.smallActionHeight,
+              onPressed: widget.placing || !cart.canNextCourse(called)
+                  ? null
+                  : () {
+                      dismissToast();
+                      controller.nextCourse();
+                      _showEnd();
+                    },
+            ),
+          ),
       ],
     );
 
@@ -336,7 +391,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
                           widget.onReprintRound?.call(r);
                         },
                       ),
-                    if (hasRounds || !cart.isEmpty)
+                    if (hasRounds || !cart.isEmpty || openCourse)
                       OrderSectionTitle(
                         label: l.orderNew,
                         current: true,
@@ -403,6 +458,70 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
       ),
     );
   }
+}
+
+/// Die Trennlinie eines Gangs in "Neu": der Name des Gangs ("2. Gang") auf
+/// ruhiger Fläche mit Linien oben und unten, wie der Kopf einer Runde in
+/// "Bestellt". Mit [onRemove] (nur die offene letzte) steht am Ende ein "x"
+/// von 48 dp; der Tipp nimmt die Trennlinie ohne Rückfrage weg.
+class _CourseDivider extends StatelessWidget {
+  const _CourseDivider({super.key, required this.course, this.onRemove});
+
+  final int course;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    final line = BorderSide(color: c.line, width: KassaTokens.borderThin);
+    return Container(
+      constraints: const BoxConstraints(minHeight: KassaTokens.minTap),
+      padding: EdgeInsetsDirectional.only(
+        start: KassaTokens.spaceXxl,
+        end: onRemove == null ? KassaTokens.spaceXxl : KassaTokens.spaceXs,
+      ),
+      decoration: BoxDecoration(
+        color: c.fill,
+        border: Border(top: line, bottom: line),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l.courseNumber(course),
+              style: text.labelLarge!.copyWith(
+                fontWeight: FontWeight.w800,
+                color: c.accentInk,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          if (onRemove != null)
+            Pressable(
+              key: Key('course-divider-remove-$course'),
+              onTap: onRemove,
+              semanticLabel: l.courseRemove,
+              minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
+              child: const SizedBox(
+                width: KassaTokens.minTap,
+                height: KassaTokens.minTap,
+                child: _RemoveIcon(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RemoveIcon extends StatelessWidget {
+  const _RemoveIcon();
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(LucideIcons.x, size: 20, color: KassaColors.of(context).ink2);
 }
 
 /// "Mehr" neben der großen Taste: so hoch wie sie, ruhig gefärbt, das

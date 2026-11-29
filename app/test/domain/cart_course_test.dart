@@ -184,4 +184,52 @@ void main() {
     final back = Cart.fromJson(json, catalog);
     expect(back.lines.skip(1).map((l) => l.course), [0, 0]);
   });
+
+  test('ein Bon ohne Zeile hat immer Gang 0, auf jedem Weg dorthin', () {
+    final open = const Cart.empty().add(cola).nextCourse(1);
+    expect(open.course, 2);
+    // Menge 0, entfernen: die letzte Zeile geht, die Trennlinie mit.
+    for (final c in [
+      open.setQuantity(open.lines.single.lineId, 0),
+      open.remove(open.lines.single.lineId),
+    ]) {
+      expect(c.isEmpty, isTrue);
+      expect(c.course, 0);
+      expect(c.courseDividers, isEmpty);
+    }
+    // Auch die Zeile "Pfand zurück" mit Menge 0 und eine Zeile in einem Gang.
+    final deposit = const Cart.empty()
+        .setDepositReturn(depositCents: 25, quantity: 1)
+        .nextCourse(1);
+    final gone = deposit.setDepositReturn(depositCents: 25, quantity: 0);
+    expect(gone.isEmpty, isTrue);
+    expect(gone.course, 0);
+    final inCourse = const Cart.empty().nextCourse(1).add(cola);
+    final none = inCourse.setQuantity(inCourse.lines.single.lineId, 0);
+    expect(none.isEmpty, isTrue);
+    expect(none.course, 0);
+    expect(none.canNextCourse(1), isTrue);
+  });
+
+  test('removeOpenCourse nimmt nur die offene letzte Trennlinie weg', () {
+    final open = const Cart.empty().add(cola).nextCourse(1);
+    expect(open.course, 2);
+    expect(open.removeOpenCourse().course, 0);
+    expect(open.removeOpenCourse().lines, open.lines);
+    // Der vorige Gang mit Zeilen bleibt.
+    final three = open.add(teigtaschen).nextCourse(1);
+    expect(three.course, 3);
+    final back = three.removeOpenCourse();
+    expect(back.course, 2);
+    expect(back.courseDividers, [2]);
+    // Liegt nach der letzten Trennlinie etwas, bleibt alles, wie es ist.
+    final filled = open.add(teigtaschen);
+    expect(identical(filled.removeOpenCourse(), filled), isTrue);
+    expect(
+      identical(const Cart.empty().removeOpenCourse(), const Cart.empty()),
+      isTrue,
+    );
+    // Ohne Zeile am Anfang: die Trennlinie geht, nichts bleibt.
+    expect(const Cart.empty().nextCourse(1).removeOpenCourse().course, 0);
+  });
 }

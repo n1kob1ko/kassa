@@ -405,6 +405,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           registerKind: n.registerKind,
                           tableCount: n.tableCount,
                           orderCancelChefOnly: n.orderCancelChefOnly,
+                          coursesEnabled: n.coursesEnabled,
                         ),
                       ),
                     ),

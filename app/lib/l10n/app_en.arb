@@ -701,5 +701,12 @@
   "stationRemoveBack": "Back",
   "stationRemoveBlocked": "This only works when no order is open. Open: {count}.",
   "stationNone": "No ticket",
-  "stationCategories": "Station per category"
+  "stationCategories": "Station per category",
+  "courseSetting": "Courses",
+  "courseSettingHelp": "Order starter and main course together. The kitchen waits until you fire the course.",
+  "courseBlocked": "{count, plural, one{A course is still on hold on 1 order. Fire it first.} other{A course is still on hold on {count} orders. Fire it first.}}",
+  "courseNext": "Next course",
+  "courseNumber": "Course {n}",
+  "courseWaitingMark": "on hold · Course {n}",
+  "courseRemove": "Remove divider"
 }

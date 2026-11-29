@@ -46,6 +46,10 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
   /// ohne Hinweis.
   int? _blocked;
 
+  /// So viele Bestellungen mit wartendem Gang gab es, als "Gänge" nicht
+  /// ausgeschaltet werden durfte; `null` ohne Hinweis.
+  int? _coursesBlocked;
+
   @override
   void initState() {
     super.initState();
@@ -58,14 +62,37 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
     final orders = ref.read(orderRepositoryProvider);
     final open = await orders.openCount();
     final highest = await orders.highestOpenTable();
+    final waiting = _coursesBlocked == null
+        ? 0
+        : await orders.waitingOrderCount();
     if (mounted) {
       setState(() {
         _highestOpen = highest;
         if (open == 0) _blocked = null;
         if (_blocked != null) _blocked = open;
+        if (waiting == 0) _coursesBlocked = null;
+        if (_coursesBlocked != null) _coursesBlocked = waiting;
       });
     }
     return open;
+  }
+
+  /// "Gänge" ein- oder ausschalten. Ausschalten geht nur, wenn an keiner
+  /// Bestellung ein Gang wartet; sonst bleibt der Schalter an und der Satz
+  /// sagt, wie viele Bestellungen es sind.
+  Future<void> _setCourses(bool on) async {
+    if (!on) {
+      final waiting = await ref
+          .read(orderRepositoryProvider)
+          .waitingOrderCount();
+      if (!mounted) return;
+      if (waiting > 0) {
+        setState(() => _coursesBlocked = waiting);
+        return;
+      }
+    }
+    setState(() => _coursesBlocked = null);
+    widget.onChange(widget.settings.copyWith(coursesEnabled: on));
   }
 
   Future<void> _chooseKind(RegisterKind kind) async {
@@ -99,7 +126,6 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
     // Eine Änderung der offenen Bestellungen verändert die Sperren.
     ref.listen(openOrdersProvider, (_, _) => _refresh());
     final l = L10n.of(context);
-    final c = KassaColors.of(context);
     final s = widget.settings;
     final isChef = ref.watch(sessionProvider)?.isChef ?? false;
     final restaurant = s.registerKind == RegisterKind.restaurant;
@@ -139,35 +165,9 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
               ),
               if (_blocked case final open?) ...[
                 const SizedBox(height: KassaTokens.spaceXl),
-                Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    key: const Key('register-kind-blocked'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(top: 1),
-                        child: Icon(
-                          LucideIcons.triangleAlert,
-                          size: 18,
-                          color: c.warnInk,
-                        ),
-                      ),
-                      const SizedBox(width: KassaTokens.spaceMd),
-                      Expanded(
-                        child: Text(
-                          l.settingsKindBlocked(open),
-                          style: Theme.of(context).textTheme.bodyMedium!
-                              .copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                height: 1.3,
-                                color: c.warnInk,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _BlockedNote(
+                  key: const Key('register-kind-blocked'),
+                  text: l.settingsKindBlocked(open),
                 ),
               ],
             ],
@@ -242,9 +242,69 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
                 ),
               ),
             ),
+            SettingsRow(
+              title: l.courseSetting,
+              help: l.courseSettingHelp,
+              control: IgnorePointer(
+                ignoring: !isChef,
+                child: Opacity(
+                  opacity: isChef ? 1 : 0.4,
+                  child: RowToggle(
+                    key: const Key('courses-toggle'),
+                    label: l.courseSetting,
+                    value: s.coursesEnabled,
+                    onChanged: _setCourses,
+                  ),
+                ),
+              ),
+              below: switch (_coursesBlocked) {
+                final waiting? => _BlockedNote(
+                  key: const Key('courses-blocked'),
+                  text: l.courseBlocked(waiting),
+                ),
+                null => null,
+              },
+            ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Ein Hinweis in der Farbe der Warnung, mit Zeichen und Text: warum eine
+/// Wahl nicht geht. Wird vorgelesen, sobald er erscheint.
+class _BlockedNote extends StatelessWidget {
+  const _BlockedNote({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 1),
+            child: Icon(LucideIcons.triangleAlert, size: 18, color: c.warnInk),
+          ),
+          const SizedBox(width: KassaTokens.spaceMd),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                height: 1.3,
+                color: c.warnInk,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

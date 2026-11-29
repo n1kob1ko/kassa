@@ -2445,4 +2445,38 @@ class L10nTr extends L10n {
 
   @override
   String get stationCategories => 'Kategori başına istasyon';
+
+  @override
+  String get courseSetting => 'Servisler';
+
+  @override
+  String get courseSettingHelp =>
+      'Başlangıç ve ana yemek birlikte sipariş edilir. Mutfak, siz başlatana kadar bekler.';
+
+  @override
+  String courseBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siparişte bir servis hâlâ bekliyor. Önce başlatın.',
+      one: '1 siparişte bir servis hâlâ bekliyor. Önce başlatın.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseNext => 'Sonraki servis';
+
+  @override
+  String courseNumber(int n) {
+    return '$n. servis';
+  }
+
+  @override
+  String courseWaitingMark(int n) {
+    return 'bekliyor · $n. servis';
+  }
+
+  @override
+  String get courseRemove => 'Ayırıcıyı kaldır';
 }

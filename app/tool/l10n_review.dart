@@ -43,6 +43,7 @@ const _areas = {
   'kitchen': 'Küchenbon',
   'tables': 'Tische',
   'station': 'Stationen',
+  'course': 'Gänge',
   'order': 'Bestellung',
 };
 
@@ -91,6 +92,8 @@ const _unsure = <String, Map<String, String>>{
     'stationAdd': 'Taste "Weitere Station": "Another station". Oder lieber "Add station"?',
     'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Prints". Passt das?',
     'stationCategories': 'Überschrift der Kategorien mit Stationen: "Station per category". Passt das?',
+    'courseNext': 'Taste "Nächster Gang": "Next course". Passt das?',
+    'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste.',
   },
   'zh': {
     'closeStillOpen':
@@ -142,6 +145,9 @@ const _unsure = <String, Map<String, String>>{
     'stationOwnPrinter': 'Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "独立打印机". Passt das?',
     'stationCategories':
         'Überschrift der Kategorien mit Stationen: "各分类的档口". Passt das?',
+    'courseSetting': 'Schalter "Gänge" (Vorspeise, Hauptspeise nacheinander): "分道上菜". Verstehen Kellner das so?',
+    'courseNext': 'Taste "Nächster Gang": "下一道". Passt das?',
+    'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫").',
   },
   'tr': {
     'outageRepin':
@@ -196,6 +202,8 @@ const _unsure = <String, Map<String, String>>{
     'stationAdd': 'Taste "Weitere Station": "Başka istasyon". Passt das?',
     'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Yazdırır". Passt das?',
     'stationCategories': 'Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das?',
+    'courseSetting': 'Schalter "Gänge": "Servisler" (Wortliste: Gang = Servis). Passt das für Vorspeise und Hauptspeise?',
+    'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor").',
   },
   'ar': {
     'bonsDeposit':
@@ -249,6 +257,9 @@ const _unsure = <String, Map<String, String>>{
     'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "تطبع". Passt das?',
     'stationOwnPrinter': 'Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "طابعة خاصة". Passt das?',
     'stationCategories': 'Überschrift der Kategorien mit Stationen: "المحطة لكل فئة". Passt das?',
+    'courseSetting': 'Schalter "Gänge": "الأطباق" (Wortliste: Gang = طبق). Passt das als Name eines Schalters?',
+    'courseBlocked': 'Satz unter dem Schalter "Gänge" mit allen sechs Mehrzahlformen. Bitte jede Form lesen.',
+    'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر").',
   },
 };
 

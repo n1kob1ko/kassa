@@ -2466,4 +2466,38 @@ class L10nDe extends L10n {
 
   @override
   String get stationCategories => 'Station je Kategorie';
+
+  @override
+  String get courseSetting => 'Gänge';
+
+  @override
+  String get courseSettingHelp =>
+      'Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf.';
+
+  @override
+  String courseBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'An $count Bestellungen wartet noch ein Gang. Zuerst abrufen.',
+      one: 'An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseNext => 'Nächster Gang';
+
+  @override
+  String courseNumber(int n) {
+    return '$n. Gang';
+  }
+
+  @override
+  String courseWaitingMark(int n) {
+    return 'wartet · $n. Gang';
+  }
+
+  @override
+  String get courseRemove => 'Trennlinie entfernen';
 }

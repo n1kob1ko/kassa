@@ -484,7 +484,7 @@ class Cart {
   /// Ein Bon aus [next] mit dem Bon-Rabatt und den Gutscheinen dieses Bons;
   /// ein leerer Bon verliert beides.
   Cart _withLines(List<CartLine> next) => next.isEmpty
-      ? Cart._(next, null, const [], order, course)
+      ? Cart._(next, null, const [], order, 0)
       : Cart._(next, discount, vouchers, order, course);
 
   Cart _withVouchers(List<AppliedVoucher> next) =>
@@ -507,6 +507,19 @@ class Cart {
     if (!canNextCourse(courseCalled)) return this;
     final last = courseCalled > course ? courseCalled : course;
     return _withCourse(last + 1);
+  }
+
+  /// Nimmt die offene letzte Trennlinie weg (die, nach der noch nichts liegt):
+  /// der Gang davor ist wieder der letzte, ohne Trennlinie 0. Liegt nach der
+  /// letzten Trennlinie etwas oder gibt es keine, bleibt alles gleich.
+  Cart removeOpenCourse() {
+    _requireNoOrder();
+    if (course == 0 || lines.any((l) => l.course == course)) return this;
+    var back = 0;
+    for (final l in lines) {
+      if (l.course > back) back = l.course;
+    }
+    return _withCourse(back);
   }
 
   /// Die Gänge mit Trennlinie, aufsteigend: die der Zeilen über 0, dazu der

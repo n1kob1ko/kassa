@@ -2465,4 +2465,42 @@ class L10nAr extends L10n {
 
   @override
   String get stationCategories => 'المحطة لكل فئة';
+
+  @override
+  String get courseSetting => 'الأطباق';
+
+  @override
+  String get courseSettingHelp =>
+      'اطلب المقبلات والطبق الرئيسي معًا. ينتظر المطبخ حتى تبدأ الطبق.';
+
+  @override
+  String courseBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'في $count طلب طبق ينتظر. ابدأها أولًا.',
+      many: 'في $count طلبًا طبق ينتظر. ابدأها أولًا.',
+      few: 'في $count طلبات طبق ينتظر. ابدأها أولًا.',
+      two: 'في طلبين طبق ينتظر. ابدأهما أولًا.',
+      one: 'في طلب واحد طبق ينتظر. ابدأه أولًا.',
+      zero: 'لا توجد طلبات فيها طبق ينتظر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courseNext => 'الطبق التالي';
+
+  @override
+  String courseNumber(int n) {
+    return 'الطبق $n';
+  }
+
+  @override
+  String courseWaitingMark(int n) {
+    return 'ينتظر · الطبق $n';
+  }
+
+  @override
+  String get courseRemove => 'إزالة الفاصل';
 }

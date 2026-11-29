@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 702 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 709 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -808,6 +808,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kein Zettel | No ticket | Stationen: `stationNone` |
 | Station je Kategorie | Station per category | Stationen: `stationCategories` |
 
+## Gänge
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Gänge | Courses | Gänge: `courseSetting` |
+| Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf. | Order starter and main course together. The kitchen waits until you fire the course. | Gänge: `courseSettingHelp` |
+| {count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}} | {count, plural, one{A course is still on hold on 1 order. Fire it first.} other{A course is still on hold on {count} orders. Fire it first.}} | Gänge: `courseBlocked` |
+| Nächster Gang | Next course | Gänge: `courseNext` |
+| {n}. Gang | Course {n} | Gänge: `courseNumber` |
+| wartet · {n}. Gang | on hold · Course {n} | Gänge: `courseWaitingMark` |
+| Trennlinie entfernen | Remove divider | Gänge: `courseRemove` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -829,5 +841,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationAdd` | Weitere Station | Another station | Taste "Weitere Station": "Another station". Oder lieber "Add station"? |
 | Stationen: `stationPrints` | Druckt | Prints | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Prints". Passt das? |
 | Stationen: `stationCategories` | Station je Kategorie | Station per category | Überschrift der Kategorien mit Stationen: "Station per category". Passt das? |
+| Gänge: `courseNext` | Nächster Gang | Next course | Taste "Nächster Gang": "Next course". Passt das? |
+| Gänge: `courseWaitingMark` | wartet · {n}. Gang | on hold · Course {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste. |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station).

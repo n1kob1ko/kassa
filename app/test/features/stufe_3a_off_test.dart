@@ -43,19 +43,27 @@ import '../support/sales.dart';
 /// Artikel steht keiner im Baum.
 const _newKeys = <String>[
   // Stationen (Task 7). Ein Schlüssel mit `-` am Ende steht für alle mit
-  // diesem Anfang (`station-block-$key` und so weiter).
-  'station-add',
+  // diesem Anfang (`station-block-$key` und so weiter). `station-add` steht
+  // nicht hier: Die Taste "Weitere Station" ist in den Einstellungen immer
+  // da, auch ohne weitere Station.
   'station-name-sheet',
   'station-name-',
   'station-block-',
+  'station-printer-',
   'station-printer-receipt-',
   'station-printer-own-',
+  'station-no-',
   'station-language-',
   'station-sample-',
   'station-remove-',
   'category-station-',
-  // Gänge und Ausverkauft: die späteren Aufgaben ersetzen diese Platzhalter.
-  'course-divider',
+  // Gänge (Task 8). `courses-toggle` und `courses-blocked` stehen nur in den
+  // Einstellungen; die übrigen nur in der Bestellung mit Gängen an.
+  'next-course',
+  'course-divider-',
+  'line-waiting-',
+  'line-course-',
+  // Abruf und Ausverkauft: die späteren Aufgaben ersetzen diese Platzhalter.
   'course-fire',
   'sold-out-toggle',
 ];

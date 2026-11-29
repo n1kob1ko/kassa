@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 702 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 709 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -808,6 +808,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kein Zettel | 不出单 | Stationen: `stationNone` |
 | Station je Kategorie | 各分类的档口 | Stationen: `stationCategories` |
 
+## Gänge
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Gänge | 分道上菜 | Gänge: `courseSetting` |
+| Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf. | 前菜和主菜一起下单，厨房等起菜后再做。 | Gänge: `courseSettingHelp` |
+| {count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}} | {count, plural, other{有 {count} 个订单还有一道在等叫。请先起菜。}} | Gänge: `courseBlocked` |
+| Nächster Gang | 下一道 | Gänge: `courseNext` |
+| {n}. Gang | 第{n}道 | Gänge: `courseNumber` |
+| wartet · {n}. Gang | 等叫 · 第{n}道 | Gänge: `courseWaitingMark` |
+| Trennlinie entfernen | 删除分隔线 | Gänge: `courseRemove` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -833,3 +845,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationPrints` | Druckt | 打印 | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "打印". Passt das? |
 | Stationen: `stationOwnPrinter` | Eigener Drucker | 独立打印机 | Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "独立打印机". Passt das? |
 | Stationen: `stationCategories` | Station je Kategorie | 各分类的档口 | Überschrift der Kategorien mit Stationen: "各分类的档口". Passt das? |
+| Gänge: `courseSetting` | Gänge | 分道上菜 | Schalter "Gänge" (Vorspeise, Hauptspeise nacheinander): "分道上菜". Verstehen Kellner das so? |
+| Gänge: `courseNext` | Nächster Gang | 下一道 | Taste "Nächster Gang": "下一道". Passt das? |
+| Gänge: `courseWaitingMark` | wartet · {n}. Gang | 等叫 · 第{n}道 | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫"). |

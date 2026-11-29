@@ -3582,5 +3582,48 @@
   "stationCategories": "Station je Kategorie",
   "@stationCategories": {
     "description": "Überschrift der Liste der Kategorien, sobald es eine weitere Station gibt."
+  },
+  "courseSetting": "Gänge",
+  "@courseSetting": {
+    "description": "Schalter in den Einstellungen, Karte \"Tische\": Gänge beim Bonieren."
+  },
+  "courseSettingHelp": "Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf.",
+  "@courseSettingHelp": {
+    "description": "Hilfezeile unter dem Schalter \"Gänge\"."
+  },
+  "courseBlocked": "{count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}}",
+  "@courseBlocked": {
+    "description": "Satz unter dem Schalter \"Gänge\", wenn er nicht ausgeschaltet werden kann, weil an Bestellungen ein Gang wartet. count ist die Zahl dieser Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "courseNext": "Nächster Gang",
+  "@courseNext": {
+    "description": "Taste unter den Zeilen von \"Neu\": setzt eine Trennlinie, danach gehört alles zum nächsten Gang."
+  },
+  "courseNumber": "{n}. Gang",
+  "@courseNumber": {
+    "description": "Name eines Gangs, zum Beispiel \"2. Gang\" (Trennlinie in \"Neu\", Marke an bestellten Zeilen). n ist die Nummer.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courseWaitingMark": "wartet · {n}. Gang",
+  "@courseWaitingMark": {
+    "description": "Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist, zum Beispiel \"wartet · 2. Gang\". n ist die Nummer des Gangs.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courseRemove": "Trennlinie entfernen",
+  "@courseRemove": {
+    "description": "Beschriftung für Screenreader am \"x\" der offenen letzten Trennlinie in \"Neu\"."
   }
 }

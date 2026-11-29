@@ -701,5 +701,12 @@
   "stationRemoveBack": "رجوع",
   "stationRemoveBlocked": "هذا ممكن فقط عندما لا يبقى أي طلب مفتوح. المفتوح: {count}.",
   "stationNone": "بدون ورقة",
-  "stationCategories": "المحطة لكل فئة"
+  "stationCategories": "المحطة لكل فئة",
+  "courseSetting": "الأطباق",
+  "courseSettingHelp": "اطلب المقبلات والطبق الرئيسي معًا. ينتظر المطبخ حتى تبدأ الطبق.",
+  "courseBlocked": "{count, plural, zero{لا توجد طلبات فيها طبق ينتظر.} one{في طلب واحد طبق ينتظر. ابدأه أولًا.} two{في طلبين طبق ينتظر. ابدأهما أولًا.} few{في {count} طلبات طبق ينتظر. ابدأها أولًا.} many{في {count} طلبًا طبق ينتظر. ابدأها أولًا.} other{في {count} طلب طبق ينتظر. ابدأها أولًا.}}",
+  "courseNext": "الطبق التالي",
+  "courseNumber": "الطبق {n}",
+  "courseWaitingMark": "ينتظر · الطبق {n}",
+  "courseRemove": "إزالة الفاصل"
 }

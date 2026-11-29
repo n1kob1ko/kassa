@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/app_language.dart' show KitchenMode;
+import '../../core/app_language.dart' show KitchenMode, RegisterKind;
 import '../../core/money.dart';
 import '../../data/card_payment_repository.dart';
 import '../../data/order_repository.dart' show OrderPaymentConflictException;
@@ -1249,6 +1249,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               reprintStations: stored.hasExtraStations
                   ? stored.printingStations
                   : null,
+              courses:
+                  stored.coursesEnabled &&
+                  stored.registerKind == RegisterKind.restaurant,
             ),
           ),
           _Side.cart => AbsorbPointer(
@@ -1547,6 +1550,7 @@ extension on _KassaScreenState {
     required VoidCallback? onOpenAmount,
     required bool kitchenOn,
     Set<String>? reprintStations,
+    bool courses = false,
   }) {
     final l = L10n.of(context);
     final order = ref.watch(orderProvider(mode.orderId)).value;
@@ -1574,6 +1578,7 @@ extension on _KassaScreenState {
       onTapLine: _tapOrderedLine,
       onReprintRound: kitchenOn ? _reprintRound : null,
       reprintStations: reprintStations,
+      courses: courses,
       notice: const OutageBanner(),
     );
   }

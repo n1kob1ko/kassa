@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 702 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 709 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -808,6 +808,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kein Zettel | Fiş yok | Stationen: `stationNone` |
 | Station je Kategorie | Kategori başına istasyon | Stationen: `stationCategories` |
 
+## Gänge
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Gänge | Servisler | Gänge: `courseSetting` |
+| Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf. | Başlangıç ve ana yemek birlikte sipariş edilir. Mutfak, siz başlatana kadar bekler. | Gänge: `courseSettingHelp` |
+| {count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}} | {count, plural, one{1 siparişte bir servis hâlâ bekliyor. Önce başlatın.} other{{count} siparişte bir servis hâlâ bekliyor. Önce başlatın.}} | Gänge: `courseBlocked` |
+| Nächster Gang | Sonraki servis | Gänge: `courseNext` |
+| {n}. Gang | {n}. servis | Gänge: `courseNumber` |
+| wartet · {n}. Gang | bekliyor · {n}. servis | Gänge: `courseWaitingMark` |
+| Trennlinie entfernen | Ayırıcıyı kaldır | Gänge: `courseRemove` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -832,5 +844,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationAdd` | Weitere Station | Başka istasyon | Taste "Weitere Station": "Başka istasyon". Passt das? |
 | Stationen: `stationPrints` | Druckt | Yazdırır | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Yazdırır". Passt das? |
 | Stationen: `stationCategories` | Station je Kategorie | Kategori başına istasyon | Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das? |
+| Gänge: `courseSetting` | Gänge | Servisler | Schalter "Gänge": "Servisler" (Wortliste: Gang = Servis). Passt das für Vorspeise und Hauptspeise? |
+| Gänge: `courseWaitingMark` | wartet · {n}. Gang | bekliyor · {n}. servis | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor"). |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

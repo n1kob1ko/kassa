@@ -137,6 +137,7 @@ class OrderedLines extends StatelessWidget {
             _OrderedLineRow(
               key: Key('ordered-line-${line.id}'),
               line: line,
+              waiting: order.isWaiting(line),
               reasons: order.cancelReasons[line.id] ?? const [],
               // Ganz bezahlt oder storniert: nichts mehr zu stornieren.
               onTap: switch (onTapLine) {
@@ -306,11 +307,15 @@ class _OrderedLineRow extends ConsumerWidget {
     super.key,
     required this.line,
     required this.reasons,
+    this.waiting = false,
     this.onTap,
   });
 
   final OrderLine line;
   final List<CancelReason> reasons;
+
+  /// Der Gang der Zeile ist noch nicht abgerufen ([Order.isWaiting]).
+  final bool waiting;
   final VoidCallback? onTap;
 
   @override
@@ -368,12 +373,35 @@ class _OrderedLineRow extends ConsumerWidget {
                     const SizedBox(height: KassaTokens.spaceXxs),
                     Text(sub, style: subStyle),
                   ],
-                  if (line.paidQuantity > 0) ...[
+                  if (line.paidQuantity > 0 || waiting || line.course > 1) ...[
                     const SizedBox(height: KassaTokens.spaceXs),
-                    _Tag(
-                      label: l.orderLinePaid(line.paidQuantity),
-                      bg: c.veganBg,
-                      fg: c.veganFg,
+                    // Zuerst der Gang (wartet oder nicht), dann "bezahlt":
+                    // beides steht als Text da, nicht nur als Farbe.
+                    Wrap(
+                      spacing: KassaTokens.spaceMd,
+                      runSpacing: KassaTokens.spaceXs,
+                      children: [
+                        if (waiting)
+                          _Tag(
+                            key: Key('line-waiting-${line.id}'),
+                            label: l.courseWaitingMark(line.course),
+                            bg: c.warnBg,
+                            fg: c.warnInk,
+                          )
+                        else if (line.course > 1)
+                          _Tag(
+                            key: Key('line-course-${line.id}'),
+                            label: l.courseNumber(line.course),
+                            bg: c.fill2,
+                            fg: c.ink2,
+                          ),
+                        if (line.paidQuantity > 0)
+                          _Tag(
+                            label: l.orderLinePaid(line.paidQuantity),
+                            bg: c.veganBg,
+                            fg: c.veganFg,
+                          ),
+                      ],
                     ),
                   ],
                 ],
@@ -484,7 +512,12 @@ class _OrderedLineRow extends ConsumerWidget {
 
 /// Ein kleines Zeichen mit Text ("1 bezahlt", "Falsch boniert").
 class _Tag extends StatelessWidget {
-  const _Tag({required this.label, required this.bg, required this.fg});
+  const _Tag({
+    super.key,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
 
   final String label;
   final Color bg;

@@ -185,6 +185,27 @@ class CartController extends Notifier<Cart> {
     _set(state.remove(lineId));
   }
 
+  /// Setzt eine Trennlinie mit dem nächsten Gang (siehe [Cart.nextCourse]),
+  /// mit dem abgerufenen Gang der Bestellung. Nur am Entwurf einer
+  /// Bestellung; sonst und wenn es nicht geht, ändert sich nichts.
+  void nextCourse() {
+    final target = _target;
+    if (target is! OrderDraftTarget) return;
+    final called = ref.read(orderProvider(target.orderId)).value?.courseCalled;
+    final next = state.nextCourse(called ?? 1);
+    if (identical(next, state)) return;
+    _set(next);
+  }
+
+  /// Nimmt die offene letzte Trennlinie wieder weg (siehe
+  /// [Cart.removeOpenCourse]). Nur am Entwurf einer Bestellung.
+  void removeOpenCourse() {
+    if (!_drafting) return;
+    final next = state.removeOpenCourse();
+    if (identical(next, state)) return;
+    _set(next);
+  }
+
   /// Rabatt auf eine Zeile; null nimmt ihn weg. Nicht am Entwurf einer
   /// Bestellung.
   void setLineDiscount(String lineId, Discount? discount) {

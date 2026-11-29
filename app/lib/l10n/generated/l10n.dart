@@ -4315,6 +4315,48 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Station je Kategorie'**
   String get stationCategories;
+
+  /// Schalter in den Einstellungen, Karte "Tische": Gänge beim Bonieren.
+  ///
+  /// In de, this message translates to:
+  /// **'Gänge'**
+  String get courseSetting;
+
+  /// Hilfezeile unter dem Schalter "Gänge".
+  ///
+  /// In de, this message translates to:
+  /// **'Vorspeise und Hauptspeise zusammen bestellen. Die Küche wartet auf den Abruf.'**
+  String get courseSettingHelp;
+
+  /// Satz unter dem Schalter "Gänge", wenn er nicht ausgeschaltet werden kann, weil an Bestellungen ein Gang wartet. count ist die Zahl dieser Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}}'**
+  String courseBlocked(int count);
+
+  /// Taste unter den Zeilen von "Neu": setzt eine Trennlinie, danach gehört alles zum nächsten Gang.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Gang'**
+  String get courseNext;
+
+  /// Name eines Gangs, zum Beispiel "2. Gang" (Trennlinie in "Neu", Marke an bestellten Zeilen). n ist die Nummer.
+  ///
+  /// In de, this message translates to:
+  /// **'{n}. Gang'**
+  String courseNumber(int n);
+
+  /// Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist, zum Beispiel "wartet · 2. Gang". n ist die Nummer des Gangs.
+  ///
+  /// In de, this message translates to:
+  /// **'wartet · {n}. Gang'**
+  String courseWaitingMark(int n);
+
+  /// Beschriftung für Screenreader am "x" der offenen letzten Trennlinie in "Neu".
+  ///
+  /// In de, this message translates to:
+  /// **'Trennlinie entfernen'**
+  String get courseRemove;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
