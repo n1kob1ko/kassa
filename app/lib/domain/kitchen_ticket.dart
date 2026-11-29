@@ -8,9 +8,10 @@ import 'catalog.dart';
 import 'menu_dictionary.dart';
 import 'order.dart';
 import 'receipt.dart';
+import 'station.dart';
 
 /// Wofür der Zettel gedruckt wird.
-enum KitchenTicketKind { order, voided, copy, sample, moved }
+enum KitchenTicketKind { order, voided, copy, sample, moved, call }
 
 class KitchenLine {
   const KitchenLine({
@@ -18,6 +19,7 @@ class KitchenLine {
     required this.name,
     this.info,
     this.options = const [],
+    this.heading,
   });
 
   /// Immer positiv, auch beim Storno-Bon.
@@ -25,6 +27,10 @@ class KitchenLine {
   final String name;
   final String? info;
   final List<String> options;
+
+  /// Eine dicke Überschrift über dieser Zeile ("2. GANG: WARTEN"), sonst
+  /// `null`.
+  final String? heading;
 }
 
 class KitchenTicket {
@@ -44,10 +50,12 @@ class KitchenTicket {
   final AppLanguage language;
   final KitchenTicketKind kind;
 
-  /// "KÜCHE" in der Küchensprache.
+  /// "KÜCHE" in der Küchensprache, bei einer weiteren Station ihr Name
+  /// ("BAR") in der Sprache der Station.
   final String title;
 
-  /// "STORNO", "KOPIE" oder "PROBE" in der Küchensprache, sonst `null`.
+  /// "STORNO", "KOPIE", "PROBE" oder "ABRUF" in der Küchensprache, sonst
+  /// `null`.
   final String? banner;
 
   /// Die Bon-Nummer; `null` bei einem Zettel einer Bestellung (es gibt noch
@@ -75,7 +83,13 @@ class KitchenTexts {
     this.table = _tableDe,
     this.counter = _counterDe,
     this.movedTo = _movedToDe,
-  });
+    String Function(String stationKey)? station,
+    this.courseHold = _courseHoldDe,
+    this.call = 'ABRUF',
+    this.course = _courseDe,
+    // Der Parameter heißt wie die Methode [station], das Feld nicht.
+    // ignore: prefer_initializing_formals
+  }) : _station = station;
 
   final String title;
   final String voided;
@@ -90,7 +104,38 @@ class KitchenTexts {
 
   /// "Tisch 5 ist jetzt Tisch 8" in der Küchensprache.
   final String Function(String from, String to) movedTo;
+
+  final String Function(String stationKey)? _station;
+
+  /// Der Name der Station ("KÜCHE", "BAR", "KALTE KÜCHE") in der Sprache des
+  /// Zettels. Für die Küche immer [title].
+  String station(String stationKey) => stationKey == kitchenStation
+      ? title
+      : (_station ?? _stationDe)(stationKey);
+
+  /// "2. GANG: WARTEN" in der Küchensprache.
+  final String Function(int course) courseHold;
+
+  /// "ABRUF" in der Küchensprache.
+  final String call;
+
+  /// "2. Gang" in der Küchensprache.
+  final String Function(int course) course;
 }
+
+String _stationDe(String key) => switch (key) {
+  'bar' => 'BAR',
+  'schank' => 'SCHANK',
+  'grill' => 'GRILL',
+  'pizza' => 'PIZZA',
+  'sushi' => 'SUSHI',
+  'cold' => 'KALTE KÜCHE',
+  'dessert' => 'DESSERT',
+  'kitchen2' => 'KÜCHE 2',
+  _ => key.toUpperCase(),
+};
+String _courseHoldDe(int course) => '$course. GANG: WARTEN';
+String _courseDe(int course) => '$course. Gang';
 
 String _tableDe(int number) => 'Tisch $number';
 String _counterDe(int number) => 'Theke $number';
@@ -109,6 +154,8 @@ KitchenTicket? buildKitchenTicket(
   required Set<String> skipCategories,
   bool copy = false,
   int? voidedNumber,
+  StationRouting? routing,
+  String station = kitchenStation,
 }) {
   final isVoid = receipt.kind == ReceiptKind.voided;
   if (receipt.kind != ReceiptKind.sale && !isVoid) return null;
@@ -116,7 +163,10 @@ KitchenTicket? buildKitchenTicket(
   final lines = [
     for (final l in receipt.lines)
       if (!isReservedItemId(l.itemId) &&
-          !skipCategories.contains(categoryOfItem[l.itemId]))
+          (routing == null
+              ? station == kitchenStation &&
+                    !skipCategories.contains(categoryOfItem[l.itemId])
+              : routing.stationOf(categoryOfItem[l.itemId] ?? '') == station))
         KitchenLine(
           quantity: l.quantity.abs(),
           name: dictionary.text(l.name, language),
@@ -136,7 +186,7 @@ KitchenTicket? buildKitchenTicket(
   return KitchenTicket(
     language: language,
     kind: kind,
-    title: texts.title,
+    title: texts.station(station),
     banner: switch (kind) {
       KitchenTicketKind.voided => texts.voided,
       KitchenTicketKind.copy => texts.copy,
@@ -160,10 +210,17 @@ KitchenTicket sampleKitchenTicket(
   required MenuDictionary dictionary,
   required Set<String> skipCategories,
   required DateTime now,
+  StationRouting? routing,
+  String station = kitchenStation,
 }) {
   final items = [
     for (final i in catalog.items)
-      if (i.inSale && !skipCategories.contains(i.categoryId)) i,
+      if (i.inSale &&
+          (routing == null
+              ? station == kitchenStation &&
+                    !skipCategories.contains(i.categoryId)
+              : routing.stationOf(i.categoryId) == station))
+        i,
   ].take(3).toList();
 
   const quantities = [2, 1, 1];
@@ -198,7 +255,7 @@ KitchenTicket sampleKitchenTicket(
   return KitchenTicket(
     language: language,
     kind: KitchenTicketKind.sample,
-    title: texts.title,
+    title: texts.station(station),
     banner: texts.sample,
     number: 128,
     time: now,
@@ -216,8 +273,10 @@ KitchenLine _lineOf(
   OrderLine line,
   int quantity,
   AppLanguage language,
-  MenuDictionary dictionary,
-) => KitchenLine(
+  MenuDictionary dictionary, {
+  String? heading,
+}) => KitchenLine(
+  heading: heading,
   quantity: quantity,
   name: dictionary.text(line.snapshot.name, language),
   info: dictionary.textOrNull(line.snapshot.info, language),
@@ -239,17 +298,44 @@ KitchenTicket? buildRoundTicket(
   required DateTime time,
   required String staffName,
   bool copy = false,
+  String station = kitchenStation,
+  int courseCalledThen = 1,
 }) {
-  final lines = [
+  final mine = [
     for (final l in order.lines)
-      if (l.round == round && l.forKitchen)
-        _lineOf(l, l.orderedQuantity, language, dictionary),
+      if (l.round == round && l.station == station) l,
   ];
+  final lines = <KitchenLine>[];
+  for (final l in mine) {
+    if (l.course <= courseCalledThen) {
+      lines.add(_lineOf(l, l.orderedQuantity, language, dictionary));
+    }
+  }
+  final waiting = {
+    for (final l in mine)
+      if (l.course > courseCalledThen) l.course,
+  }.toList()..sort();
+  for (final course in waiting) {
+    var first = true;
+    for (final l in mine) {
+      if (l.course != course) continue;
+      lines.add(
+        _lineOf(
+          l,
+          l.orderedQuantity,
+          language,
+          dictionary,
+          heading: first ? texts.courseHold(course) : null,
+        ),
+      );
+      first = false;
+    }
+  }
   if (lines.isEmpty) return null;
   return KitchenTicket(
     language: language,
     kind: copy ? KitchenTicketKind.copy : KitchenTicketKind.order,
-    title: texts.title,
+    title: texts.station(station),
     banner: copy ? texts.copy : null,
     time: time,
     staffName: staffName,
@@ -269,17 +355,18 @@ KitchenTicket? buildCancelTicket(
   required MenuDictionary dictionary,
   required DateTime time,
   required String staffName,
+  String station = kitchenStation,
 }) {
   final lines = [
     for (final c in cancelled)
-      if (c.line.forKitchen && c.quantity > 0)
+      if (c.line.station == station && c.quantity > 0)
         _lineOf(c.line, c.quantity, language, dictionary),
   ];
   if (lines.isEmpty) return null;
   return KitchenTicket(
     language: language,
     kind: KitchenTicketKind.voided,
-    title: texts.title,
+    title: texts.station(station),
     banner: texts.voided,
     time: time,
     staffName: staffName,
@@ -297,13 +384,48 @@ KitchenTicket buildMoveTicket({
   required KitchenTexts texts,
   required DateTime time,
   required String staffName,
+  String station = kitchenStation,
 }) => KitchenTicket(
   language: language,
   kind: KitchenTicketKind.moved,
-  title: texts.title,
+  title: texts.station(station),
   time: time,
   staffName: staffName,
   lines: const [],
   orderName: toName,
   note: texts.movedTo(fromName, toName),
 );
+
+/// Der Zettel "ABRUF" für [course] an [station]: die Zeilen dieser Station mit
+/// der Menge aus dem Eintrag im Protokoll (bestellt minus storniert in diesem
+/// Moment). Zeilen mit Menge 0 stehen nicht darauf. `null`, wenn keine übrig
+/// bleibt.
+KitchenTicket? buildCallTicket(
+  Order order, {
+  required int course,
+  required List<({OrderLine line, int quantity})> lines,
+  required String station,
+  required AppLanguage language,
+  required KitchenTexts texts,
+  required MenuDictionary dictionary,
+  required DateTime time,
+  required String staffName,
+}) {
+  final mine = [
+    for (final c in lines)
+      if (c.line.station == station && c.quantity > 0)
+        _lineOf(c.line, c.quantity, language, dictionary),
+  ];
+  if (mine.isEmpty) return null;
+  return KitchenTicket(
+    language: language,
+    kind: KitchenTicketKind.call,
+    title: texts.station(station),
+    banner: texts.call,
+    time: time,
+    staffName: staffName,
+    lines: mine,
+    orderName: _orderName(order, texts),
+    note: texts.course(course),
+  );
+}

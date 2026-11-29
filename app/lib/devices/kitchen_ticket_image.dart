@@ -280,6 +280,8 @@ class _TicketLayout {
       );
       _texts.add(_Placed(p, _x(0, _content), y));
       y += p.height + _px(4);
+      // Beim Abruf stehen die Zeilen unter dem Gang.
+      if (ticket.lines.isNotEmpty) y += _px(18);
     }
 
     // Zeilen: Anzahl in einer eigenen Spalte, der Name bricht in seiner
@@ -306,6 +308,22 @@ class _TicketLayout {
     for (var i = 0; i < ticket.lines.length; i++) {
       final line = ticket.lines[i];
       if (i > 0) y += _px(22);
+      // Überschrift eines wartenden Gangs: Linie darüber, Schrift des
+      // Banners, über die ganze Breite.
+      final heading = line.heading;
+      if (heading != null && heading.isNotEmpty) {
+        _rules.add(y.roundToDouble());
+        y += _ruleThickness + _px(14);
+        final h = _text(
+          heading,
+          size: 44,
+          weight: ui.FontWeight.w800,
+          width: _content,
+          lineHeight: 1.2,
+        );
+        _texts.add(_Placed(h, _x(0, _content), y));
+        y += h.height + _px(14);
+      }
       final name = _text(
         _own(line.name),
         size: 44,

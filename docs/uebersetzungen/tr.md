@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 667 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 678 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -589,6 +589,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch {number} | Masa {number} | Küchenbon: `kitchenTable` |
 | Theke {number} | Tezgâh {number} | Küchenbon: `kitchenCounter` |
 | {from} ist jetzt {to} | {from} artık {to} | Küchenbon: `kitchenMovedTo` |
+| BAR | BAR | Küchenbon: `kitchenStationBar` |
+| SCHANK | İÇECEK TEZGÂHI | Küchenbon: `kitchenStationSchank` |
+| GRILL | IZGARA | Küchenbon: `kitchenStationGrill` |
+| PIZZA | PİZZA | Küchenbon: `kitchenStationPizza` |
+| SUSHI | SUŞİ | Küchenbon: `kitchenStationSushi` |
+| KALTE KÜCHE | SOĞUK MUTFAK | Küchenbon: `kitchenStationCold` |
+| DESSERT | TATLI | Küchenbon: `kitchenStationDessert` |
+| KÜCHE 2 | MUTFAK 2 | Küchenbon: `kitchenStationKitchen2` |
+| {number}. GANG: WARTEN | {number}. SERVİS: BEKLET | Küchenbon: `kitchenCourseHold` |
+| ABRUF | HAZIRLA | Küchenbon: `kitchenCall` |
+| {number}. Gang | {number}. servis | Küchenbon: `kitchenCourse` |
 
 ## Sonstiges
 
@@ -784,5 +795,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 | Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | Ara hesap yazdırıldı ama kayda geçmedi. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "kayda geçmedi" für "steht nicht im Protokoll": verständlich? |
 | Bons: `bonsVoidReopensAt` | Die Zeilen stehen danach wieder offen an {name}. | Ürünler bundan sonra yeniden açık olur: {name}. | Rückfrage vor dem Storno eines Bons aus einer Bestellung: "Ürünler bundan sonra yeniden açık olur: Masa 5." Mit Doppelpunkt, weil die Endung nach dem Namen sonst wechselt. Klingt das natürlich? |
+| Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | {number}. SERVİS: BEKLET | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "2. SERVİS: BEKLET". Ist "BEKLET" in der Küche üblich? |
+| Küchenbon: `kitchenCall` | ABRUF | HAZIRLA | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "HAZIRLA". Ist das in der Küche üblich? |
+| Küchenbon: `kitchenStationSchank` | SCHANK | İÇECEK TEZGÂHI | Station "Schank" (Ausschank für Getränke): "İÇECEK TEZGÂHI". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR).

@@ -4105,6 +4105,72 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Die Zeilen stehen danach wieder offen als Bestellung an der Theke.'**
   String get bonsVoidReopensCounter;
+
+  /// Name der Station Bar auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'BAR'**
+  String get kitchenStationBar;
+
+  /// Name der Station Schank auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'SCHANK'**
+  String get kitchenStationSchank;
+
+  /// Name der Station Grill auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'GRILL'**
+  String get kitchenStationGrill;
+
+  /// Name der Station Pizza auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'PIZZA'**
+  String get kitchenStationPizza;
+
+  /// Name der Station Sushi auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'SUSHI'**
+  String get kitchenStationSushi;
+
+  /// Name der Station Kalte Küche auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'KALTE KÜCHE'**
+  String get kitchenStationCold;
+
+  /// Name der Station Dessert auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'DESSERT'**
+  String get kitchenStationDessert;
+
+  /// Name der Station Küche 2 auf dem Zettel, in der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'KÜCHE 2'**
+  String get kitchenStationKitchen2;
+
+  /// Dicke Überschrift über den Zeilen eines Gangs, der noch wartet, zum Beispiel "2. GANG: WARTEN". In der Sprache der Station, in Großbuchstaben.
+  ///
+  /// In de, this message translates to:
+  /// **'{number}. GANG: WARTEN'**
+  String kitchenCourseHold(int number);
+
+  /// Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird ("ABRUF"). In der Sprache der Station, in Großbuchstaben.
+  ///
+  /// In de, this message translates to:
+  /// **'ABRUF'**
+  String get kitchenCall;
+
+  /// Nummer des Gangs auf dem Zettel "ABRUF", zum Beispiel "2. Gang". In der Sprache der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'{number}. Gang'**
+  String kitchenCourse(int number);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

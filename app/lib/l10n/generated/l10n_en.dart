@@ -2340,4 +2340,41 @@ class L10nEn extends L10n {
   @override
   String get bonsVoidReopensCounter =>
       'The lines will then be open again as an order at the counter.';
+
+  @override
+  String get kitchenStationBar => 'BAR';
+
+  @override
+  String get kitchenStationSchank => 'DRINKS COUNTER';
+
+  @override
+  String get kitchenStationGrill => 'GRILL';
+
+  @override
+  String get kitchenStationPizza => 'PIZZA';
+
+  @override
+  String get kitchenStationSushi => 'SUSHI';
+
+  @override
+  String get kitchenStationCold => 'COLD KITCHEN';
+
+  @override
+  String get kitchenStationDessert => 'DESSERT';
+
+  @override
+  String get kitchenStationKitchen2 => 'KITCHEN 2';
+
+  @override
+  String kitchenCourseHold(int number) {
+    return 'COURSE $number: HOLD';
+  }
+
+  @override
+  String get kitchenCall => 'FIRE';
+
+  @override
+  String kitchenCourse(int number) {
+    return 'Course $number';
+  }
 }

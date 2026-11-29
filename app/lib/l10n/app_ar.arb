@@ -666,5 +666,16 @@
   "bonsLogOther": "إدخال آخر",
   "bonsLogBack": "العودة إلى السجل",
   "bonsVoidReopensAt": "ستعود البنود بعد ذلك مفتوحة على {name}.",
-  "bonsVoidReopensCounter": "ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر."
+  "bonsVoidReopensCounter": "ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر.",
+  "kitchenStationBar": "البار",
+  "kitchenStationSchank": "ركن المشروبات",
+  "kitchenStationGrill": "الشواية",
+  "kitchenStationPizza": "البيتزا",
+  "kitchenStationSushi": "السوشي",
+  "kitchenStationCold": "المطبخ البارد",
+  "kitchenStationDessert": "الحلويات",
+  "kitchenStationKitchen2": "المطبخ 2",
+  "kitchenCourseHold": "الطبق {number}: انتظار",
+  "kitchenCall": "ابدأ",
+  "kitchenCourse": "الطبق {number}"
 }

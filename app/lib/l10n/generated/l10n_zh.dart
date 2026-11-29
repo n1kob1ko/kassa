@@ -2290,4 +2290,41 @@ class L10nZh extends L10n {
 
   @override
   String get bonsVoidReopensCounter => '这些项目随后会作为柜台订单重新变为未结。';
+
+  @override
+  String get kitchenStationBar => '吧台';
+
+  @override
+  String get kitchenStationSchank => '酒水台';
+
+  @override
+  String get kitchenStationGrill => '烧烤';
+
+  @override
+  String get kitchenStationPizza => '披萨';
+
+  @override
+  String get kitchenStationSushi => '寿司';
+
+  @override
+  String get kitchenStationCold => '冷菜';
+
+  @override
+  String get kitchenStationDessert => '甜品';
+
+  @override
+  String get kitchenStationKitchen2 => '厨房 2';
+
+  @override
+  String kitchenCourseHold(int number) {
+    return '第$number道：等叫';
+  }
+
+  @override
+  String get kitchenCall => '起菜';
+
+  @override
+  String kitchenCourse(int number) {
+    return '第$number道';
+  }
 }

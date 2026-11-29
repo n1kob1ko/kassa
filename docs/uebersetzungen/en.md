@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 667 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 678 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -589,6 +589,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch {number} | Table {number} | Küchenbon: `kitchenTable` |
 | Theke {number} | Counter {number} | Küchenbon: `kitchenCounter` |
 | {from} ist jetzt {to} | {from} is now {to} | Küchenbon: `kitchenMovedTo` |
+| BAR | BAR | Küchenbon: `kitchenStationBar` |
+| SCHANK | DRINKS COUNTER | Küchenbon: `kitchenStationSchank` |
+| GRILL | GRILL | Küchenbon: `kitchenStationGrill` |
+| PIZZA | PIZZA | Küchenbon: `kitchenStationPizza` |
+| SUSHI | SUSHI | Küchenbon: `kitchenStationSushi` |
+| KALTE KÜCHE | COLD KITCHEN | Küchenbon: `kitchenStationCold` |
+| DESSERT | DESSERT | Küchenbon: `kitchenStationDessert` |
+| KÜCHE 2 | KITCHEN 2 | Küchenbon: `kitchenStationKitchen2` |
+| {number}. GANG: WARTEN | COURSE {number}: HOLD | Küchenbon: `kitchenCourseHold` |
+| ABRUF | FIRE | Küchenbon: `kitchenCall` |
+| {number}. Gang | Course {number} | Küchenbon: `kitchenCourse` |
 
 ## Sonstiges
 
@@ -781,5 +792,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderPayNextBill` | Nächste Rechnung | Next bill | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist ("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. Passt das? |
 | Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | The interim bill is printed but not in the log. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "not in the log": klar genug? |
 | Bons: `bonsLogClosed` | Zu Ende | Closed | Eintrag im Protokoll einer Bestellung, wenn sie zu Ende ist ("Zu Ende"): "Closed". Passt das, oder besser "Finished"? |
+| Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | COURSE {number}: HOLD | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "COURSE 2: HOLD". Passt "HOLD" in einer Küche, oder besser "WAIT"? |
+| Küchenbon: `kitchenCall` | ABRUF | FIRE | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "FIRE". Verstehen Köche das so? |
+| Küchenbon: `kitchenStationSchank` | SCHANK | DRINKS COUNTER | Station "Schank" (Ausschank für Getränke): "DRINKS COUNTER". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT).

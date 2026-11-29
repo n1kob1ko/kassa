@@ -666,5 +666,16 @@
   "bonsLogOther": "Diğer kayıt",
   "bonsLogBack": "Kayda dön",
   "bonsVoidReopensAt": "Ürünler bundan sonra yeniden açık olur: {name}.",
-  "bonsVoidReopensCounter": "Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur."
+  "bonsVoidReopensCounter": "Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur.",
+  "kitchenStationBar": "BAR",
+  "kitchenStationSchank": "İÇECEK TEZGÂHI",
+  "kitchenStationGrill": "IZGARA",
+  "kitchenStationPizza": "PİZZA",
+  "kitchenStationSushi": "SUŞİ",
+  "kitchenStationCold": "SOĞUK MUTFAK",
+  "kitchenStationDessert": "TATLI",
+  "kitchenStationKitchen2": "MUTFAK 2",
+  "kitchenCourseHold": "{number}. SERVİS: BEKLET",
+  "kitchenCall": "HAZIRLA",
+  "kitchenCourse": "{number}. servis"
 }

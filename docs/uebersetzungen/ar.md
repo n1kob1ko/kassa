@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 667 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 678 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -589,6 +589,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch {number} | طاولة {number} | Küchenbon: `kitchenTable` |
 | Theke {number} | الكاونتر {number} | Küchenbon: `kitchenCounter` |
 | {from} ist jetzt {to} | {from} أصبحت الآن {to} | Küchenbon: `kitchenMovedTo` |
+| BAR | البار | Küchenbon: `kitchenStationBar` |
+| SCHANK | ركن المشروبات | Küchenbon: `kitchenStationSchank` |
+| GRILL | الشواية | Küchenbon: `kitchenStationGrill` |
+| PIZZA | البيتزا | Küchenbon: `kitchenStationPizza` |
+| SUSHI | السوشي | Küchenbon: `kitchenStationSushi` |
+| KALTE KÜCHE | المطبخ البارد | Küchenbon: `kitchenStationCold` |
+| DESSERT | الحلويات | Küchenbon: `kitchenStationDessert` |
+| KÜCHE 2 | المطبخ 2 | Küchenbon: `kitchenStationKitchen2` |
+| {number}. GANG: WARTEN | الطبق {number}: انتظار | Küchenbon: `kitchenCourseHold` |
+| ABRUF | ابدأ | Küchenbon: `kitchenCall` |
+| {number}. Gang | الطبق {number} | Küchenbon: `kitchenCourse` |
 
 ## Sonstiges
 
@@ -784,3 +795,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderMoveNoFreeTable` | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind: "لا توجد طاولة فارغة" (leer). Besser "متاحة" (verfügbar)? |
 | Bons: `bonsLogMoved` | {from} ist jetzt {to} | {from} أصبحت الآن {to} | Protokoll: "طاولة 5 أصبحت الآن طاولة 8" (weiblich wie "طاولة"). Bei der Theke ("الكاونتر", männlich) wäre es "أصبح". Stört das? |
 | Bons: `bonsOrderOpen` | offen | مفتوح | Zustand einer Bestellung in der Liste: "مفتوح" (männlich, zu "طلب"). Passt das neben "مدفوع" und "ملغى"? |
+| Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | الطبق {number}: انتظار | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "الطبق 2: انتظار". Ist "انتظار" in der Küche üblich? |
+| Küchenbon: `kitchenCall` | ABRUF | ابدأ | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "ابدأ". Ist das in der Küche üblich? |
+| Küchenbon: `kitchenStationSchank` | SCHANK | ركن المشروبات | Station "Schank" (Ausschank für Getränke): "ركن المشروبات". Passt das? |

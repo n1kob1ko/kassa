@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 667 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 678 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -589,6 +589,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch {number} | 桌 {number} | Küchenbon: `kitchenTable` |
 | Theke {number} | 柜台 {number} | Küchenbon: `kitchenCounter` |
 | {from} ist jetzt {to} | {from} 现在是 {to} | Küchenbon: `kitchenMovedTo` |
+| BAR | 吧台 | Küchenbon: `kitchenStationBar` |
+| SCHANK | 酒水台 | Küchenbon: `kitchenStationSchank` |
+| GRILL | 烧烤 | Küchenbon: `kitchenStationGrill` |
+| PIZZA | 披萨 | Küchenbon: `kitchenStationPizza` |
+| SUSHI | 寿司 | Küchenbon: `kitchenStationSushi` |
+| KALTE KÜCHE | 冷菜 | Küchenbon: `kitchenStationCold` |
+| DESSERT | 甜品 | Küchenbon: `kitchenStationDessert` |
+| KÜCHE 2 | 厨房 2 | Küchenbon: `kitchenStationKitchen2` |
+| {number}. GANG: WARTEN | 第{number}道：等叫 | Küchenbon: `kitchenCourseHold` |
+| ABRUF | 起菜 | Küchenbon: `kitchenCall` |
+| {number}. Gang | 第{number}道 | Küchenbon: `kitchenCourse` |
 
 ## Sonstiges
 
@@ -784,3 +795,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |
 | Bestellung: `orderNothingOpen` | Nichts offen. | 没有未结项目。 | Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an der Bestellung nichts bestellt ist: "没有未结项目", mit "未结" wie sonst für "offen". Passt das? |
 | Bons: `bonsTabReceipts` | Bons | 小票 | Reiter oben in "Bons" (neben "订单"): kurz "小票", der Titel des Bereichs heißt sonst "小票记录". Passt das? |
+| Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | 第{number}道：等叫 | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "第2道：等叫". Ist "等叫" in der Küche üblich? |
+| Küchenbon: `kitchenCall` | ABRUF | 起菜 | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "起菜". Ist das in der Küche üblich? |
+| Küchenbon: `kitchenStationSchank` | SCHANK | 酒水台 | Station "Schank" (Ausschank für Getränke): "酒水台". Passt das? |

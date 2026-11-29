@@ -2325,4 +2325,41 @@ class L10nTr extends L10n {
   @override
   String get bonsVoidReopensCounter =>
       'Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur.';
+
+  @override
+  String get kitchenStationBar => 'BAR';
+
+  @override
+  String get kitchenStationSchank => 'İÇECEK TEZGÂHI';
+
+  @override
+  String get kitchenStationGrill => 'IZGARA';
+
+  @override
+  String get kitchenStationPizza => 'PİZZA';
+
+  @override
+  String get kitchenStationSushi => 'SUŞİ';
+
+  @override
+  String get kitchenStationCold => 'SOĞUK MUTFAK';
+
+  @override
+  String get kitchenStationDessert => 'TATLI';
+
+  @override
+  String get kitchenStationKitchen2 => 'MUTFAK 2';
+
+  @override
+  String kitchenCourseHold(int number) {
+    return '$number. SERVİS: BEKLET';
+  }
+
+  @override
+  String get kitchenCall => 'HAZIRLA';
+
+  @override
+  String kitchenCourse(int number) {
+    return '$number. servis';
+  }
 }

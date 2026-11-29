@@ -2345,4 +2345,41 @@ class L10nAr extends L10n {
   @override
   String get bonsVoidReopensCounter =>
       'ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر.';
+
+  @override
+  String get kitchenStationBar => 'البار';
+
+  @override
+  String get kitchenStationSchank => 'ركن المشروبات';
+
+  @override
+  String get kitchenStationGrill => 'الشواية';
+
+  @override
+  String get kitchenStationPizza => 'البيتزا';
+
+  @override
+  String get kitchenStationSushi => 'السوشي';
+
+  @override
+  String get kitchenStationCold => 'المطبخ البارد';
+
+  @override
+  String get kitchenStationDessert => 'الحلويات';
+
+  @override
+  String get kitchenStationKitchen2 => 'المطبخ 2';
+
+  @override
+  String kitchenCourseHold(int number) {
+    return 'الطبق $number: انتظار';
+  }
+
+  @override
+  String get kitchenCall => 'ابدأ';
+
+  @override
+  String kitchenCourse(int number) {
+    return 'الطبق $number';
+  }
 }

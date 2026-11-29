@@ -3404,5 +3404,59 @@
   "bonsVoidReopensCounter": "Die Zeilen stehen danach wieder offen als Bestellung an der Theke.",
   "@bonsVoidReopensCounter": {
     "description": "Rückfrage vor dem Storno eines Bons aus einer beendeten Bestellung, deren Tisch inzwischen besetzt ist: die Zeilen kommen an die Theke."
+  },
+  "kitchenStationBar": "BAR",
+  "@kitchenStationBar": {
+    "description": "Name der Station Bar auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationSchank": "SCHANK",
+  "@kitchenStationSchank": {
+    "description": "Name der Station Schank auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationGrill": "GRILL",
+  "@kitchenStationGrill": {
+    "description": "Name der Station Grill auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationPizza": "PIZZA",
+  "@kitchenStationPizza": {
+    "description": "Name der Station Pizza auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationSushi": "SUSHI",
+  "@kitchenStationSushi": {
+    "description": "Name der Station Sushi auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationCold": "KALTE KÜCHE",
+  "@kitchenStationCold": {
+    "description": "Name der Station Kalte Küche auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationDessert": "DESSERT",
+  "@kitchenStationDessert": {
+    "description": "Name der Station Dessert auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenStationKitchen2": "KÜCHE 2",
+  "@kitchenStationKitchen2": {
+    "description": "Name der Station Küche 2 auf dem Zettel, in der Sprache der Station."
+  },
+  "kitchenCourseHold": "{number}. GANG: WARTEN",
+  "@kitchenCourseHold": {
+    "description": "Dicke Überschrift über den Zeilen eines Gangs, der noch wartet, zum Beispiel \"2. GANG: WARTEN\". In der Sprache der Station, in Großbuchstaben.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "kitchenCall": "ABRUF",
+  "@kitchenCall": {
+    "description": "Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird (\"ABRUF\"). In der Sprache der Station, in Großbuchstaben."
+  },
+  "kitchenCourse": "{number}. Gang",
+  "@kitchenCourse": {
+    "description": "Nummer des Gangs auf dem Zettel \"ABRUF\", zum Beispiel \"2. Gang\". In der Sprache der Station.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -666,5 +666,16 @@
   "bonsLogOther": "Other entry",
   "bonsLogBack": "Back to the log",
   "bonsVoidReopensAt": "The lines will then be open again at {name}.",
-  "bonsVoidReopensCounter": "The lines will then be open again as an order at the counter."
+  "bonsVoidReopensCounter": "The lines will then be open again as an order at the counter.",
+  "kitchenStationBar": "BAR",
+  "kitchenStationSchank": "DRINKS COUNTER",
+  "kitchenStationGrill": "GRILL",
+  "kitchenStationPizza": "PIZZA",
+  "kitchenStationSushi": "SUSHI",
+  "kitchenStationCold": "COLD KITCHEN",
+  "kitchenStationDessert": "DESSERT",
+  "kitchenStationKitchen2": "KITCHEN 2",
+  "kitchenCourseHold": "COURSE {number}: HOLD",
+  "kitchenCall": "FIRE",
+  "kitchenCourse": "Course {number}"
 }

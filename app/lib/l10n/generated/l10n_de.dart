@@ -2346,4 +2346,41 @@ class L10nDe extends L10n {
   @override
   String get bonsVoidReopensCounter =>
       'Die Zeilen stehen danach wieder offen als Bestellung an der Theke.';
+
+  @override
+  String get kitchenStationBar => 'BAR';
+
+  @override
+  String get kitchenStationSchank => 'SCHANK';
+
+  @override
+  String get kitchenStationGrill => 'GRILL';
+
+  @override
+  String get kitchenStationPizza => 'PIZZA';
+
+  @override
+  String get kitchenStationSushi => 'SUSHI';
+
+  @override
+  String get kitchenStationCold => 'KALTE KÜCHE';
+
+  @override
+  String get kitchenStationDessert => 'DESSERT';
+
+  @override
+  String get kitchenStationKitchen2 => 'KÜCHE 2';
+
+  @override
+  String kitchenCourseHold(int number) {
+    return '$number. GANG: WARTEN';
+  }
+
+  @override
+  String get kitchenCall => 'ABRUF';
+
+  @override
+  String kitchenCourse(int number) {
+    return '$number. Gang';
+  }
 }

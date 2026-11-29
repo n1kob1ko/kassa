@@ -666,5 +666,16 @@
   "bonsLogOther": "其他记录",
   "bonsLogBack": "返回记录",
   "bonsVoidReopensAt": "这些项目随后会在{name}重新变为未结。",
-  "bonsVoidReopensCounter": "这些项目随后会作为柜台订单重新变为未结。"
+  "bonsVoidReopensCounter": "这些项目随后会作为柜台订单重新变为未结。",
+  "kitchenStationBar": "吧台",
+  "kitchenStationSchank": "酒水台",
+  "kitchenStationGrill": "烧烤",
+  "kitchenStationPizza": "披萨",
+  "kitchenStationSushi": "寿司",
+  "kitchenStationCold": "冷菜",
+  "kitchenStationDessert": "甜品",
+  "kitchenStationKitchen2": "厨房 2",
+  "kitchenCourseHold": "第{number}道：等叫",
+  "kitchenCall": "起菜",
+  "kitchenCourse": "第{number}道"
 }

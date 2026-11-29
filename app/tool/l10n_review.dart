@@ -76,6 +76,15 @@ const _unsure = <String, Map<String, String>>{
     'bonsLogClosed':
         'Eintrag im Protokoll einer Bestellung, wenn sie zu Ende ist ("Zu '
         'Ende"): "Closed". Passt das, oder besser "Finished"?',
+    'kitchenCourseHold':
+        'Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: '
+        '"COURSE 2: HOLD". Passt "HOLD" in einer Küche, oder besser "WAIT"?',
+    'kitchenCall':
+        'Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "FIRE". '
+        'Verstehen Köche das so?',
+    'kitchenStationSchank':
+        'Station "Schank" (Ausschank für Getränke): "DRINKS COUNTER". Passt '
+        'das?',
   },
   'zh': {
     'closeStillOpen':
@@ -110,6 +119,14 @@ const _unsure = <String, Map<String, String>>{
     'bonsTabReceipts':
         'Reiter oben in "Bons" (neben "订单"): kurz "小票", der Titel des '
         'Bereichs heißt sonst "小票记录". Passt das?',
+    'kitchenCourseHold':
+        'Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: '
+        '"第2道：等叫". Ist "等叫" in der Küche üblich?',
+    'kitchenCall':
+        'Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "起菜". '
+        'Ist das in der Küche üblich?',
+    'kitchenStationSchank':
+        'Station "Schank" (Ausschank für Getränke): "酒水台". Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -150,6 +167,15 @@ const _unsure = <String, Map<String, String>>{
         'Rückfrage vor dem Storno eines Bons aus einer Bestellung: "Ürünler '
         'bundan sonra yeniden açık olur: Masa 5." Mit Doppelpunkt, weil die '
         'Endung nach dem Namen sonst wechselt. Klingt das natürlich?',
+    'kitchenCourseHold':
+        'Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: '
+        '"2. SERVİS: BEKLET". Ist "BEKLET" in der Küche üblich?',
+    'kitchenCall':
+        'Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: '
+        '"HAZIRLA". Ist das in der Küche üblich?',
+    'kitchenStationSchank':
+        'Station "Schank" (Ausschank für Getränke): "İÇECEK TEZGÂHI". Passt '
+        'das?',
   },
   'ar': {
     'bonsDeposit':
@@ -188,6 +214,15 @@ const _unsure = <String, Map<String, String>>{
     'bonsOrderOpen':
         'Zustand einer Bestellung in der Liste: "مفتوح" (männlich, zu '
         '"طلب"). Passt das neben "مدفوع" und "ملغى"?',
+    'kitchenCourseHold':
+        'Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: '
+        '"الطبق 2: انتظار". Ist "انتظار" in der Küche üblich?',
+    'kitchenCall':
+        'Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "ابدأ". '
+        'Ist das in der Küche üblich?',
+    'kitchenStationSchank':
+        'Station "Schank" (Ausschank für Getränke): "ركن المشروبات". Passt '
+        'das?',
   },
 };
 
