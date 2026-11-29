@@ -163,6 +163,7 @@ Gewählt: **B.**
 - Der Zettel "ABRUF" hat wie jeder Zettel einen Zustand in `kitchen_slips`. Kommt er nicht, steht "Küchenbon fehlt" da.
 - Gehört keine Zeile des Gangs zu einer Station, wird der Abruf nur gespeichert.
 - Der Abruf lässt sich nicht zurücknehmen.
+- Ist die Bestellung durch eine Kartenzahlung gesperrt, geht der Abruf nicht, wie jede andere Änderung an ihr.
 - Während "Neu" Zeilen hat, bleibt "Bestellen" die große Taste. "Abrufen" steht dann darüber und geht trotzdem.
 
 **Zeigen**
@@ -188,13 +189,13 @@ Gewählt: **B.**
 
 **Am Tablet (Datenbank 11):**
 
-- `stations`: je weiterer Station ihr Schlüssel (der Name aus der festen Liste, zum Beispiel `bar`; die Küche hat den festen Schlüssel `kitchen` und steht nicht in dieser Tabelle), die Reihenfolge, ob sie am Bondrucker oder an einem eigenen Drucker druckt, die Angaben des eigenen Druckers (Art, Adresse, Name, Breite) und die Sprache.
+- Einstellungen, `stations` (eine Liste in der Zeile der Einstellungen, gespeichert wie `kitchenSkipCategories`; höchstens drei Einträge): je weiterer Station ihr Schlüssel (der Name aus der festen Liste, zum Beispiel `bar`; die Küche hat den festen Schlüssel `kitchen` und steht nicht in dieser Liste), ob sie am Bondrucker oder an einem eigenen Drucker druckt, die Angaben des eigenen Druckers (Art, Adresse, Name, Breite) und die Sprache. Die Reihenfolge der Liste ist die Reihenfolge der Stationen. (Nachtrag vom Bauplan: eine Liste statt einer eigenen Tabelle. So liest jede Stelle, die heute die Einstellungen liest, die Stationen im selben Schritt mit.)
 - Einstellungen: welche Kategorie zu welcher weiteren Station gehört (`categoryStations`, Kennung der Kategorie zu Schlüssel der Station); der Schalter "Gänge". `kitchenSkipCategories` bleibt und heißt weiter "Kein Zettel". Die Station einer Kategorie ist: ihr Eintrag in `categoryStations`, wenn es diese Station gibt; sonst keine, wenn sie in `kitchenSkipCategories` steht; sonst die Küche.
 - `order_lines`: zwei neue Angaben je Zeile, die sich nie ändern: Station (Schlüssel, leer für keine) und Gang (1 bis 9). Bei Zeilen von vor dem Update: `kitchen`, wenn `forKitchen`, sonst leer; Gang 1. `forKitchen` bleibt und heißt: hat eine Station.
 - `orders`: bis zu welchem Gang abgerufen ist (Vorgabe 1).
 - Der Entwurf ("Neu", `Cart`): je Zeile ihr Gang und am Entwurf der Gang der letzten Trennlinie. Beides steht nur dann im gespeicherten Entwurf, wenn es vom Anfang abweicht; so bleibt der Entwurf ohne Gänge Byte für Byte wie heute.
 - `kitchen_slips`: die Station des Zettels (Vorgabe `kitchen`) und die neue Art `course` (Abruf). Je Eintrag im Protokoll und Station gibt es höchstens einen Zettel.
-- `order_events`: die neue Art `course_called` mit Gang und Mengen je Zeile. Die Einzelheiten von `round` nennen zusätzlich je Zeile Station und Gang und einmal den abgerufenen Gang in diesem Moment. Aus dem Protokoll allein lässt sich weiter der Stand jeder Bestellung nachrechnen, jetzt auch der abgerufene Gang und ob etwas wartet.
+- `order_events`: die neue Art `course_called` mit Gang und Mengen je Zeile. Die Einzelheiten von `round` nennen zusätzlich je Zeile Station und Gang und einmal den abgerufenen Gang in diesem Moment, jede Angabe nur dann, wenn sie von der Vorgabe abweicht (Station: die Küche, wenn `forKitchen`, sonst keine; Gang 1; abgerufen 1). So ist ein Eintrag ohne weitere Station und ohne Gänge Byte für Byte wie in 1.13.0, und Einträge aus 1.13.0 lassen sich weiter nachrechnen. Aus dem Protokoll allein lässt sich weiter der Stand jeder Bestellung nachrechnen, jetzt auch der abgerufene Gang und ob etwas wartet.
 - `sold_out_items`: Kennung des Artikels, seit wann, von wem. Der Tagesabschluss leert die Tabelle im selben Schritt, in dem er den Tag schließt.
 
 **Zum Server:**
