@@ -34,7 +34,7 @@ void main() {
     test('Schema: Version $from wird zu Version 9', () async {
       final verifier = SchemaVerifier(GeneratedHelper());
       final db = KassaDatabase(await verifier.startAt(from));
-      await verifier.migrateAndValidate(db, 10);
+      await verifier.migrateAndValidate(db, 11);
       await db.close();
     });
   }
@@ -62,7 +62,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 10);
+    expect(await userVersion(db), 11);
     expect(
       await rows(
         db,
@@ -178,7 +178,7 @@ void main() {
       );
       addTearDown(migrated.close);
       expect(await guards(migrated), await guards(fresh));
-      expect(await userVersion(fresh), 10);
+      expect(await userVersion(fresh), 11);
     },
   );
 
@@ -188,7 +188,7 @@ void main() {
     () async {
       final file = await copyFixture('kassa_v8.sqlite');
       final first = KassaDatabase(NativeDatabase(file));
-      expect(await userVersion(first), 10);
+      expect(await userVersion(first), 11);
       await first.customStatement(
         'UPDATE sync_state SET pull_cursor = 12, catch_up_pending = 0',
       );
@@ -200,7 +200,7 @@ void main() {
 
       final db = KassaDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      expect(await userVersion(db), 10);
+      expect(await userVersion(db), 11);
       final sync = await db.select(db.syncStateRows).getSingle();
       expect((sync.pullCursor, sync.catchUpPending), (12, false));
     },
@@ -261,7 +261,7 @@ void main() {
 
       final db = KassaDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      expect(await userVersion(db), 10);
+      expect(await userVersion(db), 11);
       expect(
         await rows(
           db,
@@ -403,6 +403,7 @@ void main() {
         'order_events_no_update',
         'order_lines_no_delete',
         'order_lines_no_update_fixed',
+        'order_lines_no_update_route',
         'order_payments_no_delete',
         'order_payments_no_update',
       });
