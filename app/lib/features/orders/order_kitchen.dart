@@ -179,27 +179,23 @@ class OrderKitchen {
           staffName: event.staffName,
         );
       case KitchenSlipKind.cancel:
-        // Ein Zettel kann mehrere Stornos tragen ("alles Offene stornieren"):
-        // die Einträge von hier an, bis ein anderer Eintrag oder der Zettel
-        // eines späteren Stornos kommt.
-        final laterSlips = {
-          for (final s
-              in await _ref
-                  .read(kitchenSlipRepositoryProvider)
-                  .forOrder(slip.orderId))
-            if (s.eventSeq > slip.eventSeq) s.eventSeq,
-        };
+        // Ein Zettel für "alles Offene stornieren" trägt alle direkt
+        // folgenden Einträge mit `all: true`; sonst steht nur sein eigener
+        // Eintrag darauf.
         final cancelled = <({OrderLine line, int quantity})>[];
+        final isAll = event.details['all'] == true;
         for (var i = index; i < events.length; i++) {
           final e = events[i];
           if (e.kind != OrderEventKind.lineCancelled) break;
-          if (i > index && laterSlips.contains(e.seq)) break;
+          if (i > index && !(isAll && e.details['all'] == true)) break;
           final lineId = e.details['lineId'];
           final quantity = e.details['quantity'];
-          if (lineId is! String || quantity is! int) continue;
-          for (final l in order.lines) {
-            if (l.id == lineId) cancelled.add((line: l, quantity: quantity));
+          if (lineId is String && quantity is int) {
+            for (final l in order.lines) {
+              if (l.id == lineId) cancelled.add((line: l, quantity: quantity));
+            }
           }
+          if (!isAll) break;
         }
         return buildCancelTicket(
           order,

@@ -1079,4 +1079,37 @@ void main() {
       ['entwurf', 'heute-offen', 'heute-zu', 'offen-gestern'],
     );
   });
+
+  test('cancelAllOpen schreibt all: true in jeden Eintrag, cancel nicht; der '
+      'Stand bleibt gleich replayOrder(events)', () async {
+    final o = await tisch5(orders);
+    await orders.cancel(
+      tisch5Id,
+      lineId: lineOfItem(o, teigtaschen.id).id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: shop.anna,
+      kitchenOn: true,
+    );
+    final after = await orders.cancelAllOpen(
+      tisch5Id,
+      reason: CancelReason.notPaid,
+      staff: shop.anna,
+      kitchenOn: true,
+    );
+    final events = await orders.events(tisch5Id);
+    final cancels = [
+      for (final e in events)
+        if (e.kind == OrderEventKind.lineCancelled) e,
+    ];
+    expect(cancels, hasLength(3));
+    expect(cancels.first.details.containsKey('all'), isFalse);
+    expect([for (final e in cancels.skip(1)) e.details['all']], [true, true]);
+    final replayed = replayOrder(events);
+    expect(replayed.state, after.order.state);
+    expect(
+      {for (final l in replayed.lines) l.lineId: l.cancelled},
+      {for (final l in after.order.lines) l.id: l.cancelledQuantity},
+    );
+  });
 }

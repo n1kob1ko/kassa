@@ -337,4 +337,56 @@ void main() {
     expect(t.note, 'Tisch 5 ist jetzt Tisch 8');
     expect(t.orderName, 'Tisch 8');
   });
+
+  test('Einzel-Storno mit Zettel, danach einer ohne Zettel (Küche aus): auf '
+      'dem ersten Zettel steht nur das erste Stück', () async {
+    await roundTwoSlip();
+    final orders = container.read(orderRepositoryProvider);
+    final order = (await orders.find(tisch5Id))!;
+    final first = await orders.cancel(
+      tisch5Id,
+      lineId: lineOfItem(order, teigtaschen.id).id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: orderStaff,
+      kitchenOn: true,
+    );
+    final second = await orders.cancel(
+      tisch5Id,
+      lineId: lineOfItem(order, huhnBowl.id).id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: orderStaff,
+      kitchenOn: false,
+    );
+    expect(second.slip, isNull);
+    await container.read(orderKitchenProvider).printSlip(first.slip!.id);
+    expect([for (final l in rendered.single.lines) l.name], ['Teigtaschen']);
+  });
+
+  test('Alles Offene stornieren mit drei Zeilen, eine ohne Küche: der Zettel '
+      'trägt genau die zwei Küchen-Zeilen', () async {
+    final orders = container.read(orderRepositoryProvider);
+    await orders.placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r1',
+      lines: const Cart.empty().add(cola).add(teigtaschen).add(huhnBowl),
+      staff: orderStaff,
+      kitchenOn: true,
+      kitchenSkipCategories: {cola.categoryId},
+    );
+    final r = await orders.cancelAllOpen(
+      tisch5Id,
+      reason: CancelReason.notPaid,
+      staff: orderStaff,
+      kitchenOn: true,
+    );
+    await container.read(orderKitchenProvider).printSlip(r.slip!.id);
+    expect([for (final l in rendered.single.lines) l.name]..sort(), [
+      'Huhn Bowl',
+      'Teigtaschen',
+    ]);
+  });
 }

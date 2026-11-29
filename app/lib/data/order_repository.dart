@@ -471,7 +471,14 @@ class OrderRepository {
     int? firstSeq;
     var anyKitchen = false;
     for (final l in open) {
-      final seq = await _cancelLine(l, _openOf(l), reason, staff, day);
+      final seq = await _cancelLine(
+        l,
+        _openOf(l),
+        reason,
+        staff,
+        day,
+        all: true,
+      );
       firstSeq ??= seq;
       anyKitchen |= l.forKitchen;
     }
@@ -988,8 +995,9 @@ class OrderRepository {
     int quantity,
     CancelReason reason,
     Staff staff,
-    BusinessDay day,
-  ) async {
+    BusinessDay day, {
+    bool all = false,
+  }) async {
     // Nur die Mengen-Spalte: Schnappschuss, Preise und bestellte Menge
     // schützt ein Trigger.
     await (_db.update(
@@ -1008,6 +1016,8 @@ class OrderRepository {
         'quantity': quantity,
         'reason': reason.wire,
         'cents': quantity * (line.unitPriceCents + line.unitDepositCents),
+        // Gehört zu "alles Offene stornieren" (ein gemeinsamer Zettel).
+        if (all) 'all': true,
       },
       staff,
       day,
