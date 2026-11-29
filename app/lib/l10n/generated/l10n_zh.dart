@@ -2111,4 +2111,50 @@ class L10nZh extends L10n {
 
   @override
   String get orderCancelChefOnly => '只有店长可以取消已点菜品。';
+
+  @override
+  String get orderPayAll => '全部';
+
+  @override
+  String get orderPayAllHint => '全部未结菜品打一张小票';
+
+  @override
+  String get orderPaySplit => '分开付';
+
+  @override
+  String get orderPaySplitHint => '逐份分到几张小票';
+
+  @override
+  String get orderSplitTitle => '分开付';
+
+  @override
+  String get orderSplitTable => '桌上';
+
+  @override
+  String get orderSplitBill => '本张账单';
+
+  @override
+  String get orderSplitTakeAll => '全部';
+
+  @override
+  String get orderSplitContinue => '下一步';
+
+  @override
+  String get orderSplitBack => '返回';
+
+  @override
+  String get orderSplitTableEmpty => '全部都在本张账单上。';
+
+  @override
+  String get orderSplitBillEmpty => '点一下桌上的菜品，放到这里。';
+
+  @override
+  String orderSplitToBill(String name) {
+    return '$name：一份放到本张账单';
+  }
+
+  @override
+  String orderSplitToTable(String name) {
+    return '$name：一份放回桌上';
+  }
 }

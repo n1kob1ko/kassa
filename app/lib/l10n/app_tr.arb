@@ -615,5 +615,19 @@
   "orderCancelAllQuestion": "{count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz.",
   "orderCancelAllConfirm": "Hepsini iptal et",
   "orderCancelBack": "Geri",
-  "orderCancelChefOnly": "Verilen siparişi yalnızca yönetici iptal edebilir."
+  "orderCancelChefOnly": "Verilen siparişi yalnızca yönetici iptal edebilir.",
+  "orderPayAll": "Hepsi",
+  "orderPayAllHint": "Açık olanların hepsi tek fişte",
+  "orderPaySplit": "Ayrı",
+  "orderPaySplitHint": "Ürün ürün birkaç fişe",
+  "orderSplitTitle": "Ayrı öde",
+  "orderSplitTable": "Masada",
+  "orderSplitBill": "Bu hesap",
+  "orderSplitTakeAll": "Hepsi",
+  "orderSplitContinue": "İleri",
+  "orderSplitBack": "Geri",
+  "orderSplitTableEmpty": "Hepsi bu hesapta.",
+  "orderSplitBillEmpty": "Masadaki bir ürüne dokunun, buraya gelir.",
+  "orderSplitToBill": "{name}: bir adet bu hesaba",
+  "orderSplitToTable": "{name}: bir adet masaya geri"
 }

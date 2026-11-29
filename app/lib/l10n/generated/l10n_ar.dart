@@ -2163,4 +2163,50 @@ class L10nAr extends L10n {
 
   @override
   String get orderCancelChefOnly => 'المدير فقط يمكنه إلغاء المطلوب.';
+
+  @override
+  String get orderPayAll => 'الكل';
+
+  @override
+  String get orderPayAllHint => 'كل المفتوح في فاتورة واحدة';
+
+  @override
+  String get orderPaySplit => 'منفصل';
+
+  @override
+  String get orderPaySplitHint => 'قطعة قطعة على عدة فواتير';
+
+  @override
+  String get orderSplitTitle => 'دفع منفصل';
+
+  @override
+  String get orderSplitTable => 'على الطاولة';
+
+  @override
+  String get orderSplitBill => 'هذه الفاتورة';
+
+  @override
+  String get orderSplitTakeAll => 'الكل';
+
+  @override
+  String get orderSplitContinue => 'التالي';
+
+  @override
+  String get orderSplitBack => 'رجوع';
+
+  @override
+  String get orderSplitTableEmpty => 'كل شيء على هذه الفاتورة.';
+
+  @override
+  String get orderSplitBillEmpty => 'اضغط على قطعة على الطاولة لنقلها إلى هنا.';
+
+  @override
+  String orderSplitToBill(String name) {
+    return '$name: قطعة واحدة إلى هذه الفاتورة';
+  }
+
+  @override
+  String orderSplitToTable(String name) {
+    return '$name: قطعة واحدة إلى الطاولة';
+  }
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 616 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 630 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -716,6 +716,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Alles stornieren | إلغاء الكل | Bestellung: `orderCancelAllConfirm` |
 | Zurück | رجوع | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | المدير فقط يمكنه إلغاء المطلوب. | Bestellung: `orderCancelChefOnly` |
+| Alles | الكل | Bestellung: `orderPayAll` |
+| Alles Offene auf einen Bon | كل المفتوح في فاتورة واحدة | Bestellung: `orderPayAllHint` |
+| Getrennt | منفصل | Bestellung: `orderPaySplit` |
+| Stück für Stück auf mehrere Bons | قطعة قطعة على عدة فواتير | Bestellung: `orderPaySplitHint` |
+| Getrennt zahlen | دفع منفصل | Bestellung: `orderSplitTitle` |
+| Am Tisch | على الطاولة | Bestellung: `orderSplitTable` |
+| Diese Rechnung | هذه الفاتورة | Bestellung: `orderSplitBill` |
+| Alles | الكل | Bestellung: `orderSplitTakeAll` |
+| Weiter | التالي | Bestellung: `orderSplitContinue` |
+| Zurück | رجوع | Bestellung: `orderSplitBack` |
+| Alles liegt auf dieser Rechnung. | كل شيء على هذه الفاتورة. | Bestellung: `orderSplitTableEmpty` |
+| Ein Tipp auf ein Stück am Tisch legt es hierher. | اضغط على قطعة على الطاولة لنقلها إلى هنا. | Bestellung: `orderSplitBillEmpty` |
+| {name}: ein Stück auf diese Rechnung | {name}: قطعة واحدة إلى هذه الفاتورة | Bestellung: `orderSplitToBill` |
+| {name}: ein Stück zurück an den Tisch | {name}: قطعة واحدة إلى الطاولة | Bestellung: `orderSplitToTable` |
 
 ## Unsicher
 
@@ -727,3 +741,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abschluss: `closeFloatTitle` | Wechselgeld | الفكة | Wechselgeld heißt überall "الفكة", Rückgeld überall "الباقي". |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | البيع | Der Reiter "Kassa" heißt "البيع" (Verkauf). Passt das? |
 | Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك. | Rückfrage vor "Alles Offene stornieren" mit der Zahl der Stück: eigene Formen für 1 und 2, sonst "إلغاء كل القطع المفتوحة (4)؟". Bitte alle Formen ansehen. |
+| Bestellung: `orderSplitBill` | Diese Rechnung | هذه الفاتورة | Bon und Rechnung heißen beide "فاتورة"; die rechte Spalte beim Aufteilen ist "هذه الفاتورة". Ist das klar genug? |

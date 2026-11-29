@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 616 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 630 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -716,6 +716,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Alles stornieren | Cancel all | Bestellung: `orderCancelAllConfirm` |
 | Zurück | Back | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | Only the manager can cancel ordered items. | Bestellung: `orderCancelChefOnly` |
+| Alles | All | Bestellung: `orderPayAll` |
+| Alles Offene auf einen Bon | Everything open on one receipt | Bestellung: `orderPayAllHint` |
+| Getrennt | Split | Bestellung: `orderPaySplit` |
+| Stück für Stück auf mehrere Bons | Item by item on several receipts | Bestellung: `orderPaySplitHint` |
+| Getrennt zahlen | Split bill | Bestellung: `orderSplitTitle` |
+| Am Tisch | At the table | Bestellung: `orderSplitTable` |
+| Diese Rechnung | This bill | Bestellung: `orderSplitBill` |
+| Alles | All | Bestellung: `orderSplitTakeAll` |
+| Weiter | Next | Bestellung: `orderSplitContinue` |
+| Zurück | Back | Bestellung: `orderSplitBack` |
+| Alles liegt auf dieser Rechnung. | Everything is on this bill. | Bestellung: `orderSplitTableEmpty` |
+| Ein Tipp auf ein Stück am Tisch legt es hierher. | Tap an item at the table to put it here. | Bestellung: `orderSplitBillEmpty` |
+| {name}: ein Stück auf diese Rechnung | {name}: one item to this bill | Bestellung: `orderSplitToBill` |
+| {name}: ein Stück zurück an den Tisch | {name}: one item back to the table | Bestellung: `orderSplitToTable` |
 
 ## Unsicher
 
@@ -726,5 +740,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | Register | Der Reiter "Kassa" heißt "Register". Passt das? |
 | Tische: `tablesInstantSale` | Sofort kassieren | Quick sale | Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" oder besser "Direct sale"? |
 | Bestellung: `orderCancelConfirm` | Stornieren | Cancel | Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder "Void"? |
+| Bestellung: `orderSplitBill` | Diese Rechnung | This bill | Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", obwohl der Bon sonst "Receipt" heißt. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

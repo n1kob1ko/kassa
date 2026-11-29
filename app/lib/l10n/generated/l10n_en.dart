@@ -2158,4 +2158,50 @@ class L10nEn extends L10n {
   @override
   String get orderCancelChefOnly =>
       'Only the manager can cancel ordered items.';
+
+  @override
+  String get orderPayAll => 'All';
+
+  @override
+  String get orderPayAllHint => 'Everything open on one receipt';
+
+  @override
+  String get orderPaySplit => 'Split';
+
+  @override
+  String get orderPaySplitHint => 'Item by item on several receipts';
+
+  @override
+  String get orderSplitTitle => 'Split bill';
+
+  @override
+  String get orderSplitTable => 'At the table';
+
+  @override
+  String get orderSplitBill => 'This bill';
+
+  @override
+  String get orderSplitTakeAll => 'All';
+
+  @override
+  String get orderSplitContinue => 'Next';
+
+  @override
+  String get orderSplitBack => 'Back';
+
+  @override
+  String get orderSplitTableEmpty => 'Everything is on this bill.';
+
+  @override
+  String get orderSplitBillEmpty => 'Tap an item at the table to put it here.';
+
+  @override
+  String orderSplitToBill(String name) {
+    return '$name: one item to this bill';
+  }
+
+  @override
+  String orderSplitToTable(String name) {
+    return '$name: one item back to the table';
+  }
 }

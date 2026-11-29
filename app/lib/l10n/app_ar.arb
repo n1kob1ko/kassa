@@ -615,5 +615,19 @@
   "orderCancelAllQuestion": "{count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك.",
   "orderCancelAllConfirm": "إلغاء الكل",
   "orderCancelBack": "رجوع",
-  "orderCancelChefOnly": "المدير فقط يمكنه إلغاء المطلوب."
+  "orderCancelChefOnly": "المدير فقط يمكنه إلغاء المطلوب.",
+  "orderPayAll": "الكل",
+  "orderPayAllHint": "كل المفتوح في فاتورة واحدة",
+  "orderPaySplit": "منفصل",
+  "orderPaySplitHint": "قطعة قطعة على عدة فواتير",
+  "orderSplitTitle": "دفع منفصل",
+  "orderSplitTable": "على الطاولة",
+  "orderSplitBill": "هذه الفاتورة",
+  "orderSplitTakeAll": "الكل",
+  "orderSplitContinue": "التالي",
+  "orderSplitBack": "رجوع",
+  "orderSplitTableEmpty": "كل شيء على هذه الفاتورة.",
+  "orderSplitBillEmpty": "اضغط على قطعة على الطاولة لنقلها إلى هنا.",
+  "orderSplitToBill": "{name}: قطعة واحدة إلى هذه الفاتورة",
+  "orderSplitToTable": "{name}: قطعة واحدة إلى الطاولة"
 }

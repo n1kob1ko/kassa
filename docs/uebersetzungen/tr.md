@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 616 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 630 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -716,6 +716,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Alles stornieren | Hepsini iptal et | Bestellung: `orderCancelAllConfirm` |
 | Zurück | Geri | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | Verilen siparişi yalnızca yönetici iptal edebilir. | Bestellung: `orderCancelChefOnly` |
+| Alles | Hepsi | Bestellung: `orderPayAll` |
+| Alles Offene auf einen Bon | Açık olanların hepsi tek fişte | Bestellung: `orderPayAllHint` |
+| Getrennt | Ayrı | Bestellung: `orderPaySplit` |
+| Stück für Stück auf mehrere Bons | Ürün ürün birkaç fişe | Bestellung: `orderPaySplitHint` |
+| Getrennt zahlen | Ayrı öde | Bestellung: `orderSplitTitle` |
+| Am Tisch | Masada | Bestellung: `orderSplitTable` |
+| Diese Rechnung | Bu hesap | Bestellung: `orderSplitBill` |
+| Alles | Hepsi | Bestellung: `orderSplitTakeAll` |
+| Weiter | İleri | Bestellung: `orderSplitContinue` |
+| Zurück | Geri | Bestellung: `orderSplitBack` |
+| Alles liegt auf dieser Rechnung. | Hepsi bu hesapta. | Bestellung: `orderSplitTableEmpty` |
+| Ein Tipp auf ein Stück am Tisch legt es hierher. | Masadaki bir ürüne dokunun, buraya gelir. | Bestellung: `orderSplitBillEmpty` |
+| {name}: ein Stück auf diese Rechnung | {name}: bir adet bu hesaba | Bestellung: `orderSplitToBill` |
+| {name}: ein Stück zurück an den Tisch | {name}: bir adet masaya geri | Bestellung: `orderSplitToTable` |
 
 ## Unsicher
 
@@ -727,6 +741,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassa: `kassaChange` | Rückgeld | Para üstü | Rückgeld heißt überall "Para üstü". |
 | Küchenbon: `kitchenVoided` | STORNO | İPTAL | Überschrift STORNO am Küchenbon. |
 | Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz. | Rückfrage vor "Alles Offene stornieren", zum Beispiel "Açık 4 ürünün hepsi iptal edilsin mi? Bu geri alınamaz." Klingt das natürlich? |
+| Bestellung: `orderSplitBill` | Diese Rechnung | Bu hesap | Rechte Spalte beim Aufteilen ("Diese Rechnung"): "Bu hesap". Der Bon heißt sonst "Fiş". Passt "hesap" hier? |
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

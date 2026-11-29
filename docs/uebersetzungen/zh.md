@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 616 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 630 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -716,6 +716,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Alles stornieren | 全部取消 | Bestellung: `orderCancelAllConfirm` |
 | Zurück | 返回 | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | 只有店长可以取消已点菜品。 | Bestellung: `orderCancelChefOnly` |
+| Alles | 全部 | Bestellung: `orderPayAll` |
+| Alles Offene auf einen Bon | 全部未结菜品打一张小票 | Bestellung: `orderPayAllHint` |
+| Getrennt | 分开付 | Bestellung: `orderPaySplit` |
+| Stück für Stück auf mehrere Bons | 逐份分到几张小票 | Bestellung: `orderPaySplitHint` |
+| Getrennt zahlen | 分开付 | Bestellung: `orderSplitTitle` |
+| Am Tisch | 桌上 | Bestellung: `orderSplitTable` |
+| Diese Rechnung | 本张账单 | Bestellung: `orderSplitBill` |
+| Alles | 全部 | Bestellung: `orderSplitTakeAll` |
+| Weiter | 下一步 | Bestellung: `orderSplitContinue` |
+| Zurück | 返回 | Bestellung: `orderSplitBack` |
+| Alles liegt auf dieser Rechnung. | 全部都在本张账单上。 | Bestellung: `orderSplitTableEmpty` |
+| Ein Tipp auf ein Stück am Tisch legt es hierher. | 点一下桌上的菜品，放到这里。 | Bestellung: `orderSplitBillEmpty` |
+| {name}: ein Stück auf diese Rechnung | {name}：一份放到本张账单 | Bestellung: `orderSplitToBill` |
+| {name}: ein Stück zurück an den Tisch | {name}：一份放回桌上 | Bestellung: `orderSplitToTable` |
 
 ## Unsicher
 
@@ -728,4 +742,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons: `bonsVoidOf` | Storno zu Bon Nr. {number} | 作废 {number} 号小票 | Neu "作废 128 号小票" (vorher "作废小票号 128"). Steht am Storno-Bon. |
 | Küchenbon: `kitchenVoided` | STORNO | 作废 | Neu "作废" (vorher "取消", das auch "Abbrechen" heißt). Überschrift STORNO am Küchenbon, wie "作废" bei "Stornieren". |
 | Bestellung: `orderCancelConfirm` | Stornieren | 取消 | Stornieren in der Bestellung heißt nach der Wortliste "取消" (auch Überschrift "orderCancelTitle"); der Küchenbon sagt "作废". Passt "取消" hier, oder überall "作废"? |
+| Bestellung: `orderSplitTitle` | Getrennt zahlen | 分开付 | Überschrift beim Aufteilen ist "分开付", wie die Taste "Getrennt" (Wortliste). Klingt das als Überschrift gut, oder besser "分单结账"? |
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |

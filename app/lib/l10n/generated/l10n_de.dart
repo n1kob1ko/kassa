@@ -2161,4 +2161,51 @@ class L10nDe extends L10n {
 
   @override
   String get orderCancelChefOnly => 'Nur der Chef storniert Bestelltes.';
+
+  @override
+  String get orderPayAll => 'Alles';
+
+  @override
+  String get orderPayAllHint => 'Alles Offene auf einen Bon';
+
+  @override
+  String get orderPaySplit => 'Getrennt';
+
+  @override
+  String get orderPaySplitHint => 'Stück für Stück auf mehrere Bons';
+
+  @override
+  String get orderSplitTitle => 'Getrennt zahlen';
+
+  @override
+  String get orderSplitTable => 'Am Tisch';
+
+  @override
+  String get orderSplitBill => 'Diese Rechnung';
+
+  @override
+  String get orderSplitTakeAll => 'Alles';
+
+  @override
+  String get orderSplitContinue => 'Weiter';
+
+  @override
+  String get orderSplitBack => 'Zurück';
+
+  @override
+  String get orderSplitTableEmpty => 'Alles liegt auf dieser Rechnung.';
+
+  @override
+  String get orderSplitBillEmpty =>
+      'Ein Tipp auf ein Stück am Tisch legt es hierher.';
+
+  @override
+  String orderSplitToBill(String name) {
+    return '$name: ein Stück auf diese Rechnung';
+  }
+
+  @override
+  String orderSplitToTable(String name) {
+    return '$name: ein Stück zurück an den Tisch';
+  }
 }

@@ -615,5 +615,19 @@
   "orderCancelAllQuestion": "{count, plural, =1{Cancel the open item?} other{Cancel all {count} open items?}} This cannot be undone.",
   "orderCancelAllConfirm": "Cancel all",
   "orderCancelBack": "Back",
-  "orderCancelChefOnly": "Only the manager can cancel ordered items."
+  "orderCancelChefOnly": "Only the manager can cancel ordered items.",
+  "orderPayAll": "All",
+  "orderPayAllHint": "Everything open on one receipt",
+  "orderPaySplit": "Split",
+  "orderPaySplitHint": "Item by item on several receipts",
+  "orderSplitTitle": "Split bill",
+  "orderSplitTable": "At the table",
+  "orderSplitBill": "This bill",
+  "orderSplitTakeAll": "All",
+  "orderSplitContinue": "Next",
+  "orderSplitBack": "Back",
+  "orderSplitTableEmpty": "Everything is on this bill.",
+  "orderSplitBillEmpty": "Tap an item at the table to put it here.",
+  "orderSplitToBill": "{name}: one item to this bill",
+  "orderSplitToTable": "{name}: one item back to the table"
 }

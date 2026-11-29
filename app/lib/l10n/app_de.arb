@@ -3117,5 +3117,73 @@
   "orderCancelChefOnly": "Nur der Chef storniert Bestelltes.",
   "@orderCancelChefOnly": {
     "description": "Hinweis statt des Blatts \"Stornieren\", wenn in den Einstellungen \"Bestelltes stornieren: Nur Chef\" steht und eine andere Person angemeldet ist."
+  },
+  "orderPayAll": "Alles",
+  "@orderPayAll": {
+    "description": "Große Taste im Blatt \"Zahlen\" einer Bestellung: alle offenen Stück kommen auf einen Bon. Daneben steht der offene Betrag."
+  },
+  "orderPayAllHint": "Alles Offene auf einen Bon",
+  "@orderPayAllHint": {
+    "description": "Kleine Zeile unter \"Alles\" im Blatt \"Zahlen\"."
+  },
+  "orderPaySplit": "Getrennt",
+  "@orderPaySplit": {
+    "description": "Große Taste im Blatt \"Zahlen\" einer Bestellung: führt zum Aufteilen, jeder Gast zahlt seinen Teil auf einem eigenen Bon."
+  },
+  "orderPaySplitHint": "Stück für Stück auf mehrere Bons",
+  "@orderPaySplitHint": {
+    "description": "Kleine Zeile unter \"Getrennt\" im Blatt \"Zahlen\"."
+  },
+  "orderSplitTitle": "Getrennt zahlen",
+  "@orderSplitTitle": {
+    "description": "Überschrift des Bildschirms zum Aufteilen einer Bestellung, neben dem Namen (\"Tisch 5\")."
+  },
+  "orderSplitTable": "Am Tisch",
+  "@orderSplitTable": {
+    "description": "Überschrift der linken Spalte beim Aufteilen: was noch offen am Tisch liegt. Ein Tipp auf eine Zeile legt ein Stück auf \"Diese Rechnung\"."
+  },
+  "orderSplitBill": "Diese Rechnung",
+  "@orderSplitBill": {
+    "description": "Überschrift der rechten Spalte beim Aufteilen: was der Gast jetzt zahlt. Ein Tipp auf eine Zeile legt ein Stück zurück an den Tisch."
+  },
+  "orderSplitTakeAll": "Alles",
+  "@orderSplitTakeAll": {
+    "description": "Taste unter \"Am Tisch\" beim Aufteilen: legt alles, was noch am Tisch liegt, auf \"Diese Rechnung\"."
+  },
+  "orderSplitContinue": "Weiter",
+  "@orderSplitContinue": {
+    "description": "Große Taste unter \"Diese Rechnung\" beim Aufteilen: weiter zum Bezahlen dieser Stück. Gesperrt, solange nichts auf der Rechnung liegt."
+  },
+  "orderSplitBack": "Zurück",
+  "@orderSplitBack": {
+    "description": "Taste oben beim Aufteilen: zurück zur Bestellung; die Auswahl ist wieder weg."
+  },
+  "orderSplitTableEmpty": "Alles liegt auf dieser Rechnung.",
+  "@orderSplitTableEmpty": {
+    "description": "Steht in der Spalte \"Am Tisch\", wenn dort nichts mehr liegt."
+  },
+  "orderSplitBillEmpty": "Ein Tipp auf ein Stück am Tisch legt es hierher.",
+  "@orderSplitBillEmpty": {
+    "description": "Steht in der Spalte \"Diese Rechnung\", solange dort nichts liegt."
+  },
+  "orderSplitToBill": "{name}: ein Stück auf diese Rechnung",
+  "@orderSplitToBill": {
+    "description": "Für Bildschirmleser: was ein Tipp auf eine Zeile in \"Am Tisch\" tut.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Cola 0,33 l"
+      }
+    }
+  },
+  "orderSplitToTable": "{name}: ein Stück zurück an den Tisch",
+  "@orderSplitToTable": {
+    "description": "Für Bildschirmleser: was ein Tipp auf eine Zeile in \"Diese Rechnung\" tut.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Cola 0,33 l"
+      }
+    }
   }
 }

@@ -14,6 +14,8 @@ import '../../domain/order.dart';
 import '../kassa/cart_controller.dart';
 import '../kassa/kassa_screen.dart';
 import '../kassa/unclear_card_payment.dart' show unclearCardPaymentsProvider;
+import 'pay_choice_sheet.dart';
+import 'split_screen.dart';
 import 'tables_screen.dart';
 
 /// Was der Bereich "Kassa" im Restaurant zeigt.
@@ -32,17 +34,44 @@ class _Instant extends _View {
 }
 
 /// Die Bestellung [orderId] an [kind] [number] ist offen am Bildschirm. Der
-/// Bon steht auf ihrem Entwurf.
+/// Bon steht auf ihrem Entwurf. Mit [choosing] steht in der rechten Spalte
+/// die Wahl "Alles" oder "Getrennt" für diese Bestellung.
 class _Order extends _View {
   const _Order({
     required this.orderId,
     required this.kind,
     required this.number,
+    this.choosing,
   });
 
   final String orderId;
   final OrderKind kind;
   final int number;
+  final Order? choosing;
+}
+
+/// "Getrennt": die offenen Stück von [order] aufteilen.
+class _Split extends _View {
+  const _Split(this.order);
+
+  final Order order;
+}
+
+/// Der Bon [cart] für Stück der Bestellung [orderId] ist fertig für die
+/// Zahl-Ansicht. Die baut Task 13 (`OrderPayMode`); bis dahin steht hier
+/// weiter die Bestellung.
+class _Pay extends _View {
+  const _Pay({
+    required this.orderId,
+    required this.kind,
+    required this.number,
+    required this.cart,
+  });
+
+  final String orderId;
+  final OrderKind kind;
+  final int number;
+  final Cart cart;
 }
 
 /// Der Bereich "Kassa" bei Art Restaurant. Beginnt immer mit der Übersicht,
@@ -51,8 +80,24 @@ class _Order extends _View {
 /// Wer eine Bestellung verlässt ("Tische", nach "Bestellen", "Zurück" des
 /// Tablets, gesperrt oder zu Ende, ein anderer Bereich, Abmelden), kommt zur
 /// Übersicht, und der Bon steht wieder auf dem Sofort-Bon.
+///
+/// "Zahlen" in der Bestellung zeigt in der rechten Spalte die Wahl "Alles"
+/// oder "Getrennt" ([PayChoiceSheet]); mit genau einem offenen Stück geht es
+/// gleich wie "Alles". "Getrennt" führt zum Aufteilen ([SplitScreen]) über
+/// die ganze Breite. "Zurück" (in der Wahl, beim Aufteilen oder am Tablet)
+/// führt wieder zur Bestellung, ohne etwas zu ändern. Am Ende steht der Bon
+/// für die Zahl-Ansicht fest ([payCartOf]).
 class RestaurantKassa extends ConsumerStatefulWidget {
   const RestaurantKassa({super.key});
+
+  /// Der Bon, den [state] (der Zustand einer [RestaurantKassa]) für die
+  /// Zahl-Ansicht hält; null ohne.
+  @visibleForTesting
+  static Cart? payCartOf(State state) =>
+      switch ((state as _RestaurantKassaState)._view) {
+        _Pay(:final cart) => cart,
+        _ => null,
+      };
 
   @override
   ConsumerState<RestaurantKassa> createState() => _RestaurantKassaState();
@@ -125,6 +170,69 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     unawaited(_cart.backToInstant());
   }
 
+  /// Zurück in die Bestellung von [order], ohne Wahl.
+  void _backToOrder(Order order) =>
+      _show(_Order(orderId: order.id, kind: order.kind, number: order.number));
+
+  /// "Zahlen": die Wahl "Alles" oder "Getrennt"; mit genau einem offenen
+  /// Stück gleich "Alles".
+  void _pay(Order order) {
+    final units = order.openLines.fold(0, (s, l) => s + l.openQuantity);
+    if (units == 0) return;
+    if (units == 1) return _payAll(order);
+    _show(
+      _Order(
+        orderId: order.id,
+        kind: order.kind,
+        number: order.number,
+        choosing: order,
+      ),
+    );
+  }
+
+  /// "Alles": ein Bon mit allen offenen Stück.
+  void _payAll(Order order) => _toPay(
+    order,
+    Cart.forOrder(CartOrderRef(orderId: order.id, name: order.nameDe), [
+      for (final l in order.openLines) (line: l, quantity: l.openQuantity),
+    ]),
+  );
+
+  /// Der Bon [cart] ist fertig: weiter zur Zahl-Ansicht (Task 13).
+  void _toPay(Order order, Cart cart) => _show(
+    _Pay(orderId: order.id, kind: order.kind, number: order.number, cart: cart),
+  );
+
+  /// Die Bestellung am Bildschirm, mit [sheet] in der rechten Spalte statt
+  /// der Bestellung. "Zurück" des Tablets schließt [sheet] (über
+  /// [onSheetBack]), sonst verlässt es die Bestellung. Das Blatt zur
+  /// unklaren Kartenzahlung hat Vorrang.
+  Widget _orderScreen(
+    String orderId,
+    OrderKind kind,
+    int number, {
+    Widget? sheet,
+    VoidCallback? onSheetBack,
+  }) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (didPop) return;
+      if (ref.read(unclearCardPaymentsProvider).isNotEmpty) return;
+      (onSheetBack ?? _leaveOrder)();
+    },
+    child: KassaScreen(
+      key: ValueKey('order-$orderId'),
+      mode: OrderMode(
+        orderId: orderId,
+        kind: kind,
+        number: number,
+        onTables: _leaveOrder,
+        onPay: _pay,
+        sheet: sheet,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return switch (_view) {
@@ -132,26 +240,39 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         key: const Key('restaurant-instant'),
         mode: InstantMode(onTables: () => _show(const _Tables())),
       ),
-      _Order(:final orderId, :final kind, :final number) => PopScope(
+      _Order(:final orderId, :final kind, :final number, :final choosing) =>
+        _orderScreen(
+          orderId,
+          kind,
+          number,
+          sheet: choosing == null
+              ? null
+              : PayChoiceSheet(
+                  order: choosing,
+                  onAll: () => _payAll(choosing),
+                  onSplit: () => _show(_Split(choosing)),
+                  onBack: () => _backToOrder(choosing),
+                ),
+          onSheetBack: choosing == null ? null : () => _backToOrder(choosing),
+        ),
+      _Split(:final order) => PopScope(
         canPop: false,
-        // "Zurück" des Tablets verlässt die Bestellung. Das Blatt zur
-        // unklaren Kartenzahlung hat Vorrang.
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
           if (ref.read(unclearCardPaymentsProvider).isNotEmpty) return;
-          _leaveOrder();
+          _backToOrder(order);
         },
-        child: KassaScreen(
-          key: ValueKey('order-$orderId'),
-          mode: OrderMode(
-            orderId: orderId,
-            kind: kind,
-            number: number,
-            onTables: _leaveOrder,
-            // "Zahlen" (Alles oder Getrennt) bauen Task 12 und 13.
-            onPay: (_) {},
-          ),
+        child: SplitScreen(
+          order: order,
+          onContinue: (cart) => _toPay(order, cart),
+          onBack: () => _backToOrder(order),
         ),
+      ),
+      // Bis Task 13 die Zahl-Ansicht baut, steht hier die Bestellung.
+      _Pay(:final orderId, :final kind, :final number) => _orderScreen(
+        orderId,
+        kind,
+        number,
       ),
       _Tables() => TablesScreen(
         onInstant: _openInstant,

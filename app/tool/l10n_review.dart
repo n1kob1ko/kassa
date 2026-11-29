@@ -63,6 +63,9 @@ const _unsure = <String, Map<String, String>>{
         'Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der '
         'Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder '
         '"Void"?',
+    'orderSplitBill':
+        'Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", '
+        'obwohl der Bon sonst "Receipt" heißt. Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -80,6 +83,9 @@ const _unsure = <String, Map<String, String>>{
         'Stornieren in der Bestellung heißt nach der Wortliste "取消" (auch '
         'Überschrift "orderCancelTitle"); der Küchenbon sagt "作废". Passt '
         '"取消" hier, oder überall "作废"?',
+    'orderSplitTitle':
+        'Überschrift beim Aufteilen ist "分开付", wie die Taste "Getrennt" '
+        '(Wortliste). Klingt das als Überschrift gut, oder besser "分单结账"?',
     'dateMonthNovember':
         'Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt '
         '"十一月". Gilt für alle zwölf Monate.',
@@ -101,6 +107,9 @@ const _unsure = <String, Map<String, String>>{
         'Rückfrage vor "Alles Offene stornieren", zum Beispiel "Açık 4 '
         'ürünün hepsi iptal edilsin mi? Bu geri alınamaz." Klingt das '
         'natürlich?',
+    'orderSplitBill':
+        'Rechte Spalte beim Aufteilen ("Diese Rechnung"): "Bu hesap". Der '
+        'Bon heißt sonst "Fiş". Passt "hesap" hier?',
     'tablesSince':
         'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
         '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
@@ -124,6 +133,9 @@ const _unsure = <String, Map<String, String>>{
         'Rückfrage vor "Alles Offene stornieren" mit der Zahl der Stück: '
         'eigene Formen für 1 und 2, sonst "إلغاء كل القطع المفتوحة (4)؟". '
         'Bitte alle Formen ansehen.',
+    'orderSplitBill':
+        'Bon und Rechnung heißen beide "فاتورة"; die rechte Spalte beim '
+        'Aufteilen ist "هذه الفاتورة". Ist das klar genug?',
   },
 };
 

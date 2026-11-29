@@ -3799,6 +3799,90 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Nur der Chef storniert Bestelltes.'**
   String get orderCancelChefOnly;
+
+  /// Große Taste im Blatt "Zahlen" einer Bestellung: alle offenen Stück kommen auf einen Bon. Daneben steht der offene Betrag.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles'**
+  String get orderPayAll;
+
+  /// Kleine Zeile unter "Alles" im Blatt "Zahlen".
+  ///
+  /// In de, this message translates to:
+  /// **'Alles Offene auf einen Bon'**
+  String get orderPayAllHint;
+
+  /// Große Taste im Blatt "Zahlen" einer Bestellung: führt zum Aufteilen, jeder Gast zahlt seinen Teil auf einem eigenen Bon.
+  ///
+  /// In de, this message translates to:
+  /// **'Getrennt'**
+  String get orderPaySplit;
+
+  /// Kleine Zeile unter "Getrennt" im Blatt "Zahlen".
+  ///
+  /// In de, this message translates to:
+  /// **'Stück für Stück auf mehrere Bons'**
+  String get orderPaySplitHint;
+
+  /// Überschrift des Bildschirms zum Aufteilen einer Bestellung, neben dem Namen ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'Getrennt zahlen'**
+  String get orderSplitTitle;
+
+  /// Überschrift der linken Spalte beim Aufteilen: was noch offen am Tisch liegt. Ein Tipp auf eine Zeile legt ein Stück auf "Diese Rechnung".
+  ///
+  /// In de, this message translates to:
+  /// **'Am Tisch'**
+  String get orderSplitTable;
+
+  /// Überschrift der rechten Spalte beim Aufteilen: was der Gast jetzt zahlt. Ein Tipp auf eine Zeile legt ein Stück zurück an den Tisch.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Rechnung'**
+  String get orderSplitBill;
+
+  /// Taste unter "Am Tisch" beim Aufteilen: legt alles, was noch am Tisch liegt, auf "Diese Rechnung".
+  ///
+  /// In de, this message translates to:
+  /// **'Alles'**
+  String get orderSplitTakeAll;
+
+  /// Große Taste unter "Diese Rechnung" beim Aufteilen: weiter zum Bezahlen dieser Stück. Gesperrt, solange nichts auf der Rechnung liegt.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get orderSplitContinue;
+
+  /// Taste oben beim Aufteilen: zurück zur Bestellung; die Auswahl ist wieder weg.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get orderSplitBack;
+
+  /// Steht in der Spalte "Am Tisch", wenn dort nichts mehr liegt.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles liegt auf dieser Rechnung.'**
+  String get orderSplitTableEmpty;
+
+  /// Steht in der Spalte "Diese Rechnung", solange dort nichts liegt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Tipp auf ein Stück am Tisch legt es hierher.'**
+  String get orderSplitBillEmpty;
+
+  /// Für Bildschirmleser: was ein Tipp auf eine Zeile in "Am Tisch" tut.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: ein Stück auf diese Rechnung'**
+  String orderSplitToBill(String name);
+
+  /// Für Bildschirmleser: was ein Tipp auf eine Zeile in "Diese Rechnung" tut.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: ein Stück zurück an den Tisch'**
+  String orderSplitToTable(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

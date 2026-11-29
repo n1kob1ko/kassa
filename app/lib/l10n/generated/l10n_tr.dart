@@ -2142,4 +2142,50 @@ class L10nTr extends L10n {
   @override
   String get orderCancelChefOnly =>
       'Verilen siparişi yalnızca yönetici iptal edebilir.';
+
+  @override
+  String get orderPayAll => 'Hepsi';
+
+  @override
+  String get orderPayAllHint => 'Açık olanların hepsi tek fişte';
+
+  @override
+  String get orderPaySplit => 'Ayrı';
+
+  @override
+  String get orderPaySplitHint => 'Ürün ürün birkaç fişe';
+
+  @override
+  String get orderSplitTitle => 'Ayrı öde';
+
+  @override
+  String get orderSplitTable => 'Masada';
+
+  @override
+  String get orderSplitBill => 'Bu hesap';
+
+  @override
+  String get orderSplitTakeAll => 'Hepsi';
+
+  @override
+  String get orderSplitContinue => 'İleri';
+
+  @override
+  String get orderSplitBack => 'Geri';
+
+  @override
+  String get orderSplitTableEmpty => 'Hepsi bu hesapta.';
+
+  @override
+  String get orderSplitBillEmpty => 'Masadaki bir ürüne dokunun, buraya gelir.';
+
+  @override
+  String orderSplitToBill(String name) {
+    return '$name: bir adet bu hesaba';
+  }
+
+  @override
+  String orderSplitToTable(String name) {
+    return '$name: bir adet masaya geri';
+  }
 }

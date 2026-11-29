@@ -103,6 +103,9 @@ class InstantMode extends KassaMode {
 /// [onTables] verlässt die Bestellung: nach "Tische", nach "Bestellen" und
 /// wenn sie gesperrt oder zu Ende ist, während sie offen am Bildschirm ist.
 /// [onPay] bekommt die Bestellung, wenn "Zahlen" getippt wird.
+/// [sheet] steht, solange gesetzt, in der rechten Spalte statt der
+/// Bestellung (etwa die Wahl "Alles" oder "Getrennt"); die Artikelfläche ist
+/// dann halb ausgeblendet wie bei den Blättern der Kassa.
 class OrderMode extends KassaMode {
   const OrderMode({
     required this.orderId,
@@ -110,6 +113,7 @@ class OrderMode extends KassaMode {
     required this.number,
     required this.onTables,
     required this.onPay,
+    this.sheet,
   });
 
   final String orderId;
@@ -117,6 +121,7 @@ class OrderMode extends KassaMode {
   final int number;
   final VoidCallback onTables;
   final void Function(Order order) onPay;
+  final Widget? sheet;
 }
 
 /// Ob die Kassa seit dem Start der App schon einmal zu sehen war.
@@ -826,6 +831,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       _side = _Side.cart;
     }
     final side = _side;
+    final outerSheet = orderMode?.sheet;
     if (catalog == null) return ColoredBox(color: c.ground);
     void open(HeadAction action) => setState(
       () => _side = switch (action) {
@@ -895,13 +901,17 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
             padding: EdgeInsets.only(bottom: bottomBar),
             child: AnimatedOpacity(
               key: const Key('item-area-dim'),
-              opacity: side == _Side.cart ? 1.0 : 0.5,
+              opacity: side == _Side.cart && outerSheet == null ? 1.0 : 0.5,
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : KassaTokens.motionFade,
               curve: KassaTokens.motionCurve,
               child: IgnorePointer(
-                ignoring: side != _Side.cart || _finishingFree || _placing,
+                ignoring:
+                    side != _Side.cart ||
+                    outerSheet != null ||
+                    _finishingFree ||
+                    _placing,
                 child: building != null && template != null
                     ? ModifierPanel(
                         key: Key('builder-${building.id}'),
@@ -930,6 +940,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ),
         ),
         switch (side) {
+          _Side.cart when outerSheet != null => _AboveBottomBar(
+            child: outerSheet,
+          ),
           // Solange "Bestellen" speichert, nimmt die Spalte keinen Tipp (wie
           // bei "Abschließen").
           _Side.cart when orderMode != null => AbsorbPointer(
