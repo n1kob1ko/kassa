@@ -717,5 +717,6 @@
   "soldOutBack": "恢复供应",
   "soldOutLabel": "售罄",
   "soldOutLockToday": "今日停售",
-  "soldOutCloseHint": "{count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}}"
+  "soldOutCloseHint": "{count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}}",
+  "soldOutLockFailed": "已取消，该商品未停售。"
 }

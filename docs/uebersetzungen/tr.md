@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 718 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 719 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -833,6 +833,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft | Tükendi | Ausverkauft: `soldOutLabel` |
 | Für heute sperren | Bugün için kapat | Ausverkauft: `soldOutLockToday` |
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}} | Ausverkauft: `soldOutCloseHint` |
+| Storniert. Der Artikel ist nicht gesperrt. | İptal edildi. Ürün kapatılmadı. | Ausverkauft: `soldOutLockFailed` |
 
 ## Unsicher
 
@@ -865,5 +866,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | bekliyor · {n}. servis | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor"). |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Bugün için kapat | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}} | Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
+| Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | İptal edildi. Ürün kapatılmadı. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "İptal edildi. Ürün kapatılmadı." (nicht in der Wortliste, abgeleitet). Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

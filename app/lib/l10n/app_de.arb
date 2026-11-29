@@ -3681,5 +3681,9 @@
         "type": "int"
       }
     }
+  },
+  "soldOutLockFailed": "Storniert. Der Artikel ist nicht gesperrt.",
+  "@soldOutLockFailed": {
+    "description": "Hinweis nach einem Storno mit \"Für heute sperren\", wenn das Sperren nicht gespeichert werden konnte. Der Storno gilt."
   }
 }

@@ -4411,6 +4411,12 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}}'**
   String soldOutCloseHint(int count);
+
+  /// Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren nicht gespeichert werden konnte. Der Storno gilt.
+  ///
+  /// In de, this message translates to:
+  /// **'Storniert. Der Artikel ist nicht gesperrt.'**
+  String get soldOutLockFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

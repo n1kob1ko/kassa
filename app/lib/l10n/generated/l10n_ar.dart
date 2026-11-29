@@ -2548,4 +2548,7 @@ class L10nAr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get soldOutLockFailed => 'تم الإلغاء. لم يتم إيقاف بيع الصنف.';
 }

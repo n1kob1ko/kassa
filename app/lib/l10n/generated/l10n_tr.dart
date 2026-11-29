@@ -2521,4 +2521,7 @@ class L10nTr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get soldOutLockFailed => 'İptal edildi. Ürün kapatılmadı.';
 }

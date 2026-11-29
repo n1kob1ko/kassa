@@ -100,6 +100,7 @@ const _unsure = <String, Map<String, String>>{
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste.',
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
+    'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "Cancelled. The item is not blocked." (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -159,6 +160,7 @@ const _unsure = <String, Map<String, String>>{
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫").',
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
+    'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "已取消，该商品未停售。" (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -220,6 +222,7 @@ const _unsure = <String, Map<String, String>>{
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor").',
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
+    'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "İptal edildi. Ürün kapatılmadı." (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'ar': {
     'bonsDeposit':
@@ -281,6 +284,7 @@ const _unsure = <String, Map<String, String>>{
     'courseWaitingMark': 'Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر").',
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
+    'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "تم الإلغاء. لم يتم إيقاف بيع الصنف." (nicht in der Wortliste, abgeleitet). Passt das?',
   },
 };
 

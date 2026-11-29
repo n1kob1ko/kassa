@@ -98,19 +98,21 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
   }
 
   /// Sperrt die Artikel [itemIds] für heute (Stufe 3a). Der Storno ist da
-  /// schon gespeichert: scheitert das Sperren, bleibt er gültig, und es
-  /// erscheint kein Fehler.
-  Future<void> _lockItems(Iterable<String> itemIds) async {
+  /// schon gespeichert: scheitert das Sperren, bleibt er gültig. Antwort: ob
+  /// alle gesperrt sind.
+  Future<bool> _lockItems(Iterable<String> itemIds) async {
     final staff = ref.read(sessionProvider);
-    if (staff == null) return;
+    if (staff == null) return true;
     final repo = ref.read(soldOutRepositoryProvider);
+    var all = true;
     for (final id in itemIds) {
       try {
         await repo.mark(id, staff: staff);
       } catch (_) {
-        // Der Storno gilt; die Person kann den Artikel in der Kassa sperren.
+        all = false;
       }
     }
+    return all;
   }
 
   Future<void> _save(
@@ -133,7 +135,17 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
       if (done.slip case final slip?) {
         unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
       }
-      await _lockItems(lockItems);
+      final locked = await _lockItems(lockItems);
+      // Der Storno gilt; die Person erfährt, dass der Artikel nicht gesperrt
+      // ist. Der Hinweis hängt am obersten Overlay und bleibt nach dem
+      // Schließen des Blatts stehen.
+      if (!locked && mounted) {
+        showUndoToast(
+          context,
+          message: L10n.of(context).soldOutLockFailed,
+          viewKey: const Key('sold-out-lock-failed'),
+        );
+      }
       onDone();
     } catch (_) {
       if (!mounted) return;

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 718 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 719 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -833,6 +833,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft | 售罄 | Ausverkauft: `soldOutLabel` |
 | Für heute sperren | 今日停售 | Ausverkauft: `soldOutLockToday` |
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Ausverkauft: `soldOutCloseHint` |
+| Storniert. Der Artikel ist nicht gesperrt. | 已取消，该商品未停售。 | Ausverkauft: `soldOutLockFailed` |
 
 ## Unsicher
 
@@ -867,3 +868,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | 等叫 · 第{n}道 | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫"). |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | 今日停售 | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
+| Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | 已取消，该商品未停售。 | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "已取消，该商品未停售。" (nicht in der Wortliste, abgeleitet). Passt das? |

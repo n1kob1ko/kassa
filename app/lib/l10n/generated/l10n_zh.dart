@@ -2481,4 +2481,7 @@ class L10nZh extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get soldOutLockFailed => '已取消，该商品未停售。';
 }

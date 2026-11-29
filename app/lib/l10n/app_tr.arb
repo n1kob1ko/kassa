@@ -717,5 +717,6 @@
   "soldOutBack": "Yeniden var",
   "soldOutLabel": "Tükendi",
   "soldOutLockToday": "Bugün için kapat",
-  "soldOutCloseHint": "{count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}}"
+  "soldOutCloseHint": "{count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}}",
+  "soldOutLockFailed": "İptal edildi. Ürün kapatılmadı."
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 718 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 719 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -833,6 +833,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft | Sold out | Ausverkauft: `soldOutLabel` |
 | Für heute sperren | Block for today | Ausverkauft: `soldOutLockToday` |
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}} | Ausverkauft: `soldOutCloseHint` |
+| Storniert. Der Artikel ist nicht gesperrt. | Cancelled. The item is not blocked. | Ausverkauft: `soldOutLockFailed` |
 
 ## Unsicher
 
@@ -862,5 +863,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | on hold · Course {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste. |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Block for today | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}} | Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
+| Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | Cancelled. The item is not blocked. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "Cancelled. The item is not blocked." (nicht in der Wortliste, abgeleitet). Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station).

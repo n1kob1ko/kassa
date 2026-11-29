@@ -2542,4 +2542,7 @@ class L10nDe extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get soldOutLockFailed => 'Storniert. Der Artikel ist nicht gesperrt.';
 }

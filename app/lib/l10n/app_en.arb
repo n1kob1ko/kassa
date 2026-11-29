@@ -717,5 +717,6 @@
   "soldOutBack": "Back again",
   "soldOutLabel": "Sold out",
   "soldOutLockToday": "Block for today",
-  "soldOutCloseHint": "{count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}}"
+  "soldOutCloseHint": "{count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}}",
+  "soldOutLockFailed": "Cancelled. The item is not blocked."
 }

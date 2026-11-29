@@ -71,46 +71,71 @@ class ItemTile extends ConsumerWidget {
     final body = showImage
         ? _ImageBody(item: item, name: name, info: info, soldOut: blocked)
         : _CompactBody(item: item, name: name, info: info, soldOut: blocked);
+    final dim = KassaTokens.disabledOpacity;
+    final padding = showImage
+        ? const EdgeInsets.all(6)
+        : const EdgeInsets.fromLTRB(12, 11, 12, 10);
+    final decoration = BoxDecoration(
+      color: c.card,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: selected ? c.accent : c.line,
+        width: KassaTokens.borderButton,
+      ),
+      boxShadow: c.cardShadow,
+    );
+    final duration = instant ? Duration.zero : KassaTokens.motionFast;
+    Widget dimmed(Widget w) => blocked ? Opacity(opacity: dim, child: w) : w;
     return Pressable(
       onTap: item.inSale && !blocked ? onTap : null,
       onLongPress: item.inSale ? onLongPress : null,
+      // Ausverkauft: Die Taste ist abgeblendet, das Wort "Ausverkauft" nicht
+      // (es muss lesbar bleiben); darum blendet die Taste hier selbst ab.
+      dimWhenDisabled: !blocked,
       semanticLabel: label,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: AnimatedContainer(
-              duration: instant ? Duration.zero : KassaTokens.motionFast,
-              curve: Curves.linear,
-              padding: showImage
-                  ? const EdgeInsets.all(6)
-                  : const EdgeInsets.fromLTRB(12, 11, 12, 10),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(
-                  color: selected ? c.accent : c.line,
-                  width: KassaTokens.borderButton,
+          if (blocked) ...[
+            Positioned.fill(
+              child: Opacity(
+                opacity: dim,
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: Curves.linear,
+                  decoration: decoration,
                 ),
-                boxShadow: c.cardShadow,
               ),
-              child: body,
             ),
-          ),
+            Positioned.fill(
+              child: Padding(padding: padding, child: body),
+            ),
+          ] else
+            Positioned.fill(
+              child: AnimatedContainer(
+                duration: duration,
+                curve: Curves.linear,
+                padding: padding,
+                decoration: decoration,
+                child: body,
+              ),
+            ),
           if (showImage)
             for (final t in _tags(item).take(1))
               PositionedDirectional(
                 top: 11,
                 start: 11,
-                child: _TagPill(tag: t, small: false),
+                child: dimmed(_TagPill(tag: t, small: false)),
               ),
           if (selected)
             PositionedDirectional(
               top: showImage ? 11 : -7,
               end: showImage ? 11 : -7,
-              child: _QuantityBadge(
-                quantity: quantity,
-                ring: showImage ? c.card : c.ground,
+              child: dimmed(
+                _QuantityBadge(
+                  quantity: quantity,
+                  ring: showImage ? c.card : c.ground,
+                ),
               ),
             ),
         ],
@@ -118,6 +143,11 @@ class ItemTile extends ConsumerWidget {
     );
   }
 }
+
+/// Blendet [w] ab wie eine ausgeschaltete Taste, wenn [on] gilt (ausverkauft:
+/// nur das Wort "Ausverkauft" bleibt voll lesbar).
+Widget _dim(bool on, Widget w) =>
+    on ? Opacity(opacity: KassaTokens.disabledOpacity, child: w) : w;
 
 List<ItemTag> _tags(Item item) => [
   for (final t in ItemTag.values)
@@ -218,24 +248,27 @@ class _ImageBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          height: 80,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            // Bis das Foto gezeichnet ist, steht seine mittlere Farbe da.
-            color: path == null
-                ? c.accentSoft
-                : colorFromHex(item.photoColor) ?? c.accentSoft,
-            borderRadius: BorderRadius.circular(11),
+        _dim(
+          soldOut,
+          Container(
+            height: 80,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              // Bis das Foto gezeichnet ist, steht seine mittlere Farbe da.
+              color: path == null
+                  ? c.accentSoft
+                  : colorFromHex(item.photoColor) ?? c.accentSoft,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: path == null
+                ? placeholder
+                : Image.file(
+                    File(path),
+                    fit: BoxFit.cover,
+                    cacheWidth: 400,
+                    errorBuilder: (_, _, _) => placeholder,
+                  ),
           ),
-          child: path == null
-              ? placeholder
-              : Image.file(
-                  File(path),
-                  fit: BoxFit.cover,
-                  cacheWidth: 400,
-                  errorBuilder: (_, _, _) => placeholder,
-                ),
         ),
         Expanded(
           child: Padding(
@@ -244,13 +277,16 @@ class _ImageBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: FittingName(
-                    name,
-                    maxLines: lines,
-                    style: text.bodyLarge!.copyWith(
-                      fontSize: 14.5,
-                      height: 1.2,
-                      color: c.ink,
+                  child: _dim(
+                    soldOut,
+                    FittingName(
+                      name,
+                      maxLines: lines,
+                      style: text.bodyLarge!.copyWith(
+                        fontSize: 14.5,
+                        height: 1.2,
+                        color: c.ink,
+                      ),
                     ),
                   ),
                 ),
@@ -286,13 +322,16 @@ class _CompactBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: FittingName(
-            name,
-            maxLines: 2,
-            style: text.bodyMedium!.copyWith(
-              fontSize: 15,
-              height: 1.15,
-              color: c.ink,
+          child: _dim(
+            soldOut,
+            FittingName(
+              name,
+              maxLines: 2,
+              style: text.bodyMedium!.copyWith(
+                fontSize: 15,
+                height: 1.15,
+                color: c.ink,
+              ),
             ),
           ),
         ),

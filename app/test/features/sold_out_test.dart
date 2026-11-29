@@ -562,4 +562,73 @@ void main() {
     expect(t.takeException(), isNull);
     semantics.dispose();
   });
+
+  testWidgets('Storno mit "Ist aus": scheitert das Sperren, bleibt der Storno '
+      'gültig und ein Hinweis sagt, dass der Artikel nicht gesperrt ist', (
+    t,
+  ) async {
+    await pumpRestaurant(t);
+    final orders = ordersOf(t);
+    final order = await tisch5(orders);
+    await t.pumpAndSettle();
+    await containerOf(t)
+        .read(databaseProvider)
+        .customStatement(
+          'CREATE TRIGGER sold_out_fail BEFORE INSERT ON sold_out_items '
+          "BEGIN SELECT RAISE(ABORT, 'Platte voll'); END",
+        );
+    await _tap(t, 'table-tile-5');
+    final f = _key('ordered-line-${lineOfItem(order, 'huhn-bowl').id}');
+    await t.ensureVisible(f);
+    await t.pumpAndSettle();
+    await t.tap(f);
+    await t.pumpAndSettle();
+    await _tap(t, 'cancel-reason-soldOut');
+    expect(_toggleOn(t, 'cancel-sold-out-toggle'), isTrue);
+    await _tap(t, 'cancel-confirm');
+
+    // Der Storno ist gespeichert, das Blatt zu, der Artikel nicht gesperrt.
+    expect(_key('cancel-sheet'), findsNothing);
+    expect(
+      lineOfItem((await orders.find(tisch5Id))!, 'huhn-bowl').cancelledQuantity,
+      1,
+    );
+    expect(await _blocked(t), isEmpty);
+    expect(_key('sold-out-lock-failed'), findsOneWidget);
+    expect(
+      find.text('Storniert. Der Artikel ist nicht gesperrt.'),
+      findsOneWidget,
+    );
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Mit Bildern: gesperrte Kachel zeigt "Ausverkauft", Tipp boniert '
+      'nichts, langer Tipp öffnet das Blatt', (t) async {
+    await pumpKassa(t);
+    await t.tap(_key('segment-Mit Bildern'));
+    await t.pumpAndSettle();
+    await t.tap(_key('cat-getraenke'));
+    await t.pumpAndSettle();
+    await _soldOut(t)
+        .mark('cola', staff: containerOf(t).read(sessionProvider)!);
+    await t.pumpAndSettle();
+    expect(_label('cola'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _key('item-cola'),
+        matching: find.text('Ausverkauft'),
+      ),
+      findsOneWidget,
+    );
+
+    await t.tap(_key('item-cola'));
+    await t.pumpAndSettle();
+    expect(cartOf(t).lines, isEmpty);
+    expect(_key('sold-out-sheet'), findsNothing);
+
+    await t.longPress(_key('item-cola'));
+    await t.pumpAndSettle();
+    expect(_key('sold-out-clear'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
 }
