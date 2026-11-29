@@ -6,13 +6,14 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/app_language.dart';
 import '../../data/kitchen_slip_repository.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
 import '../../domain/kitchen_ticket.dart';
 import '../../domain/order.dart';
+import '../../domain/station.dart';
 import '../../ui/kitchen_texts.dart';
 import '../kassa/kitchen_service.dart';
 
@@ -78,41 +79,107 @@ class OrderKitchen {
     }
   }
 
-  /// Druckt die Runde [round] noch einmal mit "KOPIE". Ändert keinen Zustand
-  /// und schreibt nichts. `null`: die Runde hat nichts für die Küche. Wirft
+  /// Druckt jeden Zettel des Eintrags [eventSeq], der noch `pending` ist,
+  /// jeden an seinem Drucker (über [printSlip]). Die Drucke laufen neben
+  /// einander; wer sich einen Drucker teilt, teilt sich seine Warteschlange.
+  /// Schlüssel: die Station; Zettel ohne Ergebnis (nichts zu drucken, Druck
+  /// läuft schon) fehlen. Wirft nie.
+  Future<Map<String, PrintOutcome>> printEvent(
+    String orderId,
+    int eventSeq,
+  ) async {
+    final out = <String, PrintOutcome>{};
+    try {
+      final all = await _ref
+          .read(kitchenSlipRepositoryProvider)
+          .forEvent(orderId, eventSeq);
+      await Future.wait([
+        for (final slip in all)
+          if (slip.state == KitchenSlipState.pending)
+            printSlip(slip.id).then((o) {
+              if (o != null) out[slip.station] = o;
+            }),
+      ]);
+    } catch (_) {
+      // Was fertig ist, bleibt im Ergebnis.
+    }
+    return out;
+  }
+
+  /// Druckt die Runde [round] noch einmal mit "KOPIE", an jeder Station der
+  /// Runde, die druckt (die Küche zuerst). Ändert keinen Zustand und
+  /// schreibt nichts. `null`: die Runde hat nichts für eine druckende
+  /// Station. Ergebnis: alle gut, dann gut, sonst der erste Fehler. Wirft
   /// nie.
   Future<PrintOutcome?> reprintRound(String orderId, int round) async {
     try {
       final settings = await _ref.read(settingsRepositoryProvider).current();
-      if (settings.kitchenMode == KitchenMode.off) {
+      final printing = settings.printingStations;
+      if (printing.isEmpty) {
         return const PrintOutcome.failed(PrintProblem.notSetUp);
       }
-      final order = await _ref.read(orderRepositoryProvider).find(orderId);
+      final orders = _ref.read(orderRepositoryProvider);
+      final order = await orders.find(orderId);
       if (order == null) return null;
       OrderRound? found;
       for (final r in order.rounds) {
         if (r.number == round) found = r;
       }
       if (found == null) return null;
-      final language = settings.kitchenLanguage;
-      final ticket = buildRoundTicket(
-        order,
-        round,
-        language: language,
-        texts: kitchenTextsFor(language),
-        dictionary: await _ref.read(translationRepositoryProvider).current(),
-        time: found.at,
-        staffName: found.staffName,
-        copy: true,
-      );
-      if (ticket == null) return null;
-      return await _ref
-          .read(kitchenServiceProvider)
-          .printTicket(ticket, settings);
+      var courseCalledThen = 1;
+      for (final e in await orders.events(orderId)) {
+        if (e.kind == OrderEventKind.round && e.details['round'] == round) {
+          final c = e.details['courseCalled'];
+          if (c is int) courseCalledThen = c;
+        }
+      }
+      final stations = {
+        for (final l in order.lines)
+          if (l.round == round && printing.contains(l.station)) l.station,
+      }.toList()..sort(compareStations);
+      final dictionary = await _ref
+          .read(translationRepositoryProvider)
+          .current();
+      final service = _ref.read(kitchenServiceProvider);
+      final jobs = <Future<PrintOutcome>>[];
+      for (final station in stations) {
+        final language = settings.stationLanguage(station);
+        final ticket = buildRoundTicket(
+          order,
+          round,
+          language: language,
+          texts: kitchenTextsFor(language),
+          dictionary: dictionary,
+          time: found.at,
+          staffName: found.staffName,
+          copy: true,
+          station: station,
+          courseCalledThen: courseCalledThen,
+        );
+        if (ticket == null) continue;
+        jobs.add(_send(service, ticket, settings, station));
+      }
+      if (jobs.isEmpty) return null;
+      final results = await Future.wait(jobs);
+      for (final r in results) {
+        if (!r.ok) return r;
+      }
+      return results.first;
     } catch (_) {
       return const PrintOutcome.failed(PrintProblem.unreachable);
     }
   }
+
+  /// Die Küche über `printTicket` (so fangen es die Ersatz-Dienste der Tests
+  /// wie bisher ab), jede weitere Station über `printStationTicket`.
+  Future<PrintOutcome> _send(
+    KitchenService service,
+    KitchenTicket ticket,
+    RegisterSettings settings,
+    String station,
+  ) => station == kitchenStation
+      ? service.printTicket(ticket, settings)
+      : service.printStationTicket(ticket, settings, station);
 
   /// Blendet den Hinweis "Küchenbon fehlt" dieses Zettels aus. Ein gedruckter
   /// Zettel bleibt gedruckt.
@@ -142,12 +209,19 @@ class OrderKitchen {
   /// Druckt [slip]; `null`, wenn der Zettel keine Zeile für die Küche hat.
   Future<PrintOutcome?> _print(KitchenSlip slip) async {
     final settings = await _ref.read(settingsRepositoryProvider).current();
-    if (settings.kitchenMode == KitchenMode.off) {
+    // Druckt die Station nicht (Küche auf "Aus", Station entfernt): wie bei
+    // "Aus" heute.
+    if (!settings.printingStations.contains(slip.station)) {
       return const PrintOutcome.failed(PrintProblem.notSetUp);
     }
     final ticket = await _ticketOf(slip, settings);
     if (ticket == null) return null;
-    return _ref.read(kitchenServiceProvider).printTicket(ticket, settings);
+    return _send(
+      _ref.read(kitchenServiceProvider),
+      ticket,
+      settings,
+      slip.station,
+    );
   }
 
   Future<KitchenTicket?> _ticketOf(
@@ -161,7 +235,7 @@ class OrderKitchen {
     final index = events.indexWhere((e) => e.seq == slip.eventSeq);
     if (index < 0) throw StateError('Eintrag im Protokoll fehlt');
     final event = events[index];
-    final language = settings.kitchenLanguage;
+    final language = settings.stationLanguage(slip.station);
     final texts = kitchenTextsFor(language);
     final dictionary = await _ref.read(translationRepositoryProvider).current();
 
@@ -177,6 +251,11 @@ class OrderKitchen {
           dictionary: dictionary,
           time: event.at,
           staffName: event.staffName,
+          station: slip.station,
+          courseCalledThen: switch (event.details['courseCalled']) {
+            final int c => c,
+            _ => 1,
+          },
         );
       case KitchenSlipKind.cancel:
         // Ein Zettel für "alles Offene stornieren" trägt alle direkt
@@ -205,6 +284,7 @@ class OrderKitchen {
           dictionary: dictionary,
           time: event.at,
           staffName: event.staffName,
+          station: slip.station,
         );
       case KitchenSlipKind.move:
         String name(String kind, Object? number) {
@@ -222,10 +302,36 @@ class OrderKitchen {
           texts: texts,
           time: event.at,
           staffName: event.staffName,
+          station: slip.station,
         );
       case KitchenSlipKind.course:
-        // Den Zettel "ABRUF" baut Task 5; bis dahin gibt es keinen.
-        return null;
+        // Gang und Mengen stehen im Eintrag, nicht im Stand von jetzt.
+        final course = event.details['course'];
+        final logged = event.details['lines'];
+        if (course is! int || logged is! List) {
+          throw StateError('Abruf fehlt im Protokoll');
+        }
+        final called = <({OrderLine line, int quantity})>[];
+        for (final entry in logged) {
+          if (entry is! Map) continue;
+          final lineId = entry['lineId'];
+          final quantity = entry['quantity'];
+          if (lineId is! String || quantity is! int) continue;
+          for (final l in order.lines) {
+            if (l.id == lineId) called.add((line: l, quantity: quantity));
+          }
+        }
+        return buildCallTicket(
+          order,
+          course: course,
+          lines: called,
+          station: slip.station,
+          language: language,
+          texts: texts,
+          dictionary: dictionary,
+          time: event.at,
+          staffName: event.staffName,
+        );
     }
   }
 }

@@ -364,6 +364,29 @@ class FakeKitchenService implements KitchenService {
     return next ?? const PrintOutcome.ok();
   }
 
+  /// Ein fertiger Zettel einer Station; im Protokoll
+  /// `ticket:<Name>:<Station>`.
+  @override
+  Future<PrintOutcome> printStationTicket(
+    KitchenTicket ticket,
+    RegisterSettings settings,
+    String station,
+  ) async {
+    calls.add('ticket:${ticket.orderName}:$station');
+    final h = hold;
+    if (h != null) await h.future;
+    return next ?? const PrintOutcome.ok();
+  }
+
+  /// Die Probe einer Station; im Protokoll `sample:<Station>`.
+  @override
+  Future<PrintOutcome> printStationSample(String station) async {
+    calls.add('sample:$station');
+    final h = hold;
+    if (h != null) await h.future;
+    return nextSample;
+  }
+
   @override
   Future<PrintOutcome> printSample() async {
     calls.add('sample');

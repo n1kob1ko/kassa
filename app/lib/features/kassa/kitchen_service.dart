@@ -10,12 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/app_language.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/escpos.dart';
 import '../../devices/printer.dart';
 import '../../domain/catalog.dart';
 import '../../domain/kitchen_ticket.dart';
 import '../../domain/receipt.dart';
+import '../../domain/station.dart';
 import '../../ui/kitchen_texts.dart';
 
 class KitchenService {
@@ -119,6 +121,54 @@ class KitchenService {
     }
   }
 
+  /// Wie [printTicket], für jede Station (auch die Küche): der Zettel geht an
+  /// den Drucker von [station]. Wirft nie.
+  Future<PrintOutcome> printStationTicket(
+    KitchenTicket ticket,
+    RegisterSettings settings,
+    String station,
+  ) async {
+    try {
+      return await _enqueue(Future.value(ticket), settings, station: station);
+    } catch (_) {
+      return const PrintOutcome.failed(PrintProblem.unreachable);
+    }
+  }
+
+  /// Wie [printSample], für die Station [station]: Titel und Sprache der
+  /// Station, nur Artikel ihrer Kategorien. Druckt die Station nicht (Küche
+  /// auf "Aus", Station gibt es nicht), ist es `notSetUp`.
+  Future<PrintOutcome> printStationSample(String station) async {
+    try {
+      final settings = await _ref.read(settingsRepositoryProvider).current();
+      if (!settings.printingStations.contains(station)) {
+        return const PrintOutcome.failed(PrintProblem.notSetUp);
+      }
+      final language = settings.stationLanguage(station);
+      final catalog =
+          await _ref.read(catalogRepositoryProvider).current() ??
+          const Catalog(
+            business: BusinessInfo(name: ''),
+            categories: [],
+            items: [],
+            templates: [],
+          );
+      final ticket = sampleKitchenTicket(
+        catalog,
+        language: language,
+        texts: kitchenTextsFor(language),
+        dictionary: await _ref.read(translationRepositoryProvider).current(),
+        skipCategories: settings.kitchenSkipCategories,
+        now: _ref.read(clockProvider).now(),
+        routing: settings.routing,
+        station: station,
+      );
+      return await _enqueue(Future.value(ticket), settings, station: station);
+    } catch (_) {
+      return const PrintOutcome.failed(PrintProblem.unreachable);
+    }
+  }
+
   /// Druckt den Beispiel-Küchenbon der Vorschau am gewählten Drucker; bei
   /// "Aus" `notSetUp`.
   Future<PrintOutcome> printSample() async {
@@ -166,22 +216,26 @@ class KitchenService {
   /// Daten leer und nichts geht zum Drucker.
   Future<PrintOutcome> _enqueue(
     Future<KitchenTicket?> ticket,
-    RegisterSettings settings,
-  ) {
-    final atReceiptPrinter = settings.kitchenMode == KitchenMode.receiptPrinter;
-    final kind = atReceiptPrinter
-        ? settings.printerKind
-        : settings.kitchenPrinterKind;
-    final columns = atReceiptPrinter
-        ? settings.printerColumns
-        : settings.kitchenPrinterColumns;
-    if (kind == PrinterKind.none) {
-      return Future.value(const PrintOutcome.failed(PrintProblem.notSetUp));
+    RegisterSettings settings, {
+    String station = kitchenStation,
+  }) {
+    const notSetUp = PrintOutcome.failed(PrintProblem.notSetUp);
+    final PrinterKind kind;
+    if (station == kitchenStation) {
+      kind = settings.kitchenMode == KitchenMode.receiptPrinter
+          ? settings.printerKind
+          : settings.kitchenPrinterKind;
+    } else {
+      final extra = settings.station(station);
+      if (extra == null) return Future.value(notSetUp);
+      kind = extra.ownPrinter ? extra.printerKind : settings.printerKind;
     }
-    final printer = _ref.read(kitchenPrinterProvider);
-    if (printer == null) {
-      return Future.value(const PrintOutcome.failed(PrintProblem.notSetUp));
-    }
+    final columns = stationColumns(settings, station);
+    if (kind == PrinterKind.none) return Future.value(notSetUp);
+    final printer = station == kitchenStation
+        ? _ref.read(kitchenPrinterProvider)
+        : _ref.read(stationPrinterProvider(station));
+    if (printer == null) return Future.value(notSetUp);
     final render = _ref.read(kitchenImageRendererProvider);
     return printer.printRaster(() async {
       final t = await ticket;

@@ -4,15 +4,18 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 
 import '../core/app_language.dart';
 import '../data/providers.dart';
 import '../data/settings_repository.dart';
+import '../data/station_settings.dart';
 import '../domain/kitchen_ticket.dart';
 import '../domain/receipt.dart';
 import '../domain/customer.dart';
 import '../domain/day.dart';
 import '../domain/period_report.dart';
+import '../domain/station.dart';
 import '../rksv/setup_facts.dart';
 import 'card_terminal.dart';
 import 'channel_transport.dart';
@@ -145,30 +148,141 @@ final kitchenPrinterProvider = Provider<ReceiptPrinter?>((ref) {
       if (kitchenSharesReceiptPrinter(settings)) {
         return ref.watch(receiptPrinterProvider);
       }
-      final address = settings.kitchenPrinterAddress?.trim();
+      // Ein Drucker je Gerät: eine Station am selben Gerät teilt die
+      // Warteschlange. Ohne Adresse kein Transport, nie der des Bondruckers.
+      return ref.watch(
+        devicePrinterProvider((
+          kind: settings.kitchenPrinterKind,
+          address: settings.kitchenPrinterAddress?.trim() ?? '',
+        )),
+      );
+  }
+});
+
+/// Ein Drucker je Gerät: gleiche Art und gleiche Adresse (ohne Leerzeichen am
+/// Rand) → dieselbe Instanz, dieselbe Warteschlange. Ohne Adresse hat er
+/// keinen Transport und meldet "nicht eingerichtet". Die Breite für Text
+/// (Probedruck) kommt vom ersten Eintrag der Einstellungen mit diesem Gerät,
+/// sonst 48; Zettel sind Bilder und brauchen sie nicht.
+final ProviderFamily<ReceiptPrinter, ({PrinterKind kind, String address})>
+devicePrinterProvider =
+    Provider.family<ReceiptPrinter, ({PrinterKind kind, String address})>((
+      ref,
+      device,
+    ) {
+      final address = device.address.trim();
+      if (address != device.address) {
+        return ref.watch(
+          devicePrinterProvider((kind: device.kind, address: address)),
+        );
+      }
+      final columns = ref.watch(
+        settingsStreamProvider.select(
+          (a) => a.value == null ? null : _columnsAt(a.value!, device),
+        ),
+      );
       final catalog = ref.watch(catalogStreamProvider).value;
-      if (catalog == null) return const _NoPrinter();
-      // Ohne Adresse kein Transport, nie der des Bondruckers.
-      final transport =
-          settings.kitchenPrinterKind == PrinterKind.none ||
-              address == null ||
-              address.isEmpty
+      final settings = ref.read(settingsStreamProvider).value;
+      if (columns == null || settings == null || catalog == null) {
+        return const _NoPrinter();
+      }
+      final transport = device.kind == PrinterKind.none || address.isEmpty
           ? null
           : ref.watch(transportFactoryProvider)(
               settings.copyWith(
-                printerKind: settings.kitchenPrinterKind,
+                printerKind: device.kind,
                 printerAddress: address,
               ),
             );
       return EscPosPrinter(
         transport: transport,
         business: catalog.business,
-        columns: settings.kitchenPrinterColumns,
+        columns: columns,
         clock: ref.watch(clockProvider),
         numberOfReceipt: (_) async => null,
       );
+    });
+
+int _columnsAt(
+  RegisterSettings s,
+  ({PrinterKind kind, String address}) device,
+) {
+  bool same(PrinterKind kind, String? address) =>
+      kind == device.kind && (address?.trim() ?? '') == device.address;
+  if (s.kitchenMode == KitchenMode.kitchenPrinter &&
+      same(s.kitchenPrinterKind, s.kitchenPrinterAddress)) {
+    return s.kitchenPrinterColumns;
   }
+  for (final st in s.stations) {
+    if (st.ownPrinter && same(st.printerKind, st.printerAddress)) {
+      return st.printerColumns;
+    }
+  }
+  return 48;
+}
+
+/// Der Drucker einer Station. `null`: Sie druckt nicht (Küche auf "Aus",
+/// Station gibt es nicht). Die Küche: [kitchenPrinterProvider]. Eine weitere
+/// Station: am Bondrucker, oder mit eigenem Drucker gleicher Art und Adresse
+/// wie der Bondrucker, der Bondrucker; sonst [devicePrinterProvider]. Eigener
+/// Drucker ohne Adresse: Der Druck endet mit `notSetUp`.
+final stationPrinterProvider = Provider.family<ReceiptPrinter?, String>((
+  ref,
+  station,
+) {
+  if (station == kitchenStation) return ref.watch(kitchenPrinterProvider);
+  // Jedes Feld, das der Bau unten liest, muss hier stehen.
+  final setup = ref.watch(
+    settingsStreamProvider.select(
+      (a) => switch (a.value) {
+        null => null,
+        final s => (s.station(station), s.printerKind, s.printerAddress),
+      },
+    ),
+  );
+  final settings = ref.read(settingsStreamProvider).value;
+  if (setup == null || settings == null) return const _NoPrinter();
+  final st = settings.station(station);
+  if (st == null) return null;
+  if (stationSharesReceiptPrinter(settings, station)) {
+    return ref.watch(receiptPrinterProvider);
+  }
+  return ref.watch(
+    devicePrinterProvider((
+      kind: st.printerKind,
+      address: st.printerAddress?.trim() ?? '',
+    )),
+  );
 });
+
+/// Der Zettel der Station [station] geht durch die Warteschlange des
+/// Bondruckers: die Küche wie [kitchenSharesReceiptPrinter]; eine weitere
+/// Station "Am Bondrucker", oder mit eigenem Drucker gleicher Art und
+/// Adresse (ohne Leerzeichen am Rand) wie der Bondrucker.
+bool stationSharesReceiptPrinter(RegisterSettings s, String station) {
+  if (station == kitchenStation) return kitchenSharesReceiptPrinter(s);
+  final st = s.station(station);
+  if (st == null) return false;
+  if (!st.ownPrinter) return true;
+  final address = st.printerAddress?.trim();
+  return st.printerKind != PrinterKind.none &&
+      address != null &&
+      address.isNotEmpty &&
+      st.printerKind == s.printerKind &&
+      address == s.printerAddress?.trim();
+}
+
+/// Die Breite des Zettels der Station: am Bondrucker die des Bondruckers,
+/// sonst die ihres eigenen Druckers.
+int stationColumns(RegisterSettings s, String station) {
+  if (station == kitchenStation) {
+    return s.kitchenMode == KitchenMode.receiptPrinter
+        ? s.printerColumns
+        : s.kitchenPrinterColumns;
+  }
+  final st = s.station(station);
+  return st == null || !st.ownPrinter ? s.printerColumns : st.printerColumns;
+}
 
 /// Der Küchenbon geht durch die Warteschlange des Bondruckers: bei "Am
 /// Bondrucker", und bei "Am Küchendrucker", wenn dort derselbe Drucker
