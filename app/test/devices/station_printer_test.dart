@@ -140,6 +140,30 @@ void main() {
     expect(station('bar'), isNot(same(station('sushi'))));
   });
 
+  test('Bar mit eigenem Drucker, Art und Adresse des Bondruckers: dieselbe '
+      'Instanz wie der Bondrucker', () async {
+    await configure(
+      stations: [own('bar', ' 192.168.0.50 '), own('sushi', '192.168.0.50')],
+    );
+    final receipt = container.read(receiptPrinterProvider);
+    expect(station('bar'), same(receipt));
+    expect(station('sushi'), same(receipt));
+    expect(
+      stationSharesReceiptPrinter(
+        container.read(settingsStreamProvider).value!,
+        'bar',
+      ),
+      isTrue,
+    );
+    // Eine andere Art mit gleicher Adresse ist ein anderes Gerät.
+    await configure(
+      stations: [
+        own('bar', '192.168.0.50').copyWith(printerKind: PrinterKind.usb),
+      ],
+    );
+    expect(station('bar'), isNot(same(receipt)));
+  });
+
   test('Bar mit der Adresse des Küchendruckers: dieselbe Instanz wie die '
       'Küche', () async {
     await configure(stations: [own('bar', '192.168.0.60')]);

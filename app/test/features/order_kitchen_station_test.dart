@@ -303,7 +303,7 @@ void main() {
   });
 
   test('Station bar inzwischen entfernt: printSlip ihres Zettels druckt '
-      'nichts und lässt ihn, wie er ist (wie heute bei "Aus")', () async {
+      'nichts und endet wie heute bei "Aus" (notSetUp, failed)', () async {
     await configure();
     final seq = await place();
     await configure(bar: false);
@@ -353,5 +353,59 @@ void main() {
     expect(kitchenT().sent, hasLength(1));
     expect(barT().sent, hasLength(1));
     expect(rendered.single.title, de.station(kitchenStation));
+  });
+
+  test('Storno einer Zeile der Bar: Zettel STORNO am Drucker der Bar, nichts '
+      'an der Küche', () async {
+    await configure();
+    await place();
+    final order = (await orders().find(tisch5GaengeId))!;
+    final cancelled = await orders().cancel(
+      tisch5GaengeId,
+      lineId: lineOfItem(order, cola.id).id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: orderStaff,
+      kitchenOn: true,
+    );
+    final slip = cancelled.slip!;
+    expect(slip.station, 'bar');
+    expect(slip.kind, KitchenSlipKind.cancel);
+    final result = await kitchen().printEvent(tisch5GaengeId, slip.eventSeq);
+    expect(result.keys, ['bar']);
+    expect(result['bar']!.ok, isTrue);
+    expect(barT().sent, hasLength(1));
+    expect(kitchenT().sent, isEmpty);
+    expect(rendered.single.kind, KitchenTicketKind.voided);
+    expect(rendered.single.title, de.station('bar'));
+    expect([for (final l in rendered.single.lines) l.name], ['Cola 0,33 l']);
+  });
+
+  test('Tischwechsel mit Bar und Küche: je ein Zettel an jedem Drucker, in '
+      'der Sprache der Station', () async {
+    await configure(barLanguage: AppLanguage.en);
+    await place();
+    final moved = await orders().moveToTable(
+      tisch5GaengeId,
+      8,
+      staff: orderStaff,
+      kitchenOn: true,
+    );
+    final seq = moved.slip!.eventSeq;
+    final result = await kitchen().printEvent(tisch5GaengeId, seq);
+    expect(result.keys.toSet(), {kitchenStation, 'bar'});
+    expect(kitchenT().sent, hasLength(1));
+    expect(barT().sent, hasLength(1));
+    expect(rendered, hasLength(2));
+    final en = kitchenTextsFor(AppLanguage.en);
+    final bar = rendered.firstWhere((t) => t.title == en.station('bar'));
+    final kit = rendered.firstWhere(
+      (t) => t.title == de.station(kitchenStation),
+    );
+    expect(bar.kind, KitchenTicketKind.moved);
+    expect(bar.language, AppLanguage.en);
+    expect(bar.note, en.movedTo(en.table(5), en.table(8)));
+    expect(kit.language, AppLanguage.de);
+    expect(kit.note, de.movedTo(de.table(5), de.table(8)));
   });
 }
