@@ -32,6 +32,9 @@ import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
 import '../orders/cancel_sheet.dart';
+import '../orders/interim_print.dart';
+import '../orders/move_table_sheet.dart';
+import '../orders/order_more_sheet.dart';
 import '../orders/order_kitchen.dart';
 import '../orders/order_panel.dart';
 import 'card_wait.dart';
@@ -111,6 +114,10 @@ class InstantMode extends KassaMode {
 /// [sheet] steht, solange gesetzt, in der rechten Spalte statt der
 /// Bestellung (etwa die Wahl "Alles" oder "Getrennt"); die Artikelfläche ist
 /// dann halb ausgeblendet wie bei den Blättern der Kassa.
+///
+/// [kind] und [number] sind der Platz, solange die Bestellung noch nicht
+/// gespeichert ist; danach zeigt der Kopf den Platz aus der Datenbank. Nach
+/// "Tisch wechseln" bekommt [onMoved] die verschobene Bestellung.
 class OrderMode extends KassaMode {
   const OrderMode({
     required this.orderId,
@@ -118,6 +125,7 @@ class OrderMode extends KassaMode {
     required this.number,
     required this.onTables,
     required this.onPay,
+    this.onMoved,
     this.sheet,
   });
 
@@ -126,6 +134,7 @@ class OrderMode extends KassaMode {
   final int number;
   final VoidCallback onTables;
   final void Function(Order order) onPay;
+  final void Function(Order order)? onMoved;
   final Widget? sheet;
 }
 
@@ -212,6 +221,8 @@ enum _Side {
   voucher,
   redeem,
   cancelLine,
+  orderMore,
+  moveTable,
   waitingForCard,
   done,
 }
@@ -458,6 +469,96 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final order = await ref.read(orderRepositoryProvider).find(mode.orderId);
     if (mounted && (order == null || order.state == OrderState.closed)) {
       _leaveOrder();
+    }
+  }
+
+  /// Der Stand der Zwischenrechnung im Blatt "Mehr"; null: noch nichts.
+  InterimState? _interim;
+
+  /// "Tisch wechseln" verschiebt gerade; ein zweiter Tipp tut nichts.
+  bool _moving = false;
+
+  /// "Mehr" in der Bestellung.
+  void _openOrderMore() => setState(() {
+    _interim = null;
+    _side = _Side.orderMore;
+  });
+
+  /// "Zwischenrechnung": druckt und trägt nach gelungenem Druck ein
+  /// ([InterimPrint]); dann zurück in die Bestellung mit einem kurzen
+  /// Hinweis. Scheitert etwas, steht es im Blatt. Während des Drucks tut ein
+  /// zweiter Tipp nichts.
+  Future<void> _printInterim() async {
+    final mode = widget.mode;
+    final staff = ref.read(sessionProvider);
+    if (mode is! OrderMode || staff == null || _interim is InterimPrinting) {
+      return;
+    }
+    setState(() => _interim = const InterimPrinting());
+    InterimState? result;
+    try {
+      final outcome = await ref
+          .read(interimPrintProvider)
+          .print(mode.orderId, staff: staff);
+      result = outcome.ok ? null : InterimFailed(outcome.problem);
+    } on InterimNotRecordedException {
+      result = const InterimNotRecorded();
+    } catch (_) {
+      result = const InterimFailed();
+    }
+    if (!mounted) return;
+    setState(() => _interim = result);
+    if (result != null || _side != _Side.orderMore) return;
+    setState(() => _side = _Side.cart);
+    showUndoToast(
+      context,
+      message: L10n.of(context).orderInterimPrinted,
+      viewKey: const Key('interim-printed'),
+    );
+  }
+
+  /// "Tisch wechseln" auf den freien Tisch [number]: wartet auf die schon
+  /// angestoßenen Schreibvorgänge des Entwurfs, verschiebt, stößt den Zettel
+  /// für die Küche an (ohne zu warten) und geht zurück in die Bestellung.
+  /// Scheitert es (etwa weil der Tisch eben besetzt wurde), bleibt das Blatt
+  /// mit einem Hinweis.
+  Future<void> _moveTo(int number) async {
+    final mode = widget.mode;
+    final staff = ref.read(sessionProvider);
+    if (mode is! OrderMode || staff == null || _moving) return;
+    setState(() => _moving = true);
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final orders = ref.read(orderRepositoryProvider);
+    final kitchen = ref.read(orderKitchenProvider);
+    final cartCtl = ref.read(cartProvider.notifier);
+    try {
+      final settings = await settingsRepo.current();
+      final moved = await cartCtl.afterDraftWrites(
+        () => orders.moveToTable(
+          mode.orderId,
+          number,
+          staff: staff,
+          kitchenOn: settings.kitchenMode != KitchenMode.off,
+        ),
+      );
+      // Wirft nie; scheitert der Druck, zeigt die Bestellung "Küchenbon
+      // fehlt".
+      if (moved.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
+      if (!mounted) return;
+      setState(() {
+        _moving = false;
+        _side = _Side.cart;
+      });
+      mode.onMoved?.call(moved.order);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _moving = false);
+      showUndoToast(
+        context,
+        message: L10n.of(context).kassaSaveFailed,
+        stay: _cardMessageStay,
+        viewKey: const Key('move-table-failed'),
+      );
     }
   }
 
@@ -1261,6 +1362,22 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onBack: () => setState(() => _side = _Side.cart),
             ),
           ),
+          _Side.orderMore => _AboveBottomBar(
+            child: OrderMoreSheet(
+              order: order,
+              interim: _interim,
+              onInterim: _printInterim,
+              onMove: () => setState(() => _side = _Side.moveTable),
+              onBack: () => setState(() => _side = _Side.cart),
+            ),
+          ),
+          _Side.moveTable => _AboveBottomBar(
+            child: MoveTableSheet(
+              busy: _moving,
+              onChoose: _moveTo,
+              onBack: () => setState(() => _side = _Side.orderMore),
+            ),
+          ),
           _Side.waitingForCard => _AboveBottomBar(
             child: CardWait(amountCents: _cardCents),
           ),
@@ -1407,12 +1524,16 @@ extension on _KassaScreenState {
   }) {
     final l = L10n.of(context);
     final order = ref.watch(orderProvider(mode.orderId)).value;
+    // Der Platz steht in der Datenbank (nach "Tisch wechseln" der neue);
+    // solange die Bestellung noch nicht gespeichert ist, der vom Öffnen.
+    final kind = order?.kind ?? mode.kind;
+    final number = order?.number ?? mode.number;
     return OrderPanel(
       key: const Key('order-panel'),
       orderId: mode.orderId,
-      name: switch (mode.kind) {
-        OrderKind.table => l.tablesTable(mode.number),
-        OrderKind.counter => l.tablesCounter(mode.number),
+      name: switch (kind) {
+        OrderKind.table => l.tablesTable(number),
+        OrderKind.counter => l.tablesCounter(number),
       },
       order: order,
       placing: _placing,
@@ -1422,6 +1543,7 @@ extension on _KassaScreenState {
       onPay: () {
         if (order != null && order.hasOpen) mode.onPay(order);
       },
+      onMore: _openOrderMore,
       onOpenAmount: onOpenAmount,
       onTapLine: _tapOrderedLine,
       onReprintRound: kitchenOn ? _reprintRound : null,

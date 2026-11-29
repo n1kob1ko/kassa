@@ -2241,4 +2241,33 @@ class L10nDe extends L10n {
   String unclearOrderEffectOpen(String name) {
     return 'Die Kassa verwirft die Zahlung. $name bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist.';
   }
+
+  @override
+  String get orderInterim => 'Zwischenrechnung';
+
+  @override
+  String get orderMoveTable => 'Tisch wechseln';
+
+  @override
+  String get orderOrderFirst => 'Zuerst bestellen.';
+
+  @override
+  String get orderNothingOpen => 'Nichts offen.';
+
+  @override
+  String get orderInterimPrinting => 'Zwischenrechnung wird gedruckt …';
+
+  @override
+  String get orderInterimPrinted => 'Zwischenrechnung gedruckt.';
+
+  @override
+  String get orderInterimNotRecorded =>
+      'Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll.';
+
+  @override
+  String get orderInterimFailed =>
+      'Die Zwischenrechnung ging nicht. Bitte noch einmal.';
+
+  @override
+  String get orderMoveNoFreeTable => 'Kein Tisch ist frei.';
 }

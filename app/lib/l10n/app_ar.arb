@@ -637,5 +637,14 @@
   "unclearOrderUnreadable": "لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يبقى {name} مفتوحًا ويمكن تحصيله من جديد. إذا وصل المبلغ إلى SumUp، فأعِده أولًا من تطبيق SumUp.",
   "unclearOrderEffectPaidPrint": "يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها. تصبح أصناف {name} عندها مدفوعة.",
   "unclearOrderEffectPaid": "يسجّل Kassa الفاتورة كدفع بالبطاقة. تصبح أصناف {name} عندها مدفوعة.",
-  "unclearOrderEffectOpen": "يتجاهل Kassa الدفع. يبقى {name} مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي."
+  "unclearOrderEffectOpen": "يتجاهل Kassa الدفع. يبقى {name} مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي.",
+  "orderInterim": "فاتورة مؤقتة",
+  "orderMoveTable": "تغيير الطاولة",
+  "orderOrderFirst": "أرسل الطلب أولاً.",
+  "orderNothingOpen": "لا شيء مفتوح.",
+  "orderInterimPrinting": "جارٍ طباعة الفاتورة المؤقتة …",
+  "orderInterimPrinted": "تمت طباعة الفاتورة المؤقتة.",
+  "orderInterimNotRecorded": "تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل.",
+  "orderInterimFailed": "لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى.",
+  "orderMoveNoFreeTable": "لا توجد طاولة فارغة."
 }

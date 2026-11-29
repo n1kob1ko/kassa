@@ -637,5 +637,14 @@
   "unclearOrderUnreadable": "Fiş artık oluşturulamıyor. Hayır'ı seçin: {name} açık kalır ve yeniden tahsil edilebilir. Para SumUp'a ulaştıysa önce SumUp uygulamasında iade edin.",
   "unclearOrderEffectPaidPrint": "Kassa fişi kartla ödeme olarak kaydeder ve yazdırır. {name} ürünleri böylece ödenmiş olur.",
   "unclearOrderEffectPaid": "Kassa fişi kartla ödeme olarak kaydeder. {name} ürünleri böylece ödenmiş olur.",
-  "unclearOrderEffectOpen": "Kassa ödemeyi iptal eder. {name} açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır."
+  "unclearOrderEffectOpen": "Kassa ödemeyi iptal eder. {name} açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır.",
+  "orderInterim": "Ara hesap",
+  "orderMoveTable": "Masa değiştir",
+  "orderOrderFirst": "Önce sipariş verin.",
+  "orderNothingOpen": "Açık bir şey yok.",
+  "orderInterimPrinting": "Ara hesap yazdırılıyor …",
+  "orderInterimPrinted": "Ara hesap yazdırıldı.",
+  "orderInterimNotRecorded": "Ara hesap yazdırıldı ama kayda geçmedi.",
+  "orderInterimFailed": "Ara hesap yazdırılamadı. Lütfen tekrar deneyin.",
+  "orderMoveNoFreeTable": "Boş masa yok."
 }

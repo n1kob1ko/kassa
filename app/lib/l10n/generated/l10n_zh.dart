@@ -2189,4 +2189,31 @@ class L10nZh extends L10n {
   String unclearOrderEffectOpen(String name) {
     return 'Kassa 放弃这笔付款。$name 仍未结，可重新收款；当前小票保持不变。';
   }
+
+  @override
+  String get orderInterim => '预结单';
+
+  @override
+  String get orderMoveTable => '换桌';
+
+  @override
+  String get orderOrderFirst => '请先下单。';
+
+  @override
+  String get orderNothingOpen => '没有未结项目。';
+
+  @override
+  String get orderInterimPrinting => '正在打印预结单…';
+
+  @override
+  String get orderInterimPrinted => '预结单已打印。';
+
+  @override
+  String get orderInterimNotRecorded => '预结单已打印，但没有记入记录。';
+
+  @override
+  String get orderInterimFailed => '预结单没有打印成功。请再试一次。';
+
+  @override
+  String get orderMoveNoFreeTable => '没有空桌。';
 }

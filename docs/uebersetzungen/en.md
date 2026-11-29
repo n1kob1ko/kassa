@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 638 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 647 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -738,6 +738,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nächste Rechnung | Next bill | Bestellung: `orderPayNextBill` |
 | Fertig | Done | Bestellung: `orderPayDone` |
 | Diese Bestellung hat sich geändert. Bitte neu wählen. | This order has changed. Please choose again. | Bestellung: `orderPayChanged` |
+| Zwischenrechnung | Interim bill | Bestellung: `orderInterim` |
+| Tisch wechseln | Move table | Bestellung: `orderMoveTable` |
+| Zuerst bestellen. | Send the order first. | Bestellung: `orderOrderFirst` |
+| Nichts offen. | Nothing open. | Bestellung: `orderNothingOpen` |
+| Zwischenrechnung wird gedruckt … | Printing interim bill … | Bestellung: `orderInterimPrinting` |
+| Zwischenrechnung gedruckt. | Interim bill printed. | Bestellung: `orderInterimPrinted` |
+| Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | The interim bill is printed but not in the log. | Bestellung: `orderInterimNotRecorded` |
+| Die Zwischenrechnung ging nicht. Bitte noch einmal. | The interim bill did not work. Please try again. | Bestellung: `orderInterimFailed` |
+| Kein Tisch ist frei. | No table is free. | Bestellung: `orderMoveNoFreeTable` |
 
 ## Unsicher
 
@@ -750,5 +759,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderCancelConfirm` | Stornieren | Cancel | Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder "Void"? |
 | Bestellung: `orderSplitBill` | Diese Rechnung | This bill | Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", obwohl der Bon sonst "Receipt" heißt. Passt das? |
 | Bestellung: `orderPayNextBill` | Nächste Rechnung | Next bill | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist ("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. Passt das? |
+| Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | The interim bill is printed but not in the log. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "not in the log": klar genug? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

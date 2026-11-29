@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 638 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 647 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -738,6 +738,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nächste Rechnung | الفاتورة التالية | Bestellung: `orderPayNextBill` |
 | Fertig | تم | Bestellung: `orderPayDone` |
 | Diese Bestellung hat sich geändert. Bitte neu wählen. | تغيّر هذا الطلب. يُرجى الاختيار من جديد. | Bestellung: `orderPayChanged` |
+| Zwischenrechnung | فاتورة مؤقتة | Bestellung: `orderInterim` |
+| Tisch wechseln | تغيير الطاولة | Bestellung: `orderMoveTable` |
+| Zuerst bestellen. | أرسل الطلب أولاً. | Bestellung: `orderOrderFirst` |
+| Nichts offen. | لا شيء مفتوح. | Bestellung: `orderNothingOpen` |
+| Zwischenrechnung wird gedruckt … | جارٍ طباعة الفاتورة المؤقتة … | Bestellung: `orderInterimPrinting` |
+| Zwischenrechnung gedruckt. | تمت طباعة الفاتورة المؤقتة. | Bestellung: `orderInterimPrinted` |
+| Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل. | Bestellung: `orderInterimNotRecorded` |
+| Die Zwischenrechnung ging nicht. Bitte noch einmal. | لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى. | Bestellung: `orderInterimFailed` |
+| Kein Tisch ist frei. | لا توجد طاولة فارغة. | Bestellung: `orderMoveNoFreeTable` |
 
 ## Unsicher
 
@@ -752,3 +761,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderSplitBill` | Diese Rechnung | هذه الفاتورة | Bon und Rechnung heißen beide "فاتورة"; die rechte Spalte beim Aufteilen ist "هذه الفاتورة". Ist das klar genug? |
 | Bestellung: `orderPayDone` | Fertig | تم | Taste "Fertig" nach dem Bezahlen einer Bestellung: nur "تم". Ist das als Taste klar, oder besser "إنهاء"? |
 | Unklare Kartenzahlung: `unclearOrderEffectOpen` | Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | يتجاهل Kassa الدفع. يبقى {name} مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي. | Bei "Nein": "يبقى {name} مفتوحًا ويمكن تحصيله من جديد" (bleibt offen, lässt sich neu kassieren). Heißt "مفتوح" hier klar "noch nicht bezahlt"? |
+| Bestellung: `orderMoveNoFreeTable` | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind: "لا توجد طاولة فارغة" (leer). Besser "متاحة" (verfügbar)? |

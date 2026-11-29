@@ -223,6 +223,14 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   void _backToOrder(Order order) =>
       _show(_Order(orderId: order.id, kind: order.kind, number: order.number));
 
+  /// Nach "Tisch wechseln": die Ansicht und das Ziel des Bons bekommen den
+  /// neuen Platz von [order] (aus der Datenbank). "Neu" ist dabei leer.
+  void _moved(Order order) {
+    if (_view case _Order(:final orderId) when orderId == order.id) {
+      _edit(order.id, order.kind, order.number, order.draft);
+    }
+  }
+
   /// "Zahlen": die Wahl "Alles" oder "Getrennt"; mit genau einem offenen
   /// Stück gleich "Alles".
   void _pay(Order order) {
@@ -326,6 +334,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         number: number,
         onTables: _leaveOrder,
         onPay: _pay,
+        onMoved: _moved,
         sheet: sheet,
       ),
     ),

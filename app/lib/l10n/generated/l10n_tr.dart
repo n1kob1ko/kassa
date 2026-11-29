@@ -2220,4 +2220,33 @@ class L10nTr extends L10n {
   String unclearOrderEffectOpen(String name) {
     return 'Kassa ödemeyi iptal eder. $name açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır.';
   }
+
+  @override
+  String get orderInterim => 'Ara hesap';
+
+  @override
+  String get orderMoveTable => 'Masa değiştir';
+
+  @override
+  String get orderOrderFirst => 'Önce sipariş verin.';
+
+  @override
+  String get orderNothingOpen => 'Açık bir şey yok.';
+
+  @override
+  String get orderInterimPrinting => 'Ara hesap yazdırılıyor …';
+
+  @override
+  String get orderInterimPrinted => 'Ara hesap yazdırıldı.';
+
+  @override
+  String get orderInterimNotRecorded =>
+      'Ara hesap yazdırıldı ama kayda geçmedi.';
+
+  @override
+  String get orderInterimFailed =>
+      'Ara hesap yazdırılamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get orderMoveNoFreeTable => 'Boş masa yok.';
 }

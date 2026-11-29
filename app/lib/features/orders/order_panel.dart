@@ -32,6 +32,7 @@ import 'ordered_lines.dart';
 /// Die große Taste steht immer an derselben Stelle: Liegt etwas in "Neu",
 /// ist sie "Bestellen" (`place-order`, [onPlace]); sonst, wenn etwas offen
 /// ist, "Zahlen" (`pay-order`, [onPay]); sonst "Bestellen" ohne Wirkung.
+/// Daneben, mit fester Breite, "Mehr" (`order-more`, [onMore]).
 /// Rabatt, "Pfand zurück", "Gutschein", "Bar" und "Karte" gibt es hier nicht.
 ///
 /// Wird die Bestellung mit Zeilen in "Neu" geöffnet, rollt die Spalte so,
@@ -46,6 +47,7 @@ class OrderPanel extends ConsumerStatefulWidget {
     required this.onTables,
     required this.onPlace,
     required this.onPay,
+    required this.onMore,
     this.placing = false,
     this.canPlace = true,
     this.notice,
@@ -65,6 +67,9 @@ class OrderPanel extends ConsumerStatefulWidget {
   final VoidCallback onTables;
   final VoidCallback onPlace;
   final VoidCallback onPay;
+
+  /// "Mehr": das Blatt mit "Zwischenrechnung" und "Tisch wechseln".
+  final VoidCallback onMore;
 
   /// "Bestellen" speichert gerade: die Taste nimmt keinen Tipp.
   final bool placing;
@@ -372,13 +377,64 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
               ],
             ],
           ),
-          // Die große Taste füllt die Reihe. Kommt "Mehr" dazu (Task 14),
-          // steht es mit fester Breite am Ende dieser Reihe; die große Taste
-          // bleibt in jedem Zustand gleich breit.
+          // Die große Taste füllt die Reihe, "Mehr" steht mit fester Breite
+          // am Ende: die große Taste bleibt in jedem Zustand gleich breit.
           MainActionPadding(
-            child: Row(children: [Expanded(child: action)]),
+            child: Row(
+              children: [
+                Expanded(child: action),
+                const SizedBox(width: KassaTokens.spaceLg),
+                _MoreButton(
+                  onTap: () {
+                    dismissToast();
+                    widget.onMore();
+                  },
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Mehr" neben der großen Taste: so hoch wie sie, ruhig gefärbt, das
+/// Zeichen über dem Wort (bricht bei großer Schrift in zwei Zeilen um).
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      key: const Key('order-more'),
+      onTap: onTap,
+      child: Container(
+        width: KassaTokens.orderMoreWidth,
+        height: KassaTokens.mainActionHeight,
+        padding: const EdgeInsets.symmetric(horizontal: KassaTokens.spaceSm),
+        decoration: BoxDecoration(
+          color: c.fill,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(LucideIcons.ellipsis, size: 24, color: c.ink),
+            const SizedBox(height: KassaTokens.spaceXxs),
+            Text(
+              L10n.of(context).kassaMore,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.labelLarge!.copyWith(height: 1.1),
+            ),
+          ],
+        ),
       ),
     );
   }

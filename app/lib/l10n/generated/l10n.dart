@@ -3931,6 +3931,60 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist.'**
   String unclearOrderEffectOpen(String name);
+
+  /// Große Taste im Blatt "Mehr" einer Bestellung: druckt am Bondrucker einen Zettel mit allem Offenen und der Summe. Der Zettel ist keine Rechnung.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung'**
+  String get orderInterim;
+
+  /// Große Taste im Blatt "Mehr" einer Bestellung und Überschrift des Blatts mit den freien Tischen: die ganze Bestellung an einen anderen, freien Tisch verschieben.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch wechseln'**
+  String get orderMoveTable;
+
+  /// Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", solange unter "Neu" noch Zeilen liegen, die nicht bestellt sind.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuerst bestellen.'**
+  String get orderOrderFirst;
+
+  /// Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an der Bestellung noch nichts bestellt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts offen.'**
+  String get orderNothingOpen;
+
+  /// Steht im Blatt "Mehr", solange die Zwischenrechnung am Bondrucker gedruckt wird.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung wird gedruckt …'**
+  String get orderInterimPrinting;
+
+  /// Kurzer Hinweis in der Bestellung, nachdem die Zwischenrechnung gedruckt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung gedruckt.'**
+  String get orderInterimPrinted;
+
+  /// Im Blatt "Mehr": der Zettel ist gedruckt (beim Gast), aber die Kassa konnte ihn nicht vermerken. Die Kachel zeigt dann kein Zeichen "Zwischenrechnung".
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll.'**
+  String get orderInterimNotRecorded;
+
+  /// Im Blatt "Mehr", wenn die Zwischenrechnung aus einem anderen Grund als dem Drucker nicht gedruckt wurde. Es ist nichts gedruckt.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zwischenrechnung ging nicht. Bitte noch einmal.'**
+  String get orderInterimFailed;
+
+  /// Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Tisch ist frei.'**
+  String get orderMoveNoFreeTable;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

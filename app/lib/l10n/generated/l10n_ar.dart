@@ -2241,4 +2241,33 @@ class L10nAr extends L10n {
   String unclearOrderEffectOpen(String name) {
     return 'يتجاهل Kassa الدفع. يبقى $name مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي.';
   }
+
+  @override
+  String get orderInterim => 'فاتورة مؤقتة';
+
+  @override
+  String get orderMoveTable => 'تغيير الطاولة';
+
+  @override
+  String get orderOrderFirst => 'أرسل الطلب أولاً.';
+
+  @override
+  String get orderNothingOpen => 'لا شيء مفتوح.';
+
+  @override
+  String get orderInterimPrinting => 'جارٍ طباعة الفاتورة المؤقتة …';
+
+  @override
+  String get orderInterimPrinted => 'تمت طباعة الفاتورة المؤقتة.';
+
+  @override
+  String get orderInterimNotRecorded =>
+      'تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل.';
+
+  @override
+  String get orderInterimFailed =>
+      'لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى.';
+
+  @override
+  String get orderMoveNoFreeTable => 'لا توجد طاولة فارغة.';
 }

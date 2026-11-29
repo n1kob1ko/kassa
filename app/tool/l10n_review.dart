@@ -70,6 +70,9 @@ const _unsure = <String, Map<String, String>>{
         'Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist '
         '("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. '
         'Passt das?',
+    'orderInterimNotRecorded':
+        'Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im '
+        'Protokoll der Bestellung vermerkt. "not in the log": klar genug?',
   },
   'zh': {
     'closeStillOpen':
@@ -97,6 +100,10 @@ const _unsure = <String, Map<String, String>>{
     'dateMonthNovember':
         'Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt '
         '"十一月". Gilt für alle zwölf Monate.',
+    'orderNothingOpen':
+        'Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an '
+        'der Bestellung nichts bestellt ist: "没有未结项目", mit "未结" wie '
+        'sonst für "offen". Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -129,6 +136,10 @@ const _unsure = <String, Map<String, String>>{
         'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
         '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
         'Uhrzeit ändert. Passt das?',
+    'orderInterimNotRecorded':
+        'Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im '
+        'Protokoll der Bestellung vermerkt. "kayda geçmedi" für "steht nicht '
+        'im Protokoll": verständlich?',
   },
   'ar': {
     'bonsDeposit':
@@ -158,6 +169,9 @@ const _unsure = <String, Map<String, String>>{
         'Bei "Nein": "يبقى {name} مفتوحًا ويمكن تحصيله من جديد" (bleibt '
         'offen, lässt sich neu kassieren). Heißt "مفتوح" hier klar "noch '
         'nicht bezahlt"?',
+    'orderMoveNoFreeTable':
+        'Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind: "لا توجد '
+        'طاولة فارغة" (leer). Besser "متاحة" (verfügbar)?',
   },
 };
 

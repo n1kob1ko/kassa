@@ -2236,4 +2236,33 @@ class L10nEn extends L10n {
   String unclearOrderEffectOpen(String name) {
     return 'Kassa discards the payment. $name stays open and can be charged again; the current receipt stays as it is.';
   }
+
+  @override
+  String get orderInterim => 'Interim bill';
+
+  @override
+  String get orderMoveTable => 'Move table';
+
+  @override
+  String get orderOrderFirst => 'Send the order first.';
+
+  @override
+  String get orderNothingOpen => 'Nothing open.';
+
+  @override
+  String get orderInterimPrinting => 'Printing interim bill …';
+
+  @override
+  String get orderInterimPrinted => 'Interim bill printed.';
+
+  @override
+  String get orderInterimNotRecorded =>
+      'The interim bill is printed but not in the log.';
+
+  @override
+  String get orderInterimFailed =>
+      'The interim bill did not work. Please try again.';
+
+  @override
+  String get orderMoveNoFreeTable => 'No table is free.';
 }

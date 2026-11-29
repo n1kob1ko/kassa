@@ -113,6 +113,13 @@ class KassaTokens {
   /// Bestellung am Bildschirm: Breite der Menge vor dem Namen ("2 ×").
   static const double orderedQuantityWidth = 34.0;
 
+  /// Bestellung am Bildschirm: Breite der Taste "Mehr" neben der großen
+  /// Taste ("Bestellen" oder "Zahlen"), die den Rest der Reihe füllt.
+  static const double orderMoreWidth = 96.0;
+
+  /// Blatt "Tisch wechseln": Höhe einer Kachel mit einem freien Tisch.
+  static const double moveTableTileHeight = 64.0;
+
   /// Tasten der Sprachauswahl (Einstellungen, Blatt am Anmeldebildschirm).
   static const double languageButtonHeight = 64.0;
 

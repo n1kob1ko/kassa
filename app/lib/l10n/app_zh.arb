@@ -637,5 +637,14 @@
   "unclearOrderUnreadable": "小票无法再重建。请选择“否”：{name} 仍未结，可重新收款。如果款项已到 SumUp，请先在 SumUp 应用中退款。",
   "unclearOrderEffectPaidPrint": "Kassa 将小票记为刷卡付款并打印。{name} 的这些菜品随后记为已付。",
   "unclearOrderEffectPaid": "Kassa 将小票记为刷卡付款。{name} 的这些菜品随后记为已付。",
-  "unclearOrderEffectOpen": "Kassa 放弃这笔付款。{name} 仍未结，可重新收款；当前小票保持不变。"
+  "unclearOrderEffectOpen": "Kassa 放弃这笔付款。{name} 仍未结，可重新收款；当前小票保持不变。",
+  "orderInterim": "预结单",
+  "orderMoveTable": "换桌",
+  "orderOrderFirst": "请先下单。",
+  "orderNothingOpen": "没有未结项目。",
+  "orderInterimPrinting": "正在打印预结单…",
+  "orderInterimPrinted": "预结单已打印。",
+  "orderInterimNotRecorded": "预结单已打印，但没有记入记录。",
+  "orderInterimFailed": "预结单没有打印成功。请再试一次。",
+  "orderMoveNoFreeTable": "没有空桌。"
 }

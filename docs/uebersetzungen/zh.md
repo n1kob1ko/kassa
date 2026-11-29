@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 638 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 647 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -738,6 +738,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nächste Rechnung | 下一张账单 | Bestellung: `orderPayNextBill` |
 | Fertig | 完成 | Bestellung: `orderPayDone` |
 | Diese Bestellung hat sich geändert. Bitte neu wählen. | 此订单已更改。请重新选择。 | Bestellung: `orderPayChanged` |
+| Zwischenrechnung | 预结单 | Bestellung: `orderInterim` |
+| Tisch wechseln | 换桌 | Bestellung: `orderMoveTable` |
+| Zuerst bestellen. | 请先下单。 | Bestellung: `orderOrderFirst` |
+| Nichts offen. | 没有未结项目。 | Bestellung: `orderNothingOpen` |
+| Zwischenrechnung wird gedruckt … | 正在打印预结单… | Bestellung: `orderInterimPrinting` |
+| Zwischenrechnung gedruckt. | 预结单已打印。 | Bestellung: `orderInterimPrinted` |
+| Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | 预结单已打印，但没有记入记录。 | Bestellung: `orderInterimNotRecorded` |
+| Die Zwischenrechnung ging nicht. Bitte noch einmal. | 预结单没有打印成功。请再试一次。 | Bestellung: `orderInterimFailed` |
+| Kein Tisch ist frei. | 没有空桌。 | Bestellung: `orderMoveNoFreeTable` |
 
 ## Unsicher
 
@@ -753,3 +762,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderSplitTitle` | Getrennt zahlen | 分开付 | Überschrift beim Aufteilen ist "分开付", wie die Taste "Getrennt" (Wortliste). Klingt das als Überschrift gut, oder besser "分单结账"? |
 | Bestellung: `orderPayDone` | Fertig | 完成 | Taste "Fertig" nach dem Bezahlen einer Bestellung ist "完成". Die Taste "Abschließen" im Blatt "Bar" heißt auch "完成" (kassaFinish). Die beiden stehen nie zugleich da. Stört das? |
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |
+| Bestellung: `orderNothingOpen` | Nichts offen. | 没有未结项目。 | Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an der Bestellung nichts bestellt ist: "没有未结项目", mit "未结" wie sonst für "offen". Passt das? |

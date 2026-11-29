@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 638 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 647 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -738,6 +738,15 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nächste Rechnung | Sonraki hesap | Bestellung: `orderPayNextBill` |
 | Fertig | Bitti | Bestellung: `orderPayDone` |
 | Diese Bestellung hat sich geändert. Bitte neu wählen. | Bu sipariş değişti. Lütfen yeniden seçin. | Bestellung: `orderPayChanged` |
+| Zwischenrechnung | Ara hesap | Bestellung: `orderInterim` |
+| Tisch wechseln | Masa değiştir | Bestellung: `orderMoveTable` |
+| Zuerst bestellen. | Önce sipariş verin. | Bestellung: `orderOrderFirst` |
+| Nichts offen. | Açık bir şey yok. | Bestellung: `orderNothingOpen` |
+| Zwischenrechnung wird gedruckt … | Ara hesap yazdırılıyor … | Bestellung: `orderInterimPrinting` |
+| Zwischenrechnung gedruckt. | Ara hesap yazdırıldı. | Bestellung: `orderInterimPrinted` |
+| Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | Ara hesap yazdırıldı ama kayda geçmedi. | Bestellung: `orderInterimNotRecorded` |
+| Die Zwischenrechnung ging nicht. Bitte noch einmal. | Ara hesap yazdırılamadı. Lütfen tekrar deneyin. | Bestellung: `orderInterimFailed` |
+| Kein Tisch ist frei. | Boş masa yok. | Bestellung: `orderMoveNoFreeTable` |
 
 ## Unsicher
 
@@ -753,5 +762,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderPayNextBill` | Nächste Rechnung | Sonraki hesap | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist: "Sonraki hesap", wie "Bu hesap" beim Aufteilen. Passt das? |
 | Unklare Kartenzahlung: `unclearOrderEffectOpen` | Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | Kassa ödemeyi iptal eder. {name} açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır. | Bei "Nein" im Blatt zur unklaren Kartenzahlung: "Kassa ödemeyi iptal eder. Masa 5 açık kalır ve yeniden tahsil edilebilir". "açık" (offen) heißt hier: noch nicht bezahlt. Passt das? |
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
+| Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | Ara hesap yazdırıldı ama kayda geçmedi. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "kayda geçmedi" für "steht nicht im Protokoll": verständlich? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

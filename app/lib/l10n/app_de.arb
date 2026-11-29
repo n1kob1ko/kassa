@@ -3241,5 +3241,41 @@
         "example": "Tisch 5"
       }
     }
+  },
+  "orderInterim": "Zwischenrechnung",
+  "@orderInterim": {
+    "description": "Große Taste im Blatt \"Mehr\" einer Bestellung: druckt am Bondrucker einen Zettel mit allem Offenen und der Summe. Der Zettel ist keine Rechnung."
+  },
+  "orderMoveTable": "Tisch wechseln",
+  "@orderMoveTable": {
+    "description": "Große Taste im Blatt \"Mehr\" einer Bestellung und Überschrift des Blatts mit den freien Tischen: die ganze Bestellung an einen anderen, freien Tisch verschieben."
+  },
+  "orderOrderFirst": "Zuerst bestellen.",
+  "@orderOrderFirst": {
+    "description": "Kurzer Satz unter einer gesperrten Taste im Blatt \"Mehr\", solange unter \"Neu\" noch Zeilen liegen, die nicht bestellt sind."
+  },
+  "orderNothingOpen": "Nichts offen.",
+  "@orderNothingOpen": {
+    "description": "Kurzer Satz unter einer gesperrten Taste im Blatt \"Mehr\", wenn an der Bestellung noch nichts bestellt ist."
+  },
+  "orderInterimPrinting": "Zwischenrechnung wird gedruckt …",
+  "@orderInterimPrinting": {
+    "description": "Steht im Blatt \"Mehr\", solange die Zwischenrechnung am Bondrucker gedruckt wird."
+  },
+  "orderInterimPrinted": "Zwischenrechnung gedruckt.",
+  "@orderInterimPrinted": {
+    "description": "Kurzer Hinweis in der Bestellung, nachdem die Zwischenrechnung gedruckt ist."
+  },
+  "orderInterimNotRecorded": "Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll.",
+  "@orderInterimNotRecorded": {
+    "description": "Im Blatt \"Mehr\": der Zettel ist gedruckt (beim Gast), aber die Kassa konnte ihn nicht vermerken. Die Kachel zeigt dann kein Zeichen \"Zwischenrechnung\"."
+  },
+  "orderInterimFailed": "Die Zwischenrechnung ging nicht. Bitte noch einmal.",
+  "@orderInterimFailed": {
+    "description": "Im Blatt \"Mehr\", wenn die Zwischenrechnung aus einem anderen Grund als dem Drucker nicht gedruckt wurde. Es ist nichts gedruckt."
+  },
+  "orderMoveNoFreeTable": "Kein Tisch ist frei.",
+  "@orderMoveNoFreeTable": {
+    "description": "Im Blatt \"Tisch wechseln\", wenn alle Tische besetzt sind."
   }
 }
