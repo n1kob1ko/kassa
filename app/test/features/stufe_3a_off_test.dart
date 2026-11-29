@@ -63,8 +63,13 @@ const _newKeys = <String>[
   'course-divider-',
   'line-waiting-',
   'line-course-',
-  // Abruf und Ausverkauft: die späteren Aufgaben ersetzen diese Platzhalter.
-  'course-fire',
+  // Abruf (Task 9): die Taste steht nur, wenn ein Gang wartet; das Zeichen an
+  // der Kachel und der Eintrag im Protokoll nur mit einem Abruf.
+  'call-course',
+  'call-course-failed',
+  'tile-waiting-',
+  'log-course-called-',
+  // Ausverkauft: die späteren Aufgaben ersetzen diesen Platzhalter.
   'sold-out-toggle',
 ];
 

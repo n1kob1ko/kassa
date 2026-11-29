@@ -708,5 +708,9 @@
   "courseNext": "الطبق التالي",
   "courseNumber": "الطبق {n}",
   "courseWaitingMark": "ينتظر · الطبق {n}",
-  "courseRemove": "إزالة الفاصل"
+  "courseRemove": "إزالة الفاصل",
+  "courseCall": "ابدأ الطبق {n}",
+  "courseWaiting": "الطبق {n} ينتظر",
+  "courseCalledLog": "تم بدء الطبق {n}",
+  "courseCallFailed": "لم يتم حفظ بدء الطبق. حاول مرة أخرى."
 }

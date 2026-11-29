@@ -28,6 +28,10 @@ class KassaTokens {
   /// Eine kleinere Taste über "Bar" und "Karte" ("Gutschein").
   static const double smallActionHeight = 56.0;
 
+  /// "2. Gang abrufen" in der Bestellung: die Taste, wegen der die Bedienung
+  /// an den Tisch kommt, größer als eine kleine Taste, kleiner als "Zahlen".
+  static const double courseCallHeight = 64.0;
+
   /// Reiter, Segmente und Plus/Minus sind im Entwurf 44 dp hoch. Das
   /// Aussehen bleibt, die Antippfläche wird unsichtbar auf [minTap] erweitert.
   static const double drawnControlHeight = 44.0;

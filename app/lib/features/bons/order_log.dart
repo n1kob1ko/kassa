@@ -85,8 +85,8 @@ String? orderLogSentence(
     case OrderEventKind.closed:
       return l.bonsLogClosed;
     case OrderEventKind.courseCalled:
-      // Der Text kommt in Task 9.
-      return null;
+      final course = d['course'];
+      return course is int ? l.courseCalledLog(course) : null;
   }
 }
 
@@ -223,6 +223,9 @@ class _Entry extends StatelessWidget {
               children: [
                 Text(
                   sentence,
+                  key: entry.kind == OrderEventKind.courseCalled
+                      ? Key('log-course-called-${entry.seq}')
+                      : null,
                   style: text.bodyMedium!.copyWith(
                     fontWeight: FontWeight.w700,
                     color: tap == null ? c.ink : c.accentInk,

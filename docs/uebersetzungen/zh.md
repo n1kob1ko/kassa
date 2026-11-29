@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 709 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 713 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -819,6 +819,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {n}. Gang | 第{n}道 | Gänge: `courseNumber` |
 | wartet · {n}. Gang | 等叫 · 第{n}道 | Gänge: `courseWaitingMark` |
 | Trennlinie entfernen | 删除分隔线 | Gänge: `courseRemove` |
+| {n}. Gang abrufen | 起第{n}道 | Gänge: `courseCall` |
+| {n}. Gang wartet | 第{n}道等叫 | Gänge: `courseWaiting` |
+| {n}. Gang abgerufen | 第{n}道已起 | Gänge: `courseCalledLog` |
+| Der Abruf wurde nicht gespeichert. Bitte noch einmal. | 起菜未保存，请再试一次。 | Gänge: `courseCallFailed` |
 
 ## Unsicher
 
@@ -847,4 +851,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationCategories` | Station je Kategorie | 各分类的档口 | Überschrift der Kategorien mit Stationen: "各分类的档口". Passt das? |
 | Gänge: `courseSetting` | Gänge | 分道上菜 | Schalter "Gänge" (Vorspeise, Hauptspeise nacheinander): "分道上菜". Verstehen Kellner das so? |
 | Gänge: `courseNext` | Nächster Gang | 下一道 | Taste "Nächster Gang": "下一道". Passt das? |
+| Gänge: `courseCall` | {n}. Gang abrufen | 起第{n}道 | Große Taste "2. Gang abrufen": "起第2道" (Wortliste). Verstehen Kellner "起" als Abruf? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | 等叫 · 第{n}道 | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "等叫 · 第2道" (Wortliste: "第2道等叫"). |

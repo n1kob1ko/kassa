@@ -197,7 +197,8 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   /// oder zu Ende, bleibt die Übersicht. Ist an ihr nichts mehr offen und
   /// liest sich "Neu" leer (sein Artikel ist aus der Speisekarte gelöscht),
   /// schreibt sie den leeren Entwurf zurück: Damit ist die Bestellung zu
-  /// Ende ([OrderRepository.saveDraft]), und die Übersicht bleibt.
+  /// Ende ([OrderRepository.saveDraft]), und die Übersicht bleibt. Wartet
+  /// noch ein Gang (0 € auf der Kachel), geht sie auf.
   Future<void> _openOrder(String orderId) async {
     final orders = ref.read(orderRepositoryProvider);
     final order = await orders.find(orderId);
@@ -205,8 +206,10 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     if (order.isLocked || order.state != OrderState.open) return;
     if (_view is! _Tables) return;
     final staff = ref.read(sessionProvider);
+    // Wartet ein Gang, geht die Bestellung nicht zu Ende: ein Tipp öffnet sie.
     if (order.lines.isNotEmpty &&
         !order.hasOpen &&
+        !order.hasWaiting &&
         order.draft.isEmpty &&
         staff != null) {
       await orders.saveDraft(

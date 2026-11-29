@@ -14,6 +14,7 @@ import '../kassa/cart_controller.dart';
 import '../kassa/cart_edits.dart';
 import '../kassa/cart_line_row.dart';
 import '../kassa/cart_panel.dart';
+import 'course_call.dart';
 import 'kitchen_missing_notice.dart';
 import 'ordered_lines.dart';
 
@@ -34,6 +35,10 @@ import 'ordered_lines.dart';
 /// ist, "Zahlen" (`pay-order`, [onPay]); sonst "Bestellen" ohne Wirkung.
 /// Daneben, mit fester Breite, "Mehr" (`order-more`, [onMore]).
 /// Rabatt, "Pfand zurück", "Gutschein", "Bar" und "Karte" gibt es hier nicht.
+///
+/// Wartet an der Bestellung ein Gang, steht über der großen Taste "2. Gang
+/// abrufen" (`call-course`, [CourseCallButton]); sie geht auch, wenn "Neu"
+/// Zeilen hat.
 ///
 /// Wird die Bestellung mit Zeilen in "Neu" geöffnet, rollt die Spalte so,
 /// dass "Neu" ganz zu sehen ist, wenn es passt, und keine Überschrift oben
@@ -438,6 +443,8 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
               ],
             ],
           ),
+          // Wartet ein Gang, steht "2. Gang abrufen" über der großen Taste.
+          if (order != null) CourseCallButton(order: order),
           // Die große Taste füllt die Reihe, "Mehr" steht mit fester Breite
           // am Ende: die große Taste bleibt in jedem Zustand gleich breit.
           MainActionPadding(

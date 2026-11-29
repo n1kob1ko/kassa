@@ -4357,6 +4357,30 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Trennlinie entfernen'**
   String get courseRemove;
+
+  /// Große Taste in der Bestellung, wenn ein Gang wartet: ruft den Gang ab, die Küche fängt an. n ist die Nummer des Gangs.
+  ///
+  /// In de, this message translates to:
+  /// **'{n}. Gang abrufen'**
+  String courseCall(int n);
+
+  /// Zeichen an der Kachel eines Tisches, an dem ein Gang auf den Abruf wartet. n ist die Nummer des Gangs.
+  ///
+  /// In de, this message translates to:
+  /// **'{n}. Gang wartet'**
+  String courseWaiting(int n);
+
+  /// Satz im Protokoll einer Bestellung, wenn ein Gang abgerufen wurde. n ist die Nummer des Gangs.
+  ///
+  /// In de, this message translates to:
+  /// **'{n}. Gang abgerufen'**
+  String courseCalledLog(int n);
+
+  /// Satz unter der Taste "Gang abrufen", wenn das Speichern scheitert. Nichts ist abgerufen.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Abruf wurde nicht gespeichert. Bitte noch einmal.'**
+  String get courseCallFailed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

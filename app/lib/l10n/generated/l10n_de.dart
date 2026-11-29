@@ -2500,4 +2500,23 @@ class L10nDe extends L10n {
 
   @override
   String get courseRemove => 'Trennlinie entfernen';
+
+  @override
+  String courseCall(int n) {
+    return '$n. Gang abrufen';
+  }
+
+  @override
+  String courseWaiting(int n) {
+    return '$n. Gang wartet';
+  }
+
+  @override
+  String courseCalledLog(int n) {
+    return '$n. Gang abgerufen';
+  }
+
+  @override
+  String get courseCallFailed =>
+      'Der Abruf wurde nicht gespeichert. Bitte noch einmal.';
 }

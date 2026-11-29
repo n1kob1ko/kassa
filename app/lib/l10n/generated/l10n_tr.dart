@@ -2479,4 +2479,23 @@ class L10nTr extends L10n {
 
   @override
   String get courseRemove => 'Ayırıcıyı kaldır';
+
+  @override
+  String courseCall(int n) {
+    return '$n. servisi başlat';
+  }
+
+  @override
+  String courseWaiting(int n) {
+    return '$n. servis bekliyor';
+  }
+
+  @override
+  String courseCalledLog(int n) {
+    return '$n. servis başlatıldı';
+  }
+
+  @override
+  String get courseCallFailed =>
+      'Başlatma kaydedilmedi. Lütfen tekrar deneyin.';
 }

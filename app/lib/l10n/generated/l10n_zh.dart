@@ -2441,4 +2441,22 @@ class L10nZh extends L10n {
 
   @override
   String get courseRemove => '删除分隔线';
+
+  @override
+  String courseCall(int n) {
+    return '起第$n道';
+  }
+
+  @override
+  String courseWaiting(int n) {
+    return '第$n道等叫';
+  }
+
+  @override
+  String courseCalledLog(int n) {
+    return '第$n道已起';
+  }
+
+  @override
+  String get courseCallFailed => '起菜未保存，请再试一次。';
 }

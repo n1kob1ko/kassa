@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 709 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 713 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -819,6 +819,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {n}. Gang | الطبق {n} | Gänge: `courseNumber` |
 | wartet · {n}. Gang | ينتظر · الطبق {n} | Gänge: `courseWaitingMark` |
 | Trennlinie entfernen | إزالة الفاصل | Gänge: `courseRemove` |
+| {n}. Gang abrufen | ابدأ الطبق {n} | Gänge: `courseCall` |
+| {n}. Gang wartet | الطبق {n} ينتظر | Gänge: `courseWaiting` |
+| {n}. Gang abgerufen | تم بدء الطبق {n} | Gänge: `courseCalledLog` |
+| Der Abruf wurde nicht gespeichert. Bitte noch einmal. | لم يتم حفظ بدء الطبق. حاول مرة أخرى. | Gänge: `courseCallFailed` |
 
 ## Unsicher
 
@@ -847,4 +851,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationCategories` | Station je Kategorie | المحطة لكل فئة | Überschrift der Kategorien mit Stationen: "المحطة لكل فئة". Passt das? |
 | Gänge: `courseSetting` | Gänge | الأطباق | Schalter "Gänge": "الأطباق" (Wortliste: Gang = طبق). Passt das als Name eines Schalters? |
 | Gänge: `courseBlocked` | {count, plural, one{An 1 Bestellung wartet noch ein Gang. Zuerst abrufen.} other{An {count} Bestellungen wartet noch ein Gang. Zuerst abrufen.}} | {count, plural, zero{لا توجد طلبات فيها طبق ينتظر.} one{في طلب واحد طبق ينتظر. ابدأه أولًا.} two{في طلبين طبق ينتظر. ابدأهما أولًا.} few{في {count} طلبات طبق ينتظر. ابدأها أولًا.} many{في {count} طلبًا طبق ينتظر. ابدأها أولًا.} other{في {count} طلب طبق ينتظر. ابدأها أولًا.}} | Satz unter dem Schalter "Gänge" mit allen sechs Mehrzahlformen. Bitte jede Form lesen. |
+| Gänge: `courseCall` | {n}. Gang abrufen | ابدأ الطبق {n} | Große Taste "2. Gang abrufen": "ابدأ الطبق 2" (Wortliste). Passt "ابدأ" für den Abruf? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | ينتظر · الطبق {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر"). |

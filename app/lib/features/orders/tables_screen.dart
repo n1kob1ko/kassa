@@ -400,11 +400,28 @@ class _OrderTile extends StatelessWidget {
         _Mark(label: l.tablesCardPending, bg: c.solid, fg: c.solidInk),
       if (kitchenMissing)
         _Mark(label: missingLabel, bg: c.warnBg, fg: c.warnInk),
+      if (order.waitingCourse case final course?)
+        _Mark(
+          key: Key('tile-waiting-${order.id}'),
+          label: l.courseWaiting(course),
+          bg: c.accent,
+          fg: c.onAccent,
+        ),
       if (order.hasDraft)
         _Mark(label: l.tablesNotOrdered, bg: c.accentSoft, fg: c.accentInk),
       if (order.interimCurrent)
         _Mark(label: l.tablesInterim, bg: c.fill2, fg: c.ink),
     ];
+    // Auf dem kleinen Tablet kürzt die Kachel mit wartendem Gang von hinten
+    // auf drei Zeichen ("Zwischenrechnung", dann "Nicht bestellt"), damit
+    // zwölf Tische ohne Rollen ins Bild passen. "Kartenzahlung offen",
+    // "Küchenbon fehlt" und "wartet" bleiben immer. Ohne wartenden Gang
+    // bleibt die Kachel, wie sie war.
+    final compact =
+        MediaQuery.sizeOf(context).height < KassaTokens.designHeight;
+    if (order.waitingCourse != null && compact && marks.length > 3) {
+      marks.removeRange(3, marks.length);
+    }
     final meta = text.bodySmall!.copyWith(color: c.ink2);
     // Noch keine Runde: offen ist nichts, es liegt nur ein Entwurf darauf.
     // (Die Übersicht kennt die Runden nicht; ohne offenen Betrag mit
@@ -481,7 +498,12 @@ class _OrderTile extends StatelessWidget {
 
 /// Ein Zeichen auf einer Kachel: immer mit Text, die Farbe kommt nur dazu.
 class _Mark extends StatelessWidget {
-  const _Mark({required this.label, required this.bg, required this.fg});
+  const _Mark({
+    super.key,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
 
   final String label;
   final Color bg;

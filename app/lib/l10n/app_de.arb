@@ -3625,5 +3625,36 @@
   "courseRemove": "Trennlinie entfernen",
   "@courseRemove": {
     "description": "Beschriftung für Screenreader am \"x\" der offenen letzten Trennlinie in \"Neu\"."
+  },
+  "courseCall": "{n}. Gang abrufen",
+  "@courseCall": {
+    "description": "Große Taste in der Bestellung, wenn ein Gang wartet: ruft den Gang ab, die Küche fängt an. n ist die Nummer des Gangs.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courseWaiting": "{n}. Gang wartet",
+  "@courseWaiting": {
+    "description": "Zeichen an der Kachel eines Tisches, an dem ein Gang auf den Abruf wartet. n ist die Nummer des Gangs.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCalledLog": "{n}. Gang abgerufen",
+  "@courseCalledLog": {
+    "description": "Satz im Protokoll einer Bestellung, wenn ein Gang abgerufen wurde. n ist die Nummer des Gangs.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "courseCallFailed": "Der Abruf wurde nicht gespeichert. Bitte noch einmal.",
+  "@courseCallFailed": {
+    "description": "Satz unter der Taste \"Gang abrufen\", wenn das Speichern scheitert. Nichts ist abgerufen."
   }
 }

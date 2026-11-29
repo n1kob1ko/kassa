@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 709 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 713 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -819,6 +819,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {n}. Gang | {n}. servis | Gänge: `courseNumber` |
 | wartet · {n}. Gang | bekliyor · {n}. servis | Gänge: `courseWaitingMark` |
 | Trennlinie entfernen | Ayırıcıyı kaldır | Gänge: `courseRemove` |
+| {n}. Gang abrufen | {n}. servisi başlat | Gänge: `courseCall` |
+| {n}. Gang wartet | {n}. servis bekliyor | Gänge: `courseWaiting` |
+| {n}. Gang abgerufen | {n}. servis başlatıldı | Gänge: `courseCalledLog` |
+| Der Abruf wurde nicht gespeichert. Bitte noch einmal. | Başlatma kaydedilmedi. Lütfen tekrar deneyin. | Gänge: `courseCallFailed` |
 
 ## Unsicher
 
@@ -845,6 +849,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stationen: `stationPrints` | Druckt | Yazdırır | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Yazdırır". Passt das? |
 | Stationen: `stationCategories` | Station je Kategorie | Kategori başına istasyon | Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das? |
 | Gänge: `courseSetting` | Gänge | Servisler | Schalter "Gänge": "Servisler" (Wortliste: Gang = Servis). Passt das für Vorspeise und Hauptspeise? |
+| Gänge: `courseCall` | {n}. Gang abrufen | {n}. servisi başlat | Große Taste "2. Gang abrufen": "2. servisi başlat" (Wortliste). Passt "başlat" für den Abruf? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | bekliyor · {n}. servis | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor"). |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

@@ -708,5 +708,9 @@
   "courseNext": "Next course",
   "courseNumber": "Course {n}",
   "courseWaitingMark": "on hold · Course {n}",
-  "courseRemove": "Remove divider"
+  "courseRemove": "Remove divider",
+  "courseCall": "Fire course {n}",
+  "courseWaiting": "Course {n} on hold",
+  "courseCalledLog": "Course {n} fired",
+  "courseCallFailed": "The call was not saved. Please try again."
 }

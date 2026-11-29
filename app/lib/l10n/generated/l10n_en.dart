@@ -2494,4 +2494,22 @@ class L10nEn extends L10n {
 
   @override
   String get courseRemove => 'Remove divider';
+
+  @override
+  String courseCall(int n) {
+    return 'Fire course $n';
+  }
+
+  @override
+  String courseWaiting(int n) {
+    return 'Course $n on hold';
+  }
+
+  @override
+  String courseCalledLog(int n) {
+    return 'Course $n fired';
+  }
+
+  @override
+  String get courseCallFailed => 'The call was not saved. Please try again.';
 }

@@ -708,5 +708,9 @@
   "courseNext": "下一道",
   "courseNumber": "第{n}道",
   "courseWaitingMark": "等叫 · 第{n}道",
-  "courseRemove": "删除分隔线"
+  "courseRemove": "删除分隔线",
+  "courseCall": "起第{n}道",
+  "courseWaiting": "第{n}道等叫",
+  "courseCalledLog": "第{n}道已起",
+  "courseCallFailed": "起菜未保存，请再试一次。"
 }

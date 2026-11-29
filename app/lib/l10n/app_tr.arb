@@ -708,5 +708,9 @@
   "courseNext": "Sonraki servis",
   "courseNumber": "{n}. servis",
   "courseWaitingMark": "bekliyor · {n}. servis",
-  "courseRemove": "Ayırıcıyı kaldır"
+  "courseRemove": "Ayırıcıyı kaldır",
+  "courseCall": "{n}. servisi başlat",
+  "courseWaiting": "{n}. servis bekliyor",
+  "courseCalledLog": "{n}. servis başlatıldı",
+  "courseCallFailed": "Başlatma kaydedilmedi. Lütfen tekrar deneyin."
 }

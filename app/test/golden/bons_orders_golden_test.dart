@@ -104,13 +104,43 @@ Future<void> _evening(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-/// Tisch 5 mit jeder Art von Eintrag: zwei Runden, ein Storno mit Grund,
-/// Zwischenrechnung, Tischwechsel auf 8, alles bezahlt (zu Ende), der Bon
-/// storniert und die Bestellung wieder geöffnet.
+/// Tisch 5 mit jeder Art von Eintrag: zwei Runden, ein Abruf des 2. Gangs,
+/// ein Storno mit Grund, Zwischenrechnung, Tischwechsel auf 8, alles bezahlt
+/// (zu Ende), der Bon storniert und die Bestellung wieder geöffnet.
 Future<void> _everyKind(WidgetTester t) async {
   final staff = await staffOf(t);
   final orders = ordersOf(t);
-  var order = await tisch5(orders, staff: staff);
+  // Wie `tisch5`, nur liegen die Teigtaschen der 2. Runde im 2. Gang; ihn
+  // ruft die Kellnerin um 18:50 ab.
+  await orders.placeRound(
+    orderId: tisch5Id,
+    kind: OrderKind.table,
+    number: 5,
+    roundId: 'tisch-5-runde-1',
+    lines: const Cart.empty()
+        .add(cola)
+        .add(cola)
+        .add(huhnBowl, options: [xxl, nudeln]),
+    staff: staff,
+    kitchenOn: true,
+    kitchenSkipCategories: const {},
+  );
+  var order = (await orders.placeRound(
+    orderId: tisch5Id,
+    kind: OrderKind.table,
+    number: 5,
+    roundId: 'tisch-5-runde-2',
+    lines: const Cart.empty().nextCourse(1).add(teigtaschen),
+    staff: staff,
+    kitchenOn: true,
+    kitchenSkipCategories: const {},
+  )).order;
+  _clock.value = DateTime(2026, 11, 17, 18, 50);
+  order = (await orders.callCourse(
+    tisch5Id,
+    staff: staff,
+    kitchenOn: false,
+  )).order;
   _clock.value = DateTime(2026, 11, 17, 18, 55);
   order = (await orders.cancel(
     tisch5Id,

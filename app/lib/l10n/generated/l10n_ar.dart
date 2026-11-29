@@ -2503,4 +2503,22 @@ class L10nAr extends L10n {
 
   @override
   String get courseRemove => 'إزالة الفاصل';
+
+  @override
+  String courseCall(int n) {
+    return 'ابدأ الطبق $n';
+  }
+
+  @override
+  String courseWaiting(int n) {
+    return 'الطبق $n ينتظر';
+  }
+
+  @override
+  String courseCalledLog(int n) {
+    return 'تم بدء الطبق $n';
+  }
+
+  @override
+  String get courseCallFailed => 'لم يتم حفظ بدء الطبق. حاول مرة أخرى.';
 }
