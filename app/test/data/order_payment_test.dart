@@ -643,6 +643,39 @@ void main() {
       expect(replay, db);
     });
 
+    test(
+      'Konflikt bei laufender Signatur: die Einheit signiert gar nicht, kein '
+      'Bon, keine Nummer verbraucht; dieselbe saleId gibt den Bon zurück',
+      () async {
+        final o = await tisch5(rigOrders);
+        final first = await pay('a', billOf(o, {'teigtaschen': 1}));
+        final before = await snapshot();
+        final signsBefore = rig.fake.signCalls;
+
+        await expectLater(
+          pay('b', billOf(o, {'teigtaschen': 1, 'cola': 1})),
+          throwsA(isA<OrderPaymentConflictException>()),
+        );
+        expect(rig.fake.signCalls, signsBefore);
+        expect(await rig.receipts.find('b'), isNull);
+        expect(await snapshot(), before);
+
+        // Dieselbe saleId: der gespeicherte Bon, obwohl die Stück nicht mehr
+        // offen sind; nichts wird signiert.
+        final again = await pay('a', billOf(o, {'teigtaschen': 1}));
+        expect((again.id, again.number), (first.id, first.number));
+        expect(rig.fake.signCalls, signsBefore);
+        expect(await snapshot(), before);
+
+        final next = await pay(
+          'c',
+          billOf((await rigOrders.find(tisch5Id))!, {'cola': 1}),
+        );
+        expect(next.number, first.number + 1);
+        expect(rig.fake.signCalls, signsBefore + 1);
+      },
+    );
+
     test('Fehler beim Vermerk an der Bestellung und beim Zurücknehmen: kein '
         'Bon, kein Storno-Bon, die Kette steht wie vorher', () async {
       final o = await tisch5(rigOrders);

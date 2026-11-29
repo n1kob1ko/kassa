@@ -373,6 +373,10 @@ class ReceiptRepository {
     required List<Payment> Function(int position) after,
     bool allowOverdraw = false,
   }) async {
+    final order = cart.order;
+    // Vor Nummer und Signatur: Ein Bon, dessen Stück nicht mehr offen sind,
+    // wird gar nicht erst signiert.
+    if (order != null) await _orders.requirePayable(cart: cart, paymentId: id);
     final pricing = cart.pricing;
     final isTest = await _isTestReceipt();
     final voucherPayments = await _voucherPayments(
@@ -384,7 +388,6 @@ class ReceiptRepository {
       await _linesOf(cart),
       isTest: isTest,
     );
-    final order = cart.order;
     final saved = await _write(
       id: id,
       kind: ReceiptKind.sale,

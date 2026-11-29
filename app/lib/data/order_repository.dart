@@ -563,18 +563,30 @@ class OrderRepository {
         return (await find(orderId))!;
       });
 
-  /// Vermerkt die Stück von [cart] (aus `cart.order`) als bezahlt mit dem Bon
-  /// [receipt]: je Zeile mehr bezahlt und eine Zeile in `order_payments`,
-  /// dazu der Eintrag `paid`. Eine Sperre durch genau diese Zahlung geht weg.
-  /// Ist danach nichts offen und kein Entwurf da, ist die Bestellung zu Ende
-  /// (Eintrag `closed`). Nur innerhalb der Transaktion des Bons aufrufen.
-  /// Ist ein Stück nicht mehr offen, die Bestellung zu Ende oder von einer
-  /// anderen Zahlung gesperrt: [OrderPaymentConflictException].
-  Future<void> applyPayment({
-    required Receipt receipt,
+  /// Prüft vor dem Bon, ob [applyPayment] die Stück von [cart] für die
+  /// Zahlung [paymentId] (die Id des Bons) vermerken kann. Schreibt nichts.
+  /// Wirft [OrderPaymentConflictException] in genau den Fällen von
+  /// [applyPayment].
+  Future<void> requirePayable({
     required Cart cart,
-    required Staff staff,
-  }) => _db.transaction(() async {
+    required String paymentId,
+  }) async {
+    await _payable(cart, paymentId);
+  }
+
+  /// Die eine Stelle der Regeln für [requirePayable] und [applyPayment]: die
+  /// Bestellung ist offen und nicht von einer anderen Zahlung als
+  /// [paymentId] gesperrt, jede Zeile gibt es und so viele Stück sind offen.
+  /// Gibt die Stück je Zeile und die Zeilen zurück.
+  Future<
+    ({
+      String orderId,
+      OrderRow row,
+      Map<String, int> units,
+      Map<String, OrderLineRow> lines,
+    })
+  >
+  _payable(Cart cart, String paymentId) async {
     final ref = cart.order;
     if (ref == null) {
       throw ArgumentError.value(cart, 'cart', 'Der Bon hat keine Bestellung');
@@ -583,7 +595,7 @@ class OrderRepository {
     final row = await _requireOrder(orderId);
     final lock = row.lockedByPaymentId;
     if (row.state != OrderState.open.wire ||
-        (lock != null && lock != receipt.id)) {
+        (lock != null && lock != paymentId)) {
       throw const OrderPaymentConflictException();
     }
     final units = <String, int>{};
@@ -600,6 +612,24 @@ class OrderRepository {
         throw const OrderPaymentConflictException();
       }
     }
+    return (orderId: orderId, row: row, units: units, lines: lines);
+  }
+
+  /// Vermerkt die Stück von [cart] (aus `cart.order`) als bezahlt mit dem Bon
+  /// [receipt]: je Zeile mehr bezahlt und eine Zeile in `order_payments`,
+  /// dazu der Eintrag `paid`. Eine Sperre durch genau diese Zahlung geht weg.
+  /// Ist danach nichts offen und kein Entwurf da, ist die Bestellung zu Ende
+  /// (Eintrag `closed`). Nur innerhalb der Transaktion des Bons aufrufen.
+  /// Ist ein Stück nicht mehr offen, die Bestellung zu Ende oder von einer
+  /// anderen Zahlung gesperrt: [OrderPaymentConflictException].
+  Future<void> applyPayment({
+    required Receipt receipt,
+    required Cart cart,
+    required Staff staff,
+  }) => _db.transaction(() async {
+    // Zweite Sicherung: dieselbe Prüfung wie vor dem Bon.
+    final (:orderId, :row, :units, :lines) = await _payable(cart, receipt.id);
+    final lock = row.lockedByPaymentId;
     final day = await _days.openOrCreateDay();
     for (final e in units.entries) {
       final line = lines[e.key]!;
