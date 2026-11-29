@@ -11,7 +11,7 @@ Eine Bestellung ist noch kein Umsatz. Erst beim Zahlen entsteht ein Bon, wie du 
 
 **Wichtig: Kartenzahlungen im Test sind echte Buchungen.** Das Geld geht wirklich vom Konto ab. Nimm darum kleine Beträge (zum Beispiel ein Getränk) und buche jede Test-Zahlung danach in der SumUp-App zurück. Hake das am Ende ab.
 
-**Wichtig: Teil I ist ein echter Tagesabschluss.** Mach Teil I erst am Ende des Tages, an dem du den Test machst, wenn du sowieso abschließen würdest. Die Teile davor kannst du an einem Vormittag machen.
+**Wichtig: Teil K ist ein echter Tagesabschluss.** Mach die Liste von oben nach unten. Die Teile A bis J machst du an einem Tag vor dem Abschluss, zum Beispiel am Vormittag. Teil K machst du am Ende desselben Tages, wenn du sowieso abschließen würdest; bis dahin bleibt die Bestellung an "Tisch 11" aus Teil H offen stehen. Teil L kommt nach dem Abschluss, am Abend oder am nächsten Tag.
 
 Wichtig zum Test:
 
@@ -100,7 +100,7 @@ Die Reihenfolge ist wichtig: zuerst der Server, dann die App. Ein Bon aus einer 
 - [ ] "Alles stornieren" tippen.
   Die Küche druckt einen Zettel "STORNO" mit allem, was storniert ist. Weil nichts mehr offen ist, ist die Bestellung zu Ende. In der Übersicht gibt es die Kachel "Theke 1" nicht mehr.
 - [ ] "Tisch 3" öffnen, "Zahlen", "Alles", bar bezahlen und "Fertig" tippen.
-  "Tisch 3" ist frei. (So ist vor Teil I nur die Bestellung aus Teil H offen.)
+  "Tisch 3" ist frei. (So ist vor Teil K nur die Bestellung aus Teil H offen.)
 
 ## E. Zahlen: alles, getrennt, Karte, Gutschein, Rabatt
 
@@ -126,7 +126,7 @@ Die Reihenfolge ist wichtig: zuerst der Server, dann die App. Ein Bon aus einer 
   "Getrennt zahlen" ist wieder da, links nur noch der Rest (2 Bier, 1 Speise). Rechts ist leer. Der Rabatt von vorher gilt hier nicht.
 - [ ] Karte: Ein Bier nach rechts legen, "Weiter", dann "Karte" und mit der Karte zahlen.
   Am Terminal steht nur der Preis des Biers. "Mit Karte bezahlt" erscheint, der Bon kommt mit "Tisch 6".
-- [ ] "Nächste Rechnung" tippen. Rechts "Alles" tippen (legt den Rest nach rechts), "Weiter".
+- [ ] "Nächste Rechnung" tippen. Links unter "Am Tisch" auf "Alles" tippen (legt den Rest nach rechts), dann "Weiter".
 - [ ] Gutschein: Über "Bar" und "Karte" "Gutschein" tippen und den Code eines Gutscheins mit Guthaben tippen (zum Beispiel einen Übungs-Gutschein aus dem Test von 1.12.0, oder vorher unter "Sofort kassieren" einen verkaufen). "Einlösen" tippen und, wenn ein Rest bleibt, den Rest bar bezahlen.
   Der Bon kommt mit dem Gutschein und "Tisch 6". Auf dem Bildschirm danach steht "Fertig", weil nichts mehr offen ist.
 - [ ] "Fertig" tippen.
@@ -186,23 +186,11 @@ Die Reihenfolge ist wichtig: zuerst der Server, dann die App. Ein Bon aus einer 
   Der Küchenbon kommt genau einmal. Der Hinweis ist weg, und an der Kachel steht nicht mehr "Küchenbon fehlt".
 - [ ] Noch einmal: Drucker aus, an "Tisch 11" eine Speise nachbonieren, "Bestellen". "Tisch 11" öffnen und im Hinweis "Ausblenden" tippen.
   Der Hinweis ist weg, und es wird nichts gedruckt. Das ist für den Fall, dass der Zettel doch in der Küche angekommen ist. Den Drucker wieder einschalten.
-- [ ] "Tisch 11" offen lassen. Du brauchst eine offene Bestellung für Teil I.
+- [ ] "Tisch 11" offen lassen. Du brauchst eine offene Bestellung für Teil K.
 
-## I. Tagesabschluss mit offener Bestellung
+## I. Bons: Name der Bestellung und Reiter "Bestellungen"
 
-Erst am Ende des Tages machen (siehe oben). Vorher: "Tisch 11" ist noch offen.
-
-- [ ] "Abschluss" öffnen.
-  Es gibt die Karte "Bestellungen" mit "Offene Bestellungen" (Anzahl und Summe) und darunter den Satz "1 Bestellung bleibt offen und steht morgen wieder da." Dazu die Zeile "Vor der Rechnung storniert" mit der Zahl der Stück und der Summe aus Teil D. Die Einnahmen sind nur die bezahlten Bons; die offene Bestellung zählt nicht dazu.
-- [ ] Den Tag abschließen wie immer ("Tag abschließen").
-  Abschließen geht, obwohl eine Bestellung offen ist. Am Ausdruck steht der Teil "BESTELLUNGEN" mit denselben Zahlen.
-- [ ] Zur Kassa gehen.
-  "Tisch 11" ist noch da, mit derselben Summe.
-- [ ] Am nächsten Tag (oder gleich danach): "Neue Bestellung Theke" tippen, einen Artikel bonieren, "Bestellen".
-  Das erste "Bestellen" beginnt den neuen Kassentag, genau wie sonst der erste Verkauf. Unter "Abschluss" steht danach der neue Tag, mit der Frage nach dem Wechselgeld wie immer. Die Nummer an der Theke beginnt wieder bei 1 ("Theke 1"), außer eine Bestellung mit dieser Nummer ist noch offen.
-- [ ] "Tisch 11" und die neue "Theke" bezahlen oder stornieren.
-
-## J. Bons: Name der Bestellung und Reiter "Bestellungen"
+Vorher: Die Teile A bis H sind am selben Tag gemacht, der Tag ist noch nicht abgeschlossen, "Tisch 11" ist offen. "Bons" zeigt die Bons des Tages bis zum Abschluss, der Reiter "Bestellungen" die Bestellungen dieses Tages und alle offenen.
 
 - [ ] "Bons" öffnen.
   Oben stehen zwei Reiter: "Bons" (gewählt) und "Bestellungen". In der Liste steht bei jedem Bon aus einer Bestellung ihr Name ("Tisch 6", "Theke 2"), bei Bons aus "Sofort kassieren" keiner.
@@ -217,17 +205,34 @@ Erst am Ende des Tages machen (siehe oben). Vorher: "Tisch 11" ist noch offen.
 - [ ] Die Bestellungen aus den anderen Teilen ansehen.
   "Tisch 3" zeigt "Storniert: …" mit dem Grund. "Theke 1" ist "storniert" und zeigt den Grund "Nicht bezahlt". "Tisch 8" zeigt "Bon … storniert" und "Wieder geöffnet". Die Bestellung, die du in Teil G verschoben hast, heißt jetzt "Tisch 10" und zeigt "Zwischenrechnung" mit dem Betrag und "Tisch 9 ist jetzt Tisch 10". Nichts lässt sich hier ändern.
 
-## K. Verwaltung im Browser zeigt den Namen
+## J. Verwaltung im Browser zeigt den Namen
 
 - [ ] Am Tablet in den Einstellungen in der Karte "Server" auf "Jetzt abgleichen" tippen (oder ein paar Minuten warten). Im Browser anmelden und den Betrieb öffnen.
 - [ ] Links auf "Bons" klicken.
   Bei den Bons aus einer Bestellung steht neben "Bon" und der Nummer klein der Name ("Tisch 6"). Bons aus "Sofort kassieren" haben keinen Namen.
 - [ ] Einen Bon aus einer Bestellung anklicken.
   Im Detail steht oben "Bestellung: Tisch 6" (mit dem Namen dieses Bons). Beträge, Steuer und Zahlung sind gleich wie am Zettel.
-- [ ] Links auf "Abschlüsse" klicken und den heutigen Tag öffnen (wenn du Teil I schon gemacht hast).
+
+## K. Tagesabschluss mit offener Bestellung
+
+Erst am Ende des Testtags machen (siehe oben), nach den Teilen I und J. Vorher: Nur "Tisch 11" ist noch offen.
+
+- [ ] "Abschluss" öffnen.
+  Es gibt die Karte "Bestellungen" mit "Offene Bestellungen" (Anzahl und Summe) und darunter den Satz "1 Bestellung bleibt offen und steht morgen wieder da." Dazu die Zeile "Vor der Rechnung storniert" mit der Zahl der Stück und der Summe aus Teil D. Die Einnahmen sind nur die bezahlten Bons; die offene Bestellung zählt nicht dazu.
+- [ ] Den Tag abschließen wie immer ("Tag abschließen").
+  Abschließen geht, obwohl eine Bestellung offen ist. Am Ausdruck steht der Teil "BESTELLUNGEN" mit denselben Zahlen.
+- [ ] Zur Kassa gehen.
+  "Tisch 11" ist noch da, mit derselben Summe.
+- [ ] Am nächsten Tag (oder gleich danach): "Neue Bestellung Theke" tippen, einen Artikel bonieren, "Bestellen".
+  Das erste "Bestellen" beginnt den neuen Kassentag, genau wie sonst der erste Verkauf. Unter "Abschluss" steht danach der neue Tag, mit der Frage nach dem Wechselgeld wie immer. Die Nummer an der Theke beginnt wieder bei 1 ("Theke 1"), außer eine Bestellung mit dieser Nummer ist noch offen.
+- [ ] Am Tablet in den Einstellungen in der Karte "Server" auf "Jetzt abgleichen" tippen. Im Browser links auf "Abschlüsse" klicken, "Tage" wählen und den Tag öffnen, den du eben abgeschlossen hast.
   Die Beträge sind gleich wie im Abschluss am Tablet. Die Karte "Bestellungen" gibt es nur am Tablet, nicht im Browser; das ist so gebaut.
+- [ ] "Tisch 11" und die neue "Theke" bezahlen oder mit "Alles Offene stornieren" stornieren.
+  Danach ist keine Bestellung mehr offen.
 
 ## L. Zurück auf Imbiss
+
+Vorher: Teil K ist gemacht, der neue Kassentag hat mit dem "Bestellen" an der Theke begonnen, und keine Bestellung ist offen.
 
 - [ ] Eine Bestellung offen lassen (zum Beispiel an "Tisch 12" einen Artikel bonieren und "Bestellen"). In den Einstellungen in der Karte "Art der Kassa" auf "Imbiss" tippen.
   Die Kassa bleibt auf Restaurant und sagt: "1 Bestellung ist offen. Zuerst bezahlen oder stornieren."
@@ -236,7 +241,7 @@ Erst am Ende des Tages machen (siehe oben). Vorher: "Tisch 11" ist noch offen.
 - [ ] Zur Kassa gehen.
   Die Kassa ist wie in Teil A: keine Übersicht "Tische", der Bon wie immer.
 - [ ] "Bons" öffnen.
-  Die Reiter "Bons" und "Bestellungen" stehen noch da, weil es heute Bestellungen gab. Die Bons mit Namen einer Bestellung stehen weiter in der Liste.
+  Die Reiter "Bons" und "Bestellungen" stehen noch da, weil es seit dem Abschluss in Teil K Bestellungen gab (die "Theke", "Tisch 11" und "Tisch 12"). Bons aus diesen Bestellungen, die du seit dem Abschluss bezahlt hast, tragen in der Liste weiter ihren Namen.
 - [ ] Nach dem nächsten Tagesabschluss "Bons" öffnen.
   Die Reiter sind weg, und "Bons" sieht aus wie in 1.12.0. (Ist noch eine Bestellung von früher offen, bleiben sie, damit du sie findest.)
 
