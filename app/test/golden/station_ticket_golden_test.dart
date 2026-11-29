@@ -12,6 +12,7 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/order_line_snapshot.dart';
 import 'package:kassa/ui/kitchen_texts.dart';
 
+import '../support/golden_image.dart';
 import '../support/pump.dart';
 
 // Bildvergleich der Zettel je Station, mit "WARTEN" und "ABRUF", nach der
@@ -68,7 +69,7 @@ Future<ui.Image> _toImage(MonoImage mono) async {
 Future<void> _expectGolden(KitchenTicket ticket, int width, String file) async {
   final mono = await renderKitchenTicket(ticket, widthDots: width);
   final image = await _toImage(mono);
-  await expectLater(image, matchesGoldenFile('goldens/$file.png'));
+  await expectGoldenImage(image, 'goldens/$file.png');
   image.dispose();
 }
 
