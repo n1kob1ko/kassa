@@ -13,12 +13,13 @@ import 'package:kassa/data/day_repository.dart';
 import 'package:kassa/data/kitchen_slip_repository.dart';
 import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/receipt_repository.dart';
+import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/data/staff_repository.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/order_replay.dart';
 import 'package:kassa/domain/staff.dart';
-import 'package:kassa/domain/station.dart';
+import 'package:kassa/domain/station.dart' show kitchenStation;
 
 import '../support/demo_fixtures.dart';
 import '../support/orders.dart';
@@ -37,22 +38,17 @@ void main() {
   });
   tearDown(() => shop.close());
 
-  const both = {kitchenStation, 'bar'};
-  final kitchenAndBar = StationRouting(
-    printing: both,
-    categoryStations: {cola.categoryId: 'bar'},
-  );
+  /// Die Bar gibt es; die Getränke gehören zu ihr.
+  Future<void> bar() => SettingsRepository(shop.db)
+      .save(withBar(const RegisterSettings(), categories: {cola.categoryId}));
 
-  Future<({Order order, int course, KitchenSlip? slip})> call(
-    String orderId, {
-    Set<String> printing = const {kitchenStation},
-  }) => orders.callCourse(orderId, staff: shop.anna, printing: printing);
+  Future<({Order order, int course, KitchenSlip? slip})> call(String orderId) =>
+      orders.callCourse(orderId, staff: shop.anna, kitchenOn: true);
 
   Future<({Order order, int round, KitchenSlip? slip})> place(
     String orderId,
     String roundId,
     Cart lines, {
-    StationRouting? routing,
     int number = 5,
   }) => orders.placeRound(
     orderId: orderId,
@@ -63,7 +59,6 @@ void main() {
     staff: shop.anna,
     kitchenOn: true,
     kitchenSkipCategories: const {},
-    routing: routing,
   );
 
   Future<Order> cancel(Order o, String itemId, int quantity) async =>
@@ -127,9 +122,10 @@ void main() {
 
   test('callCourse: Eintrag course_called {course 2, lines [Bowl 1]}, '
       'abgerufen 2, Zettel course für kitchen, keiner für bar', () async {
-    var o = await placeWithCourses(orders, routing: kitchenAndBar);
+    await bar();
+    var o = await placeWithCourses(orders);
     final bowl = lineOfItem(o, 'huhn-bowl');
-    final r = await call(tisch5GaengeId, printing: both);
+    final r = await call(tisch5GaengeId);
     expect(r.course, 2);
     expect(r.order.courseCalled, 2);
     expect(r.order.hasWaiting, isFalse);
@@ -155,6 +151,7 @@ void main() {
   test(
     'callCourse mit Zeilen für zwei Stationen: je Station ein Zettel',
     () async {
+      await bar();
       await place(
         't5',
         'r1',
@@ -163,9 +160,8 @@ void main() {
             .nextCourse(1)
             .add(cola)
             .add(huhnBowl, options: [xxl, nudeln]),
-        routing: kitchenAndBar,
       );
-      final r = await call('t5', printing: both);
+      final r = await call('t5');
       final all = await slips.forEvent('t5', r.slip!.eventSeq);
       expect([for (final s in all) s.station], [kitchenStation, 'bar']);
 
@@ -174,10 +170,10 @@ void main() {
         't6',
         'r1',
         const Cart.empty().add(teigtaschen).nextCourse(1).add(cola),
-        routing: kitchenAndBar,
         number: 6,
       );
-      final quiet = await call('t6', printing: const {kitchenStation});
+      await SettingsRepository(shop.db).save(const RegisterSettings());
+      final quiet = await call('t6');
       expect(quiet.slip, isNull);
       expect(quiet.order.courseCalled, 2);
     },
@@ -344,11 +340,11 @@ void main() {
   });
 
   test('Storno einer wartenden Zeile: Zettel an ihre Station', () async {
+    await bar();
     final o = await place(
       't5',
       'r1',
       const Cart.empty().add(teigtaschen).nextCourse(1).add(cola),
-      routing: kitchenAndBar,
     ).then((r) => r.order);
     expect(lineOfItem(o, 'cola').course, 2);
     final c = await orders.cancel(
@@ -358,7 +354,6 @@ void main() {
       reason: CancelReason.wrongEntry,
       staff: shop.anna,
       kitchenOn: true,
-      printing: both,
     );
     expect(c.slip!.station, 'bar');
     expect(c.order.hasWaiting, isFalse);
@@ -446,6 +441,7 @@ void main() {
 
   test('nach jedem Schritt: replayOrder(events) ergibt Station, Gang, '
       'abgerufen und Mengen der Datenbank', () async {
+    await bar();
     var o = await place(
       't5',
       'r1',
@@ -456,18 +452,17 @@ void main() {
           .add(teigtaschen)
           .nextCourse(1)
           .add(huhnBowl, options: [xxl, nudeln]),
-      routing: kitchenAndBar,
     ).then((r) => r.order);
     await expectReplayMatches('t5');
     o = await cancel(o, 'cola', 1);
     await expectReplayMatches('t5');
     await pay(o, {'cola': 1});
     await expectReplayMatches('t5');
-    await call('t5', printing: both);
+    await call('t5');
     await expectReplayMatches('t5');
     await place('t5', 'r2', const Cart.empty().add(teigtaschen));
     await expectReplayMatches('t5');
-    await call('t5', printing: both);
+    await call('t5');
     await expectReplayMatches('t5');
     expect((await orders.find('t5'))!.courseCalled, 3);
   });

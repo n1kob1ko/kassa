@@ -6,7 +6,6 @@ import 'package:kassa/data/station_settings.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/staff.dart';
-import 'package:kassa/domain/station.dart';
 
 import 'demo_fixtures.dart';
 import 'orders.dart';
@@ -31,11 +30,10 @@ RegisterSettings withBar(
 const tisch5GaengeId = 'bestellung-tisch-5-gaenge';
 
 /// "Tisch 5 mit Gängen": eine Runde mit Cola (sofort) und Huhn Bowl im
-/// 2. Gang. Mit [routing] druckt, wer dort druckt; sonst nur die Küche.
+/// 2. Gang. Wer druckt, bestimmen die Einstellungen (etwa [withBar]).
 Future<Order> placeWithCourses(
   OrderRepository orders, {
   Staff? staff,
-  StationRouting? routing,
   String orderId = tisch5GaengeId,
   String roundId = 'tisch-5-gaenge-runde-1',
 }) async {
@@ -52,7 +50,6 @@ Future<Order> placeWithCourses(
     staff: staff ?? orderStaff,
     kitchenOn: true,
     kitchenSkipCategories: const {},
-    routing: routing,
   );
   return placed.order;
 }

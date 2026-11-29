@@ -22,6 +22,7 @@ import 'database.dart';
 import 'day_repository.dart';
 import 'kitchen_slip_repository.dart';
 import 'order_totals.dart';
+import 'station_settings.dart';
 
 class TableTakenException implements Exception {
   const TableTakenException(this.number);
@@ -321,14 +322,13 @@ class OrderRepository {
     required Staff staff,
     required bool kitchenOn,
     required Set<String> kitchenSkipCategories,
-    StationRouting? routing,
   }) => _db.transaction(() async {
-    final route =
-        routing ??
-        StationRouting.legacy(
-          kitchenOn: kitchenOn,
-          skipCategories: kitchenSkipCategories,
-        );
+    final extra = await _extraStations();
+    final route = StationRouting(
+      printing: _printing(kitchenOn, extra.keys),
+      categoryStations: extra.categories,
+      skipCategories: kitchenSkipCategories,
+    );
     final existing =
         await (_db.select(_db.orderLineRows)
               ..where(
@@ -458,11 +458,10 @@ class OrderRepository {
     required CancelReason reason,
     required Staff staff,
     required bool kitchenOn,
-    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
-    final prints = printing ?? _legacyPrinting(kitchenOn);
+    final prints = await _printingNow(kitchenOn);
     final line =
         await (_db.select(_db.orderLineRows)
               ..where((t) => t.id.equals(lineId) & t.orderId.equals(orderId)))
@@ -491,11 +490,10 @@ class OrderRepository {
     required CancelReason reason,
     required Staff staff,
     required bool kitchenOn,
-    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
-    final prints = printing ?? _legacyPrinting(kitchenOn);
+    final prints = await _printingNow(kitchenOn);
     final open = [
       for (final l
           in await (_db.select(_db.orderLineRows)
@@ -551,11 +549,10 @@ class OrderRepository {
     int tableNumber, {
     required Staff staff,
     required bool kitchenOn,
-    Set<String>? printing,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
-    final prints = printing ?? _legacyPrinting(kitchenOn);
+    final prints = await _printingNow(kitchenOn);
     await _requireFreeTable(tableNumber);
     final from = OrderKind.fromWire(row.kind);
     KitchenSlip? slip;
@@ -595,7 +592,7 @@ class OrderRepository {
 
   /// Ruft den niedrigsten wartenden Gang ab: Eintrag `course_called` mit den
   /// Mengen (bestellt minus storniert) der Zeilen dieses Gangs, der abgerufene
-  /// Gang der Bestellung steigt, und je Station aus [printing] mit solchen
+  /// Gang der Bestellung steigt, und je druckender Station mit solchen
   /// Zeilen entsteht ein Zettel `course`. Wartet nichts: [StateError]. Ist die
   /// Bestellung gesperrt oder zu Ende, wirft sie wie [cancel]. Danach geht
   /// eine ganz bezahlte Bestellung zu Ende ([_closeIfDone]). Im Ergebnis ist
@@ -603,10 +600,11 @@ class OrderRepository {
   Future<({Order order, int course, KitchenSlip? slip})> callCourse(
     String orderId, {
     required Staff staff,
-    required Set<String> printing,
+    required bool kitchenOn,
   }) => _db.transaction(() async {
     final row = await _requireOrder(orderId);
     _requireChangeable(row);
+    final printing = await _printingNow(kitchenOn);
     final order = (await find(orderId))!;
     final course = order.nextWaitingCourse;
     if (course == null) throw StateError('Nichts wartet');
@@ -1111,9 +1109,34 @@ class OrderRepository {
     );
   }
 
-  /// Was ohne Angabe druckt: die Küche, wenn [kitchenOn], sonst nichts.
-  static Set<String> _legacyPrinting(bool kitchenOn) =>
-      kitchenOn ? const {kitchenStation} : const {};
+  /// Die weiteren Stationen und ihre Kategorien aus der Zeile der
+  /// Einstellungen. Wirft nie: Unlesbares oder Fehlendes heißt keine.
+  Future<({List<String> keys, Map<String, String> categories})>
+  _extraStations() async {
+    final row = await (_db.select(
+      _db.settingsRows,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
+    if (row == null) {
+      return (keys: const <String>[], categories: const <String, String>{});
+    }
+    final stations = decodeStations(row.stations);
+    return (
+      keys: [for (final s in stations) s.key],
+      categories: cleanCategoryStations(
+        decodeCategoryStations(row.categoryStations),
+        stations,
+      ),
+    );
+  }
+
+  /// Die Küche, wenn [kitchenOn], und jede weitere Station.
+  static Set<String> _printing(bool kitchenOn, Iterable<String> extraKeys) => {
+    if (kitchenOn) kitchenStation,
+    ...extraKeys,
+  };
+
+  Future<Set<String>> _printingNow(bool kitchenOn) async =>
+      _printing(kitchenOn, (await _extraStations()).keys);
 
   static int _openOf(OrderLineRow l) =>
       l.orderedQuantity - l.cancelledQuantity - l.paidQuantity;

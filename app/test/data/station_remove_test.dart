@@ -5,7 +5,6 @@ import 'package:kassa/core/app_language.dart' show KitchenMode;
 import 'package:kassa/data/kitchen_slip_repository.dart';
 import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/settings_repository.dart';
-import 'package:kassa/data/station_settings.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/station.dart';
@@ -51,7 +50,6 @@ void main() {
 
   test('keine offene Bestellung: Station weg, Kategorien ohne Eintrag, '
       'fehlender Zettel der Bar hidden, der der Küche bleibt failed', () async {
-    final routing = (await settings.current()).routing;
     final r = await orders.placeRound(
       orderId: 't5',
       kind: OrderKind.table,
@@ -61,7 +59,6 @@ void main() {
       staff: shop.anna,
       kitchenOn: true,
       kitchenSkipCategories: const {},
-      routing: routing,
     );
     await shop.receipts.finalizeCashSale(
       saleId: 'bon-1',
