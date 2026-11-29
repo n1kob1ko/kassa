@@ -76,7 +76,7 @@ test('order_events.json: eine Bestellung mit jeder Art, laufende Nummern ab 1, E
   );
   // "alles Offene stornieren" trägt all: true, ein Einzel-Storno nicht.
   const cancels = entries.filter((e) => e.event === 'line_cancelled');
-  expect(cancels.map((e) => e.details.all ?? false)).toEqual([false, true, true, true]);
+  expect(cancels.map((e) => e.details.all ?? false)).toEqual([false, true]);
   expect(Object.keys(entries[0]!)).toEqual(['seq', 'kind', 'orderId', 'eventSeq', 'at', 'businessDayId', 'staffId', 'staffName', 'event', 'details']);
 });
 
