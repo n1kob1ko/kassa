@@ -105,7 +105,7 @@ Gewählt: **B.**
 **Einrichten (Einstellungen, Karte "Küche", nur Chef)**
 
 - Die Karte "Küche" bleibt, wie sie ist. Was heute dort steht, ist die erste Station und heißt "Küche".
-- Neu am Ende der Karte: die Taste **"Weitere Station"**. Mit der Küche gibt es höchstens vier Stationen; dann ist die Taste weg.
+- Neu in der Überschrift der Karte, rechts oben: die Taste **"Weitere Station"**. Mit der Küche gibt es höchstens vier Stationen; dann ist die Taste weg. (Nachtrag beim Bau, 29.11.2026: zuerst stand hier "am Ende der Karte". In der Überschrift ist die Taste ohne Scrollen zu sehen, auch wenn die Küche auf "Aus" steht und auch wenn die Karte mit drei Stationen lang ist; nach dem Anlegen rollt der Bildschirm zum neuen Block. Die Karte wird dadurch nicht höher: Die vier Bilder `einstellungen_kueche_*` und die alten Tests der Einstellungen bleiben, wie sie sind. Dafür zeigt ein anderes altes Bild die neue Taste: `einstellungen_neu_einspielen_hell`.)
 - Jede weitere Station hat einen eigenen Block in der Karte mit:
   - **Name:** aus einer festen Liste, als große Tasten: Bar, Schank, Grill, Pizza, Sushi, Kalte Küche, Dessert, Küche 2. Niemand tippt. Zwei Stationen können nicht denselben Namen haben. Der Name wird beim Anlegen gewählt und bleibt. Er ist zugleich die Kennung der Station: Zeilen und Zettel merken sich den Namen (als festen Schlüssel, zum Beispiel `bar`), keine Nummer. Wer einen anderen Namen will, entfernt die Station und legt eine neue an.
   - **Druckt:** "Am Bondrucker" oder "Eigener Drucker" (dieselbe Drucker-Auswahl wie beim Küchendrucker heute: Netz, USB, Bluetooth, Breite).
