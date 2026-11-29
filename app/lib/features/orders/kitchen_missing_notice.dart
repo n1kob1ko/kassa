@@ -197,7 +197,13 @@ class _Notice extends ConsumerWidget {
                               ),
                               style: line.copyWith(fontWeight: FontWeight.w800),
                             ),
-                            Text(l.orderKitchenMissing(name), style: line),
+                            Text(
+                              l.stationSlipMissingHint(
+                                name,
+                                stationName(l, slip.station),
+                              ),
+                              style: line,
+                            ),
                           ],
                         )
                       : Text(l.orderKitchenMissing(name), style: line),

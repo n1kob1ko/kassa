@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 689 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 690 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -794,6 +794,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küche 2 | 厨房 2 | Stationen: `stationKitchen2` |
 | Küchenbon fehlt: {station} | 厨房单未打印：{station} | Stationen: `stationSlipMissing` |
 | Küchenbon nicht gedruckt: {stations} | 厨房单未打印：{stations} | Stationen: `stationNotPrinted` |
+| Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen. | {name} 的厨房单未打印。请到档口 {station} 确认。 | Stationen: `stationSlipMissingHint` |
 
 ## Unsicher
 

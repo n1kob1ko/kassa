@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/demo_fixtures.dart';
 import '../support/kassa_pump.dart';
 import '../support/orders.dart';
+import '../support/pump.dart' show printerOf;
 import '../support/station_rig.dart';
 
 Finder _key(String key) => find.byKey(Key(key));
@@ -113,6 +114,15 @@ void main() {
       _in(_key('kitchen-missing'), 'Küchenbon fehlt: Bar'),
       findsOneWidget,
     );
+    // Der Satz darunter schickt nicht in die Küche, sondern an die Station.
+    expect(
+      _in(
+        _key('kitchen-missing'),
+        'Ein Küchenbon für Tisch 5 ist nicht gedruckt. '
+        'Bitte an der Station Bar nachsehen.',
+      ),
+      findsOneWidget,
+    );
     expect(rig.kitchen.rasters, hasLength(1));
     expect(rig.bar.rasters, hasLength(1));
 
@@ -201,6 +211,36 @@ void main() {
     expect(rig.linesOf('BAR'), ['Cola 0,33 l']);
     expect(rig.bar.rasters, hasLength(1));
     expect(rig.kitchen.rasters, isEmpty);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Bestellung mit Cola und Bowl bestellt und bezahlt: Zahlen '
+      'druckt den Bon und keinen weiteren Zettel an Bar oder Küche', (t) async {
+    final rig = await _pump(t);
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    await tapItem(t, 'cola');
+    await _bowl(t);
+    await _tap(t, 'place-order');
+    expect(rig.kitchen.rasters, hasLength(1));
+    expect(rig.bar.rasters, hasLength(1));
+    final slipsBefore = (await ordersOf(t).forBons()).single.id;
+
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    await _tap(t, 'pay-order');
+    await _tap(t, 'pay-all');
+    await _tap(t, 'pay-cash');
+    await _tap(t, 'finish-sale');
+    expect(printerOf(t).printed, hasLength(1), reason: 'der Bon');
+    expect(rig.kitchen.rasters, hasLength(1));
+    expect(rig.bar.rasters, hasLength(1));
+    expect(printerOf(t).rasters, isEmpty);
+    expect(rig.titles, hasLength(2));
+    final slips = await containerOf(t)
+        .read(kitchenSlipRepositoryProvider)
+        .forOrder(slipsBefore);
+    expect(slips, hasLength(2), reason: 'keine neuen Zettel');
     expect(t.takeException(), isNull);
   });
 }

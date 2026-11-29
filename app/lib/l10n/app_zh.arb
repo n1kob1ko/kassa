@@ -688,5 +688,6 @@
   "stationDessert": "甜品",
   "stationKitchen2": "厨房 2",
   "stationSlipMissing": "厨房单未打印：{station}",
-  "stationNotPrinted": "厨房单未打印：{stations}"
+  "stationNotPrinted": "厨房单未打印：{stations}",
+  "stationSlipMissingHint": "{name} 的厨房单未打印。请到档口 {station} 确认。"
 }

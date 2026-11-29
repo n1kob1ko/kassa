@@ -2399,4 +2399,9 @@ class L10nTr extends L10n {
   String stationNotPrinted(String stations) {
     return 'Mutfak fişi yazdırılmadı: $stations';
   }
+
+  @override
+  String stationSlipMissingHint(String name, String station) {
+    return '$name için bir mutfak fişi yazdırılmadı. Lütfen $station istasyonuna bakın.';
+  }
 }

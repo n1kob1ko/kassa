@@ -2364,4 +2364,9 @@ class L10nZh extends L10n {
   String stationNotPrinted(String stations) {
     return '厨房单未打印：$stations';
   }
+
+  @override
+  String stationSlipMissingHint(String name, String station) {
+    return '$name 的厨房单未打印。请到档口 $station 确认。';
+  }
 }

@@ -688,5 +688,6 @@
   "stationDessert": "Dessert",
   "stationKitchen2": "Kitchen 2",
   "stationSlipMissing": "Kitchen ticket missing: {station}",
-  "stationNotPrinted": "Kitchen ticket not printed: {stations}"
+  "stationNotPrinted": "Kitchen ticket not printed: {stations}",
+  "stationSlipMissingHint": "A kitchen ticket for {name} was not printed. Please check at station {station}."
 }

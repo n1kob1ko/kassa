@@ -2419,4 +2419,9 @@ class L10nAr extends L10n {
   String stationNotPrinted(String stations) {
     return 'لم تُطبع تذكرة المطبخ: $stations';
   }
+
+  @override
+  String stationSlipMissingHint(String name, String station) {
+    return 'لم تُطبع تذكرة مطبخ لـ $name. يرجى التحقق في محطة $station.';
+  }
 }

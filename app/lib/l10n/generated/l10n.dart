@@ -4237,6 +4237,12 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Küchenbon nicht gedruckt: {stations}'**
   String stationNotPrinted(String stations);
+
+  /// Satz unter "Küchenbon fehlt: Bar" in der Bestellung, wenn es mehr als eine Station gibt. name ist der Name der Bestellung, zum Beispiel "Tisch 5", station der Name der Station.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen.'**
+  String stationSlipMissingHint(String name, String station);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -2420,4 +2420,9 @@ class L10nDe extends L10n {
   String stationNotPrinted(String stations) {
     return 'Küchenbon nicht gedruckt: $stations';
   }
+
+  @override
+  String stationSlipMissingHint(String name, String station) {
+    return 'Ein Küchenbon für $name ist nicht gedruckt. Bitte an der Station $station nachsehen.';
+  }
 }

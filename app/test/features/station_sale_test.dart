@@ -226,4 +226,32 @@ void main() {
     expect(rig.linesOf('BAR'), ['Cola 0,33 l']);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('Storno im Bon-Detail: der Kasten nennt die Station, deren '
+      'STORNO-Zettel fehlt; "Küchenbon drucken" druckt nur dort', (t) async {
+    final rig = StationRig();
+    await _pump(t, rig);
+    await _sell(t);
+    await _tap(t, 'next-customer');
+    await _tap(t, 'tab-Bons');
+    await _tap(t, 'receipt-1');
+    rig.bar.next = const PrintOutcome.failed(PrintProblem.paperOut);
+    await _tap(t, 'void-receipt');
+    await _tap(t, 'confirm-void');
+    final box = find.byKey(const Key('void-kitchen'));
+    expect(
+      find.descendant(
+        of: box,
+        matching: _text('Küchenbon nicht gedruckt: Bar'),
+      ),
+      findsOneWidget,
+    );
+    final before = (rig.kitchen.rasters.length, rig.bar.rasters.length);
+    rig.bar.next = const PrintOutcome.ok();
+    await _tap(t, 'void-kitchen-reprint');
+    expect(rig.kitchen.rasters, hasLength(before.$1));
+    expect(rig.bar.rasters, hasLength(before.$2 + 1));
+    expect(_text('Küchenbon gedruckt.'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
 }

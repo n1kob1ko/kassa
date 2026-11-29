@@ -3512,5 +3512,17 @@
         "type": "String"
       }
     }
+  },
+  "stationSlipMissingHint": "Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen.",
+  "@stationSlipMissingHint": {
+    "description": "Satz unter \"Küchenbon fehlt: Bar\" in der Bestellung, wenn es mehr als eine Station gibt. name ist der Name der Bestellung, zum Beispiel \"Tisch 5\", station der Name der Station.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "station": {
+        "type": "String"
+      }
+    }
   }
 }

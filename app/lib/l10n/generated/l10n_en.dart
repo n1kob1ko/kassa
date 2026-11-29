@@ -2414,4 +2414,9 @@ class L10nEn extends L10n {
   String stationNotPrinted(String stations) {
     return 'Kitchen ticket not printed: $stations';
   }
+
+  @override
+  String stationSlipMissingHint(String name, String station) {
+    return 'A kitchen ticket for $name was not printed. Please check at station $station.';
+  }
 }

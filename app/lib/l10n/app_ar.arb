@@ -688,5 +688,6 @@
   "stationDessert": "الحلويات",
   "stationKitchen2": "المطبخ 2",
   "stationSlipMissing": "تذكرة المطبخ لم تُطبع: {station}",
-  "stationNotPrinted": "لم تُطبع تذكرة المطبخ: {stations}"
+  "stationNotPrinted": "لم تُطبع تذكرة المطبخ: {stations}",
+  "stationSlipMissingHint": "لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في محطة {station}."
 }

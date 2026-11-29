@@ -688,5 +688,6 @@
   "stationDessert": "Tatlı",
   "stationKitchen2": "Mutfak 2",
   "stationSlipMissing": "Mutfak fişi eksik: {station}",
-  "stationNotPrinted": "Mutfak fişi yazdırılmadı: {stations}"
+  "stationNotPrinted": "Mutfak fişi yazdırılmadı: {stations}",
+  "stationSlipMissingHint": "{name} için bir mutfak fişi yazdırılmadı. Lütfen {station} istasyonuna bakın."
 }
