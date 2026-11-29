@@ -42,7 +42,19 @@ import '../support/sales.dart';
 /// Ausverkauft). Ohne weitere Station, mit Gängen aus und ohne ausverkauften
 /// Artikel steht keiner im Baum.
 const _newKeys = <String>[
-  'add-station',
+  // Stationen (Task 7). Ein Schlüssel mit `-` am Ende steht für alle mit
+  // diesem Anfang (`station-block-$key` und so weiter).
+  'station-add',
+  'station-name-sheet',
+  'station-name-',
+  'station-block-',
+  'station-printer-receipt-',
+  'station-printer-own-',
+  'station-language-',
+  'station-sample-',
+  'station-remove-',
+  'category-station-',
+  // Gänge und Ausverkauft: die späteren Aufgaben ersetzen diese Platzhalter.
   'course-divider',
   'course-fire',
   'sold-out-toggle',
@@ -50,7 +62,15 @@ const _newKeys = <String>[
 
 void _expectNoNewKey(String where) {
   for (final k in _newKeys) {
-    expect(find.byKey(Key(k)), findsNothing, reason: '$where: $k');
+    final finder = k.endsWith('-')
+        ? find.byWidgetPredicate(
+            (w) => switch (w.key) {
+              ValueKey<String>(:final value) => value.startsWith(k),
+              _ => false,
+            },
+          )
+        : find.byKey(Key(k));
+    expect(finder, findsNothing, reason: '$where: $k');
   }
 }
 

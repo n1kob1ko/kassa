@@ -1,0 +1,148 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/providers.dart';
+import '../../data/settings_repository.dart';
+import '../../domain/station.dart';
+import '../../l10n/generated/l10n.dart';
+import '../../ui/language_picker.dart' show showKassaSheet;
+import '../../ui/pressable.dart';
+import '../../ui/station_texts.dart';
+import '../../ui/tokens.dart';
+
+/// Öffnet das Blatt mit den Namen der Stationen als große Tasten. Ein Tipp auf
+/// einen freien Namen schließt das Blatt und ruft [onPick] mit dem Schlüssel
+/// auf; ein vergebener Name ist gesperrt (Haken, abgeblendet) und tut nichts.
+Future<void> showStationNameSheet(
+  BuildContext context, {
+  required void Function(String key) onPick,
+}) => showKassaSheet<void>(
+  context,
+  builder: (context) => StationNameSheet(onPick: onPick),
+);
+
+/// Der Inhalt des Blatts: Überschrift "Station" und die acht Namen der festen
+/// Liste, zwei oder vier nebeneinander.
+class StationNameSheet extends ConsumerWidget {
+  const StationNameSheet({super.key, required this.onPick});
+
+  final void Function(String key) onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = L10n.of(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final taken = {
+      for (final s
+          in (ref.watch(settingsStreamProvider).value ??
+                  const RegisterSettings())
+              .stations)
+        s.key,
+    };
+    return SingleChildScrollView(
+      child: Padding(
+        key: const Key('station-name-sheet'),
+        padding: EdgeInsets.fromLTRB(
+          KassaTokens.spaceHuge,
+          0,
+          KassaTokens.spaceHuge,
+          KassaTokens.spaceHuge + bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.stationSheetTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: KassaTokens.spaceXxl),
+            LayoutBuilder(
+              builder: (context, box) {
+                final columns = box.maxWidth >= 560 ? 4 : 2;
+                const gap = KassaTokens.spaceMd;
+                final width = (box.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final key in stationKeys)
+                      SizedBox(
+                        width: width,
+                        child: _NameButton(
+                          key: Key('station-name-$key'),
+                          label: stationName(l, key),
+                          taken: taken.contains(key),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            onPick(key);
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NameButton extends StatelessWidget {
+  const _NameButton({
+    super.key,
+    required this.label,
+    required this.taken,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool taken;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    return Pressable(
+      onTap: taken ? null : onTap,
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: KassaTokens.languageButtonHeight,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: KassaTokens.spaceXl,
+          vertical: KassaTokens.spaceMd,
+        ),
+        decoration: BoxDecoration(
+          color: c.fill,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Vergeben: nicht nur abgeblendet, auch mit Haken.
+            if (taken) ...[
+              Icon(LucideIcons.check, size: 18, color: c.ink),
+              const SizedBox(width: KassaTokens.spaceSm),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: c.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

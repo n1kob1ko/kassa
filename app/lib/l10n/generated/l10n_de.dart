@@ -2425,4 +2425,45 @@ class L10nDe extends L10n {
   String stationSlipMissingHint(String name, String station) {
     return 'Ein Küchenbon für $name ist nicht gedruckt. Bitte an der Station $station nachsehen.';
   }
+
+  @override
+  String get stationAdd => 'Weitere Station';
+
+  @override
+  String get stationSheetTitle => 'Station';
+
+  @override
+  String get stationPrints => 'Druckt';
+
+  @override
+  String get stationOwnPrinter => 'Eigener Drucker';
+
+  @override
+  String get stationNoPrinter =>
+      'Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon.';
+
+  @override
+  String get stationRemove => 'Station entfernen';
+
+  @override
+  String stationRemoveQuestion(String name) {
+    return 'Station $name entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet.';
+  }
+
+  @override
+  String get stationRemoveConfirm => 'Entfernen';
+
+  @override
+  String get stationRemoveBack => 'Zurück';
+
+  @override
+  String stationRemoveBlocked(int count) {
+    return 'Das geht erst, wenn keine Bestellung mehr offen ist. Offen: $count.';
+  }
+
+  @override
+  String get stationNone => 'Kein Zettel';
+
+  @override
+  String get stationCategories => 'Station je Kategorie';
 }

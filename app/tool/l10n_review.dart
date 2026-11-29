@@ -88,6 +88,9 @@ const _unsure = <String, Map<String, String>>{
         'das?',
     'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "Drinks counter". Passt das?',
     'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "Cold kitchen". Passt das?',
+    'stationAdd': 'Taste "Weitere Station": "Another station". Oder lieber "Add station"?',
+    'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Prints". Passt das?',
+    'stationCategories': 'Überschrift der Kategorien mit Stationen: "Station per category". Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -134,6 +137,11 @@ const _unsure = <String, Map<String, String>>{
         'Name der Station "Schank" (Ausschank) in Hinweisen: "酒水台". Passt das?',
     'stationCold':
         'Name der Station "Kalte Küche" in Hinweisen: "冷菜". Passt das?',
+    'stationAdd': 'Taste "Weitere Station": "再加一个档口". Passt das?',
+    'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "打印". Passt das?',
+    'stationOwnPrinter': 'Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "独立打印机". Passt das?',
+    'stationCategories':
+        'Überschrift der Kategorien mit Stationen: "各分类的档口". Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -185,6 +193,9 @@ const _unsure = <String, Map<String, String>>{
         'das?',
     'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "İçecek tezgâhı". Passt das?',
     'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "Soğuk mutfak". Passt das?',
+    'stationAdd': 'Taste "Weitere Station": "Başka istasyon". Passt das?',
+    'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Yazdırır". Passt das?',
+    'stationCategories': 'Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das?',
   },
   'ar': {
     'bonsDeposit':
@@ -234,6 +245,10 @@ const _unsure = <String, Map<String, String>>{
         'das?',
     'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "ركن المشروبات". Passt das?',
     'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "المطبخ البارد". Passt das?',
+    'stationAdd': 'Taste "Weitere Station": "محطة أخرى". Passt das?',
+    'stationPrints': 'Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "تطبع". Passt das?',
+    'stationOwnPrinter': 'Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "طابعة خاصة". Passt das?',
+    'stationCategories': 'Überschrift der Kategorien mit Stationen: "المحطة لكل فئة". Passt das?',
   },
 };
 

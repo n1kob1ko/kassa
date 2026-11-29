@@ -689,5 +689,17 @@
   "stationKitchen2": "Kitchen 2",
   "stationSlipMissing": "Kitchen ticket missing: {station}",
   "stationNotPrinted": "Kitchen ticket not printed: {stations}",
-  "stationSlipMissingHint": "A kitchen ticket for {name} was not printed. Please check at station {station}."
+  "stationSlipMissingHint": "A kitchen ticket for {name} was not printed. Please check at station {station}.",
+  "stationAdd": "Another station",
+  "stationSheetTitle": "Station",
+  "stationPrints": "Prints",
+  "stationOwnPrinter": "Own printer",
+  "stationNoPrinter": "No printer set up. No kitchen ticket will print from this station.",
+  "stationRemove": "Remove station",
+  "stationRemoveQuestion": "Remove station {name}? Its categories go back to the kitchen. Kitchen tickets of this station that are still missing will be hidden.",
+  "stationRemoveConfirm": "Remove",
+  "stationRemoveBack": "Back",
+  "stationRemoveBlocked": "This only works when no order is open. Open: {count}.",
+  "stationNone": "No ticket",
+  "stationCategories": "Station per category"
 }

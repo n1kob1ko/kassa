@@ -2424,4 +2424,45 @@ class L10nAr extends L10n {
   String stationSlipMissingHint(String name, String station) {
     return 'لم تُطبع تذكرة مطبخ لـ $name. يرجى التحقق في محطة $station.';
   }
+
+  @override
+  String get stationAdd => 'محطة أخرى';
+
+  @override
+  String get stationSheetTitle => 'محطة';
+
+  @override
+  String get stationPrints => 'تطبع';
+
+  @override
+  String get stationOwnPrinter => 'طابعة خاصة';
+
+  @override
+  String get stationNoPrinter =>
+      'لم يتم إعداد طابعة. لن تُطبع تذكرة مطبخ من هذه المحطة.';
+
+  @override
+  String get stationRemove => 'إزالة المحطة';
+
+  @override
+  String stationRemoveQuestion(String name) {
+    return 'هل تريد إزالة المحطة $name؟ ستعود فئاتها إلى المطبخ. ستُخفى تذاكر المطبخ الخاصة بهذه المحطة التي لم تُطبع بعد.';
+  }
+
+  @override
+  String get stationRemoveConfirm => 'إزالة';
+
+  @override
+  String get stationRemoveBack => 'رجوع';
+
+  @override
+  String stationRemoveBlocked(int count) {
+    return 'هذا ممكن فقط عندما لا يبقى أي طلب مفتوح. المفتوح: $count.';
+  }
+
+  @override
+  String get stationNone => 'بدون ورقة';
+
+  @override
+  String get stationCategories => 'المحطة لكل فئة';
 }

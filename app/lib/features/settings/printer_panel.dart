@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/printer.dart';
 import '../../devices/printer_discovery.dart';
@@ -34,14 +35,23 @@ const _nothingFound = {
 /// Drucker entfernen. Jede Speicherung geht vom gespeicherten Stand aus, damit
 /// keine andere Einstellung verloren geht.
 class PrinterPanel extends ConsumerStatefulWidget {
-  const PrinterPanel({super.key}) : kitchen = false;
+  const PrinterPanel({super.key}) : kitchen = false, station = null;
 
   /// Dasselbe für den Küchendrucker (Abschnitt Küche): Zeile "Küchendrucker",
   /// eigene Art, Adresse, Name und Breite, Testdruck am Küchendrucker, ohne
   /// "QR-Code als Bild". Schlüssel `kitchen-printer-…` statt `printer-…`.
-  const PrinterPanel.kitchen({super.key}) : kitchen = true;
+  const PrinterPanel.kitchen({super.key}) : kitchen = true, station = null;
+
+  /// Dasselbe für den eigenen Drucker der weiteren Station [station]
+  /// (Einstellungen, Block der Station): Zeile "Drucker", Schlüssel
+  /// `station-printer-<station>-…`, ohne Testdruck (die Taste "Probe drucken"
+  /// des Blocks druckt am Drucker der Station). Ohne gewählten Drucker steht
+  /// die Auswahl gleich offen.
+  const PrinterPanel.station(String this.station, {super.key})
+    : kitchen = false;
 
   final bool kitchen;
+  final String? station;
 
   @override
   ConsumerState<PrinterPanel> createState() => _PrinterPanelState();
@@ -63,20 +73,58 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
   bool _testing = false;
   PrintOutcome? _result;
 
-  /// Anfang der Schlüssel: `printer` oder `kitchen-printer`.
-  String get _key => widget.kitchen ? 'kitchen-printer' : 'printer';
+  bool get _isStation => widget.station != null;
 
-  PrinterKind _kindOf(RegisterSettings s) =>
-      widget.kitchen ? s.kitchenPrinterKind : s.printerKind;
+  /// Anfang der Schlüssel: `printer`, `kitchen-printer` oder
+  /// `station-printer-<Station>`.
+  String get _key => _isStation
+      ? 'station-printer-${widget.station}'
+      : widget.kitchen
+      ? 'kitchen-printer'
+      : 'printer';
 
-  String? _addressOf(RegisterSettings s) =>
-      widget.kitchen ? s.kitchenPrinterAddress : s.printerAddress;
+  Station? _stationOf(RegisterSettings s) =>
+      _isStation ? s.station(widget.station!) : null;
 
-  String? _nameOf(RegisterSettings s) =>
-      widget.kitchen ? s.kitchenPrinterName : s.printerName;
+  PrinterKind _kindOf(RegisterSettings s) => _isStation
+      ? _stationOf(s)?.printerKind ?? PrinterKind.none
+      : widget.kitchen
+      ? s.kitchenPrinterKind
+      : s.printerKind;
 
-  int _columnsOf(RegisterSettings s) =>
-      widget.kitchen ? s.kitchenPrinterColumns : s.printerColumns;
+  String? _addressOf(RegisterSettings s) => _isStation
+      ? _stationOf(s)?.printerAddress
+      : widget.kitchen
+      ? s.kitchenPrinterAddress
+      : s.printerAddress;
+
+  String? _nameOf(RegisterSettings s) => _isStation
+      ? _stationOf(s)?.printerName
+      : widget.kitchen
+      ? s.kitchenPrinterName
+      : s.printerName;
+
+  int _columnsOf(RegisterSettings s) => _isStation
+      ? _stationOf(s)?.printerColumns ?? 48
+      : widget.kitchen
+      ? s.kitchenPrinterColumns
+      : s.printerColumns;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_isStation) return;
+    // Ein Drucker für die Station fehlt noch: die Auswahl steht gleich offen,
+    // mit der Suche.
+    final s =
+        ref.read(settingsStreamProvider).value ?? const RegisterSettings();
+    if (_kindOf(s) == PrinterKind.none) {
+      _open = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _search();
+      });
+    }
+  }
 
   Future<void> _save(
     RegisterSettings Function(RegisterSettings s) change,
@@ -164,7 +212,16 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
       _result = null;
     });
     await _save(
-      (s) => widget.kitchen
+      (s) => _isStation
+          ? s.changeStation(
+              widget.station!,
+              (st) => st.copyWith(
+                printerKind: printer.kind,
+                printerAddress: printer.address,
+                printerName: printer.name,
+              ),
+            )
+          : widget.kitchen
           ? s.copyWith(
               kitchenPrinterKind: printer.kind,
               kitchenPrinterAddress: printer.address,
@@ -213,7 +270,19 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
   Future<void> _remove() async {
     setState(() => _result = null);
     await _save(
-      (s) => widget.kitchen ? s.withoutKitchenPrinter() : s.withoutPrinter(),
+      (s) => _isStation
+          ? s.changeStation(
+              widget.station!,
+              // `copyWith` kann Felder nicht leeren: neu aufbauen.
+              (st) => Station(
+                key: st.key,
+                ownPrinter: st.ownPrinter,
+                language: st.language,
+              ),
+            )
+          : widget.kitchen
+          ? s.withoutKitchenPrinter()
+          : s.withoutPrinter(),
     );
   }
 
@@ -233,7 +302,11 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
         behavior: HitTestBehavior.opaque,
         onTap: () => _toggle(s),
         child: SettingsRow(
-          title: widget.kitchen ? 'Küchendrucker' : 'Bondrucker',
+          title: _isStation
+              ? 'Drucker'
+              : widget.kitchen
+              ? 'Küchendrucker'
+              : 'Bondrucker',
           help: set
               ? 'Tippen, um den Drucker zu ändern.'
               : 'Tippen, um einen Drucker zu wählen.',
@@ -265,7 +338,7 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
             padding: const EdgeInsets.only(bottom: 14),
             child: _panel(context, s),
           ),
-        if (set && !widget.kitchen)
+        if (set && !widget.kitchen && !_isStation)
           SettingsRow(
             title: 'QR-Code als Bild drucken',
             help:
@@ -399,20 +472,22 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
       const SizedBox(height: KassaTokens.spaceXxl),
       Container(height: KassaTokens.borderThin, color: c.line),
       const SizedBox(height: KassaTokens.spaceXxl),
-      PrimaryButton(
-        key: Key('$_key-test'),
-        label: _testing ? 'Druckt …' : 'Testdruck',
-        height: 64,
-        icon: LucideIcons.printer,
-        onPressed: _testing ? null : _testPrint,
-      ),
-      if (result != null) ...[
-        const SizedBox(height: KassaTokens.spaceLg),
-        result.ok
-            ? _OkBox('Testdruck geschickt. Kommt Papier?', keyPrefix: _key)
-            : WarnBox(result.message, key: Key('$_key-result')),
+      if (!_isStation) ...[
+        PrimaryButton(
+          key: Key('$_key-test'),
+          label: _testing ? 'Druckt …' : 'Testdruck',
+          height: 64,
+          icon: LucideIcons.printer,
+          onPressed: _testing ? null : _testPrint,
+        ),
+        if (result != null) ...[
+          const SizedBox(height: KassaTokens.spaceLg),
+          result.ok
+              ? _OkBox('Testdruck geschickt. Kommt Papier?', keyPrefix: _key)
+              : WarnBox(result.message, key: Key('$_key-result')),
+        ],
+        const SizedBox(height: KassaTokens.spaceXxl),
       ],
-      const SizedBox(height: KassaTokens.spaceXxl),
       Text(
         'Breite',
         style: text.bodyMedium!.copyWith(
@@ -428,7 +503,12 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
           selected: _columnsOf(s),
           keyFor: (v) => Key('$_key-width-$v'),
           onSelected: (v) => _save(
-            (s) => widget.kitchen
+            (s) => _isStation
+                ? s.changeStation(
+                    widget.station!,
+                    (st) => st.copyWith(printerColumns: v),
+                  )
+                : widget.kitchen
                 ? s.copyWith(kitchenPrinterColumns: v)
                 : s.copyWith(printerColumns: v),
           ),

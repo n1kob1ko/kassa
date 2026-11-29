@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 690 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 702 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -795,6 +795,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon fehlt: {station} | تذكرة المطبخ لم تُطبع: {station} | Stationen: `stationSlipMissing` |
 | Küchenbon nicht gedruckt: {stations} | لم تُطبع تذكرة المطبخ: {stations} | Stationen: `stationNotPrinted` |
 | Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen. | لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في محطة {station}. | Stationen: `stationSlipMissingHint` |
+| Weitere Station | محطة أخرى | Stationen: `stationAdd` |
+| Station | محطة | Stationen: `stationSheetTitle` |
+| Druckt | تطبع | Stationen: `stationPrints` |
+| Eigener Drucker | طابعة خاصة | Stationen: `stationOwnPrinter` |
+| Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon. | لم يتم إعداد طابعة. لن تُطبع تذكرة مطبخ من هذه المحطة. | Stationen: `stationNoPrinter` |
+| Station entfernen | إزالة المحطة | Stationen: `stationRemove` |
+| Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet. | هل تريد إزالة المحطة {name}؟ ستعود فئاتها إلى المطبخ. ستُخفى تذاكر المطبخ الخاصة بهذه المحطة التي لم تُطبع بعد. | Stationen: `stationRemoveQuestion` |
+| Entfernen | إزالة | Stationen: `stationRemoveConfirm` |
+| Zurück | رجوع | Stationen: `stationRemoveBack` |
+| Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح. المفتوح: {count}. | Stationen: `stationRemoveBlocked` |
+| Kein Zettel | بدون ورقة | Stationen: `stationNone` |
+| Station je Kategorie | المحطة لكل فئة | Stationen: `stationCategories` |
 
 ## Unsicher
 
@@ -817,3 +829,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenStationSchank` | SCHANK | ركن المشروبات | Station "Schank" (Ausschank für Getränke): "ركن المشروبات". Passt das? |
 | Stationen: `stationSchank` | Schank | ركن المشروبات | Name der Station "Schank" (Ausschank) in Hinweisen: "ركن المشروبات". Passt das? |
 | Stationen: `stationCold` | Kalte Küche | المطبخ البارد | Name der Station "Kalte Küche" in Hinweisen: "المطبخ البارد". Passt das? |
+| Stationen: `stationAdd` | Weitere Station | محطة أخرى | Taste "Weitere Station": "محطة أخرى". Passt das? |
+| Stationen: `stationPrints` | Druckt | تطبع | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "تطبع". Passt das? |
+| Stationen: `stationOwnPrinter` | Eigener Drucker | طابعة خاصة | Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "طابعة خاصة". Passt das? |
+| Stationen: `stationCategories` | Station je Kategorie | المحطة لكل فئة | Überschrift der Kategorien mit Stationen: "المحطة لكل فئة". Passt das? |

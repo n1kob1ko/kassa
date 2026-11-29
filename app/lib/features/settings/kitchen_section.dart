@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_language.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
+import '../../domain/station.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/language_picker.dart';
 import '../../ui/ltr.dart';
@@ -15,9 +17,12 @@ import '../../ui/print_problem_text.dart';
 import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
 import '../kassa/kitchen_service.dart';
+import 'category_station_list.dart';
 import 'kitchen_preview.dart';
 import 'printer_panel.dart';
 import 'settings_rows.dart';
+import 'station_block.dart';
+import 'station_name_sheet.dart';
 
 /// Ab dieser Breite des Abschnitts steht die Vorschau neben den Kategorien,
 /// sonst darunter (Vorschau 300, Abstand, Kategorien mindestens 220).
@@ -26,7 +31,10 @@ const _sideBySide = 300 + KassaTokens.spaceHuge + 220;
 /// Der Abschnitt "Küche" der Einstellungen: wo der Küchenbon kommt (drei
 /// Segmente) und, wenn er nicht "Aus" ist, Sprache am Küchenbon, der
 /// Küchendrucker, die Kategorien für die Küche, die Vorschau und "Probe
-/// drucken". Jede Änderung geht über [onChange] und wird sofort gespeichert.
+/// drucken". Oben rechts steht "Weitere Station"; jede weitere Station hat
+/// danach einen eigenen Block, und die Kategorien haben dann je eine Reihe
+/// Tasten statt des Schalters. Jede Änderung geht über [onChange] und wird
+/// sofort gespeichert.
 class KitchenSection extends ConsumerStatefulWidget {
   const KitchenSection({
     super.key,
@@ -67,12 +75,20 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
   bool _sampling = false;
   PrintOutcome? _sample;
 
+  /// Zum Hinrollen zu einem neuen Block: ein Schlüssel je Station.
+  final _blockKeys = <String, GlobalKey>{};
+
+  /// Die eben angelegte Station: Sobald ihr Block steht, rollt die Seite
+  /// dorthin.
+  String? _scrollTo;
+
   /// Ein Wechsel des Orts macht eine laufende Probe ungültig.
   int _sampleGeneration = 0;
 
   @override
   void didUpdateWidget(KitchenSection old) {
     super.didUpdateWidget(old);
+    _revealNewBlock();
     final mode = widget.settings.kitchenMode;
     if (mode == old.settings.kitchenMode) return;
     if (mode != KitchenMode.off) _shown = mode;
@@ -92,6 +108,45 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
   void dispose() {
     _reveal.dispose();
     super.dispose();
+  }
+
+  void _addStation() => showStationNameSheet(context, onPick: _pickStation);
+
+  /// Legt die Station [key] an: am Bondrucker, in der Sprache der Küche.
+  Future<void> _pickStation(String key) {
+    _scrollTo = key;
+    return widget.onChange(
+      (s) =>
+          s.stations.length >= maxStations - 1 ||
+              s.stations.any((x) => x.key == key)
+          ? s
+          : s.copyWith(
+              stations: [
+                ...s.stations,
+                Station(key: key, language: s.kitchenLanguage),
+              ],
+            ),
+    );
+  }
+
+  /// Der Block einer neuen Station steht oft unter dem Bildrand: hinrollen,
+  /// damit der Tipp sichtbar etwas bewirkt hat.
+  void _revealNewBlock() {
+    final key = _scrollTo;
+    if (key == null || widget.settings.station(key) == null) return;
+    _scrollTo = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _blockKeys[key]?.currentContext;
+      if (!mounted || context == null || !context.mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : KassaTokens.motionSlow,
+        curve: KassaTokens.motionCurve,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
   }
 
   Future<void> _printSample() async {
@@ -118,11 +173,27 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
     return SettingsCard(
       key: const Key('kitchen-card'),
       title: l.settingsKitchen,
+      // Oben in der Karte, damit sie nicht tiefer wird und die Taste ohne
+      // Rollen da ist, auch wenn die Karte lang ist.
+      trailing: s.stations.length < maxStations - 1
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: PrimaryButton(
+                key: const Key('station-add'),
+                label: l.stationAdd,
+                icon: LucideIcons.plus,
+                filled: false,
+                height: KassaTokens.minTap,
+                labelSize: 15,
+                onPressed: _addStation,
+              ),
+            )
+          : null,
       rows: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Block(
+            SettingsBlock(
               title: l.settingsKitchenMode,
               child: Segmented<KitchenMode>(
                 expand: true,
@@ -158,6 +229,17 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
             ),
           ],
         ),
+        for (final station in s.stations)
+          KeyedSubtree(
+            key: _blockKeys.putIfAbsent(station.key, GlobalKey.new),
+            child: StationBlock(
+              key: Key('station-block-${station.key}'),
+              station: station,
+              onChange: widget.onChange,
+            ),
+          ),
+        if (s.hasExtraStations)
+          CategoryStationList(settings: s, onChange: widget.onChange),
       ],
     );
   }
@@ -171,8 +253,8 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _Line(),
-        _Block(
+        const SettingsLine(),
+        SettingsBlock(
           title: l.settingsKitchenLanguage,
           child: LanguagePicker(
             keyPrefix: 'kitchen-language',
@@ -189,14 +271,14 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _Line(),
+                    const SettingsLine(),
                     // Die Seite zum Einrichten bleibt Deutsch, wie beim
                     // Bondrucker.
                     const Ltr(child: PrinterPanel.kitchen()),
                     if (s.kitchenPrinterKind == PrinterKind.none)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(bottom: 14),
-                        child: _Notice(
+                        child: SettingsNotice(
                           key: const Key('kitchen-no-printer'),
                           text: l.settingsKitchenNoPrinter,
                           ok: false,
@@ -210,10 +292,10 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const _Line(),
+                    const SettingsLine(),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: _Notice(
+                      child: SettingsNotice(
                         key: const Key('kitchen-no-receipt-printer'),
                         text: l.settingsKitchenNoReceiptPrinter,
                         ok: false,
@@ -223,9 +305,12 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
                 )
               : const SizedBox(width: double.infinity),
         ),
-        const _Line(),
+        const SettingsLine(),
         LayoutBuilder(
           builder: (context, box) {
+            // Mit weiteren Stationen stehen die Kategorien unter den Blöcken,
+            // die Vorschau zeigt nur, was auf den Küchenbon kommt.
+            final extra = s.hasExtraStations;
             final categories = _Categories(
               skip: s.kitchenSkipCategories,
               onChanged: (id, on) => widget.onChange((s) {
@@ -236,13 +321,26 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
             );
             final preview = _PreviewColumn(
               language: s.kitchenLanguage,
-              skip: s.kitchenSkipCategories,
+              skip: extra
+                  ? {
+                      ...s.kitchenSkipCategories,
+                      ...s.routing.categoryStations.keys,
+                    }
+                  : s.kitchenSkipCategories,
               widthDots: columns * 12,
               sampling: _sampling,
               sample: _sample,
               mode: _shown,
               onSample: _printSample,
             );
+            if (extra) {
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: preview,
+                ),
+              );
+            }
             if (box.maxWidth >= _sideBySide) {
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,9 +371,10 @@ class _KitchenSectionState extends ConsumerState<KitchenSection>
   }
 }
 
-/// Überschrift (16 dp 700) und darunter ein breites Bedienelement.
-class _Block extends StatelessWidget {
-  const _Block({required this.title, required this.child});
+/// Überschrift (16 dp 700) und darunter ein breites Bedienelement. Auch für
+/// die Blöcke der weiteren Stationen.
+class SettingsBlock extends StatelessWidget {
+  const SettingsBlock({super.key, required this.title, required this.child});
 
   final String title;
   final Widget child;
@@ -287,7 +386,7 @@ class _Block extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Title(title),
+          SettingsTitle(title),
           const SizedBox(height: KassaTokens.spaceXl),
           child,
         ],
@@ -296,8 +395,8 @@ class _Block extends StatelessWidget {
   }
 }
 
-class _Title extends StatelessWidget {
-  const _Title(this.text);
+class SettingsTitle extends StatelessWidget {
+  const SettingsTitle(this.text, {super.key});
 
   final String text;
 
@@ -311,9 +410,10 @@ class _Title extends StatelessWidget {
   }
 }
 
-/// 1 dp Trennlinie wie zwischen den Zeilen einer Karte.
-class _Line extends StatelessWidget {
-  const _Line();
+/// 1 dp Trennlinie wie zwischen den Zeilen einer Karte. Auch für die Blöcke
+/// der weiteren Stationen.
+class SettingsLine extends StatelessWidget {
+  const SettingsLine({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -343,7 +443,7 @@ class _Categories extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Title(l.settingsKitchenCategories),
+          SettingsTitle(l.settingsKitchenCategories),
           const SizedBox(height: KassaTokens.spaceSm),
           for (final k in categories)
             Builder(
@@ -467,7 +567,7 @@ class _PreviewColumn extends StatelessWidget {
               liveRegion: true,
               child: result == null || sampling
                   ? const SizedBox.shrink()
-                  : _Notice(
+                  : SettingsNotice(
                       key: const Key('kitchen-sample-result'),
                       text: result.ok
                           ? l.settingsKitchenSamplePrinted
@@ -483,9 +583,10 @@ class _PreviewColumn extends StatelessWidget {
 }
 
 /// Eine Zeile mit Zeichen: in Ordnung (Haken, grün) oder Warnung (Dreieck,
-/// Warnfarbe). Der Zustand steht im Satz, Zeichen und Farbe ergänzen ihn.
-class _Notice extends StatelessWidget {
-  const _Notice({super.key, required this.text, required this.ok});
+/// Warnfarbe). Der Zustand steht im Satz, Zeichen und Farbe ergänzen ihn. Auch
+/// für die Blöcke der weiteren Stationen.
+class SettingsNotice extends StatelessWidget {
+  const SettingsNotice({super.key, required this.text, required this.ok});
 
   final String text;
   final bool ok;

@@ -2369,4 +2369,44 @@ class L10nZh extends L10n {
   String stationSlipMissingHint(String name, String station) {
     return '$name 的厨房单未打印。请到档口 $station 确认。';
   }
+
+  @override
+  String get stationAdd => '再加一个档口';
+
+  @override
+  String get stationSheetTitle => '档口';
+
+  @override
+  String get stationPrints => '打印';
+
+  @override
+  String get stationOwnPrinter => '独立打印机';
+
+  @override
+  String get stationNoPrinter => '未设置打印机。此档口不会打印厨房单。';
+
+  @override
+  String get stationRemove => '移除档口';
+
+  @override
+  String stationRemoveQuestion(String name) {
+    return '移除档口$name？它的分类之后回到厨房。该档口还没打出的厨房单会被隐藏。';
+  }
+
+  @override
+  String get stationRemoveConfirm => '移除';
+
+  @override
+  String get stationRemoveBack => '返回';
+
+  @override
+  String stationRemoveBlocked(int count) {
+    return '要等没有未结订单后才能移除。未结：$count。';
+  }
+
+  @override
+  String get stationNone => '不出单';
+
+  @override
+  String get stationCategories => '各分类的档口';
 }

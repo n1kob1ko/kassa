@@ -4243,6 +4243,78 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen.'**
   String stationSlipMissingHint(String name, String station);
+
+  /// Taste in der Karte Küche: legt eine weitere Station an.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Station'**
+  String get stationAdd;
+
+  /// Überschrift des Blattes mit den Namen der Stationen.
+  ///
+  /// In de, this message translates to:
+  /// **'Station'**
+  String get stationSheetTitle;
+
+  /// Überschrift über den zwei Tasten "Am Bondrucker" und "Eigener Drucker" im Block einer Station.
+  ///
+  /// In de, this message translates to:
+  /// **'Druckt'**
+  String get stationPrints;
+
+  /// Taste im Block einer Station: die Station druckt an einem eigenen Drucker.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigener Drucker'**
+  String get stationOwnPrinter;
+
+  /// Hinweis im Block einer Station mit eigenem Drucker, solange kein Drucker gewählt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon.'**
+  String get stationNoPrinter;
+
+  /// Taste im Block einer Station.
+  ///
+  /// In de, this message translates to:
+  /// **'Station entfernen'**
+  String get stationRemove;
+
+  /// Rückfrage vor dem Entfernen einer Station. name ist der Name der Station, zum Beispiel "Bar".
+  ///
+  /// In de, this message translates to:
+  /// **'Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet.'**
+  String stationRemoveQuestion(String name);
+
+  /// Taste in der Rückfrage: die Station wird entfernt.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get stationRemoveConfirm;
+
+  /// Taste in der Rückfrage: die Station bleibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get stationRemoveBack;
+
+  /// Satz statt der Rückfrage, wenn eine Bestellung offen ist. count ist die Zahl der offenen Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}.'**
+  String stationRemoveBlocked(int count);
+
+  /// Taste bei einer Kategorie: Für sie kommt kein Küchenbon.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Zettel'**
+  String get stationNone;
+
+  /// Überschrift der Liste der Kategorien, sobald es eine weitere Station gibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Station je Kategorie'**
+  String get stationCategories;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -689,5 +689,17 @@
   "stationKitchen2": "厨房 2",
   "stationSlipMissing": "厨房单未打印：{station}",
   "stationNotPrinted": "厨房单未打印：{stations}",
-  "stationSlipMissingHint": "{name} 的厨房单未打印。请到档口 {station} 确认。"
+  "stationSlipMissingHint": "{name} 的厨房单未打印。请到档口 {station} 确认。",
+  "stationAdd": "再加一个档口",
+  "stationSheetTitle": "档口",
+  "stationPrints": "打印",
+  "stationOwnPrinter": "独立打印机",
+  "stationNoPrinter": "未设置打印机。此档口不会打印厨房单。",
+  "stationRemove": "移除档口",
+  "stationRemoveQuestion": "移除档口{name}？它的分类之后回到厨房。该档口还没打出的厨房单会被隐藏。",
+  "stationRemoveConfirm": "移除",
+  "stationRemoveBack": "返回",
+  "stationRemoveBlocked": "要等没有未结订单后才能移除。未结：{count}。",
+  "stationNone": "不出单",
+  "stationCategories": "各分类的档口"
 }

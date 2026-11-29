@@ -112,10 +112,18 @@ class _LanguageButton extends StatelessWidget {
 /// Öffnet die fünf Tasten als Blatt von unten (Anmeldebildschirm). Es lässt
 /// sich nach unten wischen und mit einem Tipp daneben schließen. Ein Tipp auf
 /// eine Sprache schließt es und stellt sofort um.
-Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
+Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) =>
+    showKassaSheet(context, builder: (context) => const _LanguageSheet());
+
+/// Ein Blatt von unten im Stil der App: Karte mit Griff, Abdunkelung, lässt
+/// sich nach unten wischen und mit einem Tipp daneben schließen.
+Future<T?> showKassaSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
   final c = KassaColors.of(context);
   final instant = MediaQuery.disableAnimationsOf(context);
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<T>(
     context: context,
     backgroundColor: c.card,
     barrierColor: KassaTokens.scrim,
@@ -132,7 +140,7 @@ Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) {
             reverseDuration: KassaTokens.motionFade,
             curve: KassaTokens.motionCurve,
           ),
-    builder: (context) => const _LanguageSheet(),
+    builder: builder,
   );
 }
 

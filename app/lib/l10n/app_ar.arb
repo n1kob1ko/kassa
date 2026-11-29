@@ -689,5 +689,17 @@
   "stationKitchen2": "المطبخ 2",
   "stationSlipMissing": "تذكرة المطبخ لم تُطبع: {station}",
   "stationNotPrinted": "لم تُطبع تذكرة المطبخ: {stations}",
-  "stationSlipMissingHint": "لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في محطة {station}."
+  "stationSlipMissingHint": "لم تُطبع تذكرة مطبخ لـ {name}. يرجى التحقق في محطة {station}.",
+  "stationAdd": "محطة أخرى",
+  "stationSheetTitle": "محطة",
+  "stationPrints": "تطبع",
+  "stationOwnPrinter": "طابعة خاصة",
+  "stationNoPrinter": "لم يتم إعداد طابعة. لن تُطبع تذكرة مطبخ من هذه المحطة.",
+  "stationRemove": "إزالة المحطة",
+  "stationRemoveQuestion": "هل تريد إزالة المحطة {name}؟ ستعود فئاتها إلى المطبخ. ستُخفى تذاكر المطبخ الخاصة بهذه المحطة التي لم تُطبع بعد.",
+  "stationRemoveConfirm": "إزالة",
+  "stationRemoveBack": "رجوع",
+  "stationRemoveBlocked": "هذا ممكن فقط عندما لا يبقى أي طلب مفتوح. المفتوح: {count}.",
+  "stationNone": "بدون ورقة",
+  "stationCategories": "المحطة لكل فئة"
 }

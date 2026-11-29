@@ -156,6 +156,18 @@ extension StationSettings on RegisterSettings {
       : station(key)?.language ?? AppLanguage.de;
 
   bool get hasExtraStations => stations.isNotEmpty;
+
+  /// Diese Einstellungen mit [change] an der weiteren Station [key]; ohne
+  /// diese Station ändert sich nichts.
+  RegisterSettings changeStation(
+    String key,
+    Station Function(Station station) change,
+  ) => copyWith(
+    stations: [
+      for (final s in stations)
+        if (s.key == key) change(s) else s,
+    ],
+  );
 }
 
 /// Die Liste der weiteren Stationen, wie sie gespeichert wird: höchstens

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 690 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 702 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -795,6 +795,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon fehlt: {station} | Kitchen ticket missing: {station} | Stationen: `stationSlipMissing` |
 | Küchenbon nicht gedruckt: {stations} | Kitchen ticket not printed: {stations} | Stationen: `stationNotPrinted` |
 | Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen. | A kitchen ticket for {name} was not printed. Please check at station {station}. | Stationen: `stationSlipMissingHint` |
+| Weitere Station | Another station | Stationen: `stationAdd` |
+| Station | Station | Stationen: `stationSheetTitle` |
+| Druckt | Prints | Stationen: `stationPrints` |
+| Eigener Drucker | Own printer | Stationen: `stationOwnPrinter` |
+| Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon. | No printer set up. No kitchen ticket will print from this station. | Stationen: `stationNoPrinter` |
+| Station entfernen | Remove station | Stationen: `stationRemove` |
+| Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet. | Remove station {name}? Its categories go back to the kitchen. Kitchen tickets of this station that are still missing will be hidden. | Stationen: `stationRemoveQuestion` |
+| Entfernen | Remove | Stationen: `stationRemoveConfirm` |
+| Zurück | Back | Stationen: `stationRemoveBack` |
+| Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}. | This only works when no order is open. Open: {count}. | Stationen: `stationRemoveBlocked` |
+| Kein Zettel | No ticket | Stationen: `stationNone` |
+| Station je Kategorie | Station per category | Stationen: `stationCategories` |
 
 ## Unsicher
 
@@ -814,5 +826,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenStationSchank` | SCHANK | DRINKS COUNTER | Station "Schank" (Ausschank für Getränke): "DRINKS COUNTER". Passt das? |
 | Stationen: `stationSchank` | Schank | Drinks counter | Name der Station "Schank" (Ausschank) in Hinweisen: "Drinks counter". Passt das? |
 | Stationen: `stationCold` | Kalte Küche | Cold kitchen | Name der Station "Kalte Küche" in Hinweisen: "Cold kitchen". Passt das? |
+| Stationen: `stationAdd` | Weitere Station | Another station | Taste "Weitere Station": "Another station". Oder lieber "Add station"? |
+| Stationen: `stationPrints` | Druckt | Prints | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Prints". Passt das? |
+| Stationen: `stationCategories` | Station je Kategorie | Station per category | Überschrift der Kategorien mit Stationen: "Station per category". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station).

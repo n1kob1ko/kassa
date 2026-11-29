@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 690 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 702 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -795,6 +795,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon fehlt: {station} | 厨房单未打印：{station} | Stationen: `stationSlipMissing` |
 | Küchenbon nicht gedruckt: {stations} | 厨房单未打印：{stations} | Stationen: `stationNotPrinted` |
 | Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen. | {name} 的厨房单未打印。请到档口 {station} 确认。 | Stationen: `stationSlipMissingHint` |
+| Weitere Station | 再加一个档口 | Stationen: `stationAdd` |
+| Station | 档口 | Stationen: `stationSheetTitle` |
+| Druckt | 打印 | Stationen: `stationPrints` |
+| Eigener Drucker | 独立打印机 | Stationen: `stationOwnPrinter` |
+| Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon. | 未设置打印机。此档口不会打印厨房单。 | Stationen: `stationNoPrinter` |
+| Station entfernen | 移除档口 | Stationen: `stationRemove` |
+| Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet. | 移除档口{name}？它的分类之后回到厨房。该档口还没打出的厨房单会被隐藏。 | Stationen: `stationRemoveQuestion` |
+| Entfernen | 移除 | Stationen: `stationRemoveConfirm` |
+| Zurück | 返回 | Stationen: `stationRemoveBack` |
+| Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}. | 要等没有未结订单后才能移除。未结：{count}。 | Stationen: `stationRemoveBlocked` |
+| Kein Zettel | 不出单 | Stationen: `stationNone` |
+| Station je Kategorie | 各分类的档口 | Stationen: `stationCategories` |
 
 ## Unsicher
 
@@ -817,3 +829,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenStationSchank` | SCHANK | 酒水台 | Station "Schank" (Ausschank für Getränke): "酒水台". Passt das? |
 | Stationen: `stationSchank` | Schank | 酒水台 | Name der Station "Schank" (Ausschank) in Hinweisen: "酒水台". Passt das? |
 | Stationen: `stationCold` | Kalte Küche | 冷菜 | Name der Station "Kalte Küche" in Hinweisen: "冷菜". Passt das? |
+| Stationen: `stationAdd` | Weitere Station | 再加一个档口 | Taste "Weitere Station": "再加一个档口". Passt das? |
+| Stationen: `stationPrints` | Druckt | 打印 | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "打印". Passt das? |
+| Stationen: `stationOwnPrinter` | Eigener Drucker | 独立打印机 | Taste "Eigener Drucker" (eine Station druckt an einem eigenen Gerät): "独立打印机". Passt das? |
+| Stationen: `stationCategories` | Station je Kategorie | 各分类的档口 | Überschrift der Kategorien mit Stationen: "各分类的档口". Passt das? |

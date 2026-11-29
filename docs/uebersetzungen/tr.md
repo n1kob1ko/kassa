@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 690 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 702 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -795,6 +795,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon fehlt: {station} | Mutfak fişi eksik: {station} | Stationen: `stationSlipMissing` |
 | Küchenbon nicht gedruckt: {stations} | Mutfak fişi yazdırılmadı: {stations} | Stationen: `stationNotPrinted` |
 | Ein Küchenbon für {name} ist nicht gedruckt. Bitte an der Station {station} nachsehen. | {name} için bir mutfak fişi yazdırılmadı. Lütfen {station} istasyonuna bakın. | Stationen: `stationSlipMissingHint` |
+| Weitere Station | Başka istasyon | Stationen: `stationAdd` |
+| Station | İstasyon | Stationen: `stationSheetTitle` |
+| Druckt | Yazdırır | Stationen: `stationPrints` |
+| Eigener Drucker | Kendi yazıcısı | Stationen: `stationOwnPrinter` |
+| Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon. | Yazıcı kurulmamış. Bu istasyondan mutfak fişi yazdırılmaz. | Stationen: `stationNoPrinter` |
+| Station entfernen | İstasyonu kaldır | Stationen: `stationRemove` |
+| Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet. | {name} istasyonu kaldırılsın mı? Kategorileri tekrar mutfağa ait olur. Bu istasyonun hâlâ eksik olan mutfak fişleri gizlenir. | Stationen: `stationRemoveQuestion` |
+| Entfernen | Kaldır | Stationen: `stationRemoveConfirm` |
+| Zurück | Geri | Stationen: `stationRemoveBack` |
+| Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}. | Bu, hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}. | Stationen: `stationRemoveBlocked` |
+| Kein Zettel | Fiş yok | Stationen: `stationNone` |
+| Station je Kategorie | Kategori başına istasyon | Stationen: `stationCategories` |
 
 ## Unsicher
 
@@ -817,5 +829,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenStationSchank` | SCHANK | İÇECEK TEZGÂHI | Station "Schank" (Ausschank für Getränke): "İÇECEK TEZGÂHI". Passt das? |
 | Stationen: `stationSchank` | Schank | İçecek tezgâhı | Name der Station "Schank" (Ausschank) in Hinweisen: "İçecek tezgâhı". Passt das? |
 | Stationen: `stationCold` | Kalte Küche | Soğuk mutfak | Name der Station "Kalte Küche" in Hinweisen: "Soğuk mutfak". Passt das? |
+| Stationen: `stationAdd` | Weitere Station | Başka istasyon | Taste "Weitere Station": "Başka istasyon". Passt das? |
+| Stationen: `stationPrints` | Druckt | Yazdırır | Überschrift "Druckt" über "Am Bondrucker" und "Eigener Drucker": "Yazdırır". Passt das? |
+| Stationen: `stationCategories` | Station je Kategorie | Kategori başına istasyon | Überschrift der Kategorien mit Stationen: "Kategori başına istasyon". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

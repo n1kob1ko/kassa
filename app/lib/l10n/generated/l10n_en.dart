@@ -2419,4 +2419,45 @@ class L10nEn extends L10n {
   String stationSlipMissingHint(String name, String station) {
     return 'A kitchen ticket for $name was not printed. Please check at station $station.';
   }
+
+  @override
+  String get stationAdd => 'Another station';
+
+  @override
+  String get stationSheetTitle => 'Station';
+
+  @override
+  String get stationPrints => 'Prints';
+
+  @override
+  String get stationOwnPrinter => 'Own printer';
+
+  @override
+  String get stationNoPrinter =>
+      'No printer set up. No kitchen ticket will print from this station.';
+
+  @override
+  String get stationRemove => 'Remove station';
+
+  @override
+  String stationRemoveQuestion(String name) {
+    return 'Remove station $name? Its categories go back to the kitchen. Kitchen tickets of this station that are still missing will be hidden.';
+  }
+
+  @override
+  String get stationRemoveConfirm => 'Remove';
+
+  @override
+  String get stationRemoveBack => 'Back';
+
+  @override
+  String stationRemoveBlocked(int count) {
+    return 'This only works when no order is open. Open: $count.';
+  }
+
+  @override
+  String get stationNone => 'No ticket';
+
+  @override
+  String get stationCategories => 'Station per category';
 }

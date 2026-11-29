@@ -689,5 +689,17 @@
   "stationKitchen2": "Mutfak 2",
   "stationSlipMissing": "Mutfak fişi eksik: {station}",
   "stationNotPrinted": "Mutfak fişi yazdırılmadı: {stations}",
-  "stationSlipMissingHint": "{name} için bir mutfak fişi yazdırılmadı. Lütfen {station} istasyonuna bakın."
+  "stationSlipMissingHint": "{name} için bir mutfak fişi yazdırılmadı. Lütfen {station} istasyonuna bakın.",
+  "stationAdd": "Başka istasyon",
+  "stationSheetTitle": "İstasyon",
+  "stationPrints": "Yazdırır",
+  "stationOwnPrinter": "Kendi yazıcısı",
+  "stationNoPrinter": "Yazıcı kurulmamış. Bu istasyondan mutfak fişi yazdırılmaz.",
+  "stationRemove": "İstasyonu kaldır",
+  "stationRemoveQuestion": "{name} istasyonu kaldırılsın mı? Kategorileri tekrar mutfağa ait olur. Bu istasyonun hâlâ eksik olan mutfak fişleri gizlenir.",
+  "stationRemoveConfirm": "Kaldır",
+  "stationRemoveBack": "Geri",
+  "stationRemoveBlocked": "Bu, hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}.",
+  "stationNone": "Fiş yok",
+  "stationCategories": "Kategori başına istasyon"
 }

@@ -2404,4 +2404,45 @@ class L10nTr extends L10n {
   String stationSlipMissingHint(String name, String station) {
     return '$name için bir mutfak fişi yazdırılmadı. Lütfen $station istasyonuna bakın.';
   }
+
+  @override
+  String get stationAdd => 'Başka istasyon';
+
+  @override
+  String get stationSheetTitle => 'İstasyon';
+
+  @override
+  String get stationPrints => 'Yazdırır';
+
+  @override
+  String get stationOwnPrinter => 'Kendi yazıcısı';
+
+  @override
+  String get stationNoPrinter =>
+      'Yazıcı kurulmamış. Bu istasyondan mutfak fişi yazdırılmaz.';
+
+  @override
+  String get stationRemove => 'İstasyonu kaldır';
+
+  @override
+  String stationRemoveQuestion(String name) {
+    return '$name istasyonu kaldırılsın mı? Kategorileri tekrar mutfağa ait olur. Bu istasyonun hâlâ eksik olan mutfak fişleri gizlenir.';
+  }
+
+  @override
+  String get stationRemoveConfirm => 'Kaldır';
+
+  @override
+  String get stationRemoveBack => 'Geri';
+
+  @override
+  String stationRemoveBlocked(int count) {
+    return 'Bu, hiçbir sipariş açık kalmayınca yapılabilir. Açık: $count.';
+  }
+
+  @override
+  String get stationNone => 'Fiş yok';
+
+  @override
+  String get stationCategories => 'Kategori başına istasyon';
 }

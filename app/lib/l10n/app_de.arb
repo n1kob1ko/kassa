@@ -3524,5 +3524,63 @@
         "type": "String"
       }
     }
+  },
+  "stationAdd": "Weitere Station",
+  "@stationAdd": {
+    "description": "Taste in der Karte Küche: legt eine weitere Station an."
+  },
+  "stationSheetTitle": "Station",
+  "@stationSheetTitle": {
+    "description": "Überschrift des Blattes mit den Namen der Stationen."
+  },
+  "stationPrints": "Druckt",
+  "@stationPrints": {
+    "description": "Überschrift über den zwei Tasten \"Am Bondrucker\" und \"Eigener Drucker\" im Block einer Station."
+  },
+  "stationOwnPrinter": "Eigener Drucker",
+  "@stationOwnPrinter": {
+    "description": "Taste im Block einer Station: die Station druckt an einem eigenen Drucker."
+  },
+  "stationNoPrinter": "Kein Drucker eingerichtet. Von dieser Station kommt kein Küchenbon.",
+  "@stationNoPrinter": {
+    "description": "Hinweis im Block einer Station mit eigenem Drucker, solange kein Drucker gewählt ist."
+  },
+  "stationRemove": "Station entfernen",
+  "@stationRemove": {
+    "description": "Taste im Block einer Station."
+  },
+  "stationRemoveQuestion": "Station {name} entfernen? Ihre Kategorien gehören danach wieder zur Küche. Küchenbons dieser Station, die noch fehlen, werden ausgeblendet.",
+  "@stationRemoveQuestion": {
+    "description": "Rückfrage vor dem Entfernen einer Station. name ist der Name der Station, zum Beispiel \"Bar\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stationRemoveConfirm": "Entfernen",
+  "@stationRemoveConfirm": {
+    "description": "Taste in der Rückfrage: die Station wird entfernt."
+  },
+  "stationRemoveBack": "Zurück",
+  "@stationRemoveBack": {
+    "description": "Taste in der Rückfrage: die Station bleibt."
+  },
+  "stationRemoveBlocked": "Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}.",
+  "@stationRemoveBlocked": {
+    "description": "Satz statt der Rückfrage, wenn eine Bestellung offen ist. count ist die Zahl der offenen Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stationNone": "Kein Zettel",
+  "@stationNone": {
+    "description": "Taste bei einer Kategorie: Für sie kommt kein Küchenbon."
+  },
+  "stationCategories": "Station je Kategorie",
+  "@stationCategories": {
+    "description": "Überschrift der Liste der Kategorien, sobald es eine weitere Station gibt."
   }
 }
