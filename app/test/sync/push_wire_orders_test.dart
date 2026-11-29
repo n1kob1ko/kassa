@@ -189,6 +189,26 @@ void main() {
     }
   });
 
+  test('Bon mit orderId, aber ohne oder mit leerem orderName wirft (der '
+      'Server lehnte ihn für immer ab; der Abgleich markiert ihn)', () async {
+    final e = _entries('push_request_v4.json').first;
+    final r = e['receipt'] as Map<String, dynamic>;
+    expect(r['orderId'], isNotNull);
+    for (final (id, name) in const [('ohne-name', null), ('leerer-name', '')]) {
+      await _insertOrderReceipt(db, {
+        ...r,
+        'id': id,
+        'number': (r['number'] as int) + (name == null ? 100 : 200),
+        'orderName': name,
+      });
+      await expectLater(
+        payloads.build(OutboxEntry(id: 1, kind: 'receipt', ref: id, rev: 0)),
+        throwsA(isA<StateError>()),
+        reason: id,
+      );
+    }
+  });
+
   test('Bon ohne Bestellung: dasselbe JSON wie in 1.12.0 (v: 3, keine neuen '
       'Felder)', () async {
     final expected = _entries('push_request_v3.json');

@@ -250,8 +250,9 @@ class OrderRepository {
 
   /// Schreibt den Entwurf. Fehlt die Bestellung und der Entwurf ist nicht
   /// leer, entsteht sie (ohne Eintrag im Protokoll). Ein leerer Entwurf an
-  /// einer Bestellung ohne Zeilen löscht sie. An einer beendeten Bestellung
-  /// ändert sich nichts.
+  /// einer Bestellung ohne Zeilen löscht sie. Ein leerer Entwurf an einer
+  /// Bestellung mit Zeilen, an der nichts mehr offen ist, beendet sie
+  /// (Eintrag `closed`). An einer beendeten Bestellung ändert sich nichts.
   Future<void> saveDraft({
     required String orderId,
     required OrderKind kind,
@@ -274,6 +275,7 @@ class OrderRepository {
       return;
     }
     await _updateOrder(orderId, OrderRowsCompanion(draftJson: Value(json)));
+    if (json == null) await _closeIfDone(orderId, staff);
   });
 
   /// Speichert [lines] als neue Runde. Gibt es die Runde [roundId] schon
@@ -397,8 +399,8 @@ class OrderRepository {
   });
 
   /// Storniert [quantity] Stück der Zeile [lineId] (1 bis offen, sonst
-  /// [QuantityNotOpenException]). Ist danach nichts offen und kein Entwurf
-  /// da, ist die Bestellung zu Ende.
+  /// [QuantityNotOpenException]). Ist danach nichts offen und nichts unter
+  /// "Neu" ([_closeIfDone]), ist die Bestellung zu Ende.
   Future<({Order order, KitchenSlip? slip})> cancel(
     String orderId, {
     required String lineId,
@@ -425,10 +427,7 @@ class OrderRepository {
       orderId,
       const OrderRowsCompanion(interimCurrent: Value(false)),
     );
-    final after = (await _orderRow(orderId))!;
-    if (after.draftJson == null && !await _hasOpen(orderId)) {
-      await _close(orderId, staff, day);
-    }
+    await _closeIfDone(orderId, staff, day: day);
     return (order: (await find(orderId))!, slip: slip);
   });
 
@@ -644,8 +643,9 @@ class OrderRepository {
   /// Vermerkt die Stück von [cart] (aus `cart.order`) als bezahlt mit dem Bon
   /// [receipt]: je Zeile mehr bezahlt und eine Zeile in `order_payments`,
   /// dazu der Eintrag `paid`. Eine Sperre durch genau diese Zahlung geht weg.
-  /// Ist danach nichts offen und kein Entwurf da, ist die Bestellung zu Ende
-  /// (Eintrag `closed`). Nur innerhalb der Transaktion des Bons aufrufen.
+  /// Ist danach nichts offen und nichts unter "Neu" ([_closeIfDone]), ist die
+  /// Bestellung zu Ende (Eintrag `closed`). Nur innerhalb der Transaktion des
+  /// Bons aufrufen.
   /// Ist ein Stück nicht mehr offen, die Bestellung zu Ende oder von einer
   /// anderen Zahlung gesperrt: [OrderPaymentConflictException].
   Future<void> applyPayment({
@@ -694,10 +694,7 @@ class OrderRepository {
             : const Value(null),
       ),
     );
-    final after = (await _orderRow(orderId))!;
-    if (after.draftJson == null && !await _hasOpen(orderId)) {
-      await _close(orderId, staff, day);
-    }
+    await _closeIfDone(orderId, staff, day: day);
   });
 
   /// Nimmt die Zahlung des Bons [original] zurück, den [voidReceipt]
@@ -991,6 +988,31 @@ class OrderRepository {
 
   static int _openOf(OrderLineRow l) =>
       l.orderedQuantity - l.cancelledQuantity - l.paidQuantity;
+
+  /// Beendet die offene Bestellung [orderId], wenn sie bestellte Zeilen hat,
+  /// nichts mehr offen ist und unter "Neu" nichts steht (Spec 5.5, 5.6). Ein
+  /// Entwurf, der sich mit der Speisekarte von jetzt leer liest (Artikel
+  /// gelöscht), zählt als leer und geht dabei weg. [day] ist der Kassentag
+  /// für den Eintrag `closed`; ohne ihn öffnet sich der Tag erst, wenn die
+  /// Bestellung wirklich zu Ende ist. Nur innerhalb einer Transaktion.
+  Future<void> _closeIfDone(
+    String orderId,
+    Staff staff, {
+    BusinessDay? day,
+  }) async {
+    final row = await _orderRow(orderId);
+    if (row == null || row.state != OrderState.open.wire) return;
+    if (!await _hasLines(orderId) || await _hasOpen(orderId)) return;
+    final json = row.draftJson;
+    if (json != null) {
+      if (!_draftOf(json, await _catalog.current()).isEmpty) return;
+      await _updateOrder(
+        orderId,
+        const OrderRowsCompanion(draftJson: Value(null)),
+      );
+    }
+    await _close(orderId, staff, day ?? await _days.openOrCreateDay());
+  }
 
   Future<int> _nextRound(String orderId) async {
     final highest = _db.orderLineRows.round.max();

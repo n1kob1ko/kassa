@@ -18,6 +18,7 @@ import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
+import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
 
 /// Die Übersicht (`tables-screen`). [onInstant] öffnet "Sofort kassieren",
@@ -153,7 +154,20 @@ class TablesScreen extends ConsumerWidget {
                   KassaTokens.spaceXxl,
                   KassaTokens.spaceXxl,
                 ),
-                child: _TileGrid(tiles: tiles),
+                // Über den Kacheln: "Küchenbon fehlt" für Bestellungen ohne
+                // Kachel (zu Ende). Eine offene zeigt es an ihrer Kachel.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    KitchenMissingNotices(
+                      except: {for (final o in open) o.id},
+                      margin: const EdgeInsets.only(
+                        bottom: KassaTokens.gridGap,
+                      ),
+                    ),
+                    _TileGrid(tiles: tiles),
+                  ],
+                ),
               ),
             ),
           ],

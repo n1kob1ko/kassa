@@ -362,6 +362,12 @@ class PushPayloads {
     // Ein Bon aus einer Bestellung geht als `v: 4` (dazu Kennung und Name der
     // Bestellung), jeder andere als `v: 3`, Byte für Byte wie in 1.12.0.
     final orderId = row.orderId;
+    final orderName = row.orderName;
+    // Der Server verlangt zu `orderId` einen Namen; ohne ihn lehnte er den
+    // Bon für immer ab. Der Abgleich markiert ihn dann am Tablet.
+    if (orderId != null && (orderName == null || orderName.isEmpty)) {
+      throw StateError('receipt: orderId ohne orderName');
+    }
     return {
       'receipt': {
         'v': orderId == null ? 3 : 4,
@@ -389,10 +395,7 @@ class PushPayloads {
                 row.discountReason!,
               ),
         'publicToken': row.publicToken,
-        if (orderId != null) ...{
-          'orderId': orderId,
-          'orderName': row.orderName,
-        },
+        if (orderId != null) ...{'orderId': orderId, 'orderName': orderName},
         'lines': [
           for (final l in lines)
             {

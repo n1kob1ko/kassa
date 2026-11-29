@@ -297,8 +297,9 @@ Future<void> _show(WidgetTester t, String key) async {
 
 /// Restaurant mit 12 Tischen, Küche am Bondrucker (Getränke nicht), der Chef
 /// angemeldet, in [language]. Ein Abend: Theke 1 bestellt und bezahlt (ein
-/// Bon mit "Theke 1"), Tisch 2 und Tisch 7 besetzt (an Tisch 7 eine Cola vor
-/// der Rechnung storniert), Tisch 5 mit zwei Runden.
+/// Bon mit "Theke 1"; ihr Küchenbon ist gescheitert, darum steht oben in der
+/// Übersicht "Küchenbon fehlt"), Tisch 2 und Tisch 7 besetzt (an Tisch 7
+/// eine Cola vor der Rechnung storniert), Tisch 5 mit zwei Runden.
 Future<Order> _evening(
   WidgetTester t, {
   required AppLanguage language,
@@ -330,16 +331,20 @@ Future<Order> _evening(
   );
   final orders = ordersOf(t);
   final staff = await staffOf(t, '4711');
-  final counter = (await orders.placeRound(
+  final counterPlaced = await orders.placeRound(
     orderId: 'theke-1',
     kind: OrderKind.counter,
     number: 1,
     roundId: 'theke-1-runde-1',
     lines: const Cart.empty().add(teigtaschen).add(cola),
     staff: staff,
-    kitchenOn: false,
-    kitchenSkipCategories: const {},
-  )).order;
+    kitchenOn: true,
+    kitchenSkipCategories: {cola.categoryId},
+  );
+  final counter = counterPlaced.order;
+  await containerOf(t)
+      .read(kitchenSlipRepositoryProvider)
+      .setState(counterPlaced.slip!.id, KitchenSlipState.failed);
   final bill = billOf(counter);
   await containerOf(t)
       .read(receiptRepositoryProvider)
@@ -393,6 +398,8 @@ Finder _k(String key) => find.byKey(Key(key));
 
 /// Geht durch jeden neuen Bildschirm und gibt jedes Bild an [look].
 Future<void> _tour(WidgetTester t, Order tisch5, _Look look) async {
+  // Mit dem Hinweis "Küchenbon fehlt" der beendeten Bestellung Theke 1.
+  expect(_k('kitchen-missing'), findsOneWidget);
   await look('Übersicht', find.byType(TablesScreen));
 
   await _tap(t, 'table-tile-5');

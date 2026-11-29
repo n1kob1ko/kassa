@@ -36,9 +36,16 @@ List<KitchenSlip> missingSlipsOf(
 /// fehlenden Zettel ist er nicht da. Er erscheint und geht mit einer kurzen
 /// Größenänderung (ohne bei "Bewegung reduzieren").
 class KitchenMissingNotice extends ConsumerWidget {
-  const KitchenMissingNotice({super.key, required this.orderId});
+  const KitchenMissingNotice({
+    super.key,
+    required this.orderId,
+    this.margin = _noticeMargin,
+  });
 
   final String orderId;
+
+  /// Der Rand um den Hinweis; die Vorgabe passt in die Spalte der Bestellung.
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +67,57 @@ class KitchenMissingNotice extends ConsumerWidget {
               more: slips.length - 1,
               kind: order.kind,
               number: order.number,
+              margin: margin,
             ),
+    );
+  }
+}
+
+const _noticeMargin = EdgeInsets.fromLTRB(
+  KassaTokens.spaceXl,
+  0,
+  KassaTokens.spaceXl,
+  KassaTokens.spaceXl,
+);
+
+/// "Küchenbon fehlt" für Bestellungen, die keine Kachel haben: ihre
+/// Bestellung ist zu Ende (bezahlt oder ganz storniert), oder die Kassa
+/// steht auf Imbiss und hat keine Übersicht. Je solcher Bestellung ein
+/// [KitchenMissingNotice] mit [margin], in der Reihenfolge der Zettel; die
+/// Bestellungen in [except] (die eine Kachel haben) nicht. Ohne einen
+/// solchen Zettel steht hier nichts.
+class KitchenMissingNotices extends ConsumerWidget {
+  const KitchenMissingNotices({
+    super.key,
+    this.except = const {},
+    required this.margin,
+  });
+
+  final Set<String> except;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final printing = ref.watch(printingSlipsProvider);
+    final missing = ref.watch(missingKitchenSlipsProvider).value ?? const [];
+    final orderIds = <String>{
+      for (final s in missing)
+        if (!except.contains(s.orderId) &&
+            missingSlipsOf(s.orderId, [s], printing).isNotEmpty)
+          s.orderId,
+    };
+    if (orderIds.isEmpty) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final id in orderIds)
+          KitchenMissingNotice(
+            key: ValueKey('kitchen-missing-$id'),
+            orderId: id,
+            margin: margin,
+          ),
+      ],
     );
   }
 }
@@ -71,12 +128,14 @@ class _Notice extends ConsumerWidget {
     required this.more,
     required this.kind,
     required this.number,
+    required this.margin,
   });
 
   final KitchenSlip slip;
   final int more;
   final OrderKind kind;
   final int number;
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,12 +156,7 @@ class _Notice extends ConsumerWidget {
       liveRegion: true,
       child: Container(
         key: const Key('kitchen-missing'),
-        margin: const EdgeInsets.fromLTRB(
-          KassaTokens.spaceXl,
-          0,
-          KassaTokens.spaceXl,
-          KassaTokens.spaceXl,
-        ),
+        margin: margin,
         padding: const EdgeInsets.all(KassaTokens.spaceXl),
         decoration: BoxDecoration(
           color: c.warnBg,

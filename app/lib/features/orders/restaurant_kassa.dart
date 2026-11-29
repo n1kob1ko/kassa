@@ -15,6 +15,7 @@ import '../kassa/cart_controller.dart';
 import '../kassa/kassa_screen.dart';
 import '../../l10n/generated/l10n.dart';
 import '../kassa/unclear_card_payment.dart' show unclearCardPaymentsProvider;
+import '../login/session.dart';
 import 'pay_choice_sheet.dart';
 import 'split_screen.dart';
 import 'tables_screen.dart';
@@ -193,12 +194,30 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       _edit(const Uuid().v4(), OrderKind.table, number, const Cart.empty());
 
   /// Eine offene Bestellung mit ihrem Entwurf. Ist sie inzwischen gesperrt
-  /// oder zu Ende, bleibt die Übersicht.
+  /// oder zu Ende, bleibt die Übersicht. Ist an ihr nichts mehr offen und
+  /// liest sich "Neu" leer (sein Artikel ist aus der Speisekarte gelöscht),
+  /// schreibt sie den leeren Entwurf zurück: Damit ist die Bestellung zu
+  /// Ende ([OrderRepository.saveDraft]), und die Übersicht bleibt.
   Future<void> _openOrder(String orderId) async {
-    final order = await ref.read(orderRepositoryProvider).find(orderId);
+    final orders = ref.read(orderRepositoryProvider);
+    final order = await orders.find(orderId);
     if (!mounted || order == null) return;
     if (order.isLocked || order.state != OrderState.open) return;
     if (_view is! _Tables) return;
+    final staff = ref.read(sessionProvider);
+    if (order.lines.isNotEmpty &&
+        !order.hasOpen &&
+        order.draft.isEmpty &&
+        staff != null) {
+      await orders.saveDraft(
+        orderId: order.id,
+        kind: order.kind,
+        number: order.number,
+        draft: const Cart.empty(),
+        staff: staff,
+      );
+      return;
+    }
     _edit(order.id, order.kind, order.number, order.draft);
   }
 

@@ -515,6 +515,97 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('letztes offenes Stück mit Zeilen in "Neu" storniert, dann '
+      '"Neu" mit Minus geleert: die Bestellung ist zu Ende, zurück zur '
+      'Übersicht, Tisch 5 frei', (t) async {
+    final kitchen = await _pump(t);
+    final placed = await ordersOf(t).placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r1',
+      lines: const Cart.empty().add(teigtaschen),
+      staff: await staffOf(t),
+      kitchenOn: true,
+      kitchenSkipCategories: {cola.categoryId},
+    );
+    await t.pumpAndSettle();
+    kitchen.tickets.clear();
+    await _openTable(t, 5);
+    await tapItem(t, 'cola');
+    await t.pumpAndSettle();
+    await _tapLine(t, placed.order, 'teigtaschen');
+    await _tap(t, 'cancel-reason-wrongEntry');
+    await _tap(t, 'cancel-confirm');
+    expect(_key('order-panel'), findsOneWidget);
+    expect((await _stored(t)).state, OrderState.open);
+
+    final line = cartOf(t).lines.single;
+    await _tap(t, 'qty-minus-${line.lineId}');
+
+    expect(_key('tables-screen'), findsOneWidget);
+    final stored = await _stored(t);
+    expect(stored.state, OrderState.closed);
+    expect([
+      for (final e in await ordersOf(t).events(tisch5Id))
+        if (e.kind == OrderEventKind.closed) e,
+    ], hasLength(1));
+    expect(_in(_key('table-tile-5'), '0,00 €'), findsNothing);
+    expect(_in(_key('table-tile-5'), 'Nicht bestellt'), findsNothing);
+    expect(await ordersOf(t).openCount(), 0);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('nichts offen, "Neu" liest sich leer (Artikel gelöscht): ein '
+      'Tipp auf die Kachel beendet die Bestellung, die Übersicht bleibt', (
+    t,
+  ) async {
+    final kitchen = await _pump(t);
+    final orders = ordersOf(t);
+    final anna = await staffOf(t);
+    final placed = await orders.placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r1',
+      lines: const Cart.empty().add(teigtaschen),
+      staff: anna,
+      kitchenOn: false,
+      kitchenSkipCategories: {cola.categoryId},
+    );
+    await orders.saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: Cart.empty().add(catalog.item('mochi')),
+      staff: anna,
+    );
+    await orders.cancel(
+      tisch5Id,
+      lineId: placed.order.lines.single.id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: anna,
+      kitchenOn: false,
+    );
+    await containerOf(t)
+        .read(databaseProvider)
+        .customStatement("DELETE FROM items WHERE id = 'mochi'");
+    await t.pumpAndSettle();
+    expect((await _stored(t)).state, OrderState.open);
+
+    await _openTable(t, 5);
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(_key('order-panel'), findsNothing);
+    expect((await _stored(t)).state, OrderState.closed);
+    expect(await orders.openCount(), 0);
+    expect(_in(_key('table-tile-5'), 'Nicht bestellt'), findsNothing);
+    expect(kitchen.tickets, isEmpty);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('bezahlte Zeile: Tipp öffnet nichts', (t) async {
     final kitchen = await _pump(t);
     final order = await _tisch5(t, kitchen);

@@ -90,6 +90,36 @@ Future<void> _evening(
   await t.pumpAndSettle();
 }
 
+/// Dazu: Tisch 3 hatte Teigtaschen, der Gast ist gegangen ("Alles Offene
+/// stornieren"), und der Zettel "STORNO" ist gescheitert. Die Bestellung ist
+/// zu Ende; der Hinweis steht oben in der Übersicht.
+Future<void> _withClosedMissing(WidgetTester t) async {
+  final orders = ordersOf(t);
+  final slips = containerOf(t).read(kitchenSlipRepositoryProvider);
+  final anna = await staffOf(t);
+  await orders.placeRound(
+    orderId: 'tisch-3',
+    kind: OrderKind.table,
+    number: 3,
+    roundId: 'tisch-3-runde-1',
+    lines: const Cart.empty().add(teigtaschen),
+    staff: anna,
+    kitchenOn: true,
+    kitchenSkipCategories: const {},
+  );
+  for (final s in await slips.forOrder('tisch-3')) {
+    await slips.setState(s.id, KitchenSlipState.printed);
+  }
+  final done = await orders.cancelAllOpen(
+    'tisch-3',
+    reason: CancelReason.notPaid,
+    staff: anna,
+    kitchenOn: true,
+  );
+  await slips.setState(done.slip!.id, KitchenSlipState.failed);
+  await t.pumpAndSettle();
+}
+
 Future<void> _expectImage(WidgetTester t, String name) async {
   expect(t.takeException(), isNull);
   await expectLater(
@@ -132,6 +162,36 @@ void main() {
       language: AppLanguage.ar,
     );
     await _expectImage(t, 'tische_arabisch_klein_dunkel');
+  });
+
+  testWidgets('Tische mit Küchenbon einer beendeten Bestellung (hell)', (
+    t,
+  ) async {
+    await _evening(t);
+    await _withClosedMissing(t);
+    await _expectImage(t, 'tische_kuechenbon_hell');
+  });
+
+  testWidgets('Tische mit Küchenbon einer beendeten Bestellung (dunkel)', (
+    t,
+  ) async {
+    await _evening(t, brightness: Brightness.dark);
+    await _withClosedMissing(t);
+    await _expectImage(t, 'tische_kuechenbon_dunkel');
+  });
+
+  testWidgets('Tische mit Küchenbon einer beendeten Bestellung 1024 x 600 '
+      '(hell)', (t) async {
+    await _evening(t, size: const Size(1024, 600));
+    await _withClosedMissing(t);
+    await _expectImage(t, 'tische_kuechenbon_klein_hell');
+  });
+
+  testWidgets('Tische mit Küchenbon einer beendeten Bestellung 1024 x 600 '
+      '(dunkel)', (t) async {
+    await _evening(t, size: const Size(1024, 600), brightness: Brightness.dark);
+    await _withClosedMissing(t);
+    await _expectImage(t, 'tische_kuechenbon_klein_dunkel');
   });
 
   testWidgets('Sofort kassieren mit Taste "Tische" (hell)', (t) async {

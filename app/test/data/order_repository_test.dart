@@ -473,6 +473,114 @@ void main() {
     expect(r.order.draft.lines.single.item.id, 'teigtaschen');
   });
 
+  /// Die Bestellung [id] ist zu Ende: genau ein Eintrag `closed` mit dem
+  /// Kassentag, und das Protokoll ergibt denselben Stand wie die Datenbank.
+  Future<void> expectClosedOnce(String id) async {
+    final o = (await orders.find(id))!;
+    expect(o.state, OrderState.closed);
+    expect(o.closedAt, shop.clock.now());
+    expect(o.draft.isEmpty, isTrue);
+    final events = await orders.events(id);
+    final closed = [
+      for (final e in events)
+        if (e.kind == OrderEventKind.closed) e,
+    ];
+    expect(closed, hasLength(1));
+    expect(closed.single.businessDayId, await shop.dayId());
+    expect(events.last.kind, OrderEventKind.closed);
+    final replayed = replayOrder(events);
+    expect(replayed.state, o.state);
+    expect(
+      {
+        for (final l in replayed.lines)
+          l.lineId: (l.ordered, l.cancelled, l.paid),
+      },
+      {
+        for (final l in o.lines)
+          l.id: (l.orderedQuantity, l.cancelledQuantity, l.paidQuantity),
+      },
+    );
+    expect(await orders.openCount(), 0);
+  }
+
+  test('Storno der letzten offenen Stück bei Zeilen unter "Neu", dann "Neu" '
+      'geleert: die Bestellung ist zu Ende, genau ein closed', () async {
+    final t2 = await round('t2', 'r1', const Cart.empty().add(cola), number: 2);
+    Future<void> draft(Cart c) => orders.saveDraft(
+      orderId: 't2',
+      kind: OrderKind.table,
+      number: 2,
+      draft: c,
+      staff: shop.anna,
+    );
+    await draft(const Cart.empty().add(teigtaschen));
+    await orders.cancel(
+      't2',
+      lineId: t2.order.lines.single.id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: shop.anna,
+      kitchenOn: false,
+    );
+    expect((await orders.find('t2'))!.state, OrderState.open);
+
+    await draft(const Cart.empty());
+    await expectClosedOnce('t2');
+    // Noch einmal leer speichern (zweiter Schreibvorgang): nichts Neues.
+    await draft(const Cart.empty());
+    await expectClosedOnce('t2');
+    // Der Tisch ist frei.
+    final next = await round(
+      't2-neu',
+      'r2',
+      const Cart.empty().add(cola),
+      number: 2,
+    );
+    expect(next.order.state, OrderState.open);
+  });
+
+  test('leerer Entwurf an einer Bestellung mit offenen Stück: bleibt offen, '
+      'kein closed', () async {
+    await tisch5(orders);
+    await orders.saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: const Cart.empty(),
+      staff: shop.anna,
+    );
+    final o = (await orders.find(tisch5Id))!;
+    expect(o.state, OrderState.open);
+    expect([
+      for (final e in await orders.events(tisch5Id)) e.kind,
+    ], isNot(contains(OrderEventKind.closed)));
+  });
+
+  test('Entwurf liest sich leer (Artikel gelöscht), dann letztes Stück '
+      'storniert: die Bestellung ist zu Ende', () async {
+    final t2 = await round('t2', 'r1', const Cart.empty().add(cola), number: 2);
+    await orders.saveDraft(
+      orderId: 't2',
+      kind: OrderKind.table,
+      number: 2,
+      draft: const Cart.empty().add(teigtaschen),
+      staff: shop.anna,
+    );
+    await shop.db.customStatement("DELETE FROM items WHERE id = 'teigtaschen'");
+    expect((await orders.find('t2'))!.draft.isEmpty, isTrue);
+
+    final r = await orders.cancel(
+      't2',
+      lineId: t2.order.lines.single.id,
+      quantity: 1,
+      reason: CancelReason.wrongEntry,
+      staff: shop.anna,
+      kitchenOn: false,
+    );
+    expect(r.order.state, OrderState.closed);
+    await expectClosedOnce('t2');
+  });
+
   test('cancelAllOpen mit notPaid: jede Zeile ein Eintrag, Bestellung zu Ende, '
       'Tisch frei', () async {
     await tisch5(orders);

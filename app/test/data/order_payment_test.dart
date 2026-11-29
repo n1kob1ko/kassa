@@ -150,6 +150,38 @@ void main() {
     await expectReplay(tisch5Id);
   });
 
+  test('Entwurf liest sich leer (Artikel gelöscht), dann alles bar: die '
+      'Bestellung ist zu Ende, genau ein closed mit Kassentag', () async {
+    final o = await tisch5(orders);
+    await orders.saveDraft(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: Cart.empty().add(catalog.item('mochi')),
+      staff: shop.anna,
+    );
+    await shop.db.customStatement("DELETE FROM items WHERE id = 'mochi'");
+    expect((await order(tisch5Id)).draft.isEmpty, isTrue);
+
+    await cash('b1', billOf(o));
+    final after = await order(tisch5Id);
+    expect(after.state, OrderState.closed);
+    expect(after.draft.isEmpty, isTrue);
+    expect(await kinds(tisch5Id), [
+      OrderEventKind.opened,
+      OrderEventKind.round,
+      OrderEventKind.round,
+      OrderEventKind.paid,
+      OrderEventKind.closed,
+    ]);
+    expect(
+      (await orders.events(tisch5Id)).last.businessDayId,
+      await shop.dayId(),
+    );
+    await expectReplay(tisch5Id);
+    expect(await orders.openCount(), 0);
+  });
+
   test('Getrennt: Bon 1 (1 Cola, Bowl), Bon 2 (1 Cola, Teigtaschen): nach '
       'Bon 1 offen 9,65, nach Bon 2 zu Ende', () async {
     final o = await tisch5(orders);

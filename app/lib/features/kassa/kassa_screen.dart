@@ -33,6 +33,7 @@ import '../../ui/undo_toast.dart';
 import '../login/session.dart';
 import '../orders/cancel_sheet.dart';
 import '../orders/interim_print.dart';
+import '../orders/kitchen_missing_notice.dart';
 import '../orders/move_table_sheet.dart';
 import '../orders/order_more_sheet.dart';
 import '../orders/order_kitchen.dart';
@@ -1284,9 +1285,23 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                   failure: f.failure,
                 ),
               },
-              notice: const Column(
+              notice: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [OutageBanner(), LateKitchenNotice()],
+                children: [
+                  const OutageBanner(),
+                  const LateKitchenNotice(),
+                  // Im Imbiss gibt es keine Übersicht: ein fehlender Zettel
+                  // einer Bestellung (zu Ende, vom Restaurant) steht hier.
+                  if (widget.mode case InstantMode(onTables: null))
+                    const KitchenMissingNotices(
+                      margin: EdgeInsets.fromLTRB(
+                        KassaTokens.spaceXl,
+                        KassaTokens.spaceXl,
+                        KassaTokens.spaceXl,
+                        0,
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

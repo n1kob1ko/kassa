@@ -354,6 +354,9 @@ Stand: 29.11.2026, nach dem Bau von Version 1.13.0. Was hier steht, hat die Leit
 - Die Reiter "Bons" und "Bestellungen" in "Bons" gibt es im Restaurant immer. Im Imbiss gibt es sie, solange eine Bestellung offen ist (auch eine von einem früheren Tag) oder am offenen Kassentag eine Bestellung etwas ins Protokoll geschrieben hat. Sonst ist "Bons" wie in 1.12.0.
 - In der Liste "Bestellungen" hat jede Bestellung einen von drei Zuständen: "offen", "bezahlt" (zu Ende, mindestens ein Stück bezahlt) oder "storniert" (zu Ende, nichts bezahlt).
 - Die Überschrift der neuen Zahlen im Abschluss heißt "Bestellungen", am Ausdruck "BESTELLUNGEN", wie die anderen Teile.
+- "Küchenbon fehlt" bei einer Bestellung, die schon zu Ende ist (bezahlt oder ganz storniert): Der Hinweis steht oben in der Übersicht "Tische", über den Kacheln, mit dem Namen der Bestellung ("Theke 1", "Tisch 2"), "Drucken" und "Ausblenden", wie in der Bestellung. Das gilt auch, wenn am selben Tisch schon eine neue Bestellung sitzt. Eine offene Bestellung zeigt ihn weiter nur an ihrer Kachel und in der Bestellung, nicht noch einmal oben. Mehrere Hinweise stehen untereinander; dann rollt die Übersicht. Steht die Kassa auf Imbiss, gibt es keine Übersicht: Dann steht so ein Hinweis über dem Bon. Ohne so einen Zettel sieht der Imbiss aus wie in 1.12.0. Nichts druckt von selbst.
+- Eine Bestellung ist zu Ende, sobald sie bestellte Zeilen hat, nichts mehr offen ist und unter "Neu" nichts steht. Das prüft die Kassa nach jedem Storno, nach jeder Zahlung und, wenn jemand "Neu" leer macht (zum Beispiel mit Minus nach einem Storno). Ein Entwurf, dessen Artikel inzwischen aus der Speisekarte gelöscht ist, zählt als leer. Steht so eine Bestellung schon offen da, ohne etwas Offenes, geht sie beim Tipp auf ihre Kachel zu Ende, und die Übersicht bleibt. Eine Bestellung nur mit "Neu" und ohne bestellte Zeile bleibt offen (mit 0 €); ohne jede Zeile wird sie gar nicht gespeichert.
+- Ein Bon mit Bestellung, aber ohne Namen der Bestellung, geht nicht zum Server (der Server lehnte ihn für immer ab). Der Abgleich markiert ihn am Tablet als abgelehnt. Heute setzt die App beides immer zusammen.
 
 ### Offen
 
@@ -363,3 +366,19 @@ Stand: 29.11.2026, nach dem Bau von Version 1.13.0. Was hier steht, hat die Leit
 - Der vorhandene Test "alle Tippflächen im Feld sind mindestens 48 dp hoch" (`printer_settings_test.dart`) tippt seit der neuen Karte "Art der Kassa" ins Leere: Er bleibt grün, prüft aber nichts mehr. Ihn anzupassen ändert einen Test aus 1.12.0 und braucht Nikos Ja.
 - Beim Zurück von der Zahl-Ansicht oder von "Getrennt" zur Bestellung kann die Spalte kurz flackern (ein bis zwei Bilder ohne die Runden). Ob man das am Tablet sieht, zeigt die Prüfliste.
 - Für Stufe 4 merken: Einige lesende Abfragen (wohin ein Storno die Zeilen legt, die Liste "Bestellungen") lesen in mehreren Schritten ohne Transaktion. An einer Kassa ist das in Ordnung, mit mehreren Geräten nicht mehr.
+- **Bald beheben (aus der Schlussprüfung):**
+  - "Alles Offene stornieren" soll auch auf dem kleinen Tablet ohne Rollen zu sehen sein.
+  - Die Rückfrage bei "Alles Offene stornieren" soll die Zeilen unter "Neu" nennen, die dabei wegfallen.
+  - "Tisch wechseln" soll gesperrt sein, solange die Zwischenrechnung druckt.
+  - "Ja, stornieren" soll gesperrt sein, bis der Satz zur Bestellung geladen ist.
+  - Im Blatt "unklar" kann der Name leer sein.
+  - Der Hinweis "Küchenbon fehlt" ist auf dem kleinen Tablet (1024 x 600) hoch.
+  - Beim Zurück aus der Zahl-Ansicht flackert die Spalte kurz.
+  - Der Bildschirmleser sagt beim Aufteilen nicht alles gut an.
+  - "Nur Chef" soll gesperrt sein, solange die Einstellungen laden.
+  - Ein Abbruch beim Wechsel der Ansicht (`_show`, `_reopen`) soll sauber enden.
+  - Wird im Imbiss ein Bon aus einer Bestellung storniert, stehen ihre Zeilen wieder offen; im Imbiss gibt es aber keine "Tische", um sie zu sehen.
+  - Im Restaurant kommt die Frage nach dem Drucker nach einer Ablehnung öfter als nötig.
+  - Beim Speichern von "Neu" prüft die Kassa die Sperre durch eine Kartenzahlung nicht (für Stufe 4).
+  - Es fehlen Tests oder sie sind schwach: abgelehnte Karte bei einer Bestellung, Rabatt im Entwurf, Imbiss im Abschluss, dieselbe Runde nach einem Speicherfehler, zweiter Tipp beim Storno, Tippflächen ab 48 dp, "Bestellen" nach einem Tischwechsel, Zustand "storniert", Vergleich aller Tabellen im Absturz-Test, einige Schwächen im Sprach-Test.
+  - Die Übersetzungen soll jemand gegenlesen (Arabisch, Türkisch, "Cancel" im Englischen und Arabischen).
