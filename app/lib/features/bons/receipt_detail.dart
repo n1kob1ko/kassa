@@ -300,12 +300,25 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
         staff != null &&
         (staff.isChef || !settings.voidRequiresChef);
     // Ein Verkauf, der gilt (ein stornierter käme sonst noch einmal in die
-    // Küche), und ein Storno-Bon: sein Zettel sagt der Küche STORNO.
+    // Küche), und ein Storno-Bon: sein Zettel sagt der Küche STORNO. Nicht
+    // bei einem Bon aus einer Bestellung (auch nicht bei seinem Storno-Bon):
+    // die Küche hat ihre Zettel je Runde bekommen, die Kopie gibt es dort.
     final canKitchen =
         receipt != null &&
+        receipt.orderId == null &&
         ((receipt.kind == ReceiptKind.sale && !receipt.isVoided) ||
             receipt.kind == ReceiptKind.voided) &&
         settings.kitchenMode != KitchenMode.off;
+    // Bei einem Bon aus einer Bestellung sagt die Rückfrage, wo seine Zeilen
+    // danach offen stehen.
+    final reopens = canVoid && _asking && receipt.orderId != null
+        ? ref.watch(placeAfterVoidProvider(receipt.id)).value
+        : null;
+    final reopensText = reopens == null
+        ? null
+        : reopens.toCounter
+        ? l.bonsVoidReopensCounter
+        : l.bonsVoidReopensAt(orderPlaceName(l, reopens.kind, reopens.number));
     final printButton = receipt == null || !hasPrinter
         ? null
         : PrimaryButton(
@@ -378,6 +391,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
                     receipt: receipt,
                     busy: _busy,
                     failure: _failure,
+                    reopensText: reopensText,
                     onCancel: () => setState(() {
                       _asking = false;
                       _failure = null;
@@ -462,6 +476,16 @@ class _Header extends StatelessWidget {
     final l = L10n.of(context);
     // Ein Sonderbeleg heißt nach seiner Art; die Pille sagte dasselbe.
     final special = specialTitleText(l, receipt.kind);
+    final orderName = receipt.orderName;
+    final time = Text(
+      l.bonsTime(ltrIsolate(context, receiptTime(receipt.createdAt))),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: text.labelLarge!.copyWith(
+        fontWeight: FontWeight.w600,
+        color: c.ink2,
+      ),
+    );
     return Container(
       height: KassaTokens.receiptHeaderHeight,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -481,15 +505,27 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 3),
-              child: Text(
-                l.bonsTime(ltrIsolate(context, receiptTime(receipt.createdAt))),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.labelLarge!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.ink2,
-                ),
-              ),
+              child: orderName == null
+                  ? time
+                  : Row(
+                      children: [
+                        // Ein Bon aus einer Bestellung nennt sie vor der Zeit.
+                        Flexible(
+                          child: Text(
+                            receiptOrderName(l, orderName),
+                            key: const Key('receipt-order-name'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelLarge!.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: c.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: KassaTokens.spaceMd),
+                        Flexible(child: time),
+                      ],
+                    ),
             ),
           ),
           if (special == null) ...[

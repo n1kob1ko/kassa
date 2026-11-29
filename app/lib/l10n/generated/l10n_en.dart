@@ -2265,4 +2265,79 @@ class L10nEn extends L10n {
 
   @override
   String get orderMoveNoFreeTable => 'No table is free.';
+
+  @override
+  String get bonsTabReceipts => 'Receipts';
+
+  @override
+  String get bonsTabOrders => 'Orders';
+
+  @override
+  String get bonsOrderOpen => 'open';
+
+  @override
+  String get bonsOrderPaid => 'paid';
+
+  @override
+  String get bonsOrderCancelled => 'cancelled';
+
+  @override
+  String get bonsOrdersNone => 'No orders yet today.';
+
+  @override
+  String get bonsOrderNothingSelected => 'Tap an order to see its log.';
+
+  @override
+  String get bonsLogOpened => 'Opened';
+
+  @override
+  String bonsLogRound(int round, String lines) {
+    return 'Round $round: $lines';
+  }
+
+  @override
+  String bonsLogCancelled(String lines, String reason) {
+    return 'Cancelled: $lines, $reason';
+  }
+
+  @override
+  String bonsLogInterim(String amount) {
+    return 'Interim bill $amount';
+  }
+
+  @override
+  String bonsLogMoved(String from, String to) {
+    return '$from is now $to';
+  }
+
+  @override
+  String bonsLogPaid(int number, String amount) {
+    return 'Paid with receipt $number: $amount';
+  }
+
+  @override
+  String bonsLogPaymentVoided(int number) {
+    return 'Receipt $number voided';
+  }
+
+  @override
+  String get bonsLogReopened => 'Reopened';
+
+  @override
+  String get bonsLogClosed => 'Closed';
+
+  @override
+  String get bonsLogOther => 'Other entry';
+
+  @override
+  String get bonsLogBack => 'Back to the log';
+
+  @override
+  String bonsVoidReopensAt(String name) {
+    return 'The lines will then be open again at $name.';
+  }
+
+  @override
+  String get bonsVoidReopensCounter =>
+      'The lines will then be open again as an order at the counter.';
 }

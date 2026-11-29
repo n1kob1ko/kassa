@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 647 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 667 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -313,6 +313,26 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutschein | 礼券 | Bons: `bonsFilterVoucher` |
 | Bar ausbezahlt | 现金支出 | Bons: `bonsCashPaidOut` |
 | Restguthaben | 剩余余额 | Bons: `bonsVoucherLeft` |
+| Bons | 小票 | Bons: `bonsTabReceipts` |
+| Bestellungen | 订单 | Bons: `bonsTabOrders` |
+| offen | 未结 | Bons: `bonsOrderOpen` |
+| bezahlt | 已结账 | Bons: `bonsOrderPaid` |
+| storniert | 已取消 | Bons: `bonsOrderCancelled` |
+| Heute gibt es noch keine Bestellungen. | 今天还没有订单。 | Bons: `bonsOrdersNone` |
+| Tippe auf eine Bestellung, um ihr Protokoll zu sehen. | 点按一个订单即可查看其记录。 | Bons: `bonsOrderNothingSelected` |
+| Geöffnet | 已开单 | Bons: `bonsLogOpened` |
+| Runde {round}: {lines} | 第 {round} 轮：{lines} | Bons: `bonsLogRound` |
+| Storniert: {lines}, {reason} | 已取消：{lines}，{reason} | Bons: `bonsLogCancelled` |
+| Zwischenrechnung {amount} | 预结单 {amount} | Bons: `bonsLogInterim` |
+| {from} ist jetzt {to} | {from} 现为 {to} | Bons: `bonsLogMoved` |
+| Bezahlt mit Bon {number}: {amount} | 用小票 {number} 结账：{amount} | Bons: `bonsLogPaid` |
+| Bon {number} storniert | 小票 {number} 已作废 | Bons: `bonsLogPaymentVoided` |
+| Wieder geöffnet | 已重新打开 | Bons: `bonsLogReopened` |
+| Zu Ende | 已结束 | Bons: `bonsLogClosed` |
+| Anderer Eintrag | 其他记录 | Bons: `bonsLogOther` |
+| Zurück zum Protokoll | 返回记录 | Bons: `bonsLogBack` |
+| Die Zeilen stehen danach wieder offen an {name}. | 这些项目随后会在{name}重新变为未结。 | Bons: `bonsVoidReopensAt` |
+| Die Zeilen stehen danach wieder offen als Bestellung an der Theke. | 这些项目随后会作为柜台订单重新变为未结。 | Bons: `bonsVoidReopensCounter` |
 
 ## Artikel
 
@@ -763,3 +783,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderPayDone` | Fertig | 完成 | Taste "Fertig" nach dem Bezahlen einer Bestellung ist "完成". Die Taste "Abschließen" im Blatt "Bar" heißt auch "完成" (kassaFinish). Die beiden stehen nie zugleich da. Stört das? |
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |
 | Bestellung: `orderNothingOpen` | Nichts offen. | 没有未结项目。 | Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an der Bestellung nichts bestellt ist: "没有未结项目", mit "未结" wie sonst für "offen". Passt das? |
+| Bons: `bonsTabReceipts` | Bons | 小票 | Reiter oben in "Bons" (neben "订单"): kurz "小票", der Titel des Bereichs heißt sonst "小票记录". Passt das? |

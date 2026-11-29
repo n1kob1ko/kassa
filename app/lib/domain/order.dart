@@ -81,6 +81,15 @@ String orderNameDe(OrderKind kind, int number) => switch (kind) {
   OrderKind.counter => 'Theke $number',
 };
 
+/// Art und Nummer aus einem Namen, wie [orderNameDe] ihn schreibt ("Tisch 5"
+/// → Tisch, 5); `null` bei jedem anderen Text.
+(OrderKind, int)? parseOrderNameDe(String name) {
+  final m = RegExp(r'^(Tisch|Theke) ([1-9][0-9]*)$').firstMatch(name);
+  if (m == null) return null;
+  final kind = m.group(1) == 'Tisch' ? OrderKind.table : OrderKind.counter;
+  return (kind, int.parse(m.group(2)!));
+}
+
 const tableCountMin = 1;
 const tableCountMax = 99;
 const tableCountDefault = 12;
@@ -272,6 +281,25 @@ class OrderEvent {
   final String staffId;
   final String staffName;
   final OrderEventKind kind;
+  final Map<String, dynamic> details;
+}
+
+/// Ein Eintrag im Protokoll, wie der Bereich "Bons" ihn liest: [kind] ist
+/// `null` bei einer Art, die diese Version nicht kennt (aus einer späteren
+/// Version); [details] ist leer, wenn sie sich nicht lesen lassen.
+class OrderLogEntry {
+  const OrderLogEntry({
+    required this.seq,
+    required this.at,
+    required this.staffName,
+    required this.kind,
+    required this.details,
+  });
+
+  final int seq;
+  final DateTime at;
+  final String staffName;
+  final OrderEventKind? kind;
   final Map<String, dynamic> details;
 }
 

@@ -3985,6 +3985,126 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Kein Tisch ist frei.'**
   String get orderMoveNoFreeTable;
+
+  /// Reiter oben im Bereich Bons (Restaurant): die Liste der Bons.
+  ///
+  /// In de, this message translates to:
+  /// **'Bons'**
+  String get bonsTabReceipts;
+
+  /// Reiter oben im Bereich Bons (Restaurant): die Bestellungen des offenen Tages und alle noch offenen.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellungen'**
+  String get bonsTabOrders;
+
+  /// Zustand einer Bestellung in der Liste "Bestellungen": es ist noch etwas offen (oder nur ein Entwurf da).
+  ///
+  /// In de, this message translates to:
+  /// **'offen'**
+  String get bonsOrderOpen;
+
+  /// Zustand einer Bestellung in der Liste "Bestellungen": zu Ende, mindestens ein Stück bezahlt.
+  ///
+  /// In de, this message translates to:
+  /// **'bezahlt'**
+  String get bonsOrderPaid;
+
+  /// Zustand einer Bestellung in der Liste "Bestellungen": zu Ende, nichts bezahlt (alles storniert).
+  ///
+  /// In de, this message translates to:
+  /// **'storniert'**
+  String get bonsOrderCancelled;
+
+  /// Leere Liste im Reiter "Bestellungen".
+  ///
+  /// In de, this message translates to:
+  /// **'Heute gibt es noch keine Bestellungen.'**
+  String get bonsOrdersNone;
+
+  /// Rechte Spalte im Reiter "Bestellungen", solange keine Bestellung gewählt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf eine Bestellung, um ihr Protokoll zu sehen.'**
+  String get bonsOrderNothingSelected;
+
+  /// Protokoll einer Bestellung: die Bestellung wurde geöffnet (erste Runde).
+  ///
+  /// In de, this message translates to:
+  /// **'Geöffnet'**
+  String get bonsLogOpened;
+
+  /// Protokoll: eine Runde wurde bestellt. {lines} sind die Zeilen, zum Beispiel "1 × Teigtaschen, 2 × Cola"; die Namen bleiben, wie bestellt.
+  ///
+  /// In de, this message translates to:
+  /// **'Runde {round}: {lines}'**
+  String bonsLogRound(int round, String lines);
+
+  /// Protokoll: Bestelltes wurde vor der Rechnung storniert, mit dem Grund, zum Beispiel "Storniert: 1 × Cola, Ist aus".
+  ///
+  /// In de, this message translates to:
+  /// **'Storniert: {lines}, {reason}'**
+  String bonsLogCancelled(String lines, String reason);
+
+  /// Protokoll: eine Zwischenrechnung wurde gedruckt, mit der offenen Summe.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung {amount}'**
+  String bonsLogInterim(String amount);
+
+  /// Protokoll: Tisch wechseln, zum Beispiel "Tisch 5 ist jetzt Tisch 8".
+  ///
+  /// In de, this message translates to:
+  /// **'{from} ist jetzt {to}'**
+  String bonsLogMoved(String from, String to);
+
+  /// Protokoll: Stück wurden mit einem Bon bezahlt; ein Tipp öffnet den Bon.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezahlt mit Bon {number}: {amount}'**
+  String bonsLogPaid(int number, String amount);
+
+  /// Protokoll: der Bon einer Zahlung wurde storniert; seine Stück sind wieder offen.
+  ///
+  /// In de, this message translates to:
+  /// **'Bon {number} storniert'**
+  String bonsLogPaymentVoided(int number);
+
+  /// Protokoll: die beendete Bestellung ist nach dem Storno eines Bons wieder offen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder geöffnet'**
+  String get bonsLogReopened;
+
+  /// Protokoll: die Bestellung ist zu Ende (alles bezahlt oder storniert).
+  ///
+  /// In de, this message translates to:
+  /// **'Zu Ende'**
+  String get bonsLogClosed;
+
+  /// Protokoll: ein Eintrag, den diese Version der Kassa nicht kennt (aus einer späteren Version).
+  ///
+  /// In de, this message translates to:
+  /// **'Anderer Eintrag'**
+  String get bonsLogOther;
+
+  /// Taste über einem Bon, der aus dem Protokoll einer Bestellung geöffnet wurde: zurück zum Protokoll.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zum Protokoll'**
+  String get bonsLogBack;
+
+  /// Rückfrage vor dem Storno eines Bons aus einer Bestellung: wo seine Zeilen danach wieder offen stehen, zum Beispiel "an Tisch 5".
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeilen stehen danach wieder offen an {name}.'**
+  String bonsVoidReopensAt(String name);
+
+  /// Rückfrage vor dem Storno eines Bons aus einer beendeten Bestellung, deren Tisch inzwischen besetzt ist: die Zeilen kommen an die Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeilen stehen danach wieder offen als Bestellung an der Theke.'**
+  String get bonsVoidReopensCounter;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

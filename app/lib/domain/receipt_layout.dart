@@ -74,6 +74,13 @@ List<PrintOp> layoutReceipt(
 
   // 4. Bon-Kopf
   b.row('Bon Nr. ${r.number}', dateTimeText(r.createdAt));
+  // Ein Bon aus einer Bestellung (auch sein Storno-Bon) nennt sie gleich
+  // darunter, immer deutsch ("Tisch 5"). Jeder andere Bon bleibt, wie er
+  // war.
+  final orderName = r.orderName;
+  if (orderName != null && orderName.isNotEmpty) {
+    b.row(orderName, '', bold: true);
+  }
   b.row('Bedienung: ${r.staffName}', '');
   final rksv = r.rksv;
   if (rksv != null) b.row('Kassen-ID: ${rksv.cashBoxId}', '');

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
+import '../../domain/order.dart' show OrderKind, parseOrderNameDe;
 import '../../domain/receipt.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
@@ -54,6 +55,22 @@ enum BonFilter {
 /// "11:05"
 String receiptTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+/// Der Name eines Platzes in der Bediensprache ("Tisch 5" → "Table 5"), wie
+/// an der Kachel.
+String orderPlaceName(L10n l, OrderKind kind, int number) => switch (kind) {
+  OrderKind.table => l.tablesTable(number),
+  OrderKind.counter => l.tablesCounter(number),
+};
+
+/// Der Name der Bestellung eines Bons ([Receipt.orderName], deutsch wie am
+/// Papier) in der Bediensprache; ein Name, der sich nicht lesen lässt,
+/// steht da, wie er gespeichert ist.
+String receiptOrderName(L10n l, String nameDe) =>
+    switch (parseOrderNameDe(nameDe)) {
+      (final kind, final number) => orderPlaceName(l, kind, number),
+      null => nameDe,
+    };
 
 /// Zahl mit echtem Minuszeichen, wie [formatEuro] es schreibt.
 String signedCount(int n) => n < 0 ? '−${-n}' : '$n';
@@ -232,6 +249,13 @@ class _ReceiptRow extends StatelessWidget {
     final struck = receipt.isVoided;
     final ink = struck ? c.ink2 : c.ink;
     const gap = SizedBox(width: 14);
+    final summary = Text(
+      receiptSummary(context, receipt),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w600, color: ink),
+    );
+    final orderName = receipt.orderName;
     return Pressable(
       onTap: onTap,
       child: Container(
@@ -274,15 +298,27 @@ class _ReceiptRow extends StatelessWidget {
             ),
             gap,
             Expanded(
-              child: Text(
-                receiptSummary(context, receipt),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodyMedium!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: ink,
-                ),
-              ),
+              // Ein Bon aus einer Bestellung nennt sie vor seinen Zeilen.
+              child: orderName == null
+                  ? summary
+                  : Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            receiptOrderName(l, orderName),
+                            key: const Key('receipt-order-name'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium!.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: KassaTokens.spaceMd),
+                        Expanded(flex: 2, child: summary),
+                      ],
+                    ),
             ),
             gap,
             ReceiptPill(receipt),

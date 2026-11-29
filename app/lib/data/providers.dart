@@ -116,6 +116,45 @@ final orderProvider = StreamProvider.family<Order?, String>(
   (ref, orderId) => ref.watch(orderRepositoryProvider).watch(orderId),
 );
 
+/// Die Bestellungen für den Reiter "Bestellungen" in "Bons"
+/// ([OrderRepository.forBons]), neu nach jeder Änderung an den offenen
+/// Bestellungen, an den Bons des Tages und am Kassentag.
+final bonsOrdersProvider = FutureProvider.autoDispose<List<Order>>((ref) {
+  ref.watch(openOrdersProvider);
+  ref.watch(todayReceiptsProvider);
+  ref.watch(openDayStreamProvider);
+  return ref.watch(orderRepositoryProvider).forBons();
+});
+
+/// Das Protokoll einer Bestellung zum Lesen, neu bei jeder Änderung an ihr.
+final orderLogProvider = FutureProvider.autoDispose
+    .family<List<OrderLogEntry>, String>((ref, orderId) {
+      ref.watch(orderProvider(orderId));
+      ref.watch(todayReceiptsProvider);
+      return ref.watch(orderRepositoryProvider).logOf(orderId);
+    });
+
+/// Wo die Stück eines Bons nach seinem Storno offen stehen
+/// ([OrderRepository.placeAfterVoid]), neu bei jeder Änderung an den
+/// offenen Bestellungen.
+final placeAfterVoidProvider = FutureProvider.autoDispose
+    .family<({OrderKind kind, int number, bool toCounter})?, String>((
+      ref,
+      receiptId,
+    ) {
+      ref.watch(openOrdersProvider);
+      return ref.watch(orderRepositoryProvider).placeAfterVoid(receiptId);
+    });
+
+/// Ein Bon nach Kennung, neu nach jeder Änderung an den Bons des Tages;
+/// `null` ohne.
+final receiptByIdProvider = FutureProvider.autoDispose.family<Receipt?, String>(
+  (ref, receiptId) {
+    ref.watch(todayReceiptsProvider);
+    return ref.watch(receiptRepositoryProvider).find(receiptId);
+  },
+);
+
 final voucherRepositoryProvider = Provider<VoucherRepository>(
   (ref) => VoucherRepository(ref.watch(databaseProvider)),
 );

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 647 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 667 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -313,6 +313,26 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutschein | Hediye çeki | Bons: `bonsFilterVoucher` |
 | Bar ausbezahlt | Nakit ödendi | Bons: `bonsCashPaidOut` |
 | Restguthaben | Kalan bakiye | Bons: `bonsVoucherLeft` |
+| Bons | Fişler | Bons: `bonsTabReceipts` |
+| Bestellungen | Siparişler | Bons: `bonsTabOrders` |
+| offen | açık | Bons: `bonsOrderOpen` |
+| bezahlt | ödendi | Bons: `bonsOrderPaid` |
+| storniert | iptal edildi | Bons: `bonsOrderCancelled` |
+| Heute gibt es noch keine Bestellungen. | Bugün henüz sipariş yok. | Bons: `bonsOrdersNone` |
+| Tippe auf eine Bestellung, um ihr Protokoll zu sehen. | Kaydını görmek için bir siparişe dokunun. | Bons: `bonsOrderNothingSelected` |
+| Geöffnet | Açıldı | Bons: `bonsLogOpened` |
+| Runde {round}: {lines} | {round}. tur: {lines} | Bons: `bonsLogRound` |
+| Storniert: {lines}, {reason} | İptal edildi: {lines}, {reason} | Bons: `bonsLogCancelled` |
+| Zwischenrechnung {amount} | Ara hesap {amount} | Bons: `bonsLogInterim` |
+| {from} ist jetzt {to} | {from} artık {to} | Bons: `bonsLogMoved` |
+| Bezahlt mit Bon {number}: {amount} | {number} numaralı fişle ödendi: {amount} | Bons: `bonsLogPaid` |
+| Bon {number} storniert | {number} numaralı fiş iptal edildi | Bons: `bonsLogPaymentVoided` |
+| Wieder geöffnet | Yeniden açıldı | Bons: `bonsLogReopened` |
+| Zu Ende | Kapandı | Bons: `bonsLogClosed` |
+| Anderer Eintrag | Diğer kayıt | Bons: `bonsLogOther` |
+| Zurück zum Protokoll | Kayda dön | Bons: `bonsLogBack` |
+| Die Zeilen stehen danach wieder offen an {name}. | Ürünler bundan sonra yeniden açık olur: {name}. | Bons: `bonsVoidReopensAt` |
+| Die Zeilen stehen danach wieder offen als Bestellung an der Theke. | Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur. | Bons: `bonsVoidReopensCounter` |
 
 ## Artikel
 
@@ -763,5 +783,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Unklare Kartenzahlung: `unclearOrderEffectOpen` | Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | Kassa ödemeyi iptal eder. {name} açık kalır ve yeniden tahsil edilebilir; mevcut fiş olduğu gibi kalır. | Bei "Nein" im Blatt zur unklaren Kartenzahlung: "Kassa ödemeyi iptal eder. Masa 5 açık kalır ve yeniden tahsil edilebilir". "açık" (offen) heißt hier: noch nicht bezahlt. Passt das? |
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 | Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | Ara hesap yazdırıldı ama kayda geçmedi. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "kayda geçmedi" für "steht nicht im Protokoll": verständlich? |
+| Bons: `bonsVoidReopensAt` | Die Zeilen stehen danach wieder offen an {name}. | Ürünler bundan sonra yeniden açık olur: {name}. | Rückfrage vor dem Storno eines Bons aus einer Bestellung: "Ürünler bundan sonra yeniden açık olur: Masa 5." Mit Doppelpunkt, weil die Endung nach dem Namen sonst wechselt. Klingt das natürlich? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

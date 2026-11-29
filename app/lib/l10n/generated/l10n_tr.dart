@@ -2249,4 +2249,80 @@ class L10nTr extends L10n {
 
   @override
   String get orderMoveNoFreeTable => 'Boş masa yok.';
+
+  @override
+  String get bonsTabReceipts => 'Fişler';
+
+  @override
+  String get bonsTabOrders => 'Siparişler';
+
+  @override
+  String get bonsOrderOpen => 'açık';
+
+  @override
+  String get bonsOrderPaid => 'ödendi';
+
+  @override
+  String get bonsOrderCancelled => 'iptal edildi';
+
+  @override
+  String get bonsOrdersNone => 'Bugün henüz sipariş yok.';
+
+  @override
+  String get bonsOrderNothingSelected =>
+      'Kaydını görmek için bir siparişe dokunun.';
+
+  @override
+  String get bonsLogOpened => 'Açıldı';
+
+  @override
+  String bonsLogRound(int round, String lines) {
+    return '$round. tur: $lines';
+  }
+
+  @override
+  String bonsLogCancelled(String lines, String reason) {
+    return 'İptal edildi: $lines, $reason';
+  }
+
+  @override
+  String bonsLogInterim(String amount) {
+    return 'Ara hesap $amount';
+  }
+
+  @override
+  String bonsLogMoved(String from, String to) {
+    return '$from artık $to';
+  }
+
+  @override
+  String bonsLogPaid(int number, String amount) {
+    return '$number numaralı fişle ödendi: $amount';
+  }
+
+  @override
+  String bonsLogPaymentVoided(int number) {
+    return '$number numaralı fiş iptal edildi';
+  }
+
+  @override
+  String get bonsLogReopened => 'Yeniden açıldı';
+
+  @override
+  String get bonsLogClosed => 'Kapandı';
+
+  @override
+  String get bonsLogOther => 'Diğer kayıt';
+
+  @override
+  String get bonsLogBack => 'Kayda dön';
+
+  @override
+  String bonsVoidReopensAt(String name) {
+    return 'Ürünler bundan sonra yeniden açık olur: $name.';
+  }
+
+  @override
+  String get bonsVoidReopensCounter =>
+      'Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur.';
 }

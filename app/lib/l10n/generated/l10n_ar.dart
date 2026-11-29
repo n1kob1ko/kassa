@@ -2270,4 +2270,79 @@ class L10nAr extends L10n {
 
   @override
   String get orderMoveNoFreeTable => 'لا توجد طاولة فارغة.';
+
+  @override
+  String get bonsTabReceipts => 'الفواتير';
+
+  @override
+  String get bonsTabOrders => 'الطلبات';
+
+  @override
+  String get bonsOrderOpen => 'مفتوح';
+
+  @override
+  String get bonsOrderPaid => 'مدفوع';
+
+  @override
+  String get bonsOrderCancelled => 'ملغى';
+
+  @override
+  String get bonsOrdersNone => 'لا توجد طلبات اليوم بعد.';
+
+  @override
+  String get bonsOrderNothingSelected => 'اضغط على طلب لعرض سجله.';
+
+  @override
+  String get bonsLogOpened => 'تم الفتح';
+
+  @override
+  String bonsLogRound(int round, String lines) {
+    return 'الجولة $round: $lines';
+  }
+
+  @override
+  String bonsLogCancelled(String lines, String reason) {
+    return 'أُلغي: $lines، $reason';
+  }
+
+  @override
+  String bonsLogInterim(String amount) {
+    return 'فاتورة مؤقتة $amount';
+  }
+
+  @override
+  String bonsLogMoved(String from, String to) {
+    return '$from أصبحت الآن $to';
+  }
+
+  @override
+  String bonsLogPaid(int number, String amount) {
+    return 'دُفع بالفاتورة $number: $amount';
+  }
+
+  @override
+  String bonsLogPaymentVoided(int number) {
+    return 'أُلغيت الفاتورة $number';
+  }
+
+  @override
+  String get bonsLogReopened => 'أُعيد فتحه';
+
+  @override
+  String get bonsLogClosed => 'انتهى';
+
+  @override
+  String get bonsLogOther => 'إدخال آخر';
+
+  @override
+  String get bonsLogBack => 'العودة إلى السجل';
+
+  @override
+  String bonsVoidReopensAt(String name) {
+    return 'ستعود البنود بعد ذلك مفتوحة على $name.';
+  }
+
+  @override
+  String get bonsVoidReopensCounter =>
+      'ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر.';
 }

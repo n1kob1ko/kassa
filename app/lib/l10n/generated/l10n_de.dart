@@ -2270,4 +2270,80 @@ class L10nDe extends L10n {
 
   @override
   String get orderMoveNoFreeTable => 'Kein Tisch ist frei.';
+
+  @override
+  String get bonsTabReceipts => 'Bons';
+
+  @override
+  String get bonsTabOrders => 'Bestellungen';
+
+  @override
+  String get bonsOrderOpen => 'offen';
+
+  @override
+  String get bonsOrderPaid => 'bezahlt';
+
+  @override
+  String get bonsOrderCancelled => 'storniert';
+
+  @override
+  String get bonsOrdersNone => 'Heute gibt es noch keine Bestellungen.';
+
+  @override
+  String get bonsOrderNothingSelected =>
+      'Tippe auf eine Bestellung, um ihr Protokoll zu sehen.';
+
+  @override
+  String get bonsLogOpened => 'Geöffnet';
+
+  @override
+  String bonsLogRound(int round, String lines) {
+    return 'Runde $round: $lines';
+  }
+
+  @override
+  String bonsLogCancelled(String lines, String reason) {
+    return 'Storniert: $lines, $reason';
+  }
+
+  @override
+  String bonsLogInterim(String amount) {
+    return 'Zwischenrechnung $amount';
+  }
+
+  @override
+  String bonsLogMoved(String from, String to) {
+    return '$from ist jetzt $to';
+  }
+
+  @override
+  String bonsLogPaid(int number, String amount) {
+    return 'Bezahlt mit Bon $number: $amount';
+  }
+
+  @override
+  String bonsLogPaymentVoided(int number) {
+    return 'Bon $number storniert';
+  }
+
+  @override
+  String get bonsLogReopened => 'Wieder geöffnet';
+
+  @override
+  String get bonsLogClosed => 'Zu Ende';
+
+  @override
+  String get bonsLogOther => 'Anderer Eintrag';
+
+  @override
+  String get bonsLogBack => 'Zurück zum Protokoll';
+
+  @override
+  String bonsVoidReopensAt(String name) {
+    return 'Die Zeilen stehen danach wieder offen an $name.';
+  }
+
+  @override
+  String get bonsVoidReopensCounter =>
+      'Die Zeilen stehen danach wieder offen als Bestellung an der Theke.';
 }

@@ -1,21 +1,38 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart' show RegisterKind;
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../domain/order.dart' show Order;
 import '../../domain/receipt.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/dates_text.dart';
+import '../../ui/ltr.dart';
+import '../../ui/pressable.dart';
 import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
+import 'order_list.dart';
+import 'order_log.dart';
 import 'receipt_detail.dart';
 import 'receipt_list.dart';
+
+/// Die zwei Reiter oben im Bereich Bons (Restaurant, oder Imbiss mit
+/// Bestellungen).
+enum _BonsTab { receipts, orders }
 
 /// Der Bereich Bons: die Bons des offenen Tages links (neuester zuerst, mit
 /// Filter), der gewählte Bon rechts in der festen Spalte. Ein Bon wird hier
 /// nie geändert, nur durch einen Storno-Bon storniert.
+///
+/// Im Restaurant stehen oben zwei Reiter, "Bons" und "Bestellungen"; im
+/// Imbiss nur, solange es Bestellungen gibt ([bonsOrdersProvider]), sonst ist
+/// der Bildschirm wie in 1.12.0. "Bestellungen" zeigt links die Liste
+/// ([OrderList]) und rechts das Protokoll der gewählten ([OrderLog]); ein
+/// Tipp auf eine Zahlung zeigt dort ihren Bon mit "Zurück zum Protokoll".
 class BonsScreen extends ConsumerStatefulWidget {
   const BonsScreen({super.key});
 
@@ -26,6 +43,13 @@ class BonsScreen extends ConsumerStatefulWidget {
 class _BonsScreenState extends ConsumerState<BonsScreen> {
   BonFilter _filter = BonFilter.all;
   String? _selectedId;
+  _BonsTab _tab = _BonsTab.receipts;
+
+  /// Die gewählte Bestellung im Reiter "Bestellungen".
+  String? _selectedOrderId;
+
+  /// Der Bon, der aus dem Protokoll geöffnet ist, sonst `null`.
+  String? _logReceiptId;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +74,11 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
     // Gutschein bezahlt ist; sonst die Filter wie in 1.11.0.
     final settings =
         ref.watch(settingsStreamProvider).value ?? const RegisterSettings();
+    final orders = ref.watch(bonsOrdersProvider).value;
+    final tabs =
+        settings.registerKind == RegisterKind.restaurant ||
+        (orders?.isNotEmpty ?? false);
+    final tab = tabs ? _tab : _BonsTab.receipts;
     final withVoucher =
         settings.voucherEnabled ||
         newestFirst.any((r) => r.paymentKinds.contains(PaymentKind.voucher)) ||
@@ -84,6 +113,23 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
     for (final r in newestFirst) {
       if (r.id == _selectedId) selected = r;
     }
+    final tabSwitch = Segmented<_BonsTab>(
+      segments: [
+        (_BonsTab.receipts, l.bonsTabReceipts),
+        (_BonsTab.orders, l.bonsTabOrders),
+      ],
+      selected: tab,
+      keyFor: (t) => Key(switch (t) {
+        _BonsTab.receipts => 'bons-tab-receipts',
+        _BonsTab.orders => 'bons-tab-orders',
+      }),
+      onSelected: (t) => setState(() => _tab = t),
+    );
+    if (tab == _BonsTab.orders) {
+      return _ordersTab(context, tabSwitch, subtitle, orders, newestFirst);
+    }
+    // Mit den Reitern ist die Reihe voller: der Filter wischt dann immer.
+    final scrollFilters = withVoucher || tabs;
     return Row(
       children: [
         Expanded(
@@ -96,16 +142,19 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
                   height: KassaTokens.receiptHeaderHeight,
                   child: Row(
                     children: [
-                      Text(l.bonsTitle, style: text.headlineMedium),
+                      if (tabs)
+                        tabSwitch
+                      else
+                        Text(l.bonsTitle, style: text.headlineMedium),
                       const SizedBox(width: KassaTokens.spaceLg),
-                      if (!withVoucher) ...[
+                      if (!scrollFilters) ...[
                         Expanded(child: subtitle),
                         const SizedBox(width: KassaTokens.spaceLg),
                         segmented,
                       ] else
-                        // Mit dem fünften Filter passt der Umschalter bei
-                        // schmaler Spalte und großer Schrift nicht immer:
-                        // dann wischt man ihn.
+                        // Mit dem fünften Filter (oder den Reitern) passt
+                        // der Umschalter bei schmaler Spalte und großer
+                        // Schrift nicht immer: dann wischt man ihn.
                         Expanded(
                           child: LayoutBuilder(
                             builder: (context, box) => Row(
@@ -153,6 +202,161 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
           receipt: selected,
           all: newestFirst,
         ),
+      ],
+    );
+  }
+
+  /// Der Reiter "Bestellungen": links die Liste, rechts das Protokoll der
+  /// gewählten Bestellung oder der Bon, der daraus geöffnet ist.
+  Widget _ordersTab(
+    BuildContext context,
+    Widget tabSwitch,
+    Widget subtitle,
+    List<Order>? orders,
+    List<Receipt> today,
+  ) {
+    final l = L10n.of(context);
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final selectedId =
+        orders != null && orders.any((o) => o.id == _selectedOrderId)
+        ? _selectedOrderId
+        : null;
+    final logReceiptId = selectedId == null ? null : _logReceiptId;
+    final Widget side;
+    if (logReceiptId != null) {
+      final receipt = ref.watch(receiptByIdProvider(logReceiptId)).value;
+      side = SizedBox(
+        width: KassaTokens.receiptColumnWidth,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BonsSideColumn(
+              child: Pressable(
+                key: const Key('order-log-back'),
+                onTap: () => setState(() => _logReceiptId = null),
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: KassaTokens.smallActionHeight,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: KassaTokens.spaceXl,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: c.line,
+                        width: KassaTokens.borderThin,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        directionalIcon(
+                          context,
+                          ltr: LucideIcons.chevronLeft,
+                          rtl: LucideIcons.chevronRight,
+                        ),
+                        size: KassaTokens.spaceHuge,
+                        color: c.ink,
+                      ),
+                      const SizedBox(width: KassaTokens.spaceXs),
+                      Expanded(
+                        child: Text(
+                          l.bonsLogBack,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleMedium!.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ReceiptDetail(
+                key: ValueKey('log-$logReceiptId'),
+                receipt: receipt,
+                // Ein Bon eines früheren Tages (die Bestellung ist noch offen)
+                // steht nicht unter den Bons des Tages.
+                all: [
+                  ...today,
+                  if (receipt != null && !today.any((r) => r.id == receipt.id))
+                    receipt,
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    } else if (selectedId != null) {
+      side = OrderLog(
+        key: ValueKey(selectedId),
+        orderId: selectedId,
+        onOpenReceipt: (id) => setState(() => _logReceiptId = id),
+      );
+    } else {
+      side = BonsSideColumn(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(KassaTokens.spaceHuge),
+            child: Text(
+              l.bonsOrderNothingSelected,
+              textAlign: TextAlign.center,
+              style: text.bodyMedium!.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.ink2,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              KassaTokens.spaceXxl,
+              0,
+              KassaTokens.spaceXxl,
+              KassaTokens.spaceXxl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: KassaTokens.receiptHeaderHeight,
+                  child: Row(
+                    children: [
+                      tabSwitch,
+                      const SizedBox(width: KassaTokens.spaceLg),
+                      Expanded(child: subtitle),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: orders == null
+                      ? const SizedBox.shrink()
+                      : OrderList(
+                          orders: orders,
+                          selectedId: selectedId,
+                          onSelect: (o) => setState(() {
+                            _selectedOrderId = o.id;
+                            _logReceiptId = null;
+                          }),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        side,
       ],
     );
   }

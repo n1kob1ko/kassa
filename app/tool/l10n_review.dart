@@ -73,6 +73,9 @@ const _unsure = <String, Map<String, String>>{
     'orderInterimNotRecorded':
         'Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im '
         'Protokoll der Bestellung vermerkt. "not in the log": klar genug?',
+    'bonsLogClosed':
+        'Eintrag im Protokoll einer Bestellung, wenn sie zu Ende ist ("Zu '
+        'Ende"): "Closed". Passt das, oder besser "Finished"?',
   },
   'zh': {
     'closeStillOpen':
@@ -104,6 +107,9 @@ const _unsure = <String, Map<String, String>>{
         'Kurzer Satz unter einer gesperrten Taste im Blatt "Mehr", wenn an '
         'der Bestellung nichts bestellt ist: "没有未结项目", mit "未结" wie '
         'sonst für "offen". Passt das?',
+    'bonsTabReceipts':
+        'Reiter oben in "Bons" (neben "订单"): kurz "小票", der Titel des '
+        'Bereichs heißt sonst "小票记录". Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -140,6 +146,10 @@ const _unsure = <String, Map<String, String>>{
         'Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im '
         'Protokoll der Bestellung vermerkt. "kayda geçmedi" für "steht nicht '
         'im Protokoll": verständlich?',
+    'bonsVoidReopensAt':
+        'Rückfrage vor dem Storno eines Bons aus einer Bestellung: "Ürünler '
+        'bundan sonra yeniden açık olur: Masa 5." Mit Doppelpunkt, weil die '
+        'Endung nach dem Namen sonst wechselt. Klingt das natürlich?',
   },
   'ar': {
     'bonsDeposit':
@@ -172,6 +182,12 @@ const _unsure = <String, Map<String, String>>{
     'orderMoveNoFreeTable':
         'Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind: "لا توجد '
         'طاولة فارغة" (leer). Besser "متاحة" (verfügbar)?',
+    'bonsLogMoved':
+        'Protokoll: "طاولة 5 أصبحت الآن طاولة 8" (weiblich wie "طاولة"). Bei '
+        'der Theke ("الكاونتر", männlich) wäre es "أصبح". Stört das?',
+    'bonsOrderOpen':
+        'Zustand einer Bestellung in der Liste: "مفتوح" (männlich, zu '
+        '"طلب"). Passt das neben "مدفوع" und "ملغى"?',
   },
 };
 

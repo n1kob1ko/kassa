@@ -46,10 +46,15 @@ class VoidQuestion extends StatelessWidget {
     required this.failure,
     required this.onCancel,
     required this.onConfirm,
+    this.reopensText,
   });
 
   final Receipt receipt;
   final bool busy;
+
+  /// Bei einem Bon aus einer Bestellung: wo seine Zeilen danach wieder offen
+  /// stehen ("… wieder offen an Tisch 5."); sonst `null`.
+  final String? reopensText;
   final VoidFailure? failure;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
@@ -163,6 +168,14 @@ class VoidQuestion extends StatelessWidget {
                 ltrIsolate(context, formatVoucherCode(v.code)),
               ),
               key: Key('void-voucher-sold-$i'),
+              style: cashStyle,
+            ),
+          ],
+          if (reopensText case final reopens?) ...[
+            const SizedBox(height: KassaTokens.spaceSm),
+            Text(
+              reopens,
+              key: const Key('void-reopens-hint'),
               style: cashStyle,
             ),
           ],

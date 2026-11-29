@@ -2216,4 +2216,78 @@ class L10nZh extends L10n {
 
   @override
   String get orderMoveNoFreeTable => '没有空桌。';
+
+  @override
+  String get bonsTabReceipts => '小票';
+
+  @override
+  String get bonsTabOrders => '订单';
+
+  @override
+  String get bonsOrderOpen => '未结';
+
+  @override
+  String get bonsOrderPaid => '已结账';
+
+  @override
+  String get bonsOrderCancelled => '已取消';
+
+  @override
+  String get bonsOrdersNone => '今天还没有订单。';
+
+  @override
+  String get bonsOrderNothingSelected => '点按一个订单即可查看其记录。';
+
+  @override
+  String get bonsLogOpened => '已开单';
+
+  @override
+  String bonsLogRound(int round, String lines) {
+    return '第 $round 轮：$lines';
+  }
+
+  @override
+  String bonsLogCancelled(String lines, String reason) {
+    return '已取消：$lines，$reason';
+  }
+
+  @override
+  String bonsLogInterim(String amount) {
+    return '预结单 $amount';
+  }
+
+  @override
+  String bonsLogMoved(String from, String to) {
+    return '$from 现为 $to';
+  }
+
+  @override
+  String bonsLogPaid(int number, String amount) {
+    return '用小票 $number 结账：$amount';
+  }
+
+  @override
+  String bonsLogPaymentVoided(int number) {
+    return '小票 $number 已作废';
+  }
+
+  @override
+  String get bonsLogReopened => '已重新打开';
+
+  @override
+  String get bonsLogClosed => '已结束';
+
+  @override
+  String get bonsLogOther => '其他记录';
+
+  @override
+  String get bonsLogBack => '返回记录';
+
+  @override
+  String bonsVoidReopensAt(String name) {
+    return '这些项目随后会在$name重新变为未结。';
+  }
+
+  @override
+  String get bonsVoidReopensCounter => '这些项目随后会作为柜台订单重新变为未结。';
 }

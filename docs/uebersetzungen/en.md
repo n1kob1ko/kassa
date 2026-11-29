@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 647 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 667 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -313,6 +313,26 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutschein | Voucher | Bons: `bonsFilterVoucher` |
 | Bar ausbezahlt | Cash paid out | Bons: `bonsCashPaidOut` |
 | Restguthaben | Remaining balance | Bons: `bonsVoucherLeft` |
+| Bons | Receipts | Bons: `bonsTabReceipts` |
+| Bestellungen | Orders | Bons: `bonsTabOrders` |
+| offen | open | Bons: `bonsOrderOpen` |
+| bezahlt | paid | Bons: `bonsOrderPaid` |
+| storniert | cancelled | Bons: `bonsOrderCancelled` |
+| Heute gibt es noch keine Bestellungen. | No orders yet today. | Bons: `bonsOrdersNone` |
+| Tippe auf eine Bestellung, um ihr Protokoll zu sehen. | Tap an order to see its log. | Bons: `bonsOrderNothingSelected` |
+| Geöffnet | Opened | Bons: `bonsLogOpened` |
+| Runde {round}: {lines} | Round {round}: {lines} | Bons: `bonsLogRound` |
+| Storniert: {lines}, {reason} | Cancelled: {lines}, {reason} | Bons: `bonsLogCancelled` |
+| Zwischenrechnung {amount} | Interim bill {amount} | Bons: `bonsLogInterim` |
+| {from} ist jetzt {to} | {from} is now {to} | Bons: `bonsLogMoved` |
+| Bezahlt mit Bon {number}: {amount} | Paid with receipt {number}: {amount} | Bons: `bonsLogPaid` |
+| Bon {number} storniert | Receipt {number} voided | Bons: `bonsLogPaymentVoided` |
+| Wieder geöffnet | Reopened | Bons: `bonsLogReopened` |
+| Zu Ende | Closed | Bons: `bonsLogClosed` |
+| Anderer Eintrag | Other entry | Bons: `bonsLogOther` |
+| Zurück zum Protokoll | Back to the log | Bons: `bonsLogBack` |
+| Die Zeilen stehen danach wieder offen an {name}. | The lines will then be open again at {name}. | Bons: `bonsVoidReopensAt` |
+| Die Zeilen stehen danach wieder offen als Bestellung an der Theke. | The lines will then be open again as an order at the counter. | Bons: `bonsVoidReopensCounter` |
 
 ## Artikel
 
@@ -760,5 +780,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderSplitBill` | Diese Rechnung | This bill | Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", obwohl der Bon sonst "Receipt" heißt. Passt das? |
 | Bestellung: `orderPayNextBill` | Nächste Rechnung | Next bill | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist ("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. Passt das? |
 | Bestellung: `orderInterimNotRecorded` | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | The interim bill is printed but not in the log. | Im Blatt "Mehr": die Zwischenrechnung ist gedruckt, aber nicht im Protokoll der Bestellung vermerkt. "not in the log": klar genug? |
+| Bons: `bonsLogClosed` | Zu Ende | Closed | Eintrag im Protokoll einer Bestellung, wenn sie zu Ende ist ("Zu Ende"): "Closed". Passt das, oder besser "Finished"? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 647 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 667 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -313,6 +313,26 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gutschein | قسيمة | Bons: `bonsFilterVoucher` |
 | Bar ausbezahlt | دُفع نقدًا | Bons: `bonsCashPaidOut` |
 | Restguthaben | الرصيد المتبقي | Bons: `bonsVoucherLeft` |
+| Bons | الفواتير | Bons: `bonsTabReceipts` |
+| Bestellungen | الطلبات | Bons: `bonsTabOrders` |
+| offen | مفتوح | Bons: `bonsOrderOpen` |
+| bezahlt | مدفوع | Bons: `bonsOrderPaid` |
+| storniert | ملغى | Bons: `bonsOrderCancelled` |
+| Heute gibt es noch keine Bestellungen. | لا توجد طلبات اليوم بعد. | Bons: `bonsOrdersNone` |
+| Tippe auf eine Bestellung, um ihr Protokoll zu sehen. | اضغط على طلب لعرض سجله. | Bons: `bonsOrderNothingSelected` |
+| Geöffnet | تم الفتح | Bons: `bonsLogOpened` |
+| Runde {round}: {lines} | الجولة {round}: {lines} | Bons: `bonsLogRound` |
+| Storniert: {lines}, {reason} | أُلغي: {lines}، {reason} | Bons: `bonsLogCancelled` |
+| Zwischenrechnung {amount} | فاتورة مؤقتة {amount} | Bons: `bonsLogInterim` |
+| {from} ist jetzt {to} | {from} أصبحت الآن {to} | Bons: `bonsLogMoved` |
+| Bezahlt mit Bon {number}: {amount} | دُفع بالفاتورة {number}: {amount} | Bons: `bonsLogPaid` |
+| Bon {number} storniert | أُلغيت الفاتورة {number} | Bons: `bonsLogPaymentVoided` |
+| Wieder geöffnet | أُعيد فتحه | Bons: `bonsLogReopened` |
+| Zu Ende | انتهى | Bons: `bonsLogClosed` |
+| Anderer Eintrag | إدخال آخر | Bons: `bonsLogOther` |
+| Zurück zum Protokoll | العودة إلى السجل | Bons: `bonsLogBack` |
+| Die Zeilen stehen danach wieder offen an {name}. | ستعود البنود بعد ذلك مفتوحة على {name}. | Bons: `bonsVoidReopensAt` |
+| Die Zeilen stehen danach wieder offen als Bestellung an der Theke. | ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر. | Bons: `bonsVoidReopensCounter` |
 
 ## Artikel
 
@@ -762,3 +782,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung: `orderPayDone` | Fertig | تم | Taste "Fertig" nach dem Bezahlen einer Bestellung: nur "تم". Ist das als Taste klar, oder besser "إنهاء"? |
 | Unklare Kartenzahlung: `unclearOrderEffectOpen` | Die Kassa verwirft die Zahlung. {name} bleibt offen und lässt sich neu kassieren; der Bon auf der Kassa bleibt, wie er ist. | يتجاهل Kassa الدفع. يبقى {name} مفتوحًا ويمكن تحصيله من جديد؛ تبقى الفاتورة الحالية كما هي. | Bei "Nein": "يبقى {name} مفتوحًا ويمكن تحصيله من جديد" (bleibt offen, lässt sich neu kassieren). Heißt "مفتوح" hier klar "noch nicht bezahlt"? |
 | Bestellung: `orderMoveNoFreeTable` | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Im Blatt "Tisch wechseln", wenn alle Tische besetzt sind: "لا توجد طاولة فارغة" (leer). Besser "متاحة" (verfügbar)? |
+| Bons: `bonsLogMoved` | {from} ist jetzt {to} | {from} أصبحت الآن {to} | Protokoll: "طاولة 5 أصبحت الآن طاولة 8" (weiblich wie "طاولة"). Bei der Theke ("الكاونتر", männlich) wäre es "أصبح". Stört das? |
+| Bons: `bonsOrderOpen` | offen | مفتوح | Zustand einer Bestellung in der Liste: "مفتوح" (männlich, zu "طلب"). Passt das neben "مدفوع" und "ملغى"? |

@@ -3277,5 +3277,132 @@
   "orderMoveNoFreeTable": "Kein Tisch ist frei.",
   "@orderMoveNoFreeTable": {
     "description": "Im Blatt \"Tisch wechseln\", wenn alle Tische besetzt sind."
+  },
+  "bonsTabReceipts": "Bons",
+  "@bonsTabReceipts": {
+    "description": "Reiter oben im Bereich Bons (Restaurant): die Liste der Bons."
+  },
+  "bonsTabOrders": "Bestellungen",
+  "@bonsTabOrders": {
+    "description": "Reiter oben im Bereich Bons (Restaurant): die Bestellungen des offenen Tages und alle noch offenen."
+  },
+  "bonsOrderOpen": "offen",
+  "@bonsOrderOpen": {
+    "description": "Zustand einer Bestellung in der Liste \"Bestellungen\": es ist noch etwas offen (oder nur ein Entwurf da)."
+  },
+  "bonsOrderPaid": "bezahlt",
+  "@bonsOrderPaid": {
+    "description": "Zustand einer Bestellung in der Liste \"Bestellungen\": zu Ende, mindestens ein Stück bezahlt."
+  },
+  "bonsOrderCancelled": "storniert",
+  "@bonsOrderCancelled": {
+    "description": "Zustand einer Bestellung in der Liste \"Bestellungen\": zu Ende, nichts bezahlt (alles storniert)."
+  },
+  "bonsOrdersNone": "Heute gibt es noch keine Bestellungen.",
+  "@bonsOrdersNone": {
+    "description": "Leere Liste im Reiter \"Bestellungen\"."
+  },
+  "bonsOrderNothingSelected": "Tippe auf eine Bestellung, um ihr Protokoll zu sehen.",
+  "@bonsOrderNothingSelected": {
+    "description": "Rechte Spalte im Reiter \"Bestellungen\", solange keine Bestellung gewählt ist."
+  },
+  "bonsLogOpened": "Geöffnet",
+  "@bonsLogOpened": {
+    "description": "Protokoll einer Bestellung: die Bestellung wurde geöffnet (erste Runde)."
+  },
+  "bonsLogRound": "Runde {round}: {lines}",
+  "@bonsLogRound": {
+    "description": "Protokoll: eine Runde wurde bestellt. {lines} sind die Zeilen, zum Beispiel \"1 × Teigtaschen, 2 × Cola\"; die Namen bleiben, wie bestellt.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsLogCancelled": "Storniert: {lines}, {reason}",
+  "@bonsLogCancelled": {
+    "description": "Protokoll: Bestelltes wurde vor der Rechnung storniert, mit dem Grund, zum Beispiel \"Storniert: 1 × Cola, Ist aus\".",
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsLogInterim": "Zwischenrechnung {amount}",
+  "@bonsLogInterim": {
+    "description": "Protokoll: eine Zwischenrechnung wurde gedruckt, mit der offenen Summe.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsLogMoved": "{from} ist jetzt {to}",
+  "@bonsLogMoved": {
+    "description": "Protokoll: Tisch wechseln, zum Beispiel \"Tisch 5 ist jetzt Tisch 8\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsLogPaid": "Bezahlt mit Bon {number}: {amount}",
+  "@bonsLogPaid": {
+    "description": "Protokoll: Stück wurden mit einem Bon bezahlt; ein Tipp öffnet den Bon.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsLogPaymentVoided": "Bon {number} storniert",
+  "@bonsLogPaymentVoided": {
+    "description": "Protokoll: der Bon einer Zahlung wurde storniert; seine Stück sind wieder offen.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "bonsLogReopened": "Wieder geöffnet",
+  "@bonsLogReopened": {
+    "description": "Protokoll: die beendete Bestellung ist nach dem Storno eines Bons wieder offen."
+  },
+  "bonsLogClosed": "Zu Ende",
+  "@bonsLogClosed": {
+    "description": "Protokoll: die Bestellung ist zu Ende (alles bezahlt oder storniert)."
+  },
+  "bonsLogOther": "Anderer Eintrag",
+  "@bonsLogOther": {
+    "description": "Protokoll: ein Eintrag, den diese Version der Kassa nicht kennt (aus einer späteren Version)."
+  },
+  "bonsLogBack": "Zurück zum Protokoll",
+  "@bonsLogBack": {
+    "description": "Taste über einem Bon, der aus dem Protokoll einer Bestellung geöffnet wurde: zurück zum Protokoll."
+  },
+  "bonsVoidReopensAt": "Die Zeilen stehen danach wieder offen an {name}.",
+  "@bonsVoidReopensAt": {
+    "description": "Rückfrage vor dem Storno eines Bons aus einer Bestellung: wo seine Zeilen danach wieder offen stehen, zum Beispiel \"an Tisch 5\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsVoidReopensCounter": "Die Zeilen stehen danach wieder offen als Bestellung an der Theke.",
+  "@bonsVoidReopensCounter": {
+    "description": "Rückfrage vor dem Storno eines Bons aus einer beendeten Bestellung, deren Tisch inzwischen besetzt ist: die Zeilen kommen an die Theke."
   }
 }

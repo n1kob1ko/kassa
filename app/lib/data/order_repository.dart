@@ -795,6 +795,62 @@ class OrderRepository {
       _eventOf(r),
   ];
 
+  /// Das Protokoll von [orderId] zum Lesen in "Bons", nach `seq`. Anders als
+  /// [events] scheitert es nicht an einer Art aus einer späteren Version
+  /// (dann ist `kind` leer) oder an unlesbaren Angaben (dann leer).
+  Future<List<OrderLogEntry>> logOf(String orderId) async => [
+    for (final r
+        in await (_db.select(_db.orderEventRows)
+              ..where((t) => t.orderId.equals(orderId))
+              ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+            .get())
+      OrderLogEntry(
+        seq: r.seq,
+        at: r.at,
+        staffName: r.staffName,
+        kind: OrderEventKind.values.where((k) => k.wire == r.kind).firstOrNull,
+        details: switch (_tryDecode(r.detailsJson)) {
+          final Map<String, dynamic> m => m,
+          _ => const {},
+        },
+      ),
+  ];
+
+  static Object? _tryDecode(String json) {
+    try {
+      return jsonDecode(json);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Wo die Stück des Bons [receiptId] nach seinem Storno wieder offen
+  /// stehen ([revertPayment]): an der Bestellung, wo sie jetzt ist; ist sie
+  /// zu Ende, nach derselben Regel wie beim Storno ([_reopenPlace]).
+  /// [toCounter] sagt, dass sie dabei vom Tisch an die Theke kommt. `null`,
+  /// wenn der Bon an keiner Bestellung etwas bezahlt hat. Nur lesen.
+  Future<({OrderKind kind, int number, bool toCounter})?> placeAfterVoid(
+    String receiptId,
+  ) async {
+    final paid =
+        await (_db.select(_db.orderPaymentRows)
+              ..where((t) => t.receiptId.equals(receiptId))
+              ..limit(1))
+            .getSingleOrNull();
+    if (paid == null) return null;
+    final row = await _requireOrder(paid.orderId);
+    final kind = OrderKind.fromWire(row.kind);
+    if (row.state == OrderState.open.wire) {
+      return (kind: kind, number: row.number, toCounter: false);
+    }
+    final (to, number) = await _reopenPlace(row);
+    return (
+      kind: to,
+      number: number,
+      toCounter: kind == OrderKind.table && to == OrderKind.counter,
+    );
+  }
+
   /// Alle offenen Bestellungen und die mit einem Eintrag am offenen
   /// Kassentag, die zuletzt geöffnete zuerst.
   Future<List<Order>> forBons() async {
