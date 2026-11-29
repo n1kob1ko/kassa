@@ -1,0 +1,922 @@
+// Offene Bestellungen (Stufe 2): Entwurf, Runde, Storno, Tischwechsel,
+// Zwischenrechnung und Protokoll. Jede Änderung läuft in einer Transaktion;
+// jeder Eintrag im Protokoll hat einen Kassentag und steht im selben Schritt
+// in "noch zu senden".
+
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../core/clock.dart';
+import '../domain/cart.dart';
+import '../domain/catalog.dart';
+import '../domain/day.dart';
+import '../domain/order.dart';
+import '../domain/order_line_snapshot.dart';
+import '../domain/staff.dart';
+import 'catalog_repository.dart';
+import 'database.dart';
+import 'day_repository.dart';
+import 'kitchen_slip_repository.dart';
+
+class TableTakenException implements Exception {
+  const TableTakenException(this.number);
+
+  final int number;
+
+  @override
+  String toString() =>
+      'TableTakenException: Tisch $number hat schon eine offene Bestellung.';
+}
+
+class OrderLockedException implements Exception {
+  const OrderLockedException();
+
+  @override
+  String toString() =>
+      'OrderLockedException: Eine Kartenzahlung sperrt die Bestellung.';
+}
+
+class OrderClosedException implements Exception {
+  const OrderClosedException();
+
+  @override
+  String toString() => 'OrderClosedException: Die Bestellung ist zu Ende.';
+}
+
+class QuantityNotOpenException implements Exception {
+  const QuantityNotOpenException();
+
+  @override
+  String toString() =>
+      'QuantityNotOpenException: So viel ist von der Zeile nicht offen.';
+}
+
+class NothingToOrderException implements Exception {
+  const NothingToOrderException();
+
+  @override
+  String toString() => 'NothingToOrderException: Es gibt nichts zu bestellen.';
+}
+
+/// Eine Kachel der Übersicht "Tische".
+class OrderSummary {
+  const OrderSummary({
+    required this.id,
+    required this.kind,
+    required this.number,
+    required this.openedAt,
+    required this.openedByName,
+    required this.openCents,
+    required this.hasDraft,
+    required this.kitchenMissing,
+    required this.interimCurrent,
+    required this.locked,
+  });
+
+  final String id;
+  final OrderKind kind;
+  final int number;
+  final DateTime openedAt;
+  final String openedByName;
+  final int openCents;
+
+  /// Es liegen Zeilen darauf, die noch nicht bestellt sind.
+  final bool hasDraft;
+
+  /// Ein Zettel für die Küche wartet oder ist gescheitert.
+  final bool kitchenMissing;
+  final bool interimCurrent;
+
+  /// Eine Kartenzahlung sperrt die Bestellung.
+  final bool locked;
+}
+
+const _uuid = Uuid();
+
+/// Offen mal Preis plus Pfand der Zeilen von `o`, als SQL.
+const _openCentsSql =
+    'SELECT SUM((l.ordered_quantity - l.cancelled_quantity - '
+    'l.paid_quantity) * (l.unit_price_cents + l.unit_deposit_cents)) '
+    'FROM order_lines l WHERE l.order_id = o.id';
+
+class OrderRepository {
+  OrderRepository(this._db, this._clock, this._days);
+
+  final KassaDatabase _db;
+  final Clock _clock;
+  final DayRepository _days;
+  late final CatalogRepository _catalog = CatalogRepository(_db);
+
+  /// Die offenen Bestellungen: Tische nach Nummer, dann Theke nach Nummer.
+  Stream<List<OrderSummary>> watchOpen() => _db
+      .customSelect(
+        'SELECT o.*, COALESCE(($_openCentsSql), 0) AS open_cents, '
+        'EXISTS (SELECT 1 FROM kitchen_slips s WHERE s.order_id = o.id '
+        "AND s.state IN ('pending', 'failed')) AS kitchen_missing "
+        "FROM orders o WHERE o.state = 'open' "
+        "ORDER BY CASE o.kind WHEN 'table' THEN 0 ELSE 1 END, o.number, "
+        'o.opened_at',
+        readsFrom: {_db.orderRows, _db.orderLineRows, _db.kitchenSlipRows},
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final r in rows)
+            _summaryOf(
+              _db.orderRows.map(r.data),
+              openCents: r.read<int>('open_cents'),
+              kitchenMissing: r.read<bool>('kitchen_missing'),
+            ),
+        ],
+      );
+
+  /// Die Bestellung [orderId], neu bei jeder Änderung an ihr oder an der
+  /// Speisekarte (der Entwurf folgt ihr); `null` ohne.
+  Stream<Order?> watch(String orderId) => _db
+      .customSelect(
+        'SELECT id FROM orders WHERE id = ?',
+        variables: [Variable.withString(orderId)],
+        readsFrom: {
+          _db.orderRows,
+          _db.orderLineRows,
+          _db.categoryRows,
+          _db.itemRows,
+          _db.modifierTemplateRows,
+          _db.modifierGroupRows,
+          _db.modifierOptionRows,
+        },
+      )
+      .watch()
+      .asyncMap((_) => find(orderId));
+
+  Future<Order?> find(String orderId) async {
+    final row = await _orderRow(orderId);
+    if (row == null) return null;
+    return (await _hydrate([row])).single;
+  }
+
+  Future<int> openCount() async {
+    final r = await _db
+        .customSelect(
+          "SELECT COUNT(*) AS c FROM orders WHERE state = 'open'",
+          readsFrom: {_db.orderRows},
+        )
+        .getSingle();
+    return r.read<int>('c');
+  }
+
+  /// Wie viele Bestellungen offen sind und ihr offener Betrag.
+  Future<({int count, int cents})> openTotals() async {
+    final r = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS c, COALESCE(SUM(($_openCentsSql)), 0) AS cents '
+          "FROM orders o WHERE o.state = 'open'",
+          readsFrom: {_db.orderRows, _db.orderLineRows},
+        )
+        .getSingle();
+    return (count: r.read<int>('c'), cents: r.read<int>('cents'));
+  }
+
+  /// Die höchste Nummer eines Tischs mit offener Bestellung, 0 ohne.
+  Future<int> highestOpenTable() async {
+    final r = await _db
+        .customSelect(
+          'SELECT COALESCE(MAX(number), 0) AS n FROM orders '
+          "WHERE kind = 'table' AND state = 'open'",
+          readsFrom: {_db.orderRows},
+        )
+        .getSingle();
+    return r.read<int>('n');
+  }
+
+  /// 1 + die höchste Nummer der Theke seit Beginn des Kassentags (offener
+  /// Tag: sein Beginn; sonst das Ende des letzten Tages; sonst immer). Trägt
+  /// eine offene Bestellung an der Theke die Nummer, die nächste freie.
+  Future<int> nextCounterNumber() async {
+    final start =
+        (await _days.openDay())?.openedAt ??
+        (await _days.lastClosedDay())?.closedAt;
+    final o = _db.orderRows;
+    final highest = o.number.max();
+    final query = _db.selectOnly(o)
+      ..addColumns([highest])
+      ..where(
+        o.kind.equals(OrderKind.counter.wire) &
+            (start == null
+                ? const Constant(true)
+                : o.openedAt.isBiggerOrEqualValue(start)),
+      );
+    final max = await query.map((r) => r.read(highest)).getSingle() ?? 0;
+    final taken = {
+      for (final r
+          in await (_db.select(o)..where(
+                (t) =>
+                    t.kind.equals(OrderKind.counter.wire) &
+                    t.state.equals(OrderState.open.wire),
+              ))
+              .get())
+        r.number,
+    };
+    var n = max + 1;
+    while (taken.contains(n)) {
+      n++;
+    }
+    return n;
+  }
+
+  /// Schreibt den Entwurf. Fehlt die Bestellung und der Entwurf ist nicht
+  /// leer, entsteht sie (ohne Eintrag im Protokoll). Ein leerer Entwurf an
+  /// einer Bestellung ohne Zeilen löscht sie. An einer beendeten Bestellung
+  /// ändert sich nichts.
+  Future<void> saveDraft({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required Cart draft,
+    required Staff staff,
+  }) => _db.transaction(() async {
+    final json = draft.isEmpty ? null : jsonEncode(draft.toJson());
+    final row = await _orderRow(orderId);
+    if (row == null) {
+      if (json == null) return;
+      await _insertOrder(orderId, kind, number, staff, draftJson: json);
+      return;
+    }
+    if (row.state != OrderState.open.wire) return;
+    if (json == null && !await _hasLines(orderId)) {
+      await (_db.delete(
+        _db.orderRows,
+      )..where((t) => t.id.equals(orderId))).go();
+      return;
+    }
+    await _updateOrder(orderId, OrderRowsCompanion(draftJson: Value(json)));
+  });
+
+  /// Speichert [lines] als neue Runde. Gibt es die Runde [roundId] schon
+  /// (zweiter Tipp), wird nichts geschrieben und der Stand kommt zurück, ohne
+  /// Zettel.
+  Future<({Order order, int round, KitchenSlip? slip})> placeRound({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required String roundId,
+    required Cart lines,
+    required Staff staff,
+    required bool kitchenOn,
+    required Set<String> kitchenSkipCategories,
+  }) => _db.transaction(() async {
+    final existing =
+        await (_db.select(_db.orderLineRows)
+              ..where(
+                (t) => t.orderId.equals(orderId) & t.roundId.equals(roundId),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (existing != null) {
+      return (order: (await find(orderId))!, round: existing.round, slip: null);
+    }
+    if (lines.isEmpty) throw const NothingToOrderException();
+    for (final l in lines.lines) {
+      if (l.isDepositReturn || l.isVoucherSale) {
+        throw ArgumentError.value(
+          l.item.id,
+          'lines',
+          'Pfand zurück und Gutscheine gibt es nur unter "Sofort kassieren"',
+        );
+      }
+    }
+    var row = await _orderRow(orderId);
+    if (row != null) _requireChangeable(row);
+    final day = await _days.openOrCreateDay();
+    if (row == null) {
+      await _insertOrder(orderId, kind, number, staff);
+      row = (await _orderRow(orderId))!;
+    }
+    if (row.nextSeq == 1) {
+      final rowKind = OrderKind.fromWire(row.kind);
+      await _log(
+        orderId,
+        OrderEventKind.opened,
+        {
+          'kind': rowKind.wire,
+          'number': row.number,
+          'name': orderNameDe(rowKind, row.number),
+        },
+        staff,
+        day,
+      );
+    }
+    final roundNo = await _nextRound(orderId);
+    final groupNames = await _groupNamesOf(lines);
+    final now = _clock.now();
+    final logged = <Map<String, Object?>>[];
+    var anyKitchen = false;
+    for (var i = 0; i < lines.lines.length; i++) {
+      final l = lines.lines[i];
+      final snapshot = l.frozen ?? l.snapshot(groupNames);
+      final forKitchen =
+          kitchenOn &&
+          !kitchenSkipCategories.contains(snapshot.categoryId) &&
+          !isReservedItemId(snapshot.itemId);
+      anyKitchen |= forKitchen;
+      final lineId = _uuid.v4();
+      await _db
+          .into(_db.orderLineRows)
+          .insert(
+            OrderLineRowsCompanion.insert(
+              id: lineId,
+              orderId: orderId,
+              roundId: roundId,
+              round: roundNo,
+              position: i,
+              itemId: snapshot.itemId,
+              snapshotJson: jsonEncode(snapshot.toJson()),
+              unitPriceCents: l.unitPriceCents,
+              unitDepositCents: l.unitDepositCents,
+              forKitchen: forKitchen,
+              orderedQuantity: l.quantity,
+              createdAt: now,
+              staffId: staff.id,
+              staffName: staff.name,
+            ),
+          );
+      logged.add({
+        'lineId': lineId,
+        'itemId': snapshot.itemId,
+        'name': snapshot.name,
+        'quantity': l.quantity,
+        'unitPriceCents': l.unitPriceCents,
+        'unitDepositCents': l.unitDepositCents,
+        'taxPercent': snapshot.taxRate.percent,
+        'options': [for (final o in snapshot.options) o.name],
+        'forKitchen': forKitchen,
+      });
+    }
+    final seq = await _log(
+      orderId,
+      OrderEventKind.round,
+      {'round': roundNo, 'roundId': roundId, 'lines': logged},
+      staff,
+      day,
+    );
+    final slip = anyKitchen
+        ? await _addSlip(orderId, KitchenSlipKind.round, seq)
+        : null;
+    await _updateOrder(
+      orderId,
+      const OrderRowsCompanion(
+        draftJson: Value(null),
+        interimCurrent: Value(false),
+      ),
+    );
+    return (order: (await find(orderId))!, round: roundNo, slip: slip);
+  });
+
+  /// Storniert [quantity] Stück der Zeile [lineId] (1 bis offen, sonst
+  /// [QuantityNotOpenException]). Ist danach nichts offen und kein Entwurf
+  /// da, ist die Bestellung zu Ende.
+  Future<({Order order, KitchenSlip? slip})> cancel(
+    String orderId, {
+    required String lineId,
+    required int quantity,
+    required CancelReason reason,
+    required Staff staff,
+    required bool kitchenOn,
+  }) => _db.transaction(() async {
+    final row = await _requireOrder(orderId);
+    _requireChangeable(row);
+    final line =
+        await (_db.select(_db.orderLineRows)
+              ..where((t) => t.id.equals(lineId) & t.orderId.equals(orderId)))
+            .getSingleOrNull();
+    if (line == null || quantity < 1 || quantity > _openOf(line)) {
+      throw const QuantityNotOpenException();
+    }
+    final day = await _days.openOrCreateDay();
+    final seq = await _cancelLine(line, quantity, reason, staff, day);
+    final slip = kitchenOn && line.forKitchen
+        ? await _addSlip(orderId, KitchenSlipKind.cancel, seq)
+        : null;
+    await _updateOrder(
+      orderId,
+      const OrderRowsCompanion(interimCurrent: Value(false)),
+    );
+    final after = (await _orderRow(orderId))!;
+    if (after.draftJson == null && !await _hasOpen(orderId)) {
+      await _close(orderId, staff, day);
+    }
+    return (order: (await find(orderId))!, slip: slip);
+  });
+
+  /// Storniert jede offene Zeile (ein Eintrag je Zeile, ein gemeinsamer
+  /// Zettel) und beendet die Bestellung; ein Entwurf geht dabei weg. Ohne
+  /// offene Zeile: [QuantityNotOpenException].
+  Future<({Order order, KitchenSlip? slip})> cancelAllOpen(
+    String orderId, {
+    required CancelReason reason,
+    required Staff staff,
+    required bool kitchenOn,
+  }) => _db.transaction(() async {
+    final row = await _requireOrder(orderId);
+    _requireChangeable(row);
+    final open = [
+      for (final l
+          in await (_db.select(_db.orderLineRows)
+                ..where((t) => t.orderId.equals(orderId))
+                ..orderBy([
+                  (t) => OrderingTerm.asc(t.round),
+                  (t) => OrderingTerm.asc(t.position),
+                ]))
+              .get())
+        if (_openOf(l) > 0) l,
+    ];
+    if (open.isEmpty) throw const QuantityNotOpenException();
+    final day = await _days.openOrCreateDay();
+    int? firstSeq;
+    var anyKitchen = false;
+    for (final l in open) {
+      final seq = await _cancelLine(l, _openOf(l), reason, staff, day);
+      firstSeq ??= seq;
+      anyKitchen |= l.forKitchen;
+    }
+    final slip = kitchenOn && anyKitchen
+        ? await _addSlip(orderId, KitchenSlipKind.cancel, firstSeq!)
+        : null;
+    await _updateOrder(
+      orderId,
+      const OrderRowsCompanion(
+        draftJson: Value(null),
+        interimCurrent: Value(false),
+      ),
+    );
+    await _close(orderId, staff, day);
+    return (order: (await find(orderId))!, slip: slip);
+  });
+
+  /// Verschiebt die Bestellung an den freien Tisch [tableNumber] (auch von
+  /// der Theke). Ohne Runde gibt es noch kein Protokoll: dann ändert sich nur
+  /// der Platz.
+  Future<({Order order, KitchenSlip? slip})> moveToTable(
+    String orderId,
+    int tableNumber, {
+    required Staff staff,
+    required bool kitchenOn,
+  }) => _db.transaction(() async {
+    final row = await _requireOrder(orderId);
+    _requireChangeable(row);
+    await _requireFreeTable(tableNumber);
+    final from = OrderKind.fromWire(row.kind);
+    KitchenSlip? slip;
+    if (row.nextSeq > 1) {
+      final day = await _days.openOrCreateDay();
+      final seq = await _log(
+        orderId,
+        OrderEventKind.moved,
+        {
+          'fromKind': from.wire,
+          'fromNumber': row.number,
+          'toKind': OrderKind.table.wire,
+          'toNumber': tableNumber,
+          'fromName': orderNameDe(from, row.number),
+          'toName': orderNameDe(OrderKind.table, tableNumber),
+        },
+        staff,
+        day,
+      );
+      final hasKitchen =
+          await (_db.select(_db.orderLineRows)
+                ..where(
+                  (t) => t.orderId.equals(orderId) & t.forKitchen.equals(true),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+      if (kitchenOn && hasKitchen != null) {
+        slip = await _addSlip(orderId, KitchenSlipKind.move, seq);
+      }
+    }
+    await _updateOrder(
+      orderId,
+      OrderRowsCompanion(
+        kind: Value(OrderKind.table.wire),
+        number: Value(tableNumber),
+      ),
+    );
+    return (order: (await find(orderId))!, slip: slip);
+  });
+
+  /// Vermerkt die gedruckte Zwischenrechnung mit der offenen Summe. Ohne
+  /// Runde: [NothingToOrderException].
+  Future<Order> recordInterim(String orderId, {required Staff staff}) =>
+      _db.transaction(() async {
+        final row = await _requireOrder(orderId);
+        _requireChangeable(row);
+        if (row.nextSeq == 1) throw const NothingToOrderException();
+        final order = (await find(orderId))!;
+        final day = await _days.openOrCreateDay();
+        await _log(
+          orderId,
+          OrderEventKind.interimPrinted,
+          {'totalCents': order.openCents},
+          staff,
+          day,
+        );
+        await _updateOrder(
+          orderId,
+          const OrderRowsCompanion(interimCurrent: Value(true)),
+        );
+        return (await find(orderId))!;
+      });
+
+  /// Das Protokoll von [orderId], nach `seq`.
+  Future<List<OrderEvent>> events(String orderId) async => [
+    for (final r
+        in await (_db.select(_db.orderEventRows)
+              ..where((t) => t.orderId.equals(orderId))
+              ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+            .get())
+      _eventOf(r),
+  ];
+
+  /// Alle offenen Bestellungen und die mit einem Eintrag am offenen
+  /// Kassentag, die zuletzt geöffnete zuerst.
+  Future<List<Order>> forBons() async {
+    final day = await _days.openDay();
+    final o = _db.orderRows;
+    final query = _db.select(o)
+      ..where((t) {
+        final open = t.state.equals(OrderState.open.wire);
+        if (day == null) return open;
+        return open |
+            t.id.isInQuery(
+              _db.selectOnly(_db.orderEventRows)
+                ..addColumns([_db.orderEventRows.orderId])
+                ..where(_db.orderEventRows.businessDayId.equals(day.id)),
+            );
+      })
+      ..orderBy([(t) => OrderingTerm.desc(t.openedAt)]);
+    return _hydrate(await query.get());
+  }
+
+  /// Stück und Summe der Stornos vor der Rechnung am Kassentag
+  /// [businessDayId].
+  Future<({int units, int cents})> cancelledOn(String businessDayId) async {
+    final rows =
+        await (_db.select(_db.orderEventRows)..where(
+              (t) =>
+                  t.businessDayId.equals(businessDayId) &
+                  t.kind.equals(OrderEventKind.lineCancelled.wire),
+            ))
+            .get();
+    return _sumCancelled(rows);
+  }
+
+  /// Wie [cancelledOn], über die Kassentage, die in [from, to) geöffnet
+  /// wurden.
+  Future<({int units, int cents})> cancelledBetween(
+    DateTime from,
+    DateTime to,
+  ) async {
+    final e = _db.orderEventRows;
+    final d = _db.businessDayRows;
+    final query =
+        _db.select(e).join([innerJoin(d, d.id.equalsExp(e.businessDayId))])
+          ..where(
+            e.kind.equals(OrderEventKind.lineCancelled.wire) &
+                d.openedAt.isBiggerOrEqualValue(from) &
+                d.openedAt.isSmallerThanValue(to),
+          );
+    return _sumCancelled([for (final r in await query.get()) r.readTable(e)]);
+  }
+
+  // --- intern ---
+
+  ({int units, int cents}) _sumCancelled(List<OrderEventRow> rows) {
+    var units = 0;
+    var cents = 0;
+    for (final r in rows) {
+      final d = jsonDecode(r.detailsJson) as Map<String, dynamic>;
+      units += d['quantity'] as int;
+      cents += d['cents'] as int;
+    }
+    return (units: units, cents: cents);
+  }
+
+  Future<OrderRow?> _orderRow(String orderId) => (_db.select(
+    _db.orderRows,
+  )..where((t) => t.id.equals(orderId))).getSingleOrNull();
+
+  Future<OrderRow> _requireOrder(String orderId) async {
+    final row = await _orderRow(orderId);
+    if (row == null) throw StateError('Die Bestellung $orderId gibt es nicht.');
+    return row;
+  }
+
+  void _requireChangeable(OrderRow row) {
+    if (row.state != OrderState.open.wire) throw const OrderClosedException();
+    if (row.lockedByPaymentId != null) throw const OrderLockedException();
+  }
+
+  /// Wirft [TableTakenException], wenn am Tisch [number] eine Bestellung
+  /// offen ist.
+  Future<void> _requireFreeTable(int number) async {
+    final taken =
+        await (_db.select(_db.orderRows)
+              ..where(
+                (t) =>
+                    t.kind.equals(OrderKind.table.wire) &
+                    t.state.equals(OrderState.open.wire) &
+                    t.number.equals(number),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (taken != null) throw TableTakenException(number);
+  }
+
+  Future<void> _insertOrder(
+    String orderId,
+    OrderKind kind,
+    int number,
+    Staff staff, {
+    String? draftJson,
+  }) async {
+    if (kind == OrderKind.table) await _requireFreeTable(number);
+    await _db
+        .into(_db.orderRows)
+        .insert(
+          OrderRowsCompanion.insert(
+            id: orderId,
+            kind: kind.wire,
+            number: number,
+            state: OrderState.open.wire,
+            openedAt: _clock.now(),
+            openedById: staff.id,
+            openedByName: staff.name,
+            draftJson: Value(draftJson),
+          ),
+        );
+  }
+
+  Future<void> _updateOrder(String orderId, OrderRowsCompanion changes) =>
+      (_db.update(
+        _db.orderRows,
+      )..where((t) => t.id.equals(orderId))).write(changes);
+
+  Future<bool> _hasLines(String orderId) async =>
+      await (_db.select(_db.orderLineRows)
+            ..where((t) => t.orderId.equals(orderId))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
+  Future<bool> _hasOpen(String orderId) async {
+    final lines = await (_db.select(
+      _db.orderLineRows,
+    )..where((t) => t.orderId.equals(orderId))).get();
+    return lines.any((l) => _openOf(l) > 0);
+  }
+
+  static int _openOf(OrderLineRow l) =>
+      l.orderedQuantity - l.cancelledQuantity - l.paidQuantity;
+
+  Future<int> _nextRound(String orderId) async {
+    final highest = _db.orderLineRows.round.max();
+    final query = _db.selectOnly(_db.orderLineRows)
+      ..addColumns([highest])
+      ..where(_db.orderLineRows.orderId.equals(orderId));
+    return (await query.map((r) => r.read(highest)).getSingle() ?? 0) + 1;
+  }
+
+  /// Ein Eintrag im Protokoll mit der nächsten `seq`, dazu seine Zeile in
+  /// "noch zu senden". Gibt die `seq` zurück.
+  Future<int> _log(
+    String orderId,
+    OrderEventKind kind,
+    Map<String, Object?> details,
+    Staff staff,
+    BusinessDay day,
+  ) async {
+    final seq = (await _orderRow(orderId))!.nextSeq;
+    await _db
+        .into(_db.orderEventRows)
+        .insert(
+          OrderEventRowsCompanion.insert(
+            orderId: orderId,
+            seq: seq,
+            at: _clock.now(),
+            businessDayId: day.id,
+            staffId: staff.id,
+            staffName: staff.name,
+            kind: kind.wire,
+            detailsJson: jsonEncode(details),
+          ),
+        );
+    await _updateOrder(orderId, OrderRowsCompanion(nextSeq: Value(seq + 1)));
+    await _db
+        .into(_db.outboxRows)
+        .insert(
+          OutboxRowsCompanion.insert(kind: 'order_event', ref: '$orderId/$seq'),
+          mode: InsertMode.insertOrIgnore,
+        );
+    return seq;
+  }
+
+  /// Storniert [quantity] Stück von [line] und schreibt den Eintrag.
+  Future<int> _cancelLine(
+    OrderLineRow line,
+    int quantity,
+    CancelReason reason,
+    Staff staff,
+    BusinessDay day,
+  ) async {
+    // Nur die Mengen-Spalte: Schnappschuss, Preise und bestellte Menge
+    // schützt ein Trigger.
+    await (_db.update(
+      _db.orderLineRows,
+    )..where((t) => t.id.equals(line.id))).write(
+      OrderLineRowsCompanion(
+        cancelledQuantity: Value(line.cancelledQuantity + quantity),
+      ),
+    );
+    return _log(
+      line.orderId,
+      OrderEventKind.lineCancelled,
+      {
+        'lineId': line.id,
+        'name': _snapshotOf(line).name,
+        'quantity': quantity,
+        'reason': reason.wire,
+        'cents': quantity * (line.unitPriceCents + line.unitDepositCents),
+      },
+      staff,
+      day,
+    );
+  }
+
+  Future<void> _close(String orderId, Staff staff, BusinessDay day) async {
+    await _log(orderId, OrderEventKind.closed, const {}, staff, day);
+    await _updateOrder(
+      orderId,
+      OrderRowsCompanion(
+        state: Value(OrderState.closed.wire),
+        closedAt: Value(_clock.now()),
+      ),
+    );
+  }
+
+  Future<KitchenSlip> _addSlip(
+    String orderId,
+    KitchenSlipKind kind,
+    int eventSeq,
+  ) async {
+    final id = _uuid.v4();
+    final now = _clock.now();
+    await _db
+        .into(_db.kitchenSlipRows)
+        .insert(
+          KitchenSlipRowsCompanion.insert(
+            id: id,
+            orderId: orderId,
+            kind: kind.name,
+            eventSeq: eventSeq,
+            state: KitchenSlipState.pending.name,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    return KitchenSlip(
+      id: id,
+      orderId: orderId,
+      kind: kind,
+      eventSeq: eventSeq,
+      state: KitchenSlipState.pending,
+      createdAt: now,
+    );
+  }
+
+  /// Options-Id → Gruppenname aus dem Katalog der Datenbank.
+  Future<Map<String, String>> _groupNamesOf(Cart cart) async {
+    final ids = {
+      for (final l in cart.lines)
+        for (final o in l.options) o.id,
+    };
+    if (ids.isEmpty) return {};
+    final query = _db.select(_db.modifierOptionRows).join([
+      innerJoin(
+        _db.modifierGroupRows,
+        _db.modifierGroupRows.id.equalsExp(_db.modifierOptionRows.groupId),
+      ),
+    ])..where(_db.modifierOptionRows.id.isIn(ids));
+    return {
+      for (final r in await query.get())
+        r.readTable(_db.modifierOptionRows).id: r
+            .readTable(_db.modifierGroupRows)
+            .name,
+    };
+  }
+
+  static OrderLineSnapshot _snapshotOf(OrderLineRow r) {
+    final s = OrderLineSnapshot.fromJson(jsonDecode(r.snapshotJson));
+    if (s == null) {
+      throw StateError('Der Schnappschuss der Zeile ${r.id} ist unlesbar.');
+    }
+    return s;
+  }
+
+  static OrderEvent _eventOf(OrderEventRow r) => OrderEvent(
+    orderId: r.orderId,
+    seq: r.seq,
+    at: r.at,
+    businessDayId: r.businessDayId,
+    staffId: r.staffId,
+    staffName: r.staffName,
+    kind: OrderEventKind.fromWire(r.kind),
+    details: jsonDecode(r.detailsJson) as Map<String, dynamic>,
+  );
+
+  static OrderSummary _summaryOf(
+    OrderRow r, {
+    required int openCents,
+    required bool kitchenMissing,
+  }) => OrderSummary(
+    id: r.id,
+    kind: OrderKind.fromWire(r.kind),
+    number: r.number,
+    openedAt: r.openedAt,
+    openedByName: r.openedByName,
+    openCents: openCents,
+    hasDraft: r.draftJson != null,
+    kitchenMissing: kitchenMissing,
+    interimCurrent: r.interimCurrent,
+    locked: r.lockedByPaymentId != null,
+  );
+
+  Future<List<Order>> _hydrate(List<OrderRow> rows) async {
+    if (rows.isEmpty) return const [];
+    final ids = [for (final r in rows) r.id];
+    final lineRows =
+        await (_db.select(_db.orderLineRows)
+              ..where((t) => t.orderId.isIn(ids))
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.round),
+                (t) => OrderingTerm.asc(t.position),
+              ]))
+            .get();
+    final linesOf = <String, List<OrderLine>>{};
+    for (final l in lineRows) {
+      (linesOf[l.orderId] ??= []).add(
+        OrderLine(
+          id: l.id,
+          orderId: l.orderId,
+          roundId: l.roundId,
+          round: l.round,
+          position: l.position,
+          snapshot: _snapshotOf(l),
+          unitPriceCents: l.unitPriceCents,
+          unitDepositCents: l.unitDepositCents,
+          forKitchen: l.forKitchen,
+          orderedQuantity: l.orderedQuantity,
+          cancelledQuantity: l.cancelledQuantity,
+          paidQuantity: l.paidQuantity,
+          createdAt: l.createdAt,
+          staffId: l.staffId,
+          staffName: l.staffName,
+        ),
+      );
+    }
+    final catalog = rows.any((r) => r.draftJson != null)
+        ? await _catalog.current()
+        : null;
+    return [
+      for (final r in rows)
+        Order(
+          id: r.id,
+          kind: OrderKind.fromWire(r.kind),
+          number: r.number,
+          state: OrderState.fromWire(r.state),
+          openedAt: r.openedAt,
+          openedById: r.openedById,
+          openedByName: r.openedByName,
+          closedAt: r.closedAt,
+          lines: List.unmodifiable(linesOf[r.id] ?? const <OrderLine>[]),
+          draft: _draftOf(r.draftJson, catalog),
+          lockedByPaymentId: r.lockedByPaymentId,
+          interimCurrent: r.interimCurrent,
+        ),
+    ];
+  }
+
+  /// Der Entwurf folgt der Speisekarte wie der offene Bon von heute; was
+  /// sich nicht lesen lässt, ist leer.
+  static Cart _draftOf(String? json, Catalog? catalog) {
+    if (json == null || catalog == null) return const Cart.empty();
+    try {
+      final raw = jsonDecode(json);
+      if (raw is! Map<String, dynamic>) return const Cart.empty();
+      return Cart.fromJson(raw, catalog);
+    } on FormatException {
+      return const Cart.empty();
+    }
+  }
+}

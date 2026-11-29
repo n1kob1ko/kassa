@@ -10,6 +10,7 @@ import '../domain/catalog.dart';
 import '../domain/customer.dart';
 import '../domain/day.dart';
 import '../domain/menu_dictionary.dart';
+import '../domain/order.dart';
 import '../domain/receipt.dart';
 import '../domain/stats.dart';
 import '../rksv/rksv_providers.dart';
@@ -23,6 +24,8 @@ import 'customer_repository.dart';
 import 'database.dart';
 import 'day_repository.dart';
 import 'delivery_repository.dart';
+import 'kitchen_slip_repository.dart';
+import 'order_repository.dart';
 import 'outbox_repository.dart';
 import 'period_report_repository.dart';
 import 'receipt_repository.dart';
@@ -80,6 +83,31 @@ final receiptRepositoryProvider = Provider(
     ref.watch(dayRepositoryProvider),
     journal: ref.watch(rksvJournalProvider),
   ),
+);
+
+final orderRepositoryProvider = Provider(
+  (ref) => OrderRepository(
+    ref.watch(databaseProvider),
+    ref.watch(clockProvider),
+    ref.watch(dayRepositoryProvider),
+  ),
+);
+
+final kitchenSlipRepositoryProvider = Provider(
+  (ref) => KitchenSlipRepository(
+    ref.watch(databaseProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+/// Die offenen Bestellungen als Kacheln: Tische nach Nummer, dann Theke.
+final openOrdersProvider = StreamProvider<List<OrderSummary>>(
+  (ref) => ref.watch(orderRepositoryProvider).watchOpen(),
+);
+
+/// Eine Bestellung, neu bei jeder Änderung; `null` ohne.
+final orderProvider = StreamProvider.family<Order?, String>(
+  (ref, orderId) => ref.watch(orderRepositoryProvider).watch(orderId),
 );
 
 final voucherRepositoryProvider = Provider<VoucherRepository>(
