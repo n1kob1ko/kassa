@@ -93,9 +93,18 @@ class FakeServer extends http.BaseClient {
   /// Was der Server angenommen hat: Inhalt ohne `seq`, je Inhalt einmal.
   final received = <String, Map<String, Object?>>{};
 
-  /// Antwort für einzelne `seq`: `rejected` (Grund `invalid`) oder `error`.
-  /// Solche Einträge nimmt der Server nicht an.
+  /// Antwort für einzelne `seq`: `rejected` (Grund `invalid`), `conflict`
+  /// (`rejected` mit Grund `conflict`), `duplicate` oder `error`. Solche
+  /// Einträge nimmt der Server nicht an.
   final pushStatuses = <int, String>{};
+
+  /// Die Länge jedes Körpers einer Anfrage an `push` in Byte, auch der
+  /// gescheiterten.
+  final pushBodyBytes = <int>[];
+
+  /// Ist es gesetzt, antwortet `push` mit 413, wenn der Körper länger ist
+  /// (wie `PUSH_BODY_LIMIT` am Server).
+  int? pushBodyLimit;
 
   /// Antwortet die ganze Anfrage mit 422, wenn ein Eintrag dazu passt.
   bool Function(Map<String, Object?> entry)? rejectWholeIf;
@@ -253,6 +262,9 @@ class FakeServer extends http.BaseClient {
     if (path == '/api/device/sync/pull') {
       pullRequests.add(int.parse(request.url.queryParameters['since']!));
     } else if (path == '/api/device/sync/push') {
+      if (request is http.Request) {
+        pushBodyBytes.add(request.bodyBytes.length);
+      }
       pushRequests.add([
         for (final e
             in (jsonDecode((request as http.Request).body)
@@ -335,6 +347,10 @@ class FakeServer extends http.BaseClient {
       return _error(401, 'unauthorized');
     }
     final entries = pushRequests.last;
+    final limit = pushBodyLimit;
+    if (limit != null && pushBodyBytes.last > limit) {
+      return _error(413, 'payload_too_large');
+    }
     if (entries.any((e) => rejectWholeIf?.call(e) ?? false)) {
       return _error(422, 'push_invalid');
     }
@@ -344,6 +360,10 @@ class FakeServer extends http.BaseClient {
       final forced = pushStatuses[seq];
       if (forced == 'rejected') {
         results.add({'seq': seq, 'status': 'rejected', 'reason': 'invalid'});
+      } else if (forced == 'conflict') {
+        results.add({'seq': seq, 'status': 'rejected', 'reason': 'conflict'});
+      } else if (forced == 'duplicate') {
+        results.add({'seq': seq, 'status': 'duplicate'});
       } else if (forced == 'error') {
         results.add({'seq': seq, 'status': 'error'});
       } else {

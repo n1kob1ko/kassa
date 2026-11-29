@@ -2,6 +2,9 @@
 // wird beim Senden aus den Tabellen gelesen und in die Form gebracht, die der
 // Server erwartet. Das Gegenstück auf dem Server ist `push_schema.ts`; beide
 // prüfen sich an `shared/fixtures/sync/push_request_v3.json` (Bon `v: 3`).
+// Ab 1.13.0 geht ein Bon aus einer Bestellung als `v: 4`
+// (`push_request_v4.json`), das Protokoll der Bestellungen flach als
+// `order_event` (`order_events.json`).
 // Firmenkunden (`customer`), Empfänger der Rechnung (`recipient`) und die
 // Belegerteilung (`delivery`) gehen flach hinaus, ihre Felder stehen neben
 // `seq` und `kind`.
@@ -79,6 +82,7 @@ class PushPayloads {
       'customer' => await _customer(e.ref),
       'recipient' => await _recipient(e.ref),
       'delivery' => await _delivery(e.ref),
+      'order_event' => await _orderEvent(e.ref),
       _ => throw ArgumentError.value(e.kind, 'kind', 'Unbekannte Art'),
     };
     if (body == null) return null;
@@ -165,6 +169,47 @@ class PushPayloads {
       'receiptId': row.receiptId,
       'deliveryKind': row.kind,
       'at': _iso(row.at),
+    };
+  }
+
+  /// Höchstens so groß dürfen die Einzelheiten eines Eintrags im Protokoll
+  /// sein (Länge des JSON in Byte, UTF-8), wie am Server
+  /// (`MAX_DETAILS_BYTES` in `push_order_event.ts`).
+  static const maxOrderEventDetailsBytes = 64 * 1024;
+
+  /// Ein Eintrag im Protokoll einer Bestellung (Stufe 2), flach neben `seq`
+  /// und `kind`: `orderId`, `eventSeq`, `at`, `businessDayId`, `staffId`,
+  /// `staffName`, `event` und `details`. [ref] ist `<Bestellung>/<seq>`.
+  /// Ein Eintrag im Protokoll wird nie gelöscht: fehlt er, passt [ref] nicht
+  /// oder sind die Einzelheiten zu groß, wirft es [StateError]. Der Abgleich
+  /// markiert den Eintrag dann am Tablet als abgelehnt, statt ihn still
+  /// wegzuwerfen.
+  Future<Map<String, Object?>?> _orderEvent(String ref) async {
+    final slash = ref.lastIndexOf('/');
+    final seq = slash < 0 ? null : int.tryParse(ref.substring(slash + 1));
+    if (seq == null) throw StateError('order_event: ref passt nicht');
+    final orderId = ref.substring(0, slash);
+    final row =
+        await (_db.select(_db.orderEventRows)
+              ..where((t) => t.orderId.equals(orderId) & t.seq.equals(seq)))
+            .getSingleOrNull();
+    if (row == null) throw StateError('order_event: Eintrag fehlt');
+    final details = jsonDecode(row.detailsJson);
+    if (details is! Map<String, dynamic>) {
+      throw StateError('order_event: Einzelheiten sind kein Objekt');
+    }
+    if (utf8.encode(jsonEncode(details)).length > maxOrderEventDetailsBytes) {
+      throw StateError('order_event: Einzelheiten über 64 KB');
+    }
+    return {
+      'orderId': row.orderId,
+      'eventSeq': row.seq,
+      'at': _iso(row.at),
+      'businessDayId': row.businessDayId,
+      'staffId': row.staffId,
+      'staffName': row.staffName,
+      'event': row.kind,
+      'details': details,
     };
   }
 
@@ -314,9 +359,12 @@ class PushPayloads {
                 ..orderBy([(t) => OrderingTerm.asc(t.soldLinePosition)]))
               .get();
 
+    // Ein Bon aus einer Bestellung geht als `v: 4` (dazu Kennung und Name der
+    // Bestellung), jeder andere als `v: 3`, Byte für Byte wie in 1.12.0.
+    final orderId = row.orderId;
     return {
       'receipt': {
-        'v': 3,
+        'v': orderId == null ? 3 : 4,
         'id': row.id,
         'number': row.number,
         'createdAt': _iso(row.createdAt),
@@ -341,6 +389,10 @@ class PushPayloads {
                 row.discountReason!,
               ),
         'publicToken': row.publicToken,
+        if (orderId != null) ...{
+          'orderId': orderId,
+          'orderName': row.orderName,
+        },
         'lines': [
           for (final l in lines)
             {

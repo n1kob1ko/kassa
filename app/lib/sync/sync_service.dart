@@ -4,6 +4,7 @@
 // letzten Versuchs steht im `SyncState`.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -66,6 +67,12 @@ class SyncService {
   /// Größe (eine langsame Leitung schafft das erste Paket sonst nie), nach
   /// einem Paket, das durchging, wieder die erste.
   static const packetSizes = [100, 25, 5];
+
+  /// Höchstens so viele Bytes JSON an Einträgen gehen in einem Paket hinauf
+  /// (dazu die Anzahl aus [packetSizes]). Der Server nimmt bis 2 MB je
+  /// Anfrage (`PUSH_BODY_LIMIT`); so bleibt jedes Paket sicher darunter, auch
+  /// mit vielen großen Einträgen im Protokoll der Bestellungen.
+  static const maxPacketBytes = 1024 * 1024;
 
   /// Abstände nach Fehlern in Folge, danach bleibt es beim letzten.
   static const retryDelays = [
@@ -347,6 +354,18 @@ class SyncService {
         }
       }
       if (packet.isEmpty) continue;
+      // Nach Größe teilen: was über [maxPacketBytes] hinausginge, bleibt für
+      // das nächste Paket in diesem Lauf (es steht nicht in `seen`). Ein
+      // einzelner Eintrag geht immer, auch wenn er allein größer ist.
+      var bytes = 0;
+      var fits = 0;
+      for (final (_, body) in packet) {
+        final entryBytes = utf8.encode(jsonEncode(body)).length + 1;
+        if (fits > 0 && bytes + entryBytes > maxPacketBytes) break;
+        bytes += entryBytes;
+        fits++;
+      }
+      if (fits < packet.length) packet.removeRange(fits, packet.length);
 
       sent = true;
       List<PushResult> results;
