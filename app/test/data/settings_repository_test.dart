@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/data/database.dart';
 import 'package:kassa/data/settings_repository.dart';
+import 'package:kassa/data/station_settings.dart';
+import 'package:kassa/domain/station.dart';
 import 'package:kassa/domain/feature_access.dart';
 import 'package:kassa/domain/staff.dart';
 
@@ -435,5 +437,156 @@ void main() {
         expect((await settings.current()).registerKind, RegisterKind.imbiss);
       },
     );
+  });
+  group('Stationen und Gänge (Stufe 3a)', () {
+    test('Stationen: Vorgabe leer; Bar mit eigenem Drucker und Sushi am '
+        'Bondrucker speichern und lesen, Reihenfolge bleibt', () async {
+      final s = await settings.current();
+      expect(s.stations, isEmpty);
+      expect(s.categoryStations, isEmpty);
+      await settings.save(
+        s.copyWith(
+          stations: const [
+            Station(key: 'sushi', language: AppLanguage.ar),
+            Station(
+              key: 'bar',
+              ownPrinter: true,
+              printerKind: PrinterKind.network,
+              printerAddress: '192.0.2.8:9100',
+              printerName: 'Bar',
+              printerColumns: 32,
+              language: AppLanguage.en,
+            ),
+          ],
+          categoryStations: const {'getraenke': 'bar', 'sushi-rollen': 'sushi'},
+        ),
+      );
+      final back = await settings.current();
+      expect([for (final st in back.stations) st.key], ['sushi', 'bar']);
+      expect(back.stations.first.ownPrinter, isFalse);
+      expect(back.stations.first.language, AppLanguage.ar);
+      final bar = back.station('bar')!;
+      expect(
+        (
+          bar.ownPrinter,
+          bar.printerKind,
+          bar.printerAddress,
+          bar.printerName,
+          bar.printerColumns,
+          bar.language,
+        ),
+        (
+          true,
+          PrinterKind.network,
+          '192.0.2.8:9100',
+          'Bar',
+          32,
+          AppLanguage.en,
+        ),
+      );
+      expect(back.categoryStations, {
+        'getraenke': 'bar',
+        'sushi-rollen': 'sushi',
+      });
+      // Gespeichert als JSON-Liste, das Objekt mit sortierten Schlüsseln.
+      final row =
+          (await db
+                  .customSelect(
+                    'SELECT stations, category_stations FROM settings',
+                  )
+                  .getSingle())
+              .data;
+      expect(
+        row['category_stations'],
+        '{"getraenke":"bar","sushi-rollen":"sushi"}',
+      );
+      expect(row['stations'], startsWith('[{"key":"sushi"'));
+    });
+
+    test('eine vierte weitere Station, ein doppelter und ein unbekannter '
+        'Schlüssel fallen beim Speichern weg', () async {
+      final s = await settings.current();
+      await settings.save(
+        s.copyWith(
+          stations: const [
+            Station(key: 'bar'),
+            Station(key: 'bar', ownPrinter: true),
+            Station(key: 'keller'),
+            Station(key: 'grill'),
+            Station(key: 'pizza'),
+            Station(key: 'sushi'),
+          ],
+        ),
+      );
+      final back = await settings.current();
+      expect(
+        [for (final st in back.stations) st.key],
+        ['bar', 'grill', 'pizza'],
+      );
+      // Der erste Eintrag zu einem Schlüssel gilt.
+      expect(back.station('bar')!.ownPrinter, isFalse);
+      expect(maxStations - 1, 3);
+    });
+
+    test('categoryStations: Eintrag für eine Station, die es nicht gibt, '
+        'fällt beim Speichern weg', () async {
+      final s = await settings.current();
+      await settings.save(
+        s.copyWith(
+          stations: const [Station(key: 'bar')],
+          categoryStations: const {
+            'getraenke': 'bar',
+            'pizzen': 'pizza',
+            'suppen': 'kitchen',
+          },
+        ),
+      );
+      expect((await settings.current()).categoryStations, {'getraenke': 'bar'});
+    });
+
+    test('unlesbares JSON in stations oder category_stations ergibt die '
+        'Vorgabe und wirft nicht', () async {
+      await settings.save(const RegisterSettings());
+      for (final bad in const ['', 'kaputt', '{', '42', 'null', '"x"']) {
+        await db.customStatement(
+          'UPDATE settings SET stations = ?, category_stations = ?',
+          [bad, bad],
+        );
+        final s = await settings.current();
+        expect(s.stations, isEmpty, reason: bad);
+        expect(s.categoryStations, isEmpty, reason: bad);
+      }
+      // Eine Liste mit Unlesbarem behält das Lesbare.
+      await db.customStatement(
+        'UPDATE settings SET stations = ?, category_stations = ?',
+        ['[1, {"key":"bar"}, {"key":"keller"}, "x"]', '{"a":"bar","b":7}'],
+      );
+      final s = await settings.current();
+      expect([for (final st in s.stations) st.key], ['bar']);
+      expect(s.categoryStations, {'a': 'bar'});
+    });
+
+    test('Gänge: Vorgabe aus; speichern und lesen', () async {
+      final s = await settings.current();
+      expect(s.coursesEnabled, isFalse);
+      await settings.save(s.copyWith(coursesEnabled: true));
+      expect((await settings.current()).coursesEnabled, isTrue);
+      await settings.save(s.copyWith(coursesEnabled: false));
+      expect((await settings.current()).coursesEnabled, isFalse);
+    });
+
+    test('withoutPrinter und withoutKitchenPrinter reichen die neuen Felder '
+        'durch', () {
+      const s = RegisterSettings(
+        stations: [Station(key: 'bar')],
+        categoryStations: {'getraenke': 'bar'},
+        coursesEnabled: true,
+      );
+      for (final t in [s.withoutPrinter(), s.withoutKitchenPrinter()]) {
+        expect(t.stations, s.stations);
+        expect(t.categoryStations, s.categoryStations);
+        expect(t.coursesEnabled, isTrue);
+      }
+    });
   });
 }

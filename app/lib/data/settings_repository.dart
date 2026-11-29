@@ -8,6 +8,7 @@ import '../core/app_language.dart';
 import '../core/enums.dart';
 import '../domain/feature_access.dart';
 import 'database.dart';
+import 'station_settings.dart';
 
 enum AppThemeMode { system, light, dark }
 
@@ -47,6 +48,9 @@ class RegisterSettings {
     this.registerKind = RegisterKind.imbiss,
     this.tableCount = 12,
     this.orderCancelChefOnly = false,
+    this.stations = const [],
+    this.categoryStations = const {},
+    this.coursesEnabled = false,
   });
 
   final bool cashDrawerEnabled;
@@ -96,6 +100,12 @@ class RegisterSettings {
   final int tableCount;
   final bool orderCancelChefOnly;
 
+  /// Stufe 3a: die weiteren Stationen (höchstens 3, ohne die Küche), welche
+  /// Kategorie zu welcher Station gehört, und ob es Gänge gibt.
+  final List<Station> stations;
+  final Map<String, String> categoryStations;
+  final bool coursesEnabled;
+
   RegisterSettings copyWith({
     bool? cashDrawerEnabled,
     bool? showImages,
@@ -125,6 +135,9 @@ class RegisterSettings {
     RegisterKind? registerKind,
     int? tableCount,
     bool? orderCancelChefOnly,
+    List<Station>? stations,
+    Map<String, String>? categoryStations,
+    bool? coursesEnabled,
   }) => RegisterSettings(
     cashDrawerEnabled: cashDrawerEnabled ?? this.cashDrawerEnabled,
     showImages: showImages ?? this.showImages,
@@ -154,6 +167,9 @@ class RegisterSettings {
     registerKind: registerKind ?? this.registerKind,
     tableCount: tableCount ?? this.tableCount,
     orderCancelChefOnly: orderCancelChefOnly ?? this.orderCancelChefOnly,
+    stations: stations ?? this.stations,
+    categoryStations: categoryStations ?? this.categoryStations,
+    coursesEnabled: coursesEnabled ?? this.coursesEnabled,
   );
 
   /// Kein Drucker mehr: Art `none`, Adresse und Name leer (`copyWith` kann
@@ -184,6 +200,9 @@ class RegisterSettings {
     registerKind: registerKind,
     tableCount: tableCount,
     orderCancelChefOnly: orderCancelChefOnly,
+    stations: stations,
+    categoryStations: categoryStations,
+    coursesEnabled: coursesEnabled,
   );
 
   /// Kein Küchendrucker mehr: Art `none`, Adresse und Name leer.
@@ -213,6 +232,9 @@ class RegisterSettings {
     registerKind: registerKind,
     tableCount: tableCount,
     orderCancelChefOnly: orderCancelChefOnly,
+    stations: stations,
+    categoryStations: categoryStations,
+    coursesEnabled: coursesEnabled,
   );
 }
 
@@ -263,6 +285,14 @@ class SettingsRepository {
           registerKind: Value(s.registerKind.name),
           tableCount: Value(s.tableCount.clamp(minTableCount, maxTableCount)),
           orderCancelChefOnly: Value(s.orderCancelChefOnly),
+          stations: Value(encodeStations(s.stations)),
+          categoryStations: Value(
+            encodeCategoryStations(
+              s.categoryStations,
+              cleanStations(s.stations),
+            ),
+          ),
+          courses: Value(s.coursesEnabled),
         ),
       );
 
@@ -348,6 +378,9 @@ class SettingsRepository {
           ),
           tableCount: r.tableCount,
           orderCancelChefOnly: r.orderCancelChefOnly,
+          stations: decodeStations(r.stations),
+          categoryStations: decodeCategoryStations(r.categoryStations),
+          coursesEnabled: r.courses,
         );
 
   /// Kaputtes JSON oder etwas anderes als eine Liste: leere Menge.

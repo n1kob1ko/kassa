@@ -207,6 +207,13 @@ class SettingsRows extends Table {
   BoolColumn get orderCancelChefOnly =>
       boolean().withDefault(const Constant(false))();
 
+  /// Stufe 3a: die weiteren Stationen als JSON-Liste (höchstens 3), welche
+  /// Kategorie zu welcher Station gehört als JSON-Objekt, und ob es Gänge
+  /// gibt.
+  TextColumn get stations => text().withDefault(const Constant('[]'))();
+  TextColumn get categoryStations => text().withDefault(const Constant('{}'))();
+  BoolColumn get courses => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -776,6 +783,10 @@ class OrderRows extends Table {
   /// Die nächste Nummer im Protokoll der Bestellung.
   IntColumn get nextSeq => integer().withDefault(const Constant(1))();
 
+  /// Stufe 3a: der abgerufene Gang; 1, solange kein weiterer abgerufen ist.
+  /// Er sinkt nie.
+  IntColumn get courseCalled => integer().withDefault(const Constant(1))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -806,6 +817,15 @@ class OrderLineRows extends Table {
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get staffId => text()();
   TextColumn get staffName => text()();
+
+  /// Stufe 3a: die Station, zu der die Zeile gehört (`kitchen`, ein Schlüssel
+  /// aus `stationKeys`, oder leer ohne Zettel), und der Gang (1 bis 9). Beide
+  /// ändern sich nie (Trigger `order_lines_no_update_route`).
+  TextColumn get station => text().withDefault(const Constant(''))();
+  IntColumn get course => integer()
+      .withDefault(const Constant(1))
+      // ignore: recursive_getters
+      .check(course.isBetweenValues(1, 9))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -852,7 +872,13 @@ class OrderPaymentRows extends Table {
   Set<Column> get primaryKey => {receiptId, orderLineId};
 }
 
-/// Ein Zettel für die Küche: Runde, Storno oder Tischwechsel.
+/// Ein Zettel für die Küche: Runde, Storno, Tischwechsel oder Gang. Je Eintrag
+/// im Protokoll und Station höchstens einer (eindeutiger Index).
+@TableIndex(
+  name: 'kitchen_slips_event_station',
+  columns: {#orderId, #eventSeq, #station},
+  unique: true,
+)
 class KitchenSlipRows extends Table {
   @override
   String get tableName => 'kitchen_slips';
@@ -860,7 +886,7 @@ class KitchenSlipRows extends Table {
   TextColumn get id => text()();
   TextColumn get orderId => text()();
 
-  /// `round`, `cancel` oder `move`.
+  /// `round`, `cancel`, `move` oder `course`.
   TextColumn get kind => text()();
   IntColumn get eventSeq => integer()();
 
@@ -869,8 +895,27 @@ class KitchenSlipRows extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// Stufe 3a: die Station, für die der Zettel ist (`kitchen` oder ein
+  /// Schlüssel aus `stationKeys`).
+  TextColumn get station => text().withDefault(const Constant('kitchen'))();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Ein Artikel, der heute ausverkauft ist (Stufe 3a), mit wem und seit wann.
+/// Je Artikel höchstens eine Zeile.
+class SoldOutItemRows extends Table {
+  @override
+  String get tableName => 'sold_out_items';
+
+  TextColumn get itemId => text()();
+  DateTimeColumn get since => dateTime()();
+  TextColumn get staffId => text()();
+  TextColumn get staffName => text()();
+
+  @override
+  Set<Column> get primaryKey => {itemId};
 }
 
 @DriftDatabase(
@@ -908,13 +953,14 @@ class KitchenSlipRows extends Table {
     OrderEventRows,
     OrderPaymentRows,
     KitchenSlipRows,
+    SoldOutItemRows,
   ],
 )
 class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -958,6 +1004,7 @@ class KassaDatabase extends _$KassaDatabase {
       await _createOutboxTriggers();
       await _createStep9Guards();
       await _createStep10Guards();
+      await _createStep11Guards();
     },
     // Jeder Schritt prüft auch [to], damit die Tests der älteren Schritte
     // genau bis zu ihrer Version migrieren.
@@ -1094,6 +1141,15 @@ class KassaDatabase extends _$KassaDatabase {
           "AND name = 'orders'",
         ).get();
         if (done.isEmpty) await _stepTo10(m);
+      }
+      if (from < 11 && to >= 11) {
+        // Wie Schritt 10: ganz oder gar nicht, und wiederholbar. Erledigt ist
+        // er, wenn es die Tabelle `sold_out_items` gibt.
+        final done = await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'sold_out_items'",
+        ).get();
+        if (done.isEmpty) await _stepTo11(m);
       }
     },
     beforeOpen: (details) async {
@@ -1238,16 +1294,99 @@ class KassaDatabase extends _$KassaDatabase {
       await m.addColumn(businessDayRows, businessDayRows.openOrderCount);
       await m.addColumn(businessDayRows, businessDayRows.openOrderCents);
       await m.addColumn(pendingCardPaymentRows, pendingCardPaymentRows.orderId);
-      await m.createTable(orderRows);
-      await m.createTable(orderLineRows);
+      // In der Form von Version 10: Schritt 11 fügt die Spalten dazu.
+      await customStatement(_ordersV10);
+      await customStatement(_orderLinesV10);
       await m.createIndex(orderLinesOrderId);
       await m.createTable(orderEventRows);
       await m.createIndex(orderEventsBusinessDayId);
       await m.createTable(orderPaymentRows);
-      await m.createTable(kitchenSlipRows);
+      await customStatement(_kitchenSlipsV10);
       await _createStep10Guards();
     });
   }
+
+  /// Schritt 11 in einer Transaktion: Stationen, Gänge, ausverkauft. Neue
+  /// Spalten mit Vorgabe, dann die Zeilen aus 1.13.0 füllen (Station `kitchen`,
+  /// wo die Zeile für die Küche war, sonst leer; Gang 1; alle Zettel für die
+  /// Küche), erst danach der Schutz-Trigger und der eindeutige Index. Der
+  /// Code von 1.13.0 legt je Eintrag im Protokoll höchstens einen Zettel an;
+  /// hätte eine Datenbank doch zwei, bleibt der älteste, damit der Index
+  /// entstehen kann. Keine Trigger für die Liste "noch zu senden".
+  Future<void> _stepTo11(Migrator m) async {
+    await transaction(() async {
+      await m.addColumn(settingsRows, settingsRows.stations);
+      await m.addColumn(settingsRows, settingsRows.categoryStations);
+      await m.addColumn(settingsRows, settingsRows.courses);
+      await m.addColumn(orderRows, orderRows.courseCalled);
+      await m.addColumn(orderLineRows, orderLineRows.station);
+      await m.addColumn(orderLineRows, orderLineRows.course);
+      await m.addColumn(kitchenSlipRows, kitchenSlipRows.station);
+      await m.createTable(soldOutItemRows);
+      // Der Trigger order_lines_no_update_route gibt es noch nicht: die
+      // Vorgabe darf noch geschrieben werden.
+      await customStatement(
+        "UPDATE order_lines SET station = 'kitchen' WHERE for_kitchen = 1",
+      );
+      // Zettel zum selben Eintrag und derselben Station: der älteste bleibt
+      // (bei gleicher Zeit der mit der kleinsten Kennung).
+      await customStatement(
+        'DELETE FROM kitchen_slips WHERE EXISTS (SELECT 1 FROM kitchen_slips '
+        'o WHERE o.order_id = kitchen_slips.order_id AND o.event_seq = '
+        'kitchen_slips.event_seq AND o.station = kitchen_slips.station AND '
+        '(o.created_at < kitchen_slips.created_at OR (o.created_at = '
+        'kitchen_slips.created_at AND o.id < kitchen_slips.id)))',
+      );
+      await m.createIndex(kitchenSlipsEventStation);
+      await _createStep11Guards();
+    });
+  }
+
+  /// Station und Gang einer bestellten Zeile ändern sich nie. Der Trigger
+  /// `order_lines_no_update_fixed` von Version 10 bleibt, wie er ist.
+  Future<void> _createStep11Guards() async {
+    await customStatement(
+      'CREATE TRIGGER order_lines_no_update_route BEFORE UPDATE OF station, '
+      'course ON order_lines BEGIN '
+      "SELECT RAISE(ABORT, 'Station und Gang einer bestellten Zeile sind "
+      "unveränderlich'); END",
+    );
+  }
+
+  /// `orders`, `order_lines` und `kitchen_slips`, wie Version 10 sie angelegt
+  /// hat (ohne die Spalten von Version 11).
+  static const _ordersV10 =
+      'CREATE TABLE "orders" ("id" TEXT NOT NULL, "kind" TEXT NOT NULL, '
+      '"number" INTEGER NOT NULL, "state" TEXT NOT NULL, '
+      '"opened_at" INTEGER NOT NULL, "opened_by_id" TEXT NOT NULL, '
+      '"opened_by_name" TEXT NOT NULL, "closed_at" INTEGER NULL, '
+      '"draft_json" TEXT NULL, "locked_by_payment_id" TEXT NULL, '
+      '"interim_current" INTEGER NOT NULL DEFAULT 0 '
+      'CHECK ("interim_current" IN (0, 1)), '
+      '"next_seq" INTEGER NOT NULL DEFAULT 1, PRIMARY KEY ("id"))';
+
+  static const _orderLinesV10 =
+      'CREATE TABLE "order_lines" ("id" TEXT NOT NULL, '
+      '"order_id" TEXT NOT NULL, "round_id" TEXT NOT NULL, '
+      '"round" INTEGER NOT NULL, "position" INTEGER NOT NULL, '
+      '"item_id" TEXT NOT NULL, "snapshot_json" TEXT NOT NULL, '
+      '"unit_price_cents" INTEGER NOT NULL, '
+      '"unit_deposit_cents" INTEGER NOT NULL, '
+      '"for_kitchen" INTEGER NOT NULL CHECK ("for_kitchen" IN (0, 1)), '
+      '"ordered_quantity" INTEGER NOT NULL, '
+      '"cancelled_quantity" INTEGER NOT NULL DEFAULT 0, '
+      '"paid_quantity" INTEGER NOT NULL DEFAULT 0, '
+      '"created_at" INTEGER NOT NULL, "staff_id" TEXT NOT NULL, '
+      '"staff_name" TEXT NOT NULL, PRIMARY KEY ("id"), '
+      'CHECK (cancelled_quantity >= 0 AND paid_quantity >= 0 AND '
+      'cancelled_quantity + paid_quantity <= ordered_quantity))';
+
+  static const _kitchenSlipsV10 =
+      'CREATE TABLE "kitchen_slips" ("id" TEXT NOT NULL, '
+      '"order_id" TEXT NOT NULL, "kind" TEXT NOT NULL, '
+      '"event_seq" INTEGER NOT NULL, "state" TEXT NOT NULL, '
+      '"created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      'PRIMARY KEY ("id"))';
 
   /// Höchstens eine offene Bestellung je Tisch (an der Theke darf eine Nummer
   /// doppelt vorkommen), Protokoll und Zahlungen der Bestellungen sind
