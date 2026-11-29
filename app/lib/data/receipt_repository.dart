@@ -19,6 +19,7 @@ import '../rksv/rksv_journal.dart';
 import '../rksv/signature_unit.dart';
 import 'database.dart';
 import 'day_repository.dart';
+import 'order_repository.dart';
 import 'voucher_repository.dart';
 
 class EmptyCartException implements Exception {
@@ -129,6 +130,7 @@ class ReceiptRepository {
   final DayRepository _days;
   final Random _random;
   late final VoucherRepository _vouchers = VoucherRepository(_db);
+  late final OrderRepository _orders = OrderRepository(_db, _clock, _days);
 
   /// Ohne Journal (in Tests) bekommt kein Bon einen Eintrag.
   final RksvJournal? _journal;
@@ -139,7 +141,8 @@ class ReceiptRepository {
   /// Schließt einen Barverkauf ab. Die Id des Bons ist [saleId]: gibt es ihn
   /// schon, kommt der gespeicherte Bon zurück und nichts wird geschrieben.
   /// Im selben Schritt geht der Bon-Entwurf weg: ein Absturz direkt danach
-  /// bietet denselben Verkauf nicht noch einmal an.
+  /// bietet denselben Verkauf nicht noch einmal an. Ein Bon aus einer
+  /// Bestellung (`cart.order`) lässt den Entwurf liegen.
   ///
   /// Bar bezahlt wird, was nach den gewählten Gutscheinen offen ist
   /// (`cart.pricing.dueCents`); die Gutschein-Zahlungen stehen davor. Ist
@@ -184,7 +187,7 @@ class ReceiptRepository {
           ),
         ],
       );
-      await _clearDraft();
+      await _clearDraftUnlessOrder(cart);
       return saved;
     });
   }
@@ -215,7 +218,7 @@ class ReceiptRepository {
         staff: staff,
         after: (_) => const [],
       );
-      await _clearDraft();
+      await _clearDraftUnlessOrder(cart);
       return saved;
     });
   }
@@ -250,15 +253,19 @@ class ReceiptRepository {
           ),
         ],
       );
-      await _clearDraft();
+      await _clearDraftUnlessOrder(cart);
       return saved;
     });
   }
 
-  Future<void> _clearDraft() =>
-      (_db.update(_db.settingsRows)..where((t) => t.id.equals(1))).write(
-        const SettingsRowsCompanion(receiptDraft: Value(null)),
-      );
+  /// Der Entwurf von "Sofort kassieren" geht mit dem Bon weg, außer der Bon
+  /// kommt aus einer Bestellung: Dann bleibt er liegen.
+  Future<void> _clearDraftUnlessOrder(Cart cart) async {
+    if (cart.order != null) return;
+    await (_db.update(_db.settingsRows)..where((t) => t.id.equals(1))).write(
+      const SettingsRowsCompanion(receiptDraft: Value(null)),
+    );
+  }
 
   /// Schließt einen Kartenverkauf ab, nachdem das Terminal bezahlt gemeldet
   /// hat. Bon, Zahlung, Entwurf und offene Zahlung ändern sich in einem
@@ -347,14 +354,18 @@ class ReceiptRepository {
       await (_db.delete(
         _db.pendingCardPaymentRows,
       )..where((t) => t.id.equals(saleId))).go();
-      if (existing == null) await _clearDraft();
+      if (existing == null) await _clearDraftUnlessOrder(cart);
       return saved;
     });
   }
 
   /// Schreibt den Verkauf [cart]: zuerst eine Gutschein-Zahlung je
   /// [VoucherUse], dann die Zahlungen aus [after] (es bekommt die Stelle der
-  /// ersten). Jede Gutschein-Zeile bekommt einen neuen Gutschein.
+  /// ersten). Jede Gutschein-Zeile bekommt einen neuen Gutschein. Kommt
+  /// [cart] aus einer Bestellung, trägt der Bon ihre Kennung und ihren Namen,
+  /// und im selben Schritt sind seine Stück an ihr bezahlt
+  /// ([OrderRepository.applyPayment]); geht das nicht, wirft
+  /// [OrderPaymentConflictException] und der ganze Bon rollt zurück.
   Future<Receipt> _writeSale({
     required String id,
     required Cart cart,
@@ -373,7 +384,8 @@ class ReceiptRepository {
       await _linesOf(cart),
       isTest: isTest,
     );
-    return _write(
+    final order = cart.order;
+    final saved = await _write(
       id: id,
       kind: ReceiptKind.sale,
       staff: staff,
@@ -385,7 +397,13 @@ class ReceiptRepository {
       discount: _receiptDiscountOf(cart),
       payments: [...voucherPayments, ...after(voucherPayments.length)],
       newVouchers: newVouchers,
+      orderId: order?.orderId,
+      orderName: order?.name,
     );
+    if (order != null) {
+      await _orders.applyPayment(receipt: saved, cart: cart, staff: staff);
+    }
+    return saved;
   }
 
   /// Ob der Bon, der jetzt entstünde, ein Übungs-Bon ist (für die Prüfung
@@ -508,9 +526,11 @@ class ReceiptRepository {
 
   /// Die Zeilen des Bons aus [Cart.pricing]: Beträge je Satz nach Rabatt,
   /// der Rabatt der Zeile und ihr eigener Rabatt. Der Einzelpreis bleibt der
-  /// Preis vor Rabatt.
+  /// Preis vor Rabatt. Eine eingefrorene Zeile (aus einer Bestellung) nimmt
+  /// die Gruppennamen ihrer Optionen aus dem Schnappschuss, nicht aus dem
+  /// Katalog.
   Future<List<ReceiptLine>> _linesOf(Cart cart) async {
-    final groupNames = await _groupNamesOf(cart);
+    final catalogNames = await _groupNamesOf(cart);
     final pricing = cart.pricing;
     return [
       for (var i = 0; i < cart.lines.length; i++)
@@ -525,7 +545,9 @@ class ReceiptRepository {
           options: [
             for (final o in cart.lines[i].options)
               ReceiptLineOption(
-                groupName: groupNames[o.id] ?? '',
+                groupName:
+                    (cart.lines[i].frozen?.groupNames ?? catalogNames)[o.id] ??
+                    '',
                 optionName: o.name,
                 surchargeCents: o.surchargeCents,
               ),
@@ -564,7 +586,9 @@ class ReceiptRepository {
   /// Storniert einen Bon durch einen neuen Storno-Bon mit negativen Beträgen.
   /// Die Rolle der Person prüft der Aufrufer, nicht das Repository. Läuft die
   /// Signatur, geht das nur für Bons ihrer laufenden Kette
-  /// ([NotInCurrentChainException]).
+  /// ([NotInCurrentChainException]). Kommt der Bon aus einer Bestellung,
+  /// trägt der Storno-Bon dieselbe Bestellung, und im selben Schritt sind
+  /// seine Stück dort wieder offen ([OrderRepository.revertPayment]).
   Future<Receipt> voidReceipt(String receiptId, {required Staff staff}) {
     return _db.transaction(() async {
       final original = await byId(receiptId);
@@ -612,7 +636,7 @@ class ReceiptRepository {
           ),
         );
       }
-      return _write(
+      final voided = await _write(
         id: const Uuid().v4(),
         kind: ReceiptKind.voided,
         voidsReceiptId: original.id,
@@ -642,7 +666,17 @@ class ReceiptRepository {
         discount: _negated(original.discount),
         payments: payments,
         voidedVouchers: sold,
+        orderId: original.orderId,
+        orderName: original.orderName,
       );
+      if (original.orderId != null) {
+        await _orders.revertPayment(
+          original: original,
+          voidReceipt: voided,
+          staff: staff,
+        );
+      }
+      return voided;
     });
   }
 
@@ -767,6 +801,8 @@ class ReceiptRepository {
     required List<Payment> payments,
     List<_NewVoucher> newVouchers = const [],
     List<Voucher> voidedVouchers = const [],
+    String? orderId,
+    String? orderName,
   }) async {
     final isVoid = kind == ReceiptKind.voided;
     final tipCents = payments.fold<int>(0, (sum, p) => sum + p.tipCents);
@@ -820,6 +856,8 @@ class ReceiptRepository {
             discountAmountCents: Value(discount?.amountCents ?? 0),
             discountReason: Value(discount?.reason),
             publicToken: Value(_newPublicToken()),
+            orderId: Value(orderId),
+            orderName: Value(orderName),
           ),
         );
     for (final l in lines) {
@@ -1288,6 +1326,8 @@ class ReceiptRepository {
               ),
           ],
           publicToken: r.publicToken,
+          orderId: r.orderId,
+          orderName: r.orderName,
           rksv: stamps[r.id],
           goodsCents: r.goodsCents,
           depositCents: r.depositCents,

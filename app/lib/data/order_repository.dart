@@ -14,6 +14,7 @@ import '../domain/catalog.dart';
 import '../domain/day.dart';
 import '../domain/order.dart';
 import '../domain/order_line_snapshot.dart';
+import '../domain/receipt.dart';
 import '../domain/staff.dart';
 import 'catalog_repository.dart';
 import 'database.dart';
@@ -51,6 +52,17 @@ class QuantityNotOpenException implements Exception {
   @override
   String toString() =>
       'QuantityNotOpenException: So viel ist von der Zeile nicht offen.';
+}
+
+/// Ein Bon kann seine Stück an der Bestellung nicht als bezahlt vermerken:
+/// so viel ist nicht mehr offen, die Bestellung ist zu Ende, oder eine andere
+/// Zahlung sperrt sie. Der ganze Bon rollt mit zurück.
+class OrderPaymentConflictException implements Exception {
+  const OrderPaymentConflictException();
+
+  @override
+  String toString() =>
+      'OrderPaymentConflictException: Die Stück sind nicht mehr offen.';
 }
 
 class NothingToOrderException implements Exception {
@@ -551,6 +563,172 @@ class OrderRepository {
         return (await find(orderId))!;
       });
 
+  /// Vermerkt die Stück von [cart] (aus `cart.order`) als bezahlt mit dem Bon
+  /// [receipt]: je Zeile mehr bezahlt und eine Zeile in `order_payments`,
+  /// dazu der Eintrag `paid`. Eine Sperre durch genau diese Zahlung geht weg.
+  /// Ist danach nichts offen und kein Entwurf da, ist die Bestellung zu Ende
+  /// (Eintrag `closed`). Nur innerhalb der Transaktion des Bons aufrufen.
+  /// Ist ein Stück nicht mehr offen, die Bestellung zu Ende oder von einer
+  /// anderen Zahlung gesperrt: [OrderPaymentConflictException].
+  Future<void> applyPayment({
+    required Receipt receipt,
+    required Cart cart,
+    required Staff staff,
+  }) => _db.transaction(() async {
+    final ref = cart.order;
+    if (ref == null) {
+      throw ArgumentError.value(cart, 'cart', 'Der Bon hat keine Bestellung');
+    }
+    final orderId = ref.orderId;
+    final row = await _requireOrder(orderId);
+    final lock = row.lockedByPaymentId;
+    if (row.state != OrderState.open.wire ||
+        (lock != null && lock != receipt.id)) {
+      throw const OrderPaymentConflictException();
+    }
+    final units = <String, int>{};
+    for (final l in cart.lines) {
+      if (l.frozen == null) {
+        throw ArgumentError.value(l.lineId, 'cart', 'Zeile nicht eingefroren');
+      }
+      units[l.lineId] = (units[l.lineId] ?? 0) + l.quantity;
+    }
+    final lines = await _linesById(orderId);
+    for (final e in units.entries) {
+      final line = lines[e.key];
+      if (line == null || e.value < 1 || e.value > _openOf(line)) {
+        throw const OrderPaymentConflictException();
+      }
+    }
+    final day = await _days.openOrCreateDay();
+    for (final e in units.entries) {
+      final line = lines[e.key]!;
+      await _setPaid(line, line.paidQuantity + e.value);
+      await _db
+          .into(_db.orderPaymentRows)
+          .insert(
+            OrderPaymentRowsCompanion.insert(
+              receiptId: receipt.id,
+              orderLineId: e.key,
+              quantity: e.value,
+              orderId: orderId,
+            ),
+          );
+    }
+    await _log(
+      orderId,
+      OrderEventKind.paid,
+      {
+        'receiptId': receipt.id,
+        'receiptNumber': receipt.number,
+        'totalCents': receipt.totalCents,
+        'units': [
+          for (final e in units.entries) {'lineId': e.key, 'quantity': e.value},
+        ],
+      },
+      staff,
+      day,
+    );
+    await _updateOrder(
+      orderId,
+      OrderRowsCompanion(
+        interimCurrent: const Value(false),
+        lockedByPaymentId: lock == null
+            ? const Value.absent()
+            : const Value(null),
+      ),
+    );
+    final after = (await _orderRow(orderId))!;
+    if (after.draftJson == null && !await _hasOpen(orderId)) {
+      await _close(orderId, staff, day);
+    }
+  });
+
+  /// Nimmt die Zahlung des Bons [original] zurück, den [voidReceipt]
+  /// storniert: je Zeile eine Zeile in `order_payments` mit Minus, weniger
+  /// bezahlt, Eintrag `payment_voided`. War die Bestellung zu Ende, ist sie
+  /// wieder offen (Eintrag `reopened`): an ihrem Tisch, wenn der frei ist,
+  /// sonst an der Theke, mit ihrer alten Nummer der Theke, solange keine
+  /// andere offene Bestellung an der Theke sie trägt, sonst mit
+  /// [nextCounterNumber]. Nur innerhalb der Transaktion des Storno-Bons
+  /// aufrufen. `null`, wenn [original] an keiner Bestellung etwas bezahlt hat.
+  Future<({Order order, bool reopened})?> revertPayment({
+    required Receipt original,
+    required Receipt voidReceipt,
+    required Staff staff,
+  }) => _db.transaction(() async {
+    final paid = await (_db.select(
+      _db.orderPaymentRows,
+    )..where((t) => t.receiptId.equals(original.id))).get();
+    if (paid.isEmpty) return null;
+    final orderId = paid.first.orderId;
+    final row = await _requireOrder(orderId);
+    final lines = await _linesById(orderId);
+    paid.sort((a, b) {
+      final x = lines[a.orderLineId]!, y = lines[b.orderLineId]!;
+      final byRound = x.round.compareTo(y.round);
+      return byRound != 0 ? byRound : x.position.compareTo(y.position);
+    });
+    final day = await _days.openOrCreateDay();
+    for (final p in paid) {
+      final line = lines[p.orderLineId]!;
+      await _setPaid(line, line.paidQuantity - p.quantity);
+      await _db
+          .into(_db.orderPaymentRows)
+          .insert(
+            OrderPaymentRowsCompanion.insert(
+              receiptId: voidReceipt.id,
+              orderLineId: p.orderLineId,
+              quantity: -p.quantity,
+              orderId: orderId,
+            ),
+          );
+    }
+    await _log(
+      orderId,
+      OrderEventKind.paymentVoided,
+      {
+        'receiptId': original.id,
+        'voidReceiptId': voidReceipt.id,
+        'units': [
+          for (final p in paid)
+            {'lineId': p.orderLineId, 'quantity': p.quantity},
+        ],
+      },
+      staff,
+      day,
+    );
+    await _updateOrder(
+      orderId,
+      const OrderRowsCompanion(interimCurrent: Value(false)),
+    );
+    final reopened = row.state == OrderState.closed.wire;
+    if (reopened) {
+      final (kind, number) = await _reopenPlace(row);
+      await _log(
+        orderId,
+        OrderEventKind.reopened,
+        {
+          'kind': kind.wire,
+          'number': number,
+          'name': orderNameDe(kind, number),
+        },
+        staff,
+        day,
+      );
+      await _updateOrder(
+        orderId,
+        OrderRowsCompanion(
+          state: Value(OrderState.open.wire),
+          closedAt: const Value(null),
+          kind: Value(kind.wire),
+          number: Value(number),
+        ),
+      );
+    }
+    return (order: (await find(orderId))!, reopened: reopened);
+  });
+
   /// Das Protokoll von [orderId], nach `seq`.
   Future<List<OrderEvent>> events(String orderId) async => [
     for (final r
@@ -643,18 +821,48 @@ class OrderRepository {
   /// Wirft [TableTakenException], wenn am Tisch [number] eine Bestellung
   /// offen ist.
   Future<void> _requireFreeTable(int number) async {
-    final taken =
-        await (_db.select(_db.orderRows)
-              ..where(
-                (t) =>
-                    t.kind.equals(OrderKind.table.wire) &
-                    t.state.equals(OrderState.open.wire) &
-                    t.number.equals(number),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-    if (taken != null) throw TableTakenException(number);
+    if (await _isOpenAt(OrderKind.table, number)) {
+      throw TableTakenException(number);
+    }
   }
+
+  /// Ob eine offene Bestellung der Art [kind] die Nummer [number] trägt.
+  Future<bool> _isOpenAt(OrderKind kind, int number) async =>
+      await (_db.select(_db.orderRows)
+            ..where(
+              (t) =>
+                  t.kind.equals(kind.wire) &
+                  t.state.equals(OrderState.open.wire) &
+                  t.number.equals(number),
+            )
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
+  /// Wo die beendete Bestellung [row] wieder aufgeht: an ihrem Tisch, wenn
+  /// der frei ist; an der Theke mit ihrer Nummer, wenn keine offene
+  /// Bestellung an der Theke sie trägt; sonst an der Theke mit
+  /// [nextCounterNumber].
+  Future<(OrderKind, int)> _reopenPlace(OrderRow row) async {
+    final kind = OrderKind.fromWire(row.kind);
+    if (!await _isOpenAt(kind, row.number)) return (kind, row.number);
+    return (OrderKind.counter, await nextCounterNumber());
+  }
+
+  /// Die Zeilen von [orderId] nach Kennung.
+  Future<Map<String, OrderLineRow>> _linesById(String orderId) async => {
+    for (final l in await (_db.select(
+      _db.orderLineRows,
+    )..where((t) => t.orderId.equals(orderId))).get())
+      l.id: l,
+  };
+
+  /// Setzt die bezahlte Menge von [line]. Nur diese Spalte: Schnappschuss,
+  /// Preise und bestellte Menge schützt ein Trigger.
+  Future<void> _setPaid(OrderLineRow line, int paidQuantity) =>
+      (_db.update(_db.orderLineRows)..where((t) => t.id.equals(line.id))).write(
+        OrderLineRowsCompanion(paidQuantity: Value(paidQuantity)),
+      );
 
   Future<void> _insertOrder(
     String orderId,

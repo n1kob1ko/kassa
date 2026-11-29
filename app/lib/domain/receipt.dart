@@ -244,6 +244,8 @@ class Receipt {
     this.discount,
     this.publicToken,
     List<SoldVoucher> soldVouchers = const [],
+    this.orderId,
+    this.orderName,
   }) : lines = List.unmodifiable(lines),
        payments = List.unmodifiable(payments),
        soldVouchers = List.unmodifiable(soldVouchers),
@@ -293,6 +295,11 @@ class Receipt {
 
   /// Die Gutscheine, die auf diesem Bon verkauft wurden.
   final List<SoldVoucher> soldVouchers;
+
+  /// Die Bestellung, aus der der Bon kommt, und ihr Name am Bon ("Tisch 5");
+  /// leer bei jedem anderen Bon. Ein Storno-Bon trägt die seines Bons.
+  final String? orderId;
+  final String? orderName;
 
   /// Die Zwischensumme: Warenwert nach den Rabatten der Zeilen, vor dem
   /// Bon-Rabatt.

@@ -42,3 +42,18 @@ Future<Order> tisch5(OrderRepository orders, {Staff? staff}) async {
   );
   return second.order;
 }
+
+/// Die Zeile von [order] mit dem Artikel [itemId].
+OrderLine lineOfItem(Order order, String itemId) =>
+    order.lines.firstWhere((l) => l.snapshot.itemId == itemId);
+
+/// Der Bon für [order]: je Artikel-Kennung in [units] so viele Stück; ohne
+/// [units] alles Offene.
+Cart billOf(Order order, [Map<String, int>? units]) =>
+    Cart.forOrder(CartOrderRef(orderId: order.id, name: order.nameDe), [
+      if (units == null)
+        for (final l in order.openLines) (line: l, quantity: l.openQuantity)
+      else
+        for (final e in units.entries)
+          (line: lineOfItem(order, e.key), quantity: e.value),
+    ]);
