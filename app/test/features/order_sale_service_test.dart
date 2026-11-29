@@ -151,7 +151,9 @@ void main() {
       staff: shop.anna,
     );
     final outcome = await payCard('p1', stale);
-    expect((outcome as CardSaleFailed).problem, CardSaleProblem.notStarted);
+    // Seit Task 13: eigener Grund, die Zahl-Ansicht sagt dann "Diese
+    // Bestellung hat sich geändert. Bitte neu wählen."
+    expect((outcome as CardSaleFailed).problem, CardSaleProblem.orderChanged);
     expect(terminal.payments, isEmpty);
     expect(await cards.pending(), isEmpty);
     expect((await order()).lockedByPaymentId, isNull);

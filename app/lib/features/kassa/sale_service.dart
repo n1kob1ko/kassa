@@ -140,7 +140,8 @@ enum CardSaleProblem {
   terminal,
 
   /// Der Bon kommt aus einer Bestellung, deren Stück nicht mehr offen sind
-  /// (oder die zu Ende oder schon gesperrt ist). Das Terminal weiß nichts.
+  /// (oder die zu Ende ist). Das Terminal weiß nichts. Ist sie von einer
+  /// anderen Kartenzahlung gesperrt, heißt das [notStarted].
   orderChanged,
 }
 
@@ -463,7 +464,10 @@ class SaleService {
       } on OrderClosedException {
         return const CardSaleFailed(CardSaleProblem.orderChanged);
       } on OrderLockedException {
-        return const CardSaleFailed(CardSaleProblem.orderChanged);
+        // Gesperrt heißt: eine andere Kartenzahlung läuft oder ist unklar.
+        // Geändert hat sich nichts; wie vor der Zahl-Ansicht startet die
+        // Karte nur nicht.
+        return const CardSaleFailed(CardSaleProblem.notStarted);
       } catch (_) {
         return const CardSaleFailed(CardSaleProblem.notStarted);
       }

@@ -660,6 +660,30 @@ void main() {
     );
   });
 
+  testWidgets('Bestellung inzwischen von einer anderen Kartenzahlung '
+      'gesperrt: "Karte" sagt "konnte nicht gestartet werden", nicht '
+      '"hat sich geändert"; das Terminal erfährt nichts', (t) async {
+    await _pump(t);
+    await _payAll(t);
+    // In Stufe 2 nicht über den Bildschirm erreichbar (siehe Bericht); so
+    // sähe es etwa mit einer zweiten Kassa aus.
+    await ordersOf(t).lockForPayment(cart: cartOf(t), paymentId: 'andere');
+    final receipts = await _receipts(t);
+    await _tap(t, 'pay-card');
+    expect(terminalOf(t).payments, isEmpty);
+    expect(_key('order-pay-changed'), findsNothing);
+    expect(
+      _in(
+        _key('card-message'),
+        'Die Kartenzahlung konnte nicht gestartet werden.',
+      ),
+      findsOneWidget,
+    );
+    expect(_key('order-pay-header'), findsOneWidget);
+    expect(await _receipts(t), receipts);
+    expect((await _stored(t)).lockedByPaymentId, 'andere');
+  });
+
   for (final gesture in [false, true]) {
     final how = gesture ? 'Zurück des Tablets' : '"Zurück"';
     testWidgets('"Nächste Rechnung", dann $how in "Getrennt": die Bestellung '
