@@ -2208,4 +2208,37 @@ class L10nDe extends L10n {
   String orderSplitToTable(String name) {
     return '$name: ein Stück zurück an den Tisch';
   }
+
+  @override
+  String get orderPayBack => 'Zurück';
+
+  @override
+  String get orderPayNextBill => 'Nächste Rechnung';
+
+  @override
+  String get orderPayDone => 'Fertig';
+
+  @override
+  String get orderPayChanged =>
+      'Diese Bestellung hat sich geändert. Bitte neu wählen.';
+
+  @override
+  String unclearOrderUnreadable(String name) {
+    return 'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: $name ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu.';
+  }
+
+  @override
+  String unclearOrderEffectPaidPrint(String name) {
+    return 'Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von $name sind dann bezahlt.';
+  }
+
+  @override
+  String unclearOrderEffectPaid(String name) {
+    return 'Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von $name sind dann bezahlt.';
+  }
+
+  @override
+  String unclearOrderEffectFree(String name) {
+    return 'Die Kassa verwirft die Zahlung. $name ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist.';
+  }
 }

@@ -2204,4 +2204,36 @@ class L10nEn extends L10n {
   String orderSplitToTable(String name) {
     return '$name: one item back to the table';
   }
+
+  @override
+  String get orderPayBack => 'Back';
+
+  @override
+  String get orderPayNextBill => 'Next bill';
+
+  @override
+  String get orderPayDone => 'Done';
+
+  @override
+  String get orderPayChanged => 'This order has changed. Please choose again.';
+
+  @override
+  String unclearOrderUnreadable(String name) {
+    return 'The receipt can no longer be rebuilt. Choose No: $name is then free again. If the money arrived at SumUp, refund it in the SumUp app and charge again.';
+  }
+
+  @override
+  String unclearOrderEffectPaidPrint(String name) {
+    return 'Kassa records the receipt as a card payment and prints it. The items of $name are then paid.';
+  }
+
+  @override
+  String unclearOrderEffectPaid(String name) {
+    return 'Kassa records the receipt as a card payment. The items of $name are then paid.';
+  }
+
+  @override
+  String unclearOrderEffectFree(String name) {
+    return 'Kassa discards the payment. $name is free again as before; the current receipt stays as it is.';
+  }
 }

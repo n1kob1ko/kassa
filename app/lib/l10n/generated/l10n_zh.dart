@@ -2157,4 +2157,36 @@ class L10nZh extends L10n {
   String orderSplitToTable(String name) {
     return '$name：一份放回桌上';
   }
+
+  @override
+  String get orderPayBack => '返回';
+
+  @override
+  String get orderPayNextBill => '下一张账单';
+
+  @override
+  String get orderPayDone => '完成';
+
+  @override
+  String get orderPayChanged => '此订单已更改。请重新选择。';
+
+  @override
+  String unclearOrderUnreadable(String name) {
+    return '小票无法再重建。请选择“否”：$name 随后恢复可用。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
+  }
+
+  @override
+  String unclearOrderEffectPaidPrint(String name) {
+    return 'Kassa 将小票记为刷卡付款并打印。$name 的这些菜品随后记为已付。';
+  }
+
+  @override
+  String unclearOrderEffectPaid(String name) {
+    return 'Kassa 将小票记为刷卡付款。$name 的这些菜品随后记为已付。';
+  }
+
+  @override
+  String unclearOrderEffectFree(String name) {
+    return 'Kassa 放弃这笔付款。$name 恢复原样可用；当前小票保持不变。';
+  }
 }

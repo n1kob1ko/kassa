@@ -2209,4 +2209,36 @@ class L10nAr extends L10n {
   String orderSplitToTable(String name) {
     return '$name: قطعة واحدة إلى الطاولة';
   }
+
+  @override
+  String get orderPayBack => 'رجوع';
+
+  @override
+  String get orderPayNextBill => 'الفاتورة التالية';
+
+  @override
+  String get orderPayDone => 'تم';
+
+  @override
+  String get orderPayChanged => 'تغيّر هذا الطلب. يُرجى الاختيار من جديد.';
+
+  @override
+  String unclearOrderUnreadable(String name) {
+    return 'لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يصبح $name متاحًا من جديد. إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد.';
+  }
+
+  @override
+  String unclearOrderEffectPaidPrint(String name) {
+    return 'يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها. تصبح أصناف $name عندها مدفوعة.';
+  }
+
+  @override
+  String unclearOrderEffectPaid(String name) {
+    return 'يسجّل Kassa الفاتورة كدفع بالبطاقة. تصبح أصناف $name عندها مدفوعة.';
+  }
+
+  @override
+  String unclearOrderEffectFree(String name) {
+    return 'يتجاهل Kassa الدفع. يعود $name متاحًا كما كان؛ تبقى الفاتورة الحالية كما هي.';
+  }
 }

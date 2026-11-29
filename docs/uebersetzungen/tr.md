@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 630 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 638 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -198,6 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | Nakit kısmı {amount} zaten alındı. | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | {amount} nakit iade edin. | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | Hediye çekiyle {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | Fiş artık oluşturulamıyor. Hayır'ı seçin: {name} sonra yeniden serbest olur. Para SumUp'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin. | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | Kassa fişi kartla ödeme olarak kaydeder ve yazdırır. {name} ürünleri böylece ödenmiş olur. | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
+| Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | Kassa fişi kartla ödeme olarak kaydeder. {name} ürünleri böylece ödenmiş olur. | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
+| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa ödemeyi siler. {name} eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır. | Unklare Kartenzahlung: `unclearOrderEffectFree` |
 
 ## Datum
 
@@ -730,6 +734,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | Masadaki bir ürüne dokunun, buraya gelir. | Bestellung: `orderSplitBillEmpty` |
 | {name}: ein Stück auf diese Rechnung | {name}: bir adet bu hesaba | Bestellung: `orderSplitToBill` |
 | {name}: ein Stück zurück an den Tisch | {name}: bir adet masaya geri | Bestellung: `orderSplitToTable` |
+| Zurück | Geri | Bestellung: `orderPayBack` |
+| Nächste Rechnung | Sonraki hesap | Bestellung: `orderPayNextBill` |
+| Fertig | Bitti | Bestellung: `orderPayDone` |
+| Diese Bestellung hat sich geändert. Bitte neu wählen. | Bu sipariş değişti. Lütfen yeniden seçin. | Bestellung: `orderPayChanged` |
 
 ## Unsicher
 
@@ -742,6 +750,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenVoided` | STORNO | İPTAL | Überschrift STORNO am Küchenbon. |
 | Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz. | Rückfrage vor "Alles Offene stornieren", zum Beispiel "Açık 4 ürünün hepsi iptal edilsin mi? Bu geri alınamaz." Klingt das natürlich? |
 | Bestellung: `orderSplitBill` | Diese Rechnung | Bu hesap | Rechte Spalte beim Aufteilen ("Diese Rechnung"): "Bu hesap". Der Bon heißt sonst "Fiş". Passt "hesap" hier? |
+| Bestellung: `orderPayNextBill` | Nächste Rechnung | Sonraki hesap | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist: "Sonraki hesap", wie "Bu hesap" beim Aufteilen. Passt das? |
+| Unklare Kartenzahlung: `unclearOrderEffectFree` | Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa ödemeyi siler. {name} eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır. | Bei "Nein" im Blatt zur unklaren Kartenzahlung: "Kassa ödemeyi siler." (die Zahlung wird verworfen). Klingt "siler" zu hart, besser "iptal eder"? |
 | Tische: `tablesSince` | seit {time} | Açılış {time} | Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış 18:42" (Öffnung 18:42), weil "18:42'den beri" die Endung je nach Uhrzeit ändert. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan).

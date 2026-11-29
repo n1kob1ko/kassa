@@ -629,5 +629,13 @@
   "orderSplitTableEmpty": "Everything is on this bill.",
   "orderSplitBillEmpty": "Tap an item at the table to put it here.",
   "orderSplitToBill": "{name}: one item to this bill",
-  "orderSplitToTable": "{name}: one item back to the table"
+  "orderSplitToTable": "{name}: one item back to the table",
+  "orderPayBack": "Back",
+  "orderPayNextBill": "Next bill",
+  "orderPayDone": "Done",
+  "orderPayChanged": "This order has changed. Please choose again.",
+  "unclearOrderUnreadable": "The receipt can no longer be rebuilt. Choose No: {name} is then free again. If the money arrived at SumUp, refund it in the SumUp app and charge again.",
+  "unclearOrderEffectPaidPrint": "Kassa records the receipt as a card payment and prints it. The items of {name} are then paid.",
+  "unclearOrderEffectPaid": "Kassa records the receipt as a card payment. The items of {name} are then paid.",
+  "unclearOrderEffectFree": "Kassa discards the payment. {name} is free again as before; the current receipt stays as it is."
 }

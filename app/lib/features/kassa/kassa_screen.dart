@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/app_language.dart' show KitchenMode;
 import '../../core/money.dart';
 import '../../data/card_payment_repository.dart';
+import '../../data/order_repository.dart' show OrderPaymentConflictException;
 import '../../data/providers.dart';
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
@@ -24,6 +26,7 @@ import '../../rksv/rksv_providers.dart';
 import '../../rksv/rksv_state.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
+import '../../ui/pressable.dart';
 import '../../ui/print_problem_text.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
@@ -47,6 +50,7 @@ import 'outage_banner.dart';
 import 'sale_done.dart';
 import 'sale_service.dart';
 import 'tip_sheet.dart';
+import 'unclear_card_payment.dart' show unclearCardPaymentsProvider;
 import 'voucher_redeem_sheet.dart';
 import 'voucher_sheet.dart';
 
@@ -66,6 +70,7 @@ String cardSaleFailedText(BuildContext context, CardSaleFailed f) {
       ltrIsolate(context, formatEuro(f.minimumCents)),
     ),
     CardSaleProblem.notStarted => l.cardNotStarted,
+    CardSaleProblem.orderChanged => l.orderPayChanged,
     CardSaleProblem.terminal => switch (f.terminal) {
       null => l.cardFailed,
       CardFailed(:final failure, :final detail) => switch (failure) {
@@ -122,6 +127,35 @@ class OrderMode extends KassaMode {
   final VoidCallback onTables;
   final void Function(Order order) onPay;
   final Widget? sheet;
+}
+
+/// Die Zahl-Ansicht der Bestellung [orderId] (Restaurant): links eine ruhige
+/// Fläche mit [name] ("Tisch 5" in der Bediensprache) und "Zurück", kein
+/// Bonieren; rechts der Bon von heute mit den festen Zeilen der Bestellung
+/// (keine Menge ändern, kein "Bon leeren", kein "Freier Betrag", "Pfand
+/// zurück" oder "Gutschein" im Kopf). Rabatt, "Gutschein einlösen", Bar,
+/// Karte, "Teil bar", Trinkgeld und "Abschließen" gehen wie heute. Der Bon
+/// steht dafür schon auf der Zahl-Ansicht ([CartController.payOrder]).
+///
+/// [onBack] ("Zurück", auch das Zurück des Tablets): nichts ist bezahlt, die
+/// Auswahl ist verworfen; ebenso, wenn die Stück beim Bezahlen nicht mehr
+/// offen sind (dann mit dem Hinweis `order-pay-changed`). [onNext] kommt
+/// nach "Verkauf fertig" mit der Taste "Nächste Rechnung" (`next-bill`,
+/// [orderOpen] wahr: an der Bestellung ist laut Datenbank noch etwas offen)
+/// oder "Fertig" (`order-done`); ebenso mit [orderOpen] falsch, wenn eine
+/// Kartenzahlung unklar endet (die Bestellung ist dann gesperrt).
+class OrderPayMode extends KassaMode {
+  const OrderPayMode({
+    required this.orderId,
+    required this.name,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final String orderId;
+  final String name;
+  final VoidCallback onBack;
+  final void Function({required bool orderOpen}) onNext;
 }
 
 /// Ob die Kassa seit dem Start der App schon einmal zu sehen war.
@@ -240,6 +274,91 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     if (mode is! OrderMode || _left) return;
     _left = true;
     mode.onTables();
+  }
+
+  /// Zahl-Ansicht: ein Blatt ("Bar bezahlen", "Gutschein einlösen") schließt
+  /// gerade den Bon ab. Nur für das Zurück des Tablets; kein Bild hängt daran.
+  bool _saleBusy = false;
+
+  /// Zahl-Ansicht: der Bon ist bezahlt, die Kassa liest eben, ob an der
+  /// Bestellung noch etwas offen ist. So lange nimmt sie keinen Tipp.
+  bool _readingPaid = false;
+
+  /// Zahl-Ansicht: nach dem Bezahlen laut Datenbank noch etwas offen.
+  bool _orderOpen = false;
+
+  /// "Zurück" der Zahl-Ansicht, genau einmal: zur Bestellung, nichts bezahlt.
+  void _backFromPay() {
+    final mode = widget.mode;
+    if (mode is! OrderPayMode || _left) return;
+    _left = true;
+    mode.onBack();
+  }
+
+  /// Nach "Verkauf fertig" (oder einer unklaren Kartenzahlung) aus der
+  /// Zahl-Ansicht weiter, genau einmal.
+  void _nextFromPay({required bool orderOpen}) {
+    final mode = widget.mode;
+    if (mode is! OrderPayMode || _left) return;
+    _left = true;
+    mode.onNext(orderOpen: orderOpen);
+  }
+
+  /// Die Stück der Zahl-Ansicht sind nicht mehr offen: nichts ist bezahlt.
+  /// Kurzer Hinweis, dann zurück zur Bestellung. Lag schon ein Bar-Teil in
+  /// der Hand, sagt der Hinweis, dass er zurückgeht.
+  void _orderChanged({int cashPartCents = 0}) {
+    if (!mounted) return;
+    final l = L10n.of(context);
+    showUndoToast(
+      context,
+      message: cashPartCents > 0
+          ? '${l.orderPayChanged} '
+                '${l.unclearReturnCash(ltrIsolate(context, formatEuro(cashPartCents)))}'
+          : l.orderPayChanged,
+      stay: _cardMessageStay,
+      viewKey: const Key('order-pay-changed'),
+    );
+    _backFromPay();
+  }
+
+  /// Das Zurück des Tablets in der Zahl-Ansicht: wie "Zurück", außer es
+  /// wird gerade gespeichert oder gezahlt (dann nichts) oder der Bon ist
+  /// schon bezahlt (dann wie die Taste unter "Bezahlt"). Das Blatt zur
+  /// unklaren Kartenzahlung hat Vorrang.
+  void _payPop() {
+    if (ref.read(unclearCardPaymentsProvider).isNotEmpty) return;
+    if (_finishingFree ||
+        _cardRunning ||
+        _saleBusy ||
+        _readingPaid ||
+        _side == _Side.waitingForCard) {
+      return;
+    }
+    if (_side == _Side.done) {
+      _nextFromPay(orderOpen: _orderOpen);
+      return;
+    }
+    _backFromPay();
+  }
+
+  /// Zahl-Ansicht: der Bon ist bezahlt. Ob noch etwas offen ist, kommt aus
+  /// der Datenbank (nicht aus dem Stand vor dem Bezahlen); lässt es sich
+  /// nicht lesen, gilt "nichts offen" (die Übersicht zeigt dann, was ist).
+  Future<void> _paidInOrder(String orderId, SaleResult result) async {
+    var open = false;
+    try {
+      final order = await ref.read(orderRepositoryProvider).find(orderId);
+      open = order != null && order.state == OrderState.open && order.hasOpen;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _readingPaid = false;
+      _orderOpen = open;
+      _splitFailed = null;
+      _paid = result;
+      _side = _Side.done;
+    });
   }
 
   /// "Bestellen": die Zeilen unter "Neu" als Runde speichern, mit den
@@ -487,6 +606,12 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   }
 
   void _onPaid(SaleResult result) {
+    if (widget.mode case OrderPayMode(:final orderId)) {
+      setState(() => _readingPaid = true);
+      unawaited(_paidInOrder(orderId, result));
+      unawaited(_prepareTerminal());
+      return;
+    }
     setState(() {
       _splitFailed = null;
       _paid = result;
@@ -606,6 +731,11 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     switch (outcome) {
       case CardSaleDone(:final sale):
         _onPaid(sale);
+      case CardSaleFailed(problem: CardSaleProblem.orderChanged)
+          when widget.mode is OrderPayMode:
+        // Nichts ist geschrieben, das Terminal weiß nichts.
+        setState(() => _side = _Side.cart);
+        _orderChanged(cashPartCents: cashPartCents);
       case final CardSaleFailed failure when cashPartCents > 0:
         // Der Bar-Teil liegt schon in der Hand: der Hinweis bleibt stehen,
         // bis der Bon bezahlt ist, "Bar" getippt wird oder sich der Bon
@@ -622,6 +752,11 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           stay: _cardMessageStay,
           viewKey: const Key('card-message'),
         );
+      case CardSaleUnclear() when widget.mode is OrderPayMode:
+        // Die Bestellung ist gesperrt: die Zahl-Ansicht schließt, die
+        // Übersicht zeigt die Kachel gesperrt; die Frage liegt darüber.
+        setState(() => _side = _Side.cart);
+        _nextFromPay(orderOpen: false);
       case CardSaleUnclear():
         // Der Bon ist leer; die Frage dazu liegt über der ganzen App.
         setState(() => _side = _Side.cart);
@@ -657,11 +792,13 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       final result = await ref
           .read(saleServiceProvider)
           .completeVoucher(saleId: saleId, cart: cart, staff: staff);
-      cartCtl.clear();
+      cartCtl.clearAfterSale(cart);
       _freeSaleId = null;
       if (mounted) _onPaid(result);
     } on VoucherBalanceException {
       if (mounted) await _voucherChanged();
+    } on OrderPaymentConflictException {
+      if (mounted) _orderChanged();
     } catch (_) {
       if (mounted) {
         showUndoToast(
@@ -715,9 +852,11 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ? await sales.completePayout(saleId: saleId, cart: cart, staff: staff)
           : await sales.completeFree(saleId: saleId, cart: cart, staff: staff);
       // Der Bon ist gespeichert: der offene Bon und sein Entwurf gehen weg.
-      cartCtl.clear();
+      cartCtl.clearAfterSale(cart);
       _freeSaleId = null;
       if (mounted) _onPaid(result);
+    } on OrderPaymentConflictException {
+      if (mounted) _orderChanged();
     } catch (_) {
       if (mounted) {
         showUndoToast(
@@ -789,12 +928,19 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       final OrderMode m => m,
       _ => null,
     };
+    final payMode = switch (widget.mode) {
+      final OrderPayMode m => m,
+      _ => null,
+    };
     final allActions = staff == null || catalog == null
         ? const <HeadAction>[]
         : headActions(settings: stored, staff: staff, catalog: catalog);
     // In einer Bestellung nur der freie Betrag: "Pfand zurück" und
-    // "Gutschein" gibt es nur unter "Sofort kassieren".
-    final actions = orderMode == null
+    // "Gutschein" gibt es nur unter "Sofort kassieren". In der Zahl-Ansicht
+    // keines davon: die Zeilen sind fest.
+    final actions = payMode != null
+        ? const <HeadAction>[]
+        : orderMode == null
         ? allActions
         : [
             for (final a in allActions)
@@ -881,64 +1027,88 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     // Unten bleibt Platz für die Gestenleiste. Die Bon-Spalte füllt ihn mit
     // ihrer Fläche selbst aus.
     final bottomBar = MediaQuery.paddingOf(context).bottom;
-    return Row(
+    final screen = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.only(bottom: bottomBar),
-          // Solange "Abschließen" speichert, kommt nichts Neues auf den Bon.
-          child: IgnorePointer(
-            ignoring: _finishingFree || _placing,
-            child: CategoryRail(
-              entries: entries,
-              selectedId: selected,
-              onSelected: _selectCategory,
+        if (payMode != null)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomBar),
+              child: AnimatedOpacity(
+                key: const Key('order-pay-dim'),
+                opacity: side == _Side.cart ? 1.0 : 0.5,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : KassaTokens.motionFade,
+                curve: KassaTokens.motionCurve,
+                child: IgnorePointer(
+                  ignoring:
+                      side != _Side.cart || _finishingFree || _readingPaid,
+                  child: _OrderPayAside(
+                    name: payMode.name,
+                    onBack: _backFromPay,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: Padding(
+          )
+        else ...[
+          Padding(
             padding: EdgeInsets.only(bottom: bottomBar),
-            child: AnimatedOpacity(
-              key: const Key('item-area-dim'),
-              opacity: side == _Side.cart && outerSheet == null ? 1.0 : 0.5,
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : KassaTokens.motionFade,
-              curve: KassaTokens.motionCurve,
-              child: IgnorePointer(
-                ignoring:
-                    side != _Side.cart ||
-                    outerSheet != null ||
-                    _finishingFree ||
-                    _placing,
-                child: building != null && template != null
-                    ? ModifierPanel(
-                        key: Key('builder-${building.id}'),
-                        item: building,
-                        template: template,
-                        onCancel: () => setState(() => _building = null),
-                        onAdd: (options) {
-                          cartCtl.add(building, options: options);
-                          setState(() => _building = null);
-                        },
-                      )
-                    : ItemArea(
-                        title: switch (entry) {
-                          null => '',
-                          CategoryEntry(isFavorites: true) => entry.name,
-                          _ => ref.watch(menuTextProvider)(entry.name),
-                        },
-                        items: items,
-                        quantities: quantities,
-                        showImages: showImages,
-                        onShowImages: _setImages,
-                        onItem: (item) => _tapItem(catalog, item),
-                      ),
+            // Solange "Abschließen" speichert, kommt nichts Neues auf den Bon.
+            child: IgnorePointer(
+              ignoring: _finishingFree || _placing,
+              child: CategoryRail(
+                entries: entries,
+                selectedId: selected,
+                onSelected: _selectCategory,
               ),
             ),
           ),
-        ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomBar),
+              child: AnimatedOpacity(
+                key: const Key('item-area-dim'),
+                opacity: side == _Side.cart && outerSheet == null ? 1.0 : 0.5,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : KassaTokens.motionFade,
+                curve: KassaTokens.motionCurve,
+                child: IgnorePointer(
+                  ignoring:
+                      side != _Side.cart ||
+                      outerSheet != null ||
+                      _finishingFree ||
+                      _placing,
+                  child: building != null && template != null
+                      ? ModifierPanel(
+                          key: Key('builder-${building.id}'),
+                          item: building,
+                          template: template,
+                          onCancel: () => setState(() => _building = null),
+                          onAdd: (options) {
+                            cartCtl.add(building, options: options);
+                            setState(() => _building = null);
+                          },
+                        )
+                      : ItemArea(
+                          title: switch (entry) {
+                            null => '',
+                            CategoryEntry(isFavorites: true) => entry.name,
+                            _ => ref.watch(menuTextProvider)(entry.name),
+                          },
+                          items: items,
+                          quantities: quantities,
+                          showImages: showImages,
+                          onShowImages: _setImages,
+                          onItem: (item) => _tapItem(catalog, item),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
         switch (side) {
           _Side.cart when outerSheet != null => _AboveBottomBar(
             child: outerSheet,
@@ -959,7 +1129,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
           ),
           _Side.cart => AbsorbPointer(
             key: const Key('cart-busy'),
-            absorbing: _finishingFree,
+            absorbing: _finishingFree || _readingPaid,
             child: CartPanel(
               onPayCash: _tapCash,
               onPayCard: _tapCard,
@@ -967,10 +1137,13 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onLineDiscount: mayDiscount ? _openDiscount : null,
               onReceiptDiscount: mayDiscount ? () => _openDiscount(null) : null,
               onFinishFree: _finishFree,
-              onPayOut: _payOut,
-              onDepositReturnDenied: stored.depositReturnAccess.allows(staff)
+              // Eine Bestellung liegt nie unter 0.
+              onPayOut: payMode == null ? _payOut : null,
+              onDepositReturnDenied:
+                  payMode != null || stored.depositReturnAccess.allows(staff)
                   ? null
                   : _depositReturnDenied,
+              fixedLines: payMode != null,
               onOpenAmount: single == HeadAction.openAmount
                   ? () => open(HeadAction.openAmount)
                   : null,
@@ -989,7 +1162,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onFinishVoucher: _finishVoucher,
               onTables: switch (widget.mode) {
                 InstantMode(:final onTables) => onTables,
-                OrderMode() => null,
+                OrderMode() || OrderPayMode() => null,
               },
               payNotice: switch (_splitFailed) {
                 null => null,
@@ -1011,6 +1184,8 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onPaid: _onPaid,
               onSplit: _toCard,
               onVoucherChanged: _voucherChanged,
+              onOrderChanged: payMode == null ? null : _orderChanged,
+              onBusy: payMode == null ? null : (busy) => _saleBusy = busy,
             ),
           ),
           _Side.tip => _AboveBottomBar(
@@ -1059,6 +1234,8 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onClose: () => setState(() => _side = _Side.cart),
               onPaid: _onPaid,
               onVoucherChanged: _voucherChanged,
+              onOrderChanged: payMode == null ? null : _orderChanged,
+              onBusy: payMode == null ? null : (busy) => _saleBusy = busy,
             ),
           ),
           _Side.cancelLine => _AboveBottomBar(
@@ -1074,16 +1251,134 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
             child: CardWait(amountCents: _cardCents),
           ),
           _Side.done => _AboveBottomBar(
-            child: SaleDone(
-              result: _paid!,
-              onNext: () => setState(() {
-                _paid = null;
-                _side = _Side.cart;
-              }),
-            ),
+            child: payMode != null
+                ? SaleDone(
+                    result: _paid!,
+                    nextLabel: _orderOpen
+                        ? L10n.of(context).orderPayNextBill
+                        : L10n.of(context).orderPayDone,
+                    nextKey: Key(_orderOpen ? 'next-bill' : 'order-done'),
+                    onNext: () => _nextFromPay(orderOpen: _orderOpen),
+                  )
+                : SaleDone(
+                    result: _paid!,
+                    onNext: () => setState(() {
+                      _paid = null;
+                      _side = _Side.cart;
+                    }),
+                  ),
           ),
         },
       ],
+    );
+    if (payMode == null) return screen;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _payPop();
+      },
+      // Verlassen ("Zurück", "Fertig", ...): bis die Bestellung oder die
+      // Übersicht dasteht, nimmt die Zahl-Ansicht keinen Tipp mehr.
+      child: IgnorePointer(ignoring: _left, child: screen),
+    );
+  }
+}
+
+/// Die linke Seite der Zahl-Ansicht: oben "Zurück", der Name der Bestellung
+/// und "Zahlen", darunter eine ruhige Fläche (kein Bonieren).
+class _OrderPayAside extends StatelessWidget {
+  const _OrderPayAside({required this.name, required this.onBack});
+
+  final String name;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    return ColoredBox(
+      key: const Key('order-pay'),
+      color: c.ground,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            constraints: const BoxConstraints(
+              minHeight: KassaTokens.receiptHeaderHeight,
+            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 16, 0),
+            decoration: BoxDecoration(
+              color: c.card,
+              border: Border(
+                bottom: BorderSide(
+                  color: c.line,
+                  width: KassaTokens.borderThin,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Pressable(
+                  key: const Key('order-pay-back'),
+                  onTap: onBack,
+                  minTapSize: const Size(
+                    KassaTokens.minTap,
+                    KassaTokens.minTap,
+                  ),
+                  child: Container(
+                    height: KassaTokens.minTap,
+                    padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 14, 0),
+                    decoration: BoxDecoration(
+                      color: c.fill,
+                      borderRadius: BorderRadius.circular(KassaTokens.radiusLg),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          directionalIcon(
+                            context,
+                            ltr: LucideIcons.chevronLeft,
+                            rtl: LucideIcons.chevronRight,
+                          ),
+                          size: 24,
+                          color: c.ink,
+                        ),
+                        const SizedBox(width: KassaTokens.spaceXs),
+                        Text(l.orderPayBack, style: text.labelLarge),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: KassaTokens.spaceXl),
+                Flexible(
+                  child: Text(
+                    name,
+                    key: const Key('order-pay-header'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.headlineMedium,
+                  ),
+                ),
+                const SizedBox(width: KassaTokens.spaceXl),
+                Expanded(
+                  child: Text(
+                    l.orderPay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.ink2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Expanded(child: SizedBox.shrink()),
+        ],
+      ),
     );
   }
 }

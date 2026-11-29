@@ -629,5 +629,13 @@
   "orderSplitTableEmpty": "Hepsi bu hesapta.",
   "orderSplitBillEmpty": "Masadaki bir ürüne dokunun, buraya gelir.",
   "orderSplitToBill": "{name}: bir adet bu hesaba",
-  "orderSplitToTable": "{name}: bir adet masaya geri"
+  "orderSplitToTable": "{name}: bir adet masaya geri",
+  "orderPayBack": "Geri",
+  "orderPayNextBill": "Sonraki hesap",
+  "orderPayDone": "Bitti",
+  "orderPayChanged": "Bu sipariş değişti. Lütfen yeniden seçin.",
+  "unclearOrderUnreadable": "Fiş artık oluşturulamıyor. Hayır'ı seçin: {name} sonra yeniden serbest olur. Para SumUp'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.",
+  "unclearOrderEffectPaidPrint": "Kassa fişi kartla ödeme olarak kaydeder ve yazdırır. {name} ürünleri böylece ödenmiş olur.",
+  "unclearOrderEffectPaid": "Kassa fişi kartla ödeme olarak kaydeder. {name} ürünleri böylece ödenmiş olur.",
+  "unclearOrderEffectFree": "Kassa ödemeyi siler. {name} eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır."
 }

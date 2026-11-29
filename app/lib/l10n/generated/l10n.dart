@@ -3883,6 +3883,54 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name}: ein Stück zurück an den Tisch'**
   String orderSplitToTable(String name);
+
+  /// Taste oben in der Zahl-Ansicht einer Bestellung: zurück zur Bestellung, ohne zu zahlen; ein gewählter Rabatt oder Gutschein ist wieder weg.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get orderPayBack;
+
+  /// Große Taste nach "Bezahlt", wenn an der Bestellung noch etwas offen ist: weiter zum Aufteilen des Rests ("Getrennt").
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Rechnung'**
+  String get orderPayNextBill;
+
+  /// Große Taste nach "Bezahlt", wenn an der Bestellung nichts mehr offen ist: zurück zur Übersicht der Tische.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get orderPayDone;
+
+  /// Kurzer Hinweis, wenn die gewählten Stück beim Bezahlen nicht mehr offen sind (etwa inzwischen storniert). Es ist nichts bezahlt, die Kassa zeigt wieder die Bestellung.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Bestellung hat sich geändert. Bitte neu wählen.'**
+  String get orderPayChanged;
+
+  /// Im Blatt zur unklaren Kartenzahlung einer Bestellung, wenn sich ihr Bon nicht mehr bauen lässt.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu.'**
+  String unclearOrderUnreadable(String name);
+
+  /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Ja", mit Drucker.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt.'**
+  String unclearOrderEffectPaidPrint(String name);
+
+  /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Ja", ohne Drucker.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt.'**
+  String unclearOrderEffectPaid(String name);
+
+  /// Rückfrage im Blatt zur unklaren Kartenzahlung einer Bestellung, nach "Nein": die Bestellung ist wieder frei, nichts kommt auf den Bon von "Sofort kassieren".
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist.'**
+  String unclearOrderEffectFree(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

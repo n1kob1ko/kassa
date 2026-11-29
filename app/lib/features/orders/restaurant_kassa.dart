@@ -13,6 +13,7 @@ import '../../domain/cart.dart';
 import '../../domain/order.dart';
 import '../kassa/cart_controller.dart';
 import '../kassa/kassa_screen.dart';
+import '../../l10n/generated/l10n.dart';
 import '../kassa/unclear_card_payment.dart' show unclearCardPaymentsProvider;
 import 'pay_choice_sheet.dart';
 import 'split_screen.dart';
@@ -57,9 +58,9 @@ class _Split extends _View {
   final Order order;
 }
 
-/// Der Bon [cart] für Stück der Bestellung [orderId] ist fertig für die
-/// Zahl-Ansicht. Die baut Task 13 (`OrderPayMode`); bis dahin steht hier
-/// weiter die Bestellung.
+/// Die Zahl-Ansicht ([OrderPayMode]) mit dem Bon [cart] für Stück der
+/// Bestellung [orderId] an [kind] [number]; der Bon steht dafür auf der
+/// Zahl-Ansicht ([CartController.payOrder]).
 class _Pay extends _View {
   const _Pay({
     required this.orderId,
@@ -86,7 +87,12 @@ class _Pay extends _View {
 /// gleich wie "Alles". "Getrennt" führt zum Aufteilen ([SplitScreen]) über
 /// die ganze Breite. "Zurück" (in der Wahl, beim Aufteilen oder am Tablet)
 /// führt wieder zur Bestellung, ohne etwas zu ändern. Am Ende steht der Bon
-/// für die Zahl-Ansicht fest ([payCartOf]).
+/// für die Zahl-Ansicht fest ([payCartOf]), und die Kassa zeigt ihn dort
+/// ([OrderPayMode]). "Zurück" der Zahl-Ansicht führt zur Bestellung (die
+/// Auswahl ist weg); nach "Verkauf fertig" führt "Nächste Rechnung" zu
+/// "Getrennt" mit dem Rest, frisch aus der Datenbank, und "Fertig" zur
+/// Übersicht. In jedem Fall steht der Bon danach wieder auf dem Sofort-Bon,
+/// bevor die Bestellung neu geöffnet wird.
 class RestaurantKassa extends ConsumerStatefulWidget {
   const RestaurantKassa({super.key});
 
@@ -198,10 +204,61 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     ]),
   );
 
-  /// Der Bon [cart] ist fertig: weiter zur Zahl-Ansicht (Task 13).
-  void _toPay(Order order, Cart cart) => _show(
-    _Pay(orderId: order.id, kind: order.kind, number: order.number, cart: cart),
-  );
+  /// Der Bon [cart] ist fertig: der Bon der Kassa wird die Zahl-Ansicht
+  /// (der Entwurf der Bestellung bleibt an ihr gespeichert), dann die
+  /// Zahl-Ansicht.
+  void _toPay(Order order, Cart cart) {
+    _cart.payOrder(cart);
+    _show(
+      _Pay(
+        orderId: order.id,
+        kind: order.kind,
+        number: order.number,
+        cart: cart,
+      ),
+    );
+  }
+
+  /// "Zurück" in der Zahl-Ansicht: der Bon der Zahl-Ansicht ist verworfen
+  /// (der Rabatt und die gewählten Gutscheine sind weg), dann die Bestellung
+  /// mit ihrem Entwurf, wie sie jetzt gespeichert ist. Der Bon wechselt
+  /// dabei direkt auf ihren Entwurf ([CartController.editOrder]); den
+  /// Sofort-Bon hat die Zahl-Ansicht nie angefasst, er liegt unverändert in
+  /// der Datenbank. (Ein [CartController.backToInstant] davor würde nur für
+  /// einen Augenblick den Sofort-Bon in der Zahl-Ansicht zeigen.) Ist die
+  /// Bestellung inzwischen gesperrt oder zu Ende: die Übersicht, mit dem
+  /// Sofort-Bon.
+  Future<void> _payBack(String orderId) async {
+    final order = await ref.read(orderRepositoryProvider).find(orderId);
+    if (!mounted || _view is! _Pay) return;
+    if (order == null || order.isLocked || order.state != OrderState.open) {
+      _leaveOrder();
+      return;
+    }
+    _edit(order.id, order.kind, order.number, order.draft);
+  }
+
+  /// Nach "Verkauf fertig" (oder einer unklaren Kartenzahlung): der Bon wird
+  /// wieder der Sofort-Bon. Mit [orderOpen] "Getrennt" mit dem, was jetzt
+  /// noch offen ist (frisch gelesen); sonst, oder wenn doch nichts mehr
+  /// offen ist, die Übersicht.
+  Future<void> _payNext(String orderId, {required bool orderOpen}) async {
+    if (!orderOpen) {
+      _leaveOrder();
+      return;
+    }
+    await _cart.backToInstant();
+    final order = await ref.read(orderRepositoryProvider).find(orderId);
+    if (!mounted || _view is! _Pay) return;
+    if (order == null ||
+        order.isLocked ||
+        order.state != OrderState.open ||
+        !order.hasOpen) {
+      _show(const _Tables());
+      return;
+    }
+    _show(_Split(order));
+  }
 
   /// Die Bestellung am Bildschirm, mit [sheet] in der rechten Spalte statt
   /// der Bestellung. "Zurück" des Tablets schließt [sheet] (über
@@ -268,11 +325,19 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
           onBack: () => _backToOrder(order),
         ),
       ),
-      // Bis Task 13 die Zahl-Ansicht baut, steht hier die Bestellung.
-      _Pay(:final orderId, :final kind, :final number) => _orderScreen(
-        orderId,
-        kind,
-        number,
+      // Das Zurück des Tablets fängt die Zahl-Ansicht selbst ab.
+      _Pay(:final orderId, :final kind, :final number) => KassaScreen(
+        key: ValueKey('order-pay-$orderId'),
+        mode: OrderPayMode(
+          orderId: orderId,
+          name: switch (kind) {
+            OrderKind.table => L10n.of(context).tablesTable(number),
+            OrderKind.counter => L10n.of(context).tablesCounter(number),
+          },
+          onBack: () => unawaited(_payBack(orderId)),
+          onNext: ({required orderOpen}) =>
+              unawaited(_payNext(orderId, orderOpen: orderOpen)),
+        ),
       ),
       _Tables() => TablesScreen(
         onInstant: _openInstant,

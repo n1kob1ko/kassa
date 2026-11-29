@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 630 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 638 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -198,6 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | Cash part {amount} has already been taken. | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | Give back {amount} in cash. | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | With voucher {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | The receipt can no longer be rebuilt. Choose No: {name} is then free again. If the money arrived at SumUp, refund it in the SumUp app and charge again. | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | Kassa records the receipt as a card payment and prints it. The items of {name} are then paid. | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
+| Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | Kassa records the receipt as a card payment. The items of {name} are then paid. | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
+| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa discards the payment. {name} is free again as before; the current receipt stays as it is. | Unklare Kartenzahlung: `unclearOrderEffectFree` |
 
 ## Datum
 
@@ -730,6 +734,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | Tap an item at the table to put it here. | Bestellung: `orderSplitBillEmpty` |
 | {name}: ein Stück auf diese Rechnung | {name}: one item to this bill | Bestellung: `orderSplitToBill` |
 | {name}: ein Stück zurück an den Tisch | {name}: one item back to the table | Bestellung: `orderSplitToTable` |
+| Zurück | Back | Bestellung: `orderPayBack` |
+| Nächste Rechnung | Next bill | Bestellung: `orderPayNextBill` |
+| Fertig | Done | Bestellung: `orderPayDone` |
+| Diese Bestellung hat sich geändert. Bitte neu wählen. | This order has changed. Please choose again. | Bestellung: `orderPayChanged` |
 
 ## Unsicher
 
@@ -741,5 +749,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tische: `tablesInstantSale` | Sofort kassieren | Quick sale | Taste über den Tischen für einen Verkauf ohne Tisch. "Quick sale" oder besser "Direct sale"? |
 | Bestellung: `orderCancelConfirm` | Stornieren | Cancel | Taste im Blatt "Stornieren" einer Bestellung. "Cancel" (nach der Wortliste) heißt auch "Abbrechen". Besser "Cancel items" oder "Void"? |
 | Bestellung: `orderSplitBill` | Diese Rechnung | This bill | Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", obwohl der Bon sonst "Receipt" heißt. Passt das? |
+| Bestellung: `orderPayNextBill` | Nächste Rechnung | Next bill | Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist ("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code).

@@ -59,11 +59,28 @@ import 'sale_service.dart';
 /// Rechnung) steht der Druck-Zustand wie sonst unter der Bon-Nummer, nach
 /// der Uhr mit dem Hinweis `receipt-offline-note`. Ohne Drucker sagt der Hinweis, dass der
 /// digitale Bon erst später abrufbar ist, und der Code steht trotzdem da.
+///
+/// Mit [nextLabel] (Zahl-Ansicht einer Bestellung: "Nächste Rechnung" oder
+/// "Fertig") heißt die Taste unten so und trägt [nextKey]; ohne ist sie
+/// "Nächster Kunde" (`next-customer`) wie in 1.12.0.
 class SaleDone extends ConsumerStatefulWidget {
-  const SaleDone({super.key, required this.result, required this.onNext});
+  const SaleDone({
+    super.key,
+    required this.result,
+    required this.onNext,
+    this.nextLabel,
+    this.nextKey,
+  });
 
   final SaleResult result;
   final VoidCallback onNext;
+
+  /// Die Beschriftung der Taste unten; null: "Nächster Kunde".
+  final String? nextLabel;
+
+  /// Der Schlüssel der Taste unten, wenn [nextLabel] gesetzt ist; sonst und
+  /// ohne Angabe `next-customer`.
+  final Key? nextKey;
 
   @override
   ConsumerState<SaleDone> createState() => _SaleDoneState();
@@ -284,6 +301,10 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
         _printTapped ||
         outcome != null ||
         _fallback == ReceiptFallback.printed;
+    final nextLabel = widget.nextLabel ?? l.kassaNextCustomer;
+    final nextKey = widget.nextLabel == null
+        ? const Key('next-customer')
+        : widget.nextKey ?? const Key('next-customer');
     final offline = switch (_fallback) {
       ReceiptFallback.printed => l.kassaReceiptOfflinePrinted,
       ReceiptFallback.noPrinter => l.kassaReceiptOfflineLater,
@@ -491,10 +512,12 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
                 ? _PrintNowAndNext(
                     onPrint: _printNow,
                     onNext: widget.onNext,
+                    nextLabel: nextLabel,
+                    nextKey: nextKey,
                   )
                 : PrimaryButton(
-                    key: const Key('next-customer'),
-                    label: l.kassaNextCustomer,
+                    key: nextKey,
+                    label: nextLabel,
                     filled: false,
                     solid: true,
                     height: KassaTokens.mainActionHeight,
@@ -511,10 +534,19 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
 /// nebeneinander, wie in der Skizze (Spec 5.4), wenn beide Beschriftungen
 /// ganz hineinpassen (Sprache, Textgröße); sonst "Bon drucken" darüber.
 class _PrintNowAndNext extends StatelessWidget {
-  const _PrintNowAndNext({required this.onPrint, required this.onNext});
+  const _PrintNowAndNext({
+    required this.onPrint,
+    required this.onNext,
+    required this.nextLabel,
+    required this.nextKey,
+  });
 
   final VoidCallback onPrint;
   final VoidCallback onNext;
+
+  /// "Nächster Kunde" oder die Beschriftung aus [SaleDone.nextLabel].
+  final String nextLabel;
+  final Key nextKey;
 
   /// Die Breite, die [PrimaryButton] für [label] braucht: Rand links und
   /// rechts, mit [icon] dazu das Zeichen und sein Abstand.
@@ -551,15 +583,14 @@ class _PrintNowAndNext extends StatelessWidget {
     );
     final nextWidth = _buttonWidth(
       context,
-      l.kassaNextCustomer,
+      nextLabel,
       base.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
       icon: false,
     );
     return LayoutBuilder(
       builder: (context, constraints) {
         const gap = KassaTokens.spaceMd;
-        final fits =
-            printWidth + gap + nextWidth + 1 <= constraints.maxWidth;
+        final fits = printWidth + gap + nextWidth + 1 <= constraints.maxWidth;
         Widget print(double height) => PrimaryButton(
           key: const Key('print-receipt-now'),
           label: l.kassaPrintReceiptNow,
@@ -569,8 +600,8 @@ class _PrintNowAndNext extends StatelessWidget {
           onPressed: onPrint,
         );
         final next = PrimaryButton(
-          key: const Key('next-customer'),
-          label: l.kassaNextCustomer,
+          key: nextKey,
+          label: nextLabel,
           filled: false,
           solid: true,
           height: KassaTokens.mainActionHeight,
@@ -591,7 +622,11 @@ class _PrintNowAndNext extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [print(64), const SizedBox(height: gap), next],
+          children: [
+            print(64),
+            const SizedBox(height: gap),
+            next,
+          ],
         );
       },
     );

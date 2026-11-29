@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/money.dart';
 import '../../data/providers.dart';
+import '../../data/order_repository.dart' show OrderPaymentConflictException;
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../domain/cart.dart';
 import '../../domain/receipt.dart' show isTestChainMode;
@@ -43,17 +44,30 @@ String voucherRedeemProblemText(L10n l, VoucherRedeemProblem p) => switch (p) {
 /// Hat sich das Guthaben beim Abschließen geändert, ruft es
 /// [onVoucherChanged]; gespeichert ist dann nichts. Ein zweiter Tipp auf
 /// "Einlösen" tut nichts.
+///
+/// Kommt der Bon aus einer Bestellung und sind ihre Stück beim Abschließen
+/// nicht mehr offen, ruft es [onOrderChanged]; gespeichert ist nichts.
+/// [onBusy] erfährt, wann das Blatt den Bon abschließt und wann nicht mehr.
 class VoucherRedeemSheet extends ConsumerStatefulWidget {
   const VoucherRedeemSheet({
     super.key,
     required this.onClose,
     required this.onPaid,
     required this.onVoucherChanged,
+    this.onOrderChanged,
+    this.onBusy,
   });
 
   final VoidCallback onClose;
   final ValueChanged<SaleResult> onPaid;
   final VoidCallback onVoucherChanged;
+
+  /// Die Stück der Bestellung sind nicht mehr offen; nichts ist gespeichert.
+  final VoidCallback? onOrderChanged;
+
+  /// true, sobald das Blatt den Bon abschließt; false, wenn es wieder Tipps
+  /// nimmt.
+  final ValueChanged<bool>? onBusy;
 
   @override
   ConsumerState<VoucherRedeemSheet> createState() => _VoucherRedeemSheetState();
@@ -148,19 +162,37 @@ class _VoucherRedeemSheetState extends ConsumerState<VoucherRedeemSheet> {
     }
     setState(() => _failed = false);
     final service = ref.read(saleServiceProvider);
+    final paid = ref.read(cartProvider);
+    widget.onBusy?.call(true);
     try {
       final result = await service.completeVoucher(
         saleId: _saleId,
-        cart: ref.read(cartProvider),
+        cart: paid,
         staff: staff,
       );
       // Der Bon ist gespeichert: der offene Bon und sein Entwurf gehen weg,
-      // auch wenn die Ansicht inzwischen weg ist.
-      cartCtl.clear();
+      // auch wenn die Ansicht inzwischen weg ist (aber nur, solange die
+      // Kassa noch für diesen Bon steht).
+      cartCtl.clearAfterSale(paid);
       if (mounted) widget.onPaid(result);
     } on VoucherBalanceException {
+      widget.onBusy?.call(false);
       if (mounted) widget.onVoucherChanged();
+    } on OrderPaymentConflictException {
+      widget.onBusy?.call(false);
+      if (mounted) {
+        final changed = widget.onOrderChanged;
+        if (changed != null) {
+          changed();
+        } else {
+          setState(() {
+            _busy = false;
+            _failed = true;
+          });
+        }
+      }
     } catch (_) {
+      widget.onBusy?.call(false);
       // Der Gutschein liegt am Bon; ein neuer Tipp schreibt denselben Bon.
       if (mounted) {
         setState(() {

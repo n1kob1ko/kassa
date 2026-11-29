@@ -2,6 +2,8 @@
 // ob eine Kartenzahlung angekommen ist, wenn die Kassa darauf keine Antwort
 // bekommen hat (App geschlossen, während SumUp offen war, oder "unbekannt").
 
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +13,7 @@ import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../devices/printer.dart';
 import '../../domain/catalog.dart';
+import '../../domain/order.dart' show OrderKind;
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
@@ -125,6 +128,29 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
   bool _unreadable = false;
   bool _failed = false;
 
+  /// Der Name der Bestellung dieser Zahlung in der Bediensprache ("Tisch 5"
+  /// wie an der Kachel); null beim Sofort-Bon. Fehlt die Bestellung, der
+  /// Name, den der Bon trägt.
+  String? _orderName(L10n l) {
+    final orderId = widget.payment.orderId;
+    if (orderId == null) return null;
+    final order = ref.watch(orderProvider(orderId)).value;
+    if (order != null) {
+      return switch (order.kind) {
+        OrderKind.table => l.tablesTable(order.number),
+        OrderKind.counter => l.tablesCounter(order.number),
+      };
+    }
+    try {
+      final json = jsonDecode(widget.payment.cartJson) as Map<String, dynamic>;
+      final stored = json['order'];
+      if (stored is Map<String, dynamic> && stored['name'] is String) {
+        return stored['name'] as String;
+      }
+    } catch (_) {}
+    return '';
+  }
+
   Future<void> _decide({required bool paid}) async {
     if (_busy) return;
     setState(() {
@@ -186,6 +212,7 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
     final amount = formatEuro(p.amountCents);
     final still = MediaQuery.disableAnimationsOf(context);
     final l = L10n.of(context);
+    final orderName = _orderName(l);
 
     return Semantics(
       scopesRoute: true,
@@ -206,6 +233,14 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(l.unclearTitle, style: text.headlineMedium),
+                  if (orderName != null) ...[
+                    const SizedBox(height: KassaTokens.spaceXs),
+                    Text(
+                      orderName,
+                      key: const Key('unclear-order'),
+                      style: text.titleLarge!.copyWith(color: c.accentInk),
+                    ),
+                  ],
                   const SizedBox(height: KassaTokens.spaceXl),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -310,7 +345,13 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
                       key: const Key('unclear-unreadable'),
                       background: c.spicyBg,
                       foreground: c.spicyFg,
-                      message: l.unclearUnreadable,
+                      // Eine Bestellung hängt nicht an der Speisekarte
+                      // (ihre Zeilen sind eingefroren); "Nein" gibt sie frei.
+                      message: orderName == null
+                          ? l.unclearUnreadable
+                          : l.unclearOrderUnreadable(
+                              nameIsolateIn(context, orderName),
+                            ),
                     ),
                   ],
                   if (_failed) ...[
@@ -371,6 +412,7 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
     final paid = _stage == _Stage.confirmPaid;
+    final orderName = _orderName(l);
     final settings =
         ref.watch(settingsStreamProvider).value ?? const RegisterSettings();
     final printing = settings.printerKind != PrinterKind.none;
@@ -388,9 +430,24 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
           key: const Key('unclear-effect'),
           background: c.accentSoft,
           foreground: c.accentInk,
-          message: paid
-              ? (printing ? l.unclearEffectPaidPrint : l.unclearEffectPaid)
-              : (comesBack ? l.unclearEffectRestore : l.unclearEffectDiscard),
+          message: switch (orderName) {
+            // Zahlung einer Bestellung: "Ja" bezahlt ihre Stück, "Nein"
+            // gibt sie frei; auf den Sofort-Bon kommt nichts.
+            final name? => () {
+              final shown = nameIsolateIn(context, name);
+              return paid
+                  ? (printing
+                        ? l.unclearOrderEffectPaidPrint(shown)
+                        : l.unclearOrderEffectPaid(shown))
+                  : l.unclearOrderEffectFree(shown);
+            }(),
+            null =>
+              paid
+                  ? (printing ? l.unclearEffectPaidPrint : l.unclearEffectPaid)
+                  : (comesBack
+                        ? l.unclearEffectRestore
+                        : l.unclearEffectDiscard),
+          },
         ),
         if (!paid && widget.payment.cashPartCents > 0) ...[
           const SizedBox(height: KassaTokens.spaceMd),

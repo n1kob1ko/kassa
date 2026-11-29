@@ -2188,4 +2188,36 @@ class L10nTr extends L10n {
   String orderSplitToTable(String name) {
     return '$name: bir adet masaya geri';
   }
+
+  @override
+  String get orderPayBack => 'Geri';
+
+  @override
+  String get orderPayNextBill => 'Sonraki hesap';
+
+  @override
+  String get orderPayDone => 'Bitti';
+
+  @override
+  String get orderPayChanged => 'Bu sipariş değişti. Lütfen yeniden seçin.';
+
+  @override
+  String unclearOrderUnreadable(String name) {
+    return 'Fiş artık oluşturulamıyor. Hayır\'ı seçin: $name sonra yeniden serbest olur. Para SumUp\'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.';
+  }
+
+  @override
+  String unclearOrderEffectPaidPrint(String name) {
+    return 'Kassa fişi kartla ödeme olarak kaydeder ve yazdırır. $name ürünleri böylece ödenmiş olur.';
+  }
+
+  @override
+  String unclearOrderEffectPaid(String name) {
+    return 'Kassa fişi kartla ödeme olarak kaydeder. $name ürünleri böylece ödenmiş olur.';
+  }
+
+  @override
+  String unclearOrderEffectFree(String name) {
+    return 'Kassa ödemeyi siler. $name eskisi gibi yeniden serbest; mevcut fiş olduğu gibi kalır.';
+  }
 }

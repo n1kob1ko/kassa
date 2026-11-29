@@ -1,7 +1,7 @@
 // "Zahlen" in der Bestellung (Task 12, Spec 5.6 erster Teil): zuerst die
 // Wahl "Alles" oder "Getrennt"; "Getrennt" teilt die offenen Stück auf zwei
 // Spalten auf. Am Ende hält die Kassa den fertigen Bon für die Zahl-Ansicht
-// (die baut Task 13).
+// (Task 13).
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -292,8 +292,10 @@ void main() {
       (_id(order, 'teigtaschen'), 1),
     ]);
     expect(cart.totalCents, 1840);
-    // Bis Task 13 steht danach wieder die Bestellung da.
-    expect(_key('order-panel'), findsOneWidget);
+    // Seit Task 13 folgt die Zahl-Ansicht mit dem Namen der Bestellung;
+    // die Bestellung selbst steht nicht mehr da.
+    expect(_key('order-pay-header'), findsOneWidget);
+    expect(_key('order-panel'), findsNothing);
   });
 
   testWidgets('"Zurück": Bestellung unverändert, nichts im Protokoll', (

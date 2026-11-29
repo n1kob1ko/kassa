@@ -66,6 +66,10 @@ const _unsure = <String, Map<String, String>>{
     'orderSplitBill':
         'Rechte Spalte beim Aufteilen ("Diese Rechnung"). "This bill", '
         'obwohl der Bon sonst "Receipt" heißt. Passt das?',
+    'orderPayNextBill':
+        'Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist '
+        '("Nächste Rechnung"): "Next bill", wie "This bill" beim Aufteilen. '
+        'Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -86,6 +90,10 @@ const _unsure = <String, Map<String, String>>{
     'orderSplitTitle':
         'Überschrift beim Aufteilen ist "分开付", wie die Taste "Getrennt" '
         '(Wortliste). Klingt das als Überschrift gut, oder besser "分单结账"?',
+    'orderPayDone':
+        'Taste "Fertig" nach dem Bezahlen einer Bestellung ist "完成". Die '
+        'Taste "Abschließen" im Blatt "Bar" heißt auch "完成" '
+        '(kassaFinish). Die beiden stehen nie zugleich da. Stört das?',
     'dateMonthNovember':
         'Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt '
         '"十一月". Gilt für alle zwölf Monate.',
@@ -110,6 +118,13 @@ const _unsure = <String, Map<String, String>>{
     'orderSplitBill':
         'Rechte Spalte beim Aufteilen ("Diese Rechnung"): "Bu hesap". Der '
         'Bon heißt sonst "Fiş". Passt "hesap" hier?',
+    'orderPayNextBill':
+        'Taste nach dem Bezahlen, wenn am Tisch noch etwas offen ist: '
+        '"Sonraki hesap", wie "Bu hesap" beim Aufteilen. Passt das?',
+    'unclearOrderEffectFree':
+        'Bei "Nein" im Blatt zur unklaren Kartenzahlung: "Kassa ödemeyi '
+        'siler." (die Zahlung wird verworfen). Klingt "siler" zu hart, '
+        'besser "iptal eder"?',
     'tablesSince':
         'Auf der Kachel eines Tischs: seit wann er besetzt ist. "Açılış '
         '18:42" (Öffnung 18:42), weil "18:42\'den beri" die Endung je nach '
@@ -136,6 +151,12 @@ const _unsure = <String, Map<String, String>>{
     'orderSplitBill':
         'Bon und Rechnung heißen beide "فاتورة"; die rechte Spalte beim '
         'Aufteilen ist "هذه الفاتورة". Ist das klar genug?',
+    'orderPayDone':
+        'Taste "Fertig" nach dem Bezahlen einer Bestellung: nur "تم". Ist '
+        'das als Taste klar, oder besser "إنهاء"?',
+    'unclearOrderEffectFree':
+        'Ein Tisch oder eine Theke "ist wieder frei" heißt hier "يعود '
+        '{name} متاحًا". Passt "متاح" für einen Tisch?',
   },
 };
 

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 630 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 638 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -198,6 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | 现金部分 {amount} 已收取。 | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | 请退还现金 {amount}。 | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | 礼券支付 {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | 小票无法再重建。请选择“否”：{name} 随后恢复可用。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。 | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | Kassa 将小票记为刷卡付款并打印。{name} 的这些菜品随后记为已付。 | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
+| Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | Kassa 将小票记为刷卡付款。{name} 的这些菜品随后记为已付。 | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
+| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | Kassa 放弃这笔付款。{name} 恢复原样可用；当前小票保持不变。 | Unklare Kartenzahlung: `unclearOrderEffectFree` |
 
 ## Datum
 
@@ -730,6 +734,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | 点一下桌上的菜品，放到这里。 | Bestellung: `orderSplitBillEmpty` |
 | {name}: ein Stück auf diese Rechnung | {name}：一份放到本张账单 | Bestellung: `orderSplitToBill` |
 | {name}: ein Stück zurück an den Tisch | {name}：一份放回桌上 | Bestellung: `orderSplitToTable` |
+| Zurück | 返回 | Bestellung: `orderPayBack` |
+| Nächste Rechnung | 下一张账单 | Bestellung: `orderPayNextBill` |
+| Fertig | 完成 | Bestellung: `orderPayDone` |
+| Diese Bestellung hat sich geändert. Bitte neu wählen. | 此订单已更改。请重新选择。 | Bestellung: `orderPayChanged` |
 
 ## Unsicher
 
@@ -743,4 +751,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenVoided` | STORNO | 作废 | Neu "作废" (vorher "取消", das auch "Abbrechen" heißt). Überschrift STORNO am Küchenbon, wie "作废" bei "Stornieren". |
 | Bestellung: `orderCancelConfirm` | Stornieren | 取消 | Stornieren in der Bestellung heißt nach der Wortliste "取消" (auch Überschrift "orderCancelTitle"); der Küchenbon sagt "作废". Passt "取消" hier, oder überall "作废"? |
 | Bestellung: `orderSplitTitle` | Getrennt zahlen | 分开付 | Überschrift beim Aufteilen ist "分开付", wie die Taste "Getrennt" (Wortliste). Klingt das als Überschrift gut, oder besser "分单结账"? |
+| Bestellung: `orderPayDone` | Fertig | 完成 | Taste "Fertig" nach dem Bezahlen einer Bestellung ist "完成". Die Taste "Abschließen" im Blatt "Bar" heißt auch "完成" (kassaFinish). Die beiden stehen nie zugleich da. Stört das? |
 | Datum: `dateMonthNovember` | November | 11月 | Monate jetzt mit Ziffern ("11月", "11月17日", "2026年11月") statt "十一月". Gilt für alle zwölf Monate. |

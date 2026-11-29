@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 630 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 638 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -198,6 +198,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} ist schon kassiert. | تم استلام الجزء النقدي {amount} بالفعل. | Unklare Kartenzahlung: `unclearCashPart` |
 | {amount} bar zurückgeben. | أعد {amount} نقدًا. | Unklare Kartenzahlung: `unclearReturnCash` |
 | Mit Gutschein {amount} | بالقسيمة {amount} | Unklare Kartenzahlung: `unclearVoucherPart` |
+| Der Bon lässt sich nicht mehr zusammenstellen. Wähle Nein: {name} ist dann wieder frei. Ist das Geld bei SumUp angekommen, buche es in der SumUp-App zurück und kassiere neu. | لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يصبح {name} متاحًا من جديد. إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد. | Unklare Kartenzahlung: `unclearOrderUnreadable` |
+| Die Kassa schreibt den Bon als Kartenzahlung und druckt ihn. Die Stück von {name} sind dann bezahlt. | يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها. تصبح أصناف {name} عندها مدفوعة. | Unklare Kartenzahlung: `unclearOrderEffectPaidPrint` |
+| Die Kassa schreibt den Bon als Kartenzahlung. Die Stück von {name} sind dann bezahlt. | يسجّل Kassa الفاتورة كدفع بالبطاقة. تصبح أصناف {name} عندها مدفوعة. | Unklare Kartenzahlung: `unclearOrderEffectPaid` |
+| Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | يتجاهل Kassa الدفع. يعود {name} متاحًا كما كان؛ تبقى الفاتورة الحالية كما هي. | Unklare Kartenzahlung: `unclearOrderEffectFree` |
 
 ## Datum
 
@@ -730,6 +734,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | اضغط على قطعة على الطاولة لنقلها إلى هنا. | Bestellung: `orderSplitBillEmpty` |
 | {name}: ein Stück auf diese Rechnung | {name}: قطعة واحدة إلى هذه الفاتورة | Bestellung: `orderSplitToBill` |
 | {name}: ein Stück zurück an den Tisch | {name}: قطعة واحدة إلى الطاولة | Bestellung: `orderSplitToTable` |
+| Zurück | رجوع | Bestellung: `orderPayBack` |
+| Nächste Rechnung | الفاتورة التالية | Bestellung: `orderPayNextBill` |
+| Fertig | تم | Bestellung: `orderPayDone` |
+| Diese Bestellung hat sich geändert. Bitte neu wählen. | تغيّر هذا الطلب. يُرجى الاختيار من جديد. | Bestellung: `orderPayChanged` |
 
 ## Unsicher
 
@@ -742,3 +750,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | البيع | Der Reiter "Kassa" heißt "البيع" (Verkauf). Passt das? |
 | Bestellung: `orderCancelAllQuestion` | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك. | Rückfrage vor "Alles Offene stornieren" mit der Zahl der Stück: eigene Formen für 1 und 2, sonst "إلغاء كل القطع المفتوحة (4)؟". Bitte alle Formen ansehen. |
 | Bestellung: `orderSplitBill` | Diese Rechnung | هذه الفاتورة | Bon und Rechnung heißen beide "فاتورة"; die rechte Spalte beim Aufteilen ist "هذه الفاتورة". Ist das klar genug? |
+| Bestellung: `orderPayDone` | Fertig | تم | Taste "Fertig" nach dem Bezahlen einer Bestellung: nur "تم". Ist das als Taste klar, oder besser "إنهاء"? |
+| Unklare Kartenzahlung: `unclearOrderEffectFree` | Die Kassa verwirft die Zahlung. {name} ist wieder frei wie vorher; der Bon auf der Kassa bleibt, wie er ist. | يتجاهل Kassa الدفع. يعود {name} متاحًا كما كان؛ تبقى الفاتورة الحالية كما هي. | Ein Tisch oder eine Theke "ist wieder frei" heißt hier "يعود {name} متاحًا". Passt "متاح" für einen Tisch? |

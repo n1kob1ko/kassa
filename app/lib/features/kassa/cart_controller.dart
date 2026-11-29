@@ -202,6 +202,22 @@ class CartController extends Notifier<Cart> {
   /// Leert den Bon. In der Zahl-Ansicht nur im Speicher.
   void clear() => _set(const Cart.empty());
 
+  /// Nach dem Abschließen von [paid]: leert den Bon wie [clear], aber nur,
+  /// wenn er noch für [paid] steht. Ein Bon aus "Sofort" leert nur den
+  /// Sofort-Bon, ein Bon aus einer Bestellung nur deren Zahl-Ansicht. Hat
+  /// das Ziel inzwischen gewechselt (etwa "Zurück" oder ein anderer Bereich,
+  /// während gespeichert wurde), bleibt der Bon, wie er ist: so leert eine
+  /// Zahlung einer Bestellung nie den Sofort-Bon und umgekehrt. Im Imbiss
+  /// gibt es nur den Sofort-Bon: dort ist es genau [clear].
+  void clearAfterSale(Cart paid) {
+    final order = paid.order;
+    final target = _target;
+    final forPaid = order == null
+        ? target is InstantTarget
+        : target is OrderPaymentTarget && target.orderId == order.orderId;
+    if (forPaid) clear();
+  }
+
   /// Wählt [voucher] zum Bezahlen, nach den schon gewählten (siehe
   /// [Cart.applyVoucher]). Ist derselbe Gutschein schon gewählt, ändert sich
   /// nichts. Nicht am Entwurf einer Bestellung.

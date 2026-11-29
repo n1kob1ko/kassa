@@ -12,7 +12,11 @@ import '../../app_sync_providers.dart'
 import '../../core/app_language.dart';
 import '../../data/card_payment_repository.dart';
 import '../../data/delivery_repository.dart';
-import '../../data/order_repository.dart' show OrderPaymentConflictException;
+import '../../data/order_repository.dart'
+    show
+        OrderClosedException,
+        OrderLockedException,
+        OrderPaymentConflictException;
 import '../../data/providers.dart';
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
@@ -134,6 +138,10 @@ enum CardSaleProblem {
 
   /// Das Terminal meldet, dass nicht bezahlt wurde ([CardSaleFailed.terminal]).
   terminal,
+
+  /// Der Bon kommt aus einer Bestellung, deren Stück nicht mehr offen sind
+  /// (oder die zu Ende oder schon gesperrt ist). Das Terminal weiß nichts.
+  orderChanged,
 }
 
 /// Es wurde sicher nicht bezahlt; der Bon ist noch offen. Die Oberfläche
@@ -157,6 +165,7 @@ class CardSaleFailed extends CardSaleOutcome {
     CardSaleProblem.notStarted =>
       'Die Kartenzahlung konnte nicht gestartet werden.',
     CardSaleProblem.terminal => terminal?.message ?? '',
+    CardSaleProblem.orderChanged => 'Diese Bestellung hat sich geändert.',
   };
 }
 
@@ -449,6 +458,12 @@ class SaleService {
           tipCents: tipCents,
           orderId: cart.order?.orderId,
         );
+      } on OrderPaymentConflictException {
+        return const CardSaleFailed(CardSaleProblem.orderChanged);
+      } on OrderClosedException {
+        return const CardSaleFailed(CardSaleProblem.orderChanged);
+      } on OrderLockedException {
+        return const CardSaleFailed(CardSaleProblem.orderChanged);
       } catch (_) {
         return const CardSaleFailed(CardSaleProblem.notStarted);
       }
@@ -531,12 +546,13 @@ class SaleService {
     return CardSaleUnclear(paymentId);
   }
 
-  /// Leert den offenen Bon der Kassa nach dem Bezahlen von [paid], außer
-  /// [paid] kommt aus einer Bestellung: Dann bleibt der Sofort-Bon liegen.
+  /// Leert den offenen Bon der Kassa nach dem Bezahlen von [paid], aber nur,
+  /// solange er noch für [paid] steht ([CartController.clearAfterSale]): Der
+  /// Bon einer Bestellung leert nur ihre Zahl-Ansicht im Speicher, der
+  /// Sofort-Bon bleibt liegen.
   void _clearRegister(Cart paid) {
-    if (paid.order != null) return;
     try {
-      _ref.read(cartProvider.notifier).clear();
+      _ref.read(cartProvider.notifier).clearAfterSale(paid);
     } catch (_) {}
   }
 
@@ -596,6 +612,16 @@ class SaleService {
     await _requireDecidable(p);
     final cart = cartOfPending(p, catalog);
     if (cart == null) throw const UnreadableCardPaymentException();
+    // Steht der Bon der Kassa gerade nicht auf dem Sofort-Bon (Restaurant:
+    // eine Bestellung ist offen), liegt der Sofort-Bon nur in der Datenbank.
+    // Das Abschließen löscht ihn dort; ist es ein anderer Bon als dieser,
+    // kommt er danach zurück.
+    String? instantDraft;
+    if (cart.order == null && _ref.read(cartTargetProvider) is! InstantTarget) {
+      try {
+        instantDraft = await _ref.read(settingsRepositoryProvider).readDraft();
+      } catch (_) {}
+    }
     final Receipt receipt;
     try {
       receipt = await _ref
@@ -622,8 +648,14 @@ class SaleService {
       throw const UnreadableCardPaymentException();
     }
     final onRegister = _ref.read(cartProvider);
+    final onInstant = _ref.read(cartTargetProvider) is InstantTarget;
+    if (cart.order == null && !onInstant) {
+      // Der Bon auf dem Bildschirm gehört zu einer Bestellung: er wird weder
+      // geleert noch in den Sofort-Bon geschrieben.
+      await _restoreInstantDraft(instantDraft, cart, catalog);
+    }
     // Ein Bon aus einer Bestellung lag nie auf dem Sofort-Bon: der bleibt.
-    if (cart.order == null && !onRegister.isEmpty) {
+    if (cart.order == null && onInstant && !onRegister.isEmpty) {
       // Beide Seiten so verglichen, wie die Kassa sie liest: Zeilen, die es
       // nicht mehr gibt, fehlen auf beiden. Die gewählten Gutscheine zählen
       // dabei nicht (die Kassa liest sie nach dem Neustart neu).
@@ -643,6 +675,25 @@ class SaleService {
     // herauf): der Kundenbon druckt bei jedem Wert des Schalters von selbst,
     // wie in 1.11.0.
     return await _printCard(receipt, alwaysPrint: true);
+  }
+
+  /// Schreibt den Sofort-Bon [raw] (wie er vor dem Abschließen in der
+  /// Datenbank stand) zurück, außer er ist derselbe Bon wie [paid] oder
+  /// lässt sich nicht lesen. Wirft nie.
+  Future<void> _restoreInstantDraft(
+    String? raw,
+    Cart paid,
+    Catalog catalog,
+  ) async {
+    if (raw == null) return;
+    try {
+      final before = Cart.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+        catalog,
+      );
+      if (before.isEmpty || _sameCart(before, paid)) return;
+      await _ref.read(settingsRepositoryProvider).writeDraft(raw);
+    } catch (_) {}
   }
 
   /// Ob [a] und [b] derselbe Bon sind: dieselben Zeilen und derselbe

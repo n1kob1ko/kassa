@@ -24,6 +24,9 @@ import '../../ui/tokens.dart';
 /// Grund und dem Betrag des Rabatts ([discountCents]). Mit [onDiscount] sind
 /// Name, Preis und diese Reihe eine Tippfläche; ohne ist die Zeile genau die
 /// von 1.10.0.
+///
+/// Mit [fixed] (Zeilen aus einer Bestellung in der Zahl-Ansicht) gibt es
+/// kein Minus und kein Plus: an ihrer Stelle steht die Menge als "2×".
 class CartLineRow extends ConsumerStatefulWidget {
   const CartLineRow({
     super.key,
@@ -33,11 +36,15 @@ class CartLineRow extends ConsumerStatefulWidget {
     this.onDiscount,
     this.discountCents = 0,
     this.onRaiseDenied,
+    this.fixed = false,
   });
 
   final CartLine line;
   final int flash;
   final ValueChanged<int> onQuantity;
+
+  /// Die Menge lässt sich nicht ändern: kein Minus, kein Plus.
+  final bool fixed;
 
   /// Bei einer Zeile "Pfand zurück", wenn die angemeldete Person sie nicht
   /// erhöhen darf ("Nur Chef"): das Plus ruft dies statt mehr zu zählen.
@@ -157,39 +164,57 @@ class _CartLineRowState extends ConsumerState<CartLineRow>
                 ),
               ),
               const SizedBox(width: KassaTokens.spaceSm),
-              _StepButton(
-                key: Key('qty-minus-$id'),
-                icon: LucideIcons.minus,
-                label: l.kassaOneLess(name),
-                onTap: () => widget.onQuantity(line.quantity - 1),
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 24),
-                child: Text(
-                  '${line.quantity}',
-                  key: Key('qty-$id'),
-                  textAlign: TextAlign.center,
-                  style: text.bodyLarge!.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+              if (widget.fixed)
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 40),
+                  child: Ltr(
+                    child: Text(
+                      '${line.quantity}×',
+                      key: Key('qty-$id'),
+                      textAlign: ltrAlign(context, TextAlign.end),
+                      maxLines: 1,
+                      style: text.bodyLarge!.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                )
+              else ...[
+                _StepButton(
+                  key: Key('qty-minus-$id'),
+                  icon: LucideIcons.minus,
+                  label: l.kassaOneLess(name),
+                  onTap: () => widget.onQuantity(line.quantity - 1),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 24),
+                  child: Text(
+                    '${line.quantity}',
+                    key: Key('qty-$id'),
+                    textAlign: TextAlign.center,
+                    style: text.bodyLarge!.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              if (line.isVoucherSale)
-                // Kein Plus: jeder Gutschein ist eine eigene Zeile. Der Platz
-                // bleibt, damit die Preise untereinander stehen.
-                const SizedBox(width: KassaTokens.minTap)
-              else
-                _StepButton(
-                  key: Key('qty-plus-$id'),
-                  icon: LucideIcons.plus,
-                  label: l.kassaOneMore(name),
-                  onTap: line.isDepositReturn && line.quantity >= maxQuantity
-                      ? null
-                      : line.isDepositReturn && widget.onRaiseDenied != null
-                      ? widget.onRaiseDenied
-                      : () => widget.onQuantity(line.quantity + 1),
-                ),
+                if (line.isVoucherSale)
+                  // Kein Plus: jeder Gutschein ist eine eigene Zeile. Der Platz
+                  // bleibt, damit die Preise untereinander stehen.
+                  const SizedBox(width: KassaTokens.minTap)
+                else
+                  _StepButton(
+                    key: Key('qty-plus-$id'),
+                    icon: LucideIcons.plus,
+                    label: l.kassaOneMore(name),
+                    onTap: line.isDepositReturn && line.quantity >= maxQuantity
+                        ? null
+                        : line.isDepositReturn && widget.onRaiseDenied != null
+                        ? widget.onRaiseDenied
+                        : () => widget.onQuantity(line.quantity + 1),
+                  ),
+              ],
               const SizedBox(width: KassaTokens.spaceSm),
               _discountTarget(
                 AlignmentDirectional.centerEnd,

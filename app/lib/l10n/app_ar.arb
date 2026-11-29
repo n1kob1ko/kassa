@@ -629,5 +629,13 @@
   "orderSplitTableEmpty": "كل شيء على هذه الفاتورة.",
   "orderSplitBillEmpty": "اضغط على قطعة على الطاولة لنقلها إلى هنا.",
   "orderSplitToBill": "{name}: قطعة واحدة إلى هذه الفاتورة",
-  "orderSplitToTable": "{name}: قطعة واحدة إلى الطاولة"
+  "orderSplitToTable": "{name}: قطعة واحدة إلى الطاولة",
+  "orderPayBack": "رجوع",
+  "orderPayNextBill": "الفاتورة التالية",
+  "orderPayDone": "تم",
+  "orderPayChanged": "تغيّر هذا الطلب. يُرجى الاختيار من جديد.",
+  "unclearOrderUnreadable": "لم يعد بالإمكان إنشاء الفاتورة. اختر «لا»: يصبح {name} متاحًا من جديد. إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد.",
+  "unclearOrderEffectPaidPrint": "يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها. تصبح أصناف {name} عندها مدفوعة.",
+  "unclearOrderEffectPaid": "يسجّل Kassa الفاتورة كدفع بالبطاقة. تصبح أصناف {name} عندها مدفوعة.",
+  "unclearOrderEffectFree": "يتجاهل Kassa الدفع. يعود {name} متاحًا كما كان؛ تبقى الفاتورة الحالية كما هي."
 }

@@ -50,6 +50,9 @@ import 'voucher_redeem_sheet.dart' show VoucherActionButton;
 /// Gutscheine alles, steht statt "Bar" und "Karte" nur "Mit Gutschein
 /// abschließen" ([onFinishVoucher]). Ohne gewählten Gutschein und ohne
 /// [onPayVoucher] ist die Spalte genau die von 1.11.0.
+///
+/// Mit [fixedLines] (Zahl-Ansicht einer Bestellung) sind die Zeilen fest:
+/// kein Minus und Plus, im Kopf kein "Bon leeren". Rabatt geht weiter.
 class CartPanel extends ConsumerStatefulWidget {
   const CartPanel({
     super.key,
@@ -70,6 +73,7 @@ class CartPanel extends ConsumerStatefulWidget {
     this.onPayVoucher,
     this.onFinishVoucher,
     this.onTables,
+    this.fixedLines = false,
   });
 
   final VoidCallback onPayCash;
@@ -115,6 +119,10 @@ class CartPanel extends ConsumerStatefulWidget {
   /// Zurück zur Übersicht der Tische (Restaurant, "Sofort kassieren"): die
   /// Taste "Tische" vorn im Kopf. null: keine, der Kopf ist der von 1.12.0.
   final VoidCallback? onTables;
+
+  /// Die Zeilen sind fest (aus einer Bestellung): keine Menge ändern, kein
+  /// "Bon leeren".
+  final bool fixedLines;
 
   @override
   ConsumerState<CartPanel> createState() => _CartPanelState();
@@ -255,7 +263,7 @@ class _CartPanelState extends ConsumerState<CartPanel> with CartEdits {
           _Header(
             count: count,
             empty: cart.isEmpty,
-            onClear: _clear,
+            onClear: widget.fixedLines ? null : _clear,
             action: _headAction(l),
             onTables: switch (widget.onTables) {
               null => null,
@@ -286,6 +294,7 @@ class _CartPanelState extends ConsumerState<CartPanel> with CartEdits {
                           onQuantity: (q) =>
                               controller.setQuantity(line.lineId, q),
                           onRaiseDenied: widget.onDepositReturnDenied,
+                          fixed: widget.fixedLines,
                           discountCents: pricing.lines[i].ownDiscountCents,
                           onDiscount:
                               onLineDiscount == null ||
@@ -430,7 +439,9 @@ class _Header extends StatelessWidget {
 
   final int count;
   final bool empty;
-  final VoidCallback onClear;
+
+  /// "Bon leeren"; null: keine Taste.
+  final VoidCallback? onClear;
 
   /// "Freier Betrag", "Pfand zurück", "Gutschein" oder "Mehr"; null: keine.
   final HeadButtonAction? action;
@@ -514,20 +525,21 @@ class _Header extends StatelessWidget {
                 ),
               },
             ),
-            Pressable(
-              key: const Key('clear-cart'),
-              onTap: empty ? null : onClear,
-              minTapSize: const Size(0, KassaTokens.minTap),
-              child: Container(
-                height: KassaTokens.minTap,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                child: Text(
-                  l.kassaClearCart,
-                  style: text.labelLarge!.copyWith(color: c.red),
+            if (onClear case final onClear?)
+              Pressable(
+                key: const Key('clear-cart'),
+                onTap: empty ? null : onClear,
+                minTapSize: const Size(0, KassaTokens.minTap),
+                child: Container(
+                  height: KassaTokens.minTap,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.center,
+                  child: Text(
+                    l.kassaClearCart,
+                    style: text.labelLarge!.copyWith(color: c.red),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

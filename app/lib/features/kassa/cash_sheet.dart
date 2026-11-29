@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/money.dart';
 import '../../data/providers.dart';
+import '../../data/order_repository.dart' show OrderPaymentConflictException;
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
 import '../../devices/device_providers.dart';
@@ -60,6 +61,11 @@ class PayColumnFrame extends StatelessWidget {
 /// (`cart.pricing.dueCents`): Vorschläge, Rückgeld und der Rest für die
 /// Karte. Reicht ein Guthaben beim Abschließen nicht mehr, ist nichts
 /// gespeichert, und das Blatt ruft [onVoucherChanged].
+///
+/// Kommt der Bon aus einer Bestellung und sind seine Stück beim Abschließen
+/// nicht mehr offen, ist nichts gespeichert, und das Blatt ruft
+/// [onOrderChanged]. [onBusy] erfährt, wann das Blatt speichert (oder zur
+/// Karte weitergeht) und wann nicht mehr.
 class CashSheet extends ConsumerStatefulWidget {
   const CashSheet({
     super.key,
@@ -68,6 +74,8 @@ class CashSheet extends ConsumerStatefulWidget {
     required this.onPaid,
     this.onSplit,
     this.onVoucherChanged,
+    this.onOrderChanged,
+    this.onBusy,
   });
 
   final Cart cart;
@@ -79,6 +87,12 @@ class CashSheet extends ConsumerStatefulWidget {
 
   /// Bar-Teil in Cent: "Weiter zur Karte".
   final ValueChanged<int>? onSplit;
+
+  /// Die Stück der Bestellung sind nicht mehr offen; nichts ist gespeichert.
+  final VoidCallback? onOrderChanged;
+
+  /// true, sobald das Blatt speichert; false, wenn es wieder Tipps nimmt.
+  final ValueChanged<bool>? onBusy;
 
   @override
   ConsumerState<CashSheet> createState() => _CashSheetState();
@@ -158,6 +172,7 @@ class _CashSheetState extends ConsumerState<CashSheet> {
       _saving = true;
       _failed = false;
     });
+    widget.onBusy?.call(true);
     try {
       final result = await service.completeCash(
         saleId: _saleId,
@@ -166,12 +181,26 @@ class _CashSheetState extends ConsumerState<CashSheet> {
         staff: staff,
       );
       // Der Bon ist gespeichert: der offene Bon und sein Entwurf gehen weg,
-      // auch wenn die Ansicht inzwischen weg ist.
-      cartCtl.clear();
+      // auch wenn die Ansicht inzwischen weg ist (aber nur, solange die
+      // Kassa noch für diesen Bon steht).
+      cartCtl.clearAfterSale(widget.cart);
       if (mounted) widget.onPaid(result);
     } on VoucherBalanceException {
       if (!mounted) return;
+      widget.onBusy?.call(false);
       final changed = widget.onVoucherChanged;
+      if (changed != null) {
+        changed();
+      } else {
+        setState(() {
+          _saving = false;
+          _failed = true;
+        });
+      }
+    } on OrderPaymentConflictException {
+      if (!mounted) return;
+      widget.onBusy?.call(false);
+      final changed = widget.onOrderChanged;
       if (changed != null) {
         changed();
       } else {
@@ -182,6 +211,7 @@ class _CashSheetState extends ConsumerState<CashSheet> {
       }
     } catch (_) {
       if (mounted) {
+        widget.onBusy?.call(false);
         setState(() {
           _saving = false;
           _failed = true;
