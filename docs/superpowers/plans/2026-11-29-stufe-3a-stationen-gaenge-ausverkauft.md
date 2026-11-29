@@ -4,7 +4,7 @@
 
 **Goal:** Bis zu vier Stationen mit eigenem Drucker und eigener Sprache, Gänge mit "WARTEN" und "ABRUF", "Heute ausverkauft" mit einem langen Tipp, und die 17 offenen Punkte aus Stufe 2. Wer nichts einstellt, merkt nichts: Mit einer Station, Gänge aus und nichts ausverkauft ist jeder Bildschirm und jeder Ausdruck wie in 1.13.0.
 
-**Architecture:** Die Küche von heute bleibt in den Einstellungen, wie sie ist, und ist die Station `kitchen`. Weitere Stationen stehen als Liste in derselben Zeile der Einstellungen (`RegisterSettings.stations`), darum liest jede Stelle, die heute die Einstellungen liest, die Stationen mit. Eine reine Regel (`StationRouting`) sagt, zu welcher Station eine Kategorie gehört und welche Stationen gerade drucken. Jede bestellte Zeile merkt sich Station und Gang und ändert beides nie. Jeder Zettel in `kitchen_slips` gehört zu einer Station; je Eintrag im Protokoll und Station gibt es höchstens einen. Ein Zettel wird beim Drucken aus seinem Eintrag im Protokoll gebaut, nicht aus dem Stand von jetzt. Die Aufrufe aus 1.13.0 (`placeRound`, `cancel`, `cancelAllOpen`, `moveToTable`, `printFor`, `printForSale`, `printSlip`) behalten Namen, Pflicht-Parameter und Ergebnis; Neues kommt als wahlfreier Parameter oder als neuer Aufruf dazu. So bleiben die Tests aus 1.13.0, wie sie sind. Die ersten sechs Aufgaben ändern nur Daten, Regeln und Druck, danach kommen Einstellungen und Bildschirme.
+**Architecture:** Die Küche von heute bleibt in den Einstellungen, wie sie ist, und ist die Station `kitchen`. Weitere Stationen stehen als Liste in derselben Zeile der Einstellungen (`RegisterSettings.stations`), darum liest jede Stelle, die heute die Einstellungen liest, die Stationen mit. Eine reine Regel (`StationRouting`) sagt, zu welcher Station eine Kategorie gehört und welche Stationen gerade drucken. Jede bestellte Zeile merkt sich Station und Gang und ändert beides nie. Jeder Zettel in `kitchen_slips` gehört zu einer Station; je Eintrag im Protokoll und Station gibt es höchstens einen. Ein Zettel wird beim Drucken aus seinem Eintrag im Protokoll gebaut, nicht aus dem Stand von jetzt. Die Aufrufe aus 1.13.0 (`placeRound`, `cancel`, `cancelAllOpen`, `moveToTable`, `printFor`, `printForSale`, `printTicket`, `printSlip`) behalten ihre Signatur Zeichen für Zeichen und gelten weiter für die Küche; die weiteren Stationen liest die Ablage der Bestellungen selbst aus den Einstellungen, und für ihren Druck gibt es neue Aufrufe daneben. So bleiben die Tests aus 1.13.0, wie sie sind. Die ersten sechs Aufgaben ändern nur Daten, Regeln und Druck, danach kommen Einstellungen und Bildschirme.
 
 **Tech Stack:** Flutter (flutter_riverpod 3, drift, `package:material_ui`, gen-l10n), Fastify + PostgreSQL (TypeScript, Node 22, zod, vitest).
 
@@ -29,7 +29,7 @@
   - **I (Task 7 und 8):** vorhandene Tests der Einstellungen, die ohne Scrollen tippen und wegen der neuen Taste oder des neuen Schalters daneben tippen: Sie scrollen zuerst. Keine Erwartung ändert sich.
 - **HARD STOP:** Lehnt die Sitzung einen Befehl oder eine Änderung ab (Sicherheitsprüfung, Berechtigung), wird nichts umgangen: nicht derselbe Schritt auf anderem Weg, kein anderer Dateiname, kein anderes Werkzeug, kein Weiterreichen an einen anderen Agenten. Die Aufgabe endet mit `BLOCKED` und dem Wortlaut der Ablehnung. `.claude/settings.json` gehört Niko und wird nie angefasst. `app/test/golden/failures/` wird nie geleert. Nichts wird gelöscht außer Dateien, die die Aufgabe selbst angelegt hat.
 - **Nichts eingestellt, nichts anders.** Ohne weitere Station, mit Gängen aus und ohne ausverkauften Artikel ist kein Tipp, kein Bildschirm, kein Ausdruck, kein gespeicherter Entwurf und kein Eintrag im Protokoll anders als in 1.13.0, im Imbiss und im Restaurant: `test/features/stufe_3a_off_test.dart` (Task 6), `stufe_2_off_test.dart`, `stufe_1a_off_test.dart` und `stufe_1b_off_test.dart` bleiben in jeder späteren Aufgabe grün; vorhandene Bilder ändern sich nur an den Stellen C bis G.
-- **Alte Aufrufe bleiben.** `OrderRepository.placeRound`, `cancel`, `cancelAllOpen`, `moveToTable`, `KitchenService.printFor`, `printForSale`, `printTicket`, `OrderKitchen.printSlip`, `reprintRound`, `buildKitchenTicket`, `buildRoundTicket`, `buildCancelTicket`, `buildMoveTicket` und die Konstruktoren von `OrderLine`, `Order`, `OrderSummary`, `KitchenSlip`, `KitchenLine`, `KitchenTicket`, `KitchenTexts`, `CartLine`, `RegisterSettings`, `LateKitchenTicket` behalten Namen, Pflicht-Parameter und die Form ihres Ergebnisses. Neues ist ein wahlfreier Parameter mit einer Vorgabe, die das Verhalten von 1.13.0 ergibt, oder ein neuer Aufruf.
+- **Alte Aufrufe bleiben.** Tests aus 1.13.0 leiten von `OrderRepository`, `OrderKitchen`, `SaleService`, `SettingsRepository`, `DayRepository` und `CartController` ab und setzen `KitchenService` ganz ein (`FakeKitchenService` in `test/support/fake_devices.dart`). Darum behält jede Methode dieser Klassen aus 1.13.0 ihre Signatur Zeichen für Zeichen (kein neuer Parameter, auch kein wahlfreier), und die App ruft sie weiter an denselben Stellen: Was ein Test dort abfängt, fängt er weiter ab. Neues an diesen Klassen ist eine neue Methode mit neuem Namen. Einer neuen Methode von `KitchenService` folgt dieselbe Methode in `FakeKitchenService` (nur dazu, ohne Erwartung; was die vorhandenen Methoden aufzeichnen, bleibt gleich). Freie Funktionen (`buildKitchenTicket`, `buildRoundTicket`, `buildCancelTicket`, `buildMoveTicket`, `sampleKitchenTicket`) und Konstruktoren (`OrderLine`, `Order`, `OrderSummary`, `KitchenSlip`, `KitchenLine`, `KitchenTicket`, `KitchenTexts`, `CartLine`, `RegisterSettings`, `LateKitchenTicket`, `SaleResult`) dürfen wahlfreie Parameter bekommen, deren Vorgabe das Verhalten von 1.13.0 ergibt.
 - Feste Regeln, im Code geprüft und getestet: Station und Gang einer bestellten Zeile ändern sich nie (Schutz in der Datenbank). Je Eintrag im Protokoll und Station gibt es höchstens einen Zettel (eindeutiger Index). Keine Bestellung ist zu Ende, solange eine Zeile wartet. Der abgerufene Gang einer Bestellung sinkt nie. Aus dem Protokoll allein ergeben sich Station und Gang jeder Zeile und der abgerufene Gang. Die Regeln aus Stufe 2 gelten weiter (`ordered = paid + cancelled + open`; Bon, Vermerk, Protokoll und Beenden in einer Transaktion; nichts druckt von selbst ein zweites Mal).
 - Datenbank am Tablet: Version 10 wird 11, mit Migration und Test auf einer Datenbank aus 1.13.0 (`test/data/fixtures/kassa_v10.sqlite`). Der Schlüssel der Installationsdatei wird nicht angefasst. `app/lib/rksv/` wird nicht angefasst. Die Form des Bons ändert sich nicht (`v: 3`, `v: 4`), `shared/fixtures` ändert sich nur um neue Dateien.
 - Version: App `1.14.0+16`, Server-Migration `0007`. `0001` bis `0006` nie ändern.
@@ -301,15 +301,15 @@ enum KitchenSlipKind { round, cancel, move, course }
 class KitchenSlip { final String station; }     // wahlfrei im Konstruktor, Vorgabe kitchenStation
 Future<List<KitchenSlip>> forEvent(String orderId, int eventSeq);   // Küche zuerst, dann nach Station
 
-// order_repository.dart: neue wahlfreie Parameter (ohne sie: Verhalten von 1.13.0)
-placeRound({…, required bool kitchenOn, required Set<String> kitchenSkipCategories, StationRouting? routing})
-cancel(orderId, {…, required bool kitchenOn, Set<String>? printing})
-cancelAllOpen(orderId, {…, required bool kitchenOn, Set<String>? printing})
-moveToTable(orderId, tableNumber, {…, required bool kitchenOn, Set<String>? printing})
-// routing == null → StationRouting.legacy(kitchenOn, kitchenSkipCategories); printing == null → kitchenOn ? {kitchen} : {}
+// order_repository.dart: placeRound, cancel, cancelAllOpen, moveToTable behalten ihre Signatur aus 1.13.0 Zeichen für Zeichen.
+// kitchenOn und kitchenSkipCategories gelten weiter für die Küche. Die weiteren Stationen und categoryStations liest jede
+// dieser Methoden in ihrer Transaktion aus der Zeile der Einstellungen:
+//   routing  = StationRouting(printing: {kitchen wenn kitchenOn} ∪ weitere Stationen, categoryStations (nur für Stationen, die es gibt), skipCategories: kitchenSkipCategories)
+//   printing = {kitchen wenn kitchenOn} ∪ weitere Stationen
+// Ohne weitere Station ist das genau das Verhalten von 1.13.0.
 // Im Ergebnis ist slip der erste Zettel des Eintrags (Küche zuerst), null wenn keiner entstand. Die übrigen: forEvent(orderId, slip.eventSeq).
 
-Future<({Order order, int course, KitchenSlip? slip})> callCourse(String orderId, {required Staff staff, required Set<String> printing});
+Future<({Order order, int course, KitchenSlip? slip})> callCourse(String orderId, {required Staff staff, required bool kitchenOn});
 Future<int> waitingOrderCount();                // offene Bestellungen mit wartendem Gang
 class OrderSummary { final int? waitingCourse; }   // wahlfrei, der niedrigste wartende Gang; watchOpen füllt ihn
 
@@ -320,6 +320,7 @@ class StationInUse implements Exception { final int openOrders; }
 ```
 
 Regeln:
+- Unten heißen `routing` und `printing` die zwei Werte aus dem Block oben.
 - **Runde:** Jede neue Zeile bekommt `station = routing.stationOf(Kategorie, reserved: …)` und `forKitchen = station != ''`. Ihr Gang: `line.course == 0 ? order.courseCalled : line.course`. Je Station mit Zeilen in dieser Runde entsteht ein Zettel (`round`). Der Eintrag `round` nennt je Zeile `station` und `course` und einmal `courseCalled`, jede Angabe nur, wenn sie von der Vorgabe abweicht (Station: `kitchen` wenn `forKitchen`, sonst `''`; Gang 1; abgerufen 1).
 - **Storno einer Zeile:** Zettel (`cancel`) nur, wenn `line.station` in `printing` ist. **Alles Offene:** je Station der stornierten Zeilen, die in `printing` ist, ein Zettel mit dem ersten `seq`, wie heute der eine.
 - **Tischwechsel:** je Station, die in `printing` ist und für diese Bestellung schon eine Zeile hat, ein Zettel (`move`).
@@ -327,17 +328,17 @@ Regeln:
 - **Zu Ende gehen:** `_closeIfDone` beendet nur, wenn `order.isDone`. Das gilt überall, wo es heute gerufen wird (Zahlung, Storno, leerer Entwurf). Storno der letzten wartenden Zeile einer bezahlten Bestellung beendet sie.
 - **Punkt 14:** `saveDraft` wirft bei einer gesperrten Bestellung denselben Fehler wie `placeRound`, außer der Entwurf ist derselbe wie gespeichert.
 - **Station entfernen:** in einer Transaktion: offene Bestellungen zählen (> 0: `StationInUse`); Station aus `stations`, ihre Einträge aus `categoryStations`; Zettel dieser Station in `pending` oder `failed` werden `hidden`.
-- `test/support/stations.dart`: `withBar(RegisterSettings s, {Set<String> categories})` (fügt `Station(key: 'bar')` an und hängt die Kategorien um), `placeWithCourses(…)` (legt "Tisch 5 mit Gängen" an). Keine Erwartungen.
+- `test/support/stations.dart`: `withBar(RegisterSettings s, {Set<String> categories})` (fügt `Station(key: 'bar')` an und hängt die Kategorien um; der Test speichert das Ergebnis mit `SettingsRepository.save`), `placeWithCourses(…)` (legt "Tisch 5 mit Gängen" an). Keine Erwartungen.
 
 - [ ] **Step 1: Die Tests schreiben, die scheitern**
 
 ```dart
 // order_station_test.dart
 test('Runde mit Cola (Bar) und Bowl (Küche): zwei Zettel, Zeilen tragen bar und kitchen, slip im Ergebnis ist der der Küche', ...);
-test('ohne routing: genau ein Zettel kitchen, Eintrag round Byte für Byte wie in 1.13.0 (Vorlage aus order_repository_test)', ...);
+test('ohne weitere Station: genau ein Zettel kitchen, Eintrag round Byte für Byte wie in 1.13.0 (Vorlage aus order_repository_test)', ...);
 test('Küche aus, Bar da: Cola bekommt den Zettel der Bar, Bowl hat station leer und forKitchen false', ...);
 test('Kategorie nach dem Bestellen von Bar auf Küche gestellt: Storno der Cola geht an bar', ...);
-test('Bar druckt nicht mehr (nicht in printing): Storno der Cola schreibt das Protokoll und keinen Zettel', ...);
+test('Bar gibt es nicht mehr (aus den Einstellungen entfernt): Storno der Cola schreibt das Protokoll und keinen Zettel', ...);
 test('Küche beim Bestellen aus (Bowl ohne Station), danach an: Storno der Bowl schreibt keinen Zettel', ...);
 test('alles Offene stornieren mit zwei Stationen: je Station ein Zettel mit dem ersten seq', ...);
 test('Tischwechsel: Zettel nur für Stationen, die schon eine Zeile haben', ...);
@@ -437,7 +438,7 @@ Bilder (`station_ticket_golden_test.dart`, neu): `station_runde_warten_de_576`, 
 Spec 5.1 (Drucken, Ein Drucker eine Warteschlange, Jeder Zettel zeigt den Stand seines Eintrags, "Küchenbon fehlt").
 
 **Files:**
-- Modify: `app/lib/devices/device_providers.dart`, `app/lib/features/kassa/kitchen_service.dart`, `app/lib/features/orders/order_kitchen.dart`
+- Modify: `app/lib/devices/device_providers.dart`, `app/lib/features/kassa/kitchen_service.dart`, `app/lib/features/orders/order_kitchen.dart`, `app/test/support/fake_devices.dart` (nur neue Methoden dazu)
 - Test: `app/test/devices/station_printer_test.dart`, `app/test/features/order_kitchen_station_test.dart` (beide neu)
 
 **Interfaces:**
@@ -453,9 +454,10 @@ final stationPrinterProvider = Provider.family<ReceiptPrinter?, String>(…);
 bool stationSharesReceiptPrinter(RegisterSettings s, String station);   // kitchen: wie kitchenSharesReceiptPrinter
 int stationColumns(RegisterSettings s, String station);                 // am Bondrucker: printerColumns
 
-// kitchen_service.dart
-Future<PrintOutcome> printTicket(KitchenTicket ticket, RegisterSettings settings, {String station = kitchenStation});
-Future<PrintOutcome> printSample({String station = kitchenStation});
+// kitchen_service.dart (printTicket und printSample bleiben, wie sie sind, und gelten für die Küche)
+Future<PrintOutcome> printStationTicket(KitchenTicket ticket, RegisterSettings settings, String station);   // jede Station, auch kitchen
+Future<PrintOutcome> printStationSample(String station);
+// test/support/fake_devices.dart: FakeKitchenService bekommt beide Methoden dazu (zeichnet auf wie printTicket, mit der Station).
 
 // order_kitchen.dart
 /// Druckt jeden Zettel des Eintrags, der noch pending ist, jeden an seinem Drucker. Wirft nie.
@@ -468,7 +470,7 @@ Regeln:
 - `stationPrinterProvider(kitchenStation)` ist der Wert von `kitchenPrinterProvider`. Eine weitere Station: "Am Bondrucker" → `receiptPrinterProvider`; eigener Drucker mit Art und Adresse des Bondruckers → `receiptPrinterProvider`; sonst `devicePrinterProvider`. Der eigene Drucker der Küche kommt ab jetzt auch aus `devicePrinterProvider`, damit Küche und eine Station mit demselben Drucker eine Warteschlange teilen. Eigener Drucker ohne Adresse: Der Druck endet mit `notSetUp`.
 - `OrderKitchen._ticketOf` baut den Zettel aus dem Eintrag im Protokoll: `round` mit `courseCalledThen` aus dem Eintrag (fehlt es: 1) und `slip.station`; `cancel` mit den Zeilen der Station; `move`; `course` mit Gang und Mengen aus dem Eintrag `course_called`. Sprache und Texte: `settings.stationLanguage(slip.station)`.
 - `_print` druckt nur, wenn `slip.station` in `settings.printingStations` ist; sonst wie heute bei "Aus".
-- `printSlip(slipId)` bleibt und druckt genau diesen einen Zettel (für "Küchenbon fehlt").
+- `printSlip(slipId)` bleibt und druckt genau diesen einen Zettel (für "Küchenbon fehlt"). `printEvent` ruft je Zettel `printSlip`: Ein Test, der `printSlip` überschreibt, fängt damit auch `printEvent` ab. Einen Zettel der Küche druckt `OrderKitchen` weiter über `KitchenService.printTicket`, den einer weiteren Station über `printStationTicket`.
 
 - [ ] **Step 1: Die Tests schreiben, die scheitern**
 
@@ -489,7 +491,7 @@ test('Zettel ABRUF nach einem späteren Storno gedruckt: Menge vom Moment des Ab
 test('Zettel der Bar steht in der Sprache der Bar, der der Küche in der Küchensprache', ...);
 test('Station bar inzwischen entfernt: printSlip ihres Zettels druckt nichts und lässt ihn, wie er ist (wie heute bei "Aus")', ...);
 test('reprintRound: Kopie an Bar und Küche; Küche aus: nur Bar', ...);
-test('printSample(station: bar) druckt am Drucker der Bar mit Titel "BAR"', ...);
+test('printStationSample(bar) druckt am Drucker der Bar mit Titel "BAR"; printSample() ist wie in 1.13.0', ...);
 ```
 
 - [ ] **Step 2: Laufen lassen, sie scheitern.** Run: `cd app && ~/flutter/bin/flutter test test/devices/station_printer_test.dart test/features/order_kitchen_station_test.dart`. Expected: FAIL.
@@ -502,7 +504,7 @@ test('printSample(station: bar) druckt am Drucker der Bar mit Titel "BAR"', ...)
 Spec 5.1 (Imbiss und "Sofort kassieren", "Küchenbon fehlt"), 7 ("Nichts eingestellt, nichts anders").
 
 **Files:**
-- Modify: `app/lib/features/kassa/{kitchen_service,sale_service,late_kitchen,sale_done,kassa_screen,unclear_card_payment}.dart`, `app/lib/features/orders/{cancel_sheet,kitchen_missing_notice,order_panel}.dart`, `app/lib/features/bons/receipt_detail.dart`, `app/lib/l10n/app_*.arb`
+- Modify: `app/lib/features/kassa/{kitchen_service,sale_service,late_kitchen,sale_done,kassa_screen,unclear_card_payment}.dart`, `app/lib/features/orders/{cancel_sheet,kitchen_missing_notice,order_panel}.dart`, `app/lib/features/bons/receipt_detail.dart`, `app/lib/l10n/app_*.arb`, `app/test/support/fake_devices.dart` (nur neue Methoden dazu)
 - Create: `app/lib/ui/station_texts.dart`, `app/test/features/stufe_3a_off_test.dart`, `app/test/features/station_sale_test.dart`, `app/test/features/station_order_flow_test.dart`
 
 **Interfaces:**
@@ -513,27 +515,26 @@ Spec 5.1 (Imbiss und "Sofort kassieren", "Küchenbon fehlt"), 7 ("Nichts eingest
 // ui/station_texts.dart
 String stationName(L10n l, String key);         // "Küche", "Bar", "Kalte Küche" … in der Bediensprache
 
-// kitchen_service.dart
+// kitchen_service.dart (printFor und printForSale bleiben, wie sie sind: der Küchenbon der Küche)
 typedef StationOutcomes = Map<String, PrintOutcome>;      // nur Stationen, die einen Zettel bekamen
-PrintOutcome? combineOutcomes(StationOutcomes o);         // leer → null; alle gut → gut; sonst der erste Fehler, Küche zuerst
-/// Reiht ohne await je Station einen Küchenbon zum Bon ein. atReceiptPrinter: nur die Stationen in der Warteschlange
-/// des Bondruckers (true), nur die anderen (false), alle (null). only: nur diese Stationen.
-Future<StationOutcomes> queueStations(Receipt receipt, RegisterSettings settings, {bool? atReceiptPrinter, Set<String>? only, bool copy = false});
-// printFor und printForSale bleiben und liefern combineOutcomes aller Stationen.
-Future<StationOutcomes> printStations(Receipt receipt, {bool copy = false, Set<String>? only});   // liest die Einstellungen selbst
+/// Reiht ohne await je weiterer Station einen Küchenbon zum Bon ein (nie für die Küche). atReceiptPrinter: nur die Stationen
+/// in der Warteschlange des Bondruckers (true), nur die anderen (false), alle (null). only: nur diese Stationen.
+Future<StationOutcomes> queueExtraStations(Receipt receipt, RegisterSettings settings, {bool? atReceiptPrinter, Set<String>? only, bool copy = false});
+Future<StationOutcomes> printExtraStations(Receipt receipt, {bool copy = false, Set<String>? only});   // liest die Einstellungen selbst
+// test/support/fake_devices.dart: FakeKitchenService bekommt beide Methoden dazu (Vorgabe: leeres Ergebnis).
 
 // sale_service.dart
-class SaleResult { final Future<StationOutcomes> kitchenStations; }   // wahlfrei, Vorgabe leer; kitchen bleibt (combineOutcomes)
+class SaleResult { final Future<StationOutcomes> extraStations; }   // wahlfrei, Vorgabe leer; kitchen bleibt der Küchenbon der Küche
 
 // late_kitchen.dart
 class LateKitchenTicket { final Set<String> stations; }   // wahlfrei, Vorgabe {kitchenStation}: die Stationen, deren Zettel fehlt
-void follow(Receipt receipt, Future<PrintOutcome?> kitchen, {Future<StationOutcomes>? stations});
-// reprint(receiptId) druckt nur die Stationen des Hinweises; was danach noch fehlt, bleibt im Hinweis.
+void follow(Receipt receipt, Future<PrintOutcome?> kitchen, {Future<StationOutcomes>? extra});
+// reprint(receiptId) druckt nur die Stationen des Hinweises (Küche über printFor, weitere über printExtraStations); was danach noch fehlt, bleibt im Hinweis.
 ```
 
 Regeln:
-- **Imbiss und "Sofort kassieren":** Ein Küchenbon ist fällig, wenn `settings.printingStations` nicht leer ist und der Bon nicht aus einer Bestellung kommt. Stationen in der Warteschlange des Bondruckers werden direkt hinter dem Bon eingereiht (wie heute die Küche), die anderen gehen sofort los.
-- **Bestellung:** `kassa_screen.dart` (Bestellen, Tischwechsel, Zahl-Ansicht), `cancel_sheet.dart` geben `routing: settings.routing` und `printing: settings.printingStations` mit und rufen danach `printEvent(orderId, slip.eventSeq)` statt `printSlip(slip.id)`. "Küchenbon noch einmal" gibt es, wenn die Runde eine Zeile mit einer Station hat, die druckt.
+- **Imbiss und "Sofort kassieren":** Für die Küche bleibt alles, wie es ist (`printForSale`, dieselbe Stelle, dieselbe Reihenfolge). Dazu kommen die weiteren Stationen, wenn der Bon nicht aus einer Bestellung kommt: Stationen in der Warteschlange des Bondruckers werden direkt hinter dem Bon und dem Küchenbon der Küche eingereiht, die anderen gehen sofort los. Steht die Küche auf "Aus", drucken die weiteren Stationen trotzdem.
+- **Bestellung:** `kassa_screen.dart` (Bestellen, Tischwechsel, Zahl-Ansicht) und `cancel_sheet.dart` rufen die Ablage wie in 1.13.0 und danach `printEvent(orderId, slip.eventSeq)` statt `printSlip(slip.id)`. "Küchenbon noch einmal" gibt es, wenn die Runde eine Zeile mit einer Station hat, die druckt.
 - **Hinweise:** Gibt es mehr als eine Station (`settings.hasExtraStations`), nennt jeder Hinweis die Station: "Küchenbon fehlt: Bar" (`kitchen_missing_notice.dart`, Kachel, Bestellung), "Küchenbon nicht gedruckt: Bar, Küche" (`late_kitchen.dart`, "Verkauf fertig", Bon-Detail). Ohne weitere Station sind alle Texte wie in 1.13.0.
 - Neue Texte: `stationKitchen`, `stationBar`, `stationSchank`, `stationGrill`, `stationPizza`, `stationSushi`, `stationCold`, `stationDessert`, `stationKitchen2`, `stationSlipMissing` ("Küchenbon fehlt: {station}"), `stationNotPrinted` ("Küchenbon nicht gedruckt: {stations}").
 - `stufe_3a_off_test.dart` (Muster: `stufe_2_off_test.dart`): ohne weitere Station, Gänge aus, nichts ausverkauft. Imbiss: Kassa, Bezahlen bar und Karte, "Verkauf fertig", Bons: kein neuer Schlüssel im Baum (Liste der neuen Schlüssel dieser Stufe als Konstante oben in der Datei, jede spätere Aufgabe ergänzt sie); der gedruckte Bon und der Küchenbon sind Byte für Byte die aus 1.13.0; der gespeicherte Entwurf ist Byte für Byte der aus 1.13.0. Restaurant: Übersicht, Bestellung mit zwei Runden, Storno, Tischwechsel, Zahlen: kein neuer Schlüssel; die Einträge im Protokoll (`details_json`) und die gedruckten Zettel sind Byte für Byte die aus 1.13.0 (Vorlagen aus den vorhandenen Tests).
@@ -576,7 +577,7 @@ Spec 5.1 (Einrichten).
 - Modify: `app/lib/features/settings/kitchen_section.dart`, `app/lib/l10n/app_*.arb`, `app/test/features/stufe_3a_off_test.dart` (Liste der Schlüssel)
 
 **Interfaces:**
-- Consumes: `RegisterSettings.stations`, `categoryStations`, `SettingsRepository.removeStation`, `StationInUse`, `KitchenService.printSample(station:)`, `stationName`, `OrderRepository.openCount()`.
+- Consumes: `RegisterSettings.stations`, `categoryStations`, `SettingsRepository.removeStation`, `StationInUse`, `KitchenService.printStationSample`, `stationName`, `OrderRepository.openCount()`.
 - Produces: Schlüssel `station-add`, `station-name-sheet`, `station-name-$key`, `station-block-$key`, `station-printer-receipt-$key`, `station-printer-own-$key`, `station-language-$key`, `station-sample-$key`, `station-remove-$key`, `station-remove-question`, `station-remove-confirm`, `station-remove-back`, `station-remove-blocked`, `category-station-$categoryId-$stationKey`, `category-station-$categoryId-none`.
 
 Regeln:
@@ -668,7 +669,7 @@ Spec 5.2 (Abrufen, Zeigen).
 
 Regeln:
 - Wartet etwas, steht in der Bestellung über "Zahlen" die Taste "2. Gang abrufen" (`call-course`, mindestens 56 dp hoch, ganze Breite der Spalte). Sie hängt nicht am Schalter "Gänge" und nicht an der Art der Kassa. Hat "Neu" Zeilen, bleibt "Bestellen" die große Taste; "Abrufen" steht darüber und geht.
-- Tipp: `callCourse(orderId, staff, printing: settings.printingStations)`, dann `printEvent`. Die Taste ist gesperrt, während der Aufruf läuft (zwei schnelle Tipps rufen nur einen Gang ab). Rückmeldung sofort: Die Taste zeigt den nächsten wartenden Gang oder geht weg. Fehler beim Speichern: Satz `call-course-failed` unter der Taste, nichts ist abgerufen. Gesperrte Bestellung: Taste gesperrt.
+- Tipp: `callCourse(orderId, staff: …, kitchenOn: settings.kitchenMode != KitchenMode.off)`, dann `printEvent`. Die Taste ist gesperrt, während der Aufruf läuft (zwei schnelle Tipps rufen nur einen Gang ab). Rückmeldung sofort: Die Taste zeigt den nächsten wartenden Gang oder geht weg. Fehler beim Speichern: Satz `call-course-failed` unter der Taste, nichts ist abgerufen. Gesperrte Bestellung: Taste gesperrt.
 - Geht die Bestellung durch den Abruf zu Ende (alles bezahlt), führt die Kassa zur Übersicht und sagt kurz "Tisch 5 ist erledigt." (Text aus Task 12; bis dahin ohne Satz).
 - Kachel: fünftes Zeichen "2. Gang wartet" (`tile-waiting-$orderId`), nach "Küchenbon fehlt". Eine Kachel mit 0 € und wartendem Gang öffnet die Bestellung. Auf 1024 x 600 passen zwölf Tische ohne Rollen, auch wenn eine Kachel alle fünf Zeichen trägt (bei wenig Platz kürzt die Kachel von hinten: zuerst "Zwischenrechnung", dann "Nicht bestellt"; "Kartenzahlung offen", "Küchenbon fehlt" und "wartet" bleiben immer).
 - Protokoll im Reiter "Bestellungen": "2. Gang abgerufen" mit Zeit und Person.
