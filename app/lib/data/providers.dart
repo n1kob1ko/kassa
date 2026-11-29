@@ -111,8 +111,11 @@ final missingKitchenSlipsProvider = StreamProvider<List<KitchenSlip>>(
   (ref) => ref.watch(kitchenSlipRepositoryProvider).watchAllMissing(),
 );
 
-/// Eine Bestellung, neu bei jeder Änderung; `null` ohne.
-final orderProvider = StreamProvider.family<Order?, String>(
+/// Eine Bestellung, neu bei jeder Änderung; `null` ohne. Hört niemand mehr
+/// zu, geht der Strom weg: Riverpod hielte ihn sonst nur an, und beim
+/// nächsten Öffnen kämen die Stände dazwischen nach (etwa "zu Ende" vor
+/// "wieder offen"), und die Bestellung am Bildschirm ginge gleich wieder zu.
+final orderProvider = StreamProvider.autoDispose.family<Order?, String>(
   (ref, orderId) => ref.watch(orderRepositoryProvider).watch(orderId),
 );
 
