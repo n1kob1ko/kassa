@@ -3,6 +3,7 @@ import { Link, type To } from 'react-router';
 import type { ApiError } from '../api/client';
 import {
   discountText,
+  orderText,
   useReceipt,
   type Payment as PaymentData,
   type ReceiptDelivery,
@@ -361,6 +362,11 @@ export function ReceiptDetailView({ businessId, query, linkTo }: ReceiptDetailVi
         <p className={styles.meta}>
           {[`${dateText(at)}, ${timeText(at)}`, r.registerName, r.staffName].filter(Boolean).join(' · ')}
         </p>
+        {r.orderName && (
+          <p className={styles.meta} data-testid="order-name">
+            {orderText(r.orderName)}
+          </p>
+        )}
         {(r.kind === 'voided' || r.voided || r.test) && (
           <div className={styles.chips}>
             <ReceiptChips receipt={r} />

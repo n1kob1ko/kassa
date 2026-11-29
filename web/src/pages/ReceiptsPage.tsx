@@ -44,6 +44,23 @@ function Amount({ receipt }: { receipt: ReceiptHead }) {
   );
 }
 
+/** "Bon 12", bei einem Bon aus einer Bestellung darunter klein ihr Name ("Tisch 5"), immer als Text. */
+export function ReceiptNumber({ receipt }: { receipt: Pick<ReceiptHead, 'number' | 'orderName'> }) {
+  return (
+    <span className={styles.number}>
+      Bon {receipt.number}
+      {receipt.orderName && (
+        <>
+          {' '}
+          <span className={styles.orderName} data-testid="order-name">
+            {receipt.orderName}
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 function Filters({ filter, onChange }: { filter: ReceiptFilter; onChange: (f: ReceiptFilter) => void }) {
   const dayId = useId();
   return (
@@ -167,7 +184,7 @@ export function ReceiptsPage() {
                 className={styles.row}
               >
                 {/* Leerzeichen zwischen den Teilen: der Name des Links liest sich "Bon 12 14:05 Theke · Chefin …". */}
-                <span className={styles.number}>Bon {r.number}</span>{' '}
+                <ReceiptNumber receipt={r} />{' '}
                 <span className={styles.meta}>
                   <span className={styles.time}>{timeText(new Date(r.createdAt))}</span>{' '}
                   <span className={styles.who}>{[r.registerName, r.staffName, paymentKindsText(r.paymentKinds)].filter(Boolean).join(' · ')}</span>

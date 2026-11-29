@@ -192,6 +192,17 @@
   white-space: nowrap;
 }
 
+/* Der Name der Bestellung ("Tisch 5") klein unter der Nummer, wie Uhrzeit und Kassa; ein langer Name endet mit "…". */
+.orderName {
+  display: block;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
 .meta {
   grid-area: meta;
   display: flex;

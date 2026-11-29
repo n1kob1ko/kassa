@@ -1,0 +1,308 @@
+{
+  "deviceId": "0b8f6a52-3c1d-4e7a-9f21-5d6c8a1e4b90",
+  "entries": [
+    {
+      "seq": 101,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 1,
+      "at": "2026-11-27T11:00:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "opened",
+      "details": {
+        "kind": "table",
+        "number": 5,
+        "name": "Tisch 5"
+      }
+    },
+    {
+      "seq": 102,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 2,
+      "at": "2026-11-27T11:00:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "round",
+      "details": {
+        "round": 1,
+        "roundId": "6b2e9f40-0000-4000-8000-0000000000b1",
+        "lines": [
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a1",
+            "itemId": "cola",
+            "name": "Cola 0,33 l",
+            "quantity": 2,
+            "unitPriceCents": 320,
+            "unitDepositCents": 25,
+            "taxPercent": 20,
+            "options": [],
+            "forKitchen": false
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a2",
+            "itemId": "huhn-bowl",
+            "name": "Huhn Bowl",
+            "quantity": 1,
+            "unitPriceCents": 990,
+            "unitDepositCents": 0,
+            "taxPercent": 10,
+            "options": [
+              "Normal"
+            ],
+            "forKitchen": true
+          }
+        ]
+      }
+    },
+    {
+      "seq": 103,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 3,
+      "at": "2026-11-27T11:20:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "round",
+      "details": {
+        "round": 2,
+        "roundId": "6b2e9f40-0000-4000-8000-0000000000b2",
+        "lines": [
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a3",
+            "itemId": "teigtaschen",
+            "name": "Teigtaschen",
+            "quantity": 2,
+            "unitPriceCents": 650,
+            "unitDepositCents": 0,
+            "taxPercent": 10,
+            "options": [],
+            "forKitchen": true
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a4",
+            "itemId": "cola",
+            "name": "Cola 0,33 l",
+            "quantity": 1,
+            "unitPriceCents": 320,
+            "unitDepositCents": 25,
+            "taxPercent": 20,
+            "options": [],
+            "forKitchen": false
+          }
+        ]
+      }
+    },
+    {
+      "seq": 104,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 4,
+      "at": "2026-11-27T11:21:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "line_cancelled",
+      "details": {
+        "lineId": "6b2e9f40-0000-4000-8000-0000000000a4",
+        "name": "Cola 0,33 l",
+        "quantity": 1,
+        "reason": "wrong_entry",
+        "cents": 345
+      }
+    },
+    {
+      "seq": 105,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 5,
+      "at": "2026-11-27T12:00:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "interim_printed",
+      "details": {
+        "totalCents": 2980
+      }
+    },
+    {
+      "seq": 106,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 6,
+      "at": "2026-11-27T12:05:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "moved",
+      "details": {
+        "fromKind": "table",
+        "fromNumber": 5,
+        "toKind": "table",
+        "toNumber": 7,
+        "fromName": "Tisch 5",
+        "toName": "Tisch 7"
+      }
+    },
+    {
+      "seq": 107,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 7,
+      "at": "2026-11-27T12:30:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "paid",
+      "details": {
+        "receiptId": "6b2e9f40-0000-4000-8000-0000000000c1",
+        "receiptNumber": 21,
+        "totalCents": 2980,
+        "units": [
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a1",
+            "quantity": 2
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a2",
+            "quantity": 1
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a3",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "seq": 108,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 8,
+      "at": "2026-11-27T12:30:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "closed",
+      "details": {}
+    },
+    {
+      "seq": 109,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 9,
+      "at": "2026-11-27T12:40:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "payment_voided",
+      "details": {
+        "receiptId": "6b2e9f40-0000-4000-8000-0000000000c1",
+        "voidReceiptId": "6b2e9f40-0000-4000-8000-0000000000c2",
+        "units": [
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a1",
+            "quantity": 2
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a2",
+            "quantity": 1
+          },
+          {
+            "lineId": "6b2e9f40-0000-4000-8000-0000000000a3",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "seq": 110,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 10,
+      "at": "2026-11-27T12:40:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "reopened",
+      "details": {
+        "kind": "table",
+        "number": 7,
+        "name": "Tisch 7"
+      }
+    },
+    {
+      "seq": 111,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 11,
+      "at": "2026-11-27T12:45:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "line_cancelled",
+      "details": {
+        "lineId": "6b2e9f40-0000-4000-8000-0000000000a1",
+        "name": "Cola 0,33 l",
+        "quantity": 2,
+        "reason": "not_paid",
+        "cents": 690,
+        "all": true
+      }
+    },
+    {
+      "seq": 112,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 12,
+      "at": "2026-11-27T12:45:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "line_cancelled",
+      "details": {
+        "lineId": "6b2e9f40-0000-4000-8000-0000000000a2",
+        "name": "Huhn Bowl",
+        "quantity": 1,
+        "reason": "not_paid",
+        "cents": 990,
+        "all": true
+      }
+    },
+    {
+      "seq": 113,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 13,
+      "at": "2026-11-27T12:45:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "line_cancelled",
+      "details": {
+        "lineId": "6b2e9f40-0000-4000-8000-0000000000a3",
+        "name": "Teigtaschen",
+        "quantity": 2,
+        "reason": "not_paid",
+        "cents": 1300,
+        "all": true
+      }
+    },
+    {
+      "seq": 114,
+      "kind": "order_event",
+      "orderId": "6b2e9f40-1d3c-4a57-8e60-3c7a1f9b2d07",
+      "eventSeq": 14,
+      "at": "2026-11-27T12:45:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chefin",
+      "staffName": "Chefin",
+      "event": "closed",
+      "details": {}
+    }
+  ]
+}

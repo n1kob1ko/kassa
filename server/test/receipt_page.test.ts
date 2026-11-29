@@ -428,6 +428,40 @@ describe('Seite eines Bons: Storno, Rechnung, Testbon, fremde Betriebe', () => {
   });
 });
 
+describe('Seite eines Bons aus einer Bestellung (Stufe 2)', () => {
+  const asV4 = (r: Record<string, any>, orderName: string): Record<string, any> => ({ ...r, v: 4, orderId: randomUUID(), orderName });
+
+  test('die Seite eines Bons aus einer Bestellung zeigt "Tisch 5" unter der Bon-Nummer', async () => {
+    const s = await siteFor(a, provider);
+    await setTimeZone(a, s.businessId, 'Europe/Vienna');
+    const [r0, r1] = fixtureReceipts({ createdAt: '2026-11-27T11:03:05.000Z' }) as [Record<string, any>, Record<string, any>];
+    const ordered = asV4(r0, 'Tisch 5');
+    await send(a, s, [['receipt', ordered], ['receipt', r1]]);
+    const html = (await page(ordered.publicToken, nextAddress())).body;
+    const meta = html.indexOf('<span>Bon Nr. 1</span>');
+    const name = html.indexOf('<p>Tisch 5</p>');
+    expect(meta).toBeGreaterThan(0);
+    // Gleich unter der Zeile mit Nummer und Zeit, noch im selben Abschnitt, vor den Zeilen.
+    expect(html.slice(meta, name)).toMatch(/^<span>Bon Nr\. 1<\/span><span>27\.11\.2026 12:03<\/span><\/p>\n$/);
+    expect(name).toBeLessThan(html.indexOf('Cola 0,33 l'));
+    expect(visibleText(html)).toContain('Bon Nr. 1 27.11.2026 12:03 Tisch 5');
+    // Ein Bon ohne Bestellung (v: 3) zeigt keinen Namen.
+    const plain = (await page(r1.publicToken, nextAddress())).body;
+    expect(plain).not.toContain('Tisch 5');
+    expect(plain).toMatch(/<span>27\.11\.2026 12:03<\/span><\/p>\n<\/section>/);
+  });
+
+  test('Name der Bestellung "<script>alert(1)</script>" steht als Text auf der Seite, nicht als Element', async () => {
+    const s = await siteFor(a, provider);
+    const [r0] = fixtureReceipts() as [Record<string, any>];
+    const r = asV4(r0, '<script>alert(1)</script>');
+    await send(a, s, [['receipt', r]]);
+    const html = (await page(r.publicToken, nextAddress())).body;
+    expect(html).toContain('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
+    expect(html).not.toMatch(/<script/i);
+  });
+});
+
 describe('Bremse', () => {
   test('Bremse: 10 Fehlversuche, dann 429 auch für den richtigen Schlüssel; eine andere Adresse ist nicht betroffen; nach dem Fenster geht es wieder', async () => {
     const s = await siteFor(a, provider);

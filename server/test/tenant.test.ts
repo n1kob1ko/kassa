@@ -294,6 +294,30 @@ test('zwei withBusinessWrite auf denselben Betrieb laufen nacheinander', async (
   await withBusiness(t.db, a, (c) => c.query(`delete from categories where id in ('tx1', 'tx2')`));
 });
 
+test('order_events (Stufe 2): ohne Betrieb 0 Zeilen, A sieht nur A, fremder Betrieb scheitert, Sperre bleibt an', async () => {
+  const insert = (biz: string, into: string) =>
+    withBusiness(t.db, biz, (c) =>
+      c.query(
+        `insert into order_events (business_id, register_id, order_id, seq, at, business_day_id, staff_id, staff_name, kind, details)
+         values ($1, gen_random_uuid(), gen_random_uuid(), 1, now(), gen_random_uuid(), 'staff-anna', 'Anna', 'opened', '{}')`,
+        [into],
+      ),
+    );
+  await insert(a, a);
+  await insert(b, b);
+  expect((await t.db.pool.query('select 1 from order_events')).rowCount).toBe(0);
+  expect((await withSystem(t.db, (c) => c.query('select 1 from order_events'))).rowCount).toBe(0);
+  const own = await withBusiness(t.db, a, (c) => c.query<{ business_id: string }>('select business_id from order_events'));
+  expect(own.rows).toEqual([{ business_id: a }]);
+  await expect(insert(a, b)).rejects.toThrow(/row-level security/);
+  await expect(withSystem(t.db, (c) => c.query('alter table order_events disable row level security'))).rejects.toThrow(/must be owner/);
+  const r = await owner((c) =>
+    c.query(`select relrowsecurity, relforcerowsecurity from pg_class where relname = 'order_events'`),
+  );
+  expect(r.rows).toEqual([{ relrowsecurity: true, relforcerowsecurity: true }]);
+  expect((await owner((c) => c.query('select count(*)::int as n from order_events'))).rows).toEqual([{ n: 2 }]);
+});
+
 test('withBusinessWrite auf zwei verschiedene Betriebe blockiert sich nicht', async () => {
   const tx1Holds = gate();
   const tx1Release = gate();

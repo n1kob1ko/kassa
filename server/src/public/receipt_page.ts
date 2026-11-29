@@ -40,6 +40,8 @@ export type ReceiptPageView = {
   invoice: { number: string; name: string; addressLines: string[]; vatId: string | null } | null;
   number: number;
   createdAt: string;
+  /** Der Name der Bestellung ("Tisch 5"), aus der der Bon kommt; null ohne Bestellung. Text vom Tablet. */
+  orderName: string | null;
   cashBoxId: string | null;
   lines: PageRow[];
   sums: PageRow[];
@@ -167,6 +169,7 @@ export function renderReceiptPage(view: ReceiptPageView): string {
   }
 
   const meta = [`<p class="meta"><span>Bon Nr. ${esc(String(view.number))}</span><span>${esc(view.createdAt)}</span></p>`];
+  if (view.orderName) meta.push(`<p>${esc(view.orderName)}</p>`);
   if (view.cashBoxId) meta.push(`<p class="muted">Kassen-ID: ${esc(view.cashBoxId)}</p>`);
   out.push(`<section class="block">\n${meta.join('\n')}\n</section>`);
 
@@ -236,6 +239,7 @@ export type ReceiptData = {
     payment: PayloadPayment | null;
     vouchers: { code?: string; linePosition?: number }[] | null;
     discount: Discount;
+    order_name: string | null;
   };
   lines: {
     position: number;
@@ -427,6 +431,7 @@ export function buildView(d: ReceiptData, qr: ReceiptPageView['qr']): ReceiptPag
       : null,
     number: r.number,
     createdAt: r.created_text,
+    orderName: r.order_name,
     cashBoxId,
     lines,
     sums,
@@ -469,7 +474,7 @@ async function loadReceipt(db: Db, token: string, log: FastifyBaseLogger): Promi
                   order by v.created_at, v.id limit 1) as voided_text,
                 (select o.number from receipts o where o.business_id = r.business_id and o.id = r.voids_receipt_id) as voids_number,
                 r.payload->'payments' as payments, r.payload->'payment' as payment, r.payload->'vouchers' as vouchers,
-                r.payload->'discount' as discount
+                r.payload->'discount' as discount, r.order_name
            from receipts r where r.business_id = $1 and r.id = $2`,
         [b, id, tz],
       )

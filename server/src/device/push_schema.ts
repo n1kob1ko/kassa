@@ -216,14 +216,27 @@ const receiptV3 = receiptV2.extend({
   payments: z.array(paymentV3Schema).max(20),
 });
 
+/** Der Name einer Bestellung, wie das Tablet ihn zeigt ("Tisch 5", "Theke 3"). */
+const orderName = z.string().min(1).max(40);
+
+/** Bon ab 1.13.0 aus einer offenen Bestellung: wie v: 3, dazu Kennung und Name der Bestellung (beide Pflicht). */
+const receiptV4 = receiptV3.extend({
+  v: z.literal(4),
+  orderId: uuid,
+  orderName,
+});
+
 export const receiptEntry = z.object({
-  receipt: z.discriminatedUnion('v', [receiptV1, receiptV2, receiptV3]),
+  receipt: z.discriminatedUnion('v', [receiptV1, receiptV2, receiptV3, receiptV4]),
 });
 
 export type ParsedReceiptV1 = z.infer<typeof receiptV1>;
 export type ParsedReceiptV2 = z.infer<typeof receiptV2>;
 export type ParsedReceiptV3 = z.infer<typeof receiptV3>;
-export type ParsedReceipt = ParsedReceiptV1 | ParsedReceiptV2 | ParsedReceiptV3;
+export type ParsedReceiptV4 = z.infer<typeof receiptV4>;
+/** Bons mit Gutscheinen und Schlüssel der Seite: v: 3 und v: 4 (v: 4 hat dazu die Bestellung). */
+export type ParsedReceiptV3Up = ParsedReceiptV3 | ParsedReceiptV4;
+export type ParsedReceipt = ParsedReceiptV1 | ParsedReceiptV2 | ParsedReceiptV3Up;
 
 /** Die Kennung der Gutschein-Zeile und der Anfang der Kennungen von "Pfand zurück", wie am Tablet (`cart.dart`). */
 export const VOUCHER_SALE_ITEM_ID = 'voucher-sale';
@@ -279,12 +292,12 @@ export function paymentColumns(r: ParsedReceipt): {
 }
 
 /**
- * Die festen Regeln eines Bons v: 3, die der Server prüft (wie `receipt_rules.dart` am Tablet): Reihenfolge der Zahlungen
+ * Die festen Regeln eines Bons v: 3 und v: 4, die der Server prüft (wie `receipt_rules.dart` am Tablet): Reihenfolge der Zahlungen
  * (Gutscheine, höchstens eine Bar-Zahlung, höchstens eine Karte zuletzt), eine Zahlung unter 0 nur bar, nur bei einer Summe
  * unter 0 und als einzige Zahlung (beim Storno gespiegelt), Gutschein-Zeile nie mit Gutschein-Zahlung. Gibt die Namen der
  * verletzten Regeln zurück; das Guthaben prüft der Server nicht.
  */
-export function ruleViolations(r: ParsedReceiptV3): string[] {
+export function ruleViolations(r: ParsedReceiptV3Up): string[] {
   const payments = [...r.payments].sort((a, b) => a.position - b.position);
   const rank = { voucher: 0, cash: 1, card: 2 } as const;
   const violations: string[] = [];

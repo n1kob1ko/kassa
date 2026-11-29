@@ -148,7 +148,7 @@ test('0002 läuft auf einer Datenbank mit Stand 0001 und lässt vorhandene Artik
         [biz],
       );
       const applied = await migrate(url, { appPassword: TEST_APP_PASSWORD });
-      expect(applied).toEqual(['0002_sync.sql', '0003_translations.sql', '0004_payments.sql', '0005_vouchers.sql']);
+      expect(applied).toEqual(['0002_sync.sql', '0003_translations.sql', '0004_payments.sql', '0005_vouchers.sql', '0006_orders.sql']);
       const item = await c.query('select name, price_cents, photo_file_id from items where id = $1', ['huhn-bowl']);
       expect(item.rows).toEqual([{ name: 'Huhn Bowl', price_cents: 990, photo_file_id: null }]);
       const biz2 = await c.query('select time_zone from businesses where id = $1', [biz]);
@@ -296,5 +296,78 @@ test('0005 läuft auf einer Datenbank mit Stand 0004 und alten Bons: neue Spalte
         [biz, receiptId],
       ),
     ).rejects.toThrow(/check constraint/);
+  });
+});
+
+test('0006 läuft auf einer Datenbank mit Stand 0005 und Bons aus 1.12.0: nichts geht verloren, beide Spalten leer, nur einmal', async () => {
+  await withFreshDb(async (c) => {
+    await migrateTo(c, '0005_vouchers.sql');
+    const b = await c.query<{ id: string }>(`insert into businesses (name, change_seq) values ('Beispiel-Imbiss', nextval('change_seq')) returning id`);
+    const biz = b.rows[0]!.id;
+    await c.query(
+      `insert into receipts (business_id, id, register_id, device_id, number, created_at, kind, staff_id, staff_name,
+                             goods_cents, deposit_cents, total_cents, payment_kind, is_test, content_hash, payload, cash_cents,
+                             public_token)
+       values ($1, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 1, now(), 'sale', 's', 'S', 990, 0, 990, 'cash', true,
+               '\\x01', '{"v": 3}', 990, 'Bsp3Verkauf1GutscheinA')`,
+      [biz],
+    );
+    const before = (await c.query('select * from receipts')).rows;
+
+    expect(await migrateTo(c, '0006_orders.sql')).toEqual(['0006_orders.sql']);
+    const after = (await c.query('select * from receipts')).rows;
+    expect(after).toEqual(before.map((r) => ({ ...r, order_id: null, order_name: null })));
+    await expect(c.query(`update receipts set order_name = 'Tisch 5'`)).rejects.toThrow(/unveränderlich/);
+    await expect(c.query('delete from receipts')).rejects.toThrow(/unveränderlich/);
+
+    const cols = await c.query(
+      `select table_name, column_name, data_type, is_nullable, column_default from information_schema.columns
+        where (table_name = 'receipts' and column_name in ('order_id', 'order_name')) or table_name = 'order_events'
+        order by table_name, ordinal_position`,
+    );
+    expect(cols.rows.map((r) => [r.table_name, r.column_name, r.data_type, r.is_nullable, r.column_default])).toEqual([
+      ['order_events', 'business_id', 'uuid', 'NO', null],
+      ['order_events', 'register_id', 'uuid', 'NO', null],
+      ['order_events', 'order_id', 'uuid', 'NO', null],
+      ['order_events', 'seq', 'integer', 'NO', null],
+      ['order_events', 'at', 'timestamp with time zone', 'NO', null],
+      ['order_events', 'business_day_id', 'uuid', 'NO', null],
+      ['order_events', 'staff_id', 'text', 'NO', null],
+      ['order_events', 'staff_name', 'text', 'NO', null],
+      ['order_events', 'kind', 'text', 'NO', null],
+      ['order_events', 'details', 'jsonb', 'NO', null],
+      ['order_events', 'received_at', 'timestamp with time zone', 'NO', 'now()'],
+      ['receipts', 'order_id', 'uuid', 'YES', null],
+      ['receipts', 'order_name', 'text', 'YES', null],
+    ]);
+    const key = await c.query(
+      `select string_agg(a.attname, ',' order by k.n) as cols
+         from pg_constraint p cross join lateral unnest(p.conkey) with ordinality as k(attnum, n)
+         join pg_attribute a on a.attrelid = p.conrelid and a.attnum = k.attnum
+        where p.conrelid = 'order_events'::regclass and p.contype = 'p'`,
+    );
+    expect(key.rows).toEqual([{ cols: 'business_id,register_id,order_id,seq' }]);
+
+    // Zeilen-Schutz je Betrieb, nur anfügen, Rechte wie bei voucher_movements.
+    const rls = await c.query(
+      `select c.relrowsecurity, c.relforcerowsecurity, count(p.policyname)::int as policies
+         from pg_class c left join pg_policies p on p.tablename = c.relname
+        where c.relname = 'order_events' group by c.relrowsecurity, c.relforcerowsecurity`,
+    );
+    expect(rls.rows).toEqual([{ relrowsecurity: true, relforcerowsecurity: true, policies: 1 }]);
+    const triggers = await c.query(
+      `select string_agg(event_manipulation, ',' order by event_manipulation) as events from information_schema.triggers
+        where action_statement = 'EXECUTE FUNCTION reject_change()' and event_object_table = 'order_events'`,
+    );
+    expect(triggers.rows).toEqual([{ events: 'DELETE,UPDATE' }]);
+    const grants = await c.query(
+      `select has_table_privilege('kassa_app', 'order_events', 'select') as sel, has_table_privilege('kassa_app', 'order_events', 'insert') as ins,
+              has_table_privilege('kassa_app', 'order_events', 'update') as upd, has_table_privilege('kassa_app', 'order_events', 'delete') as del`,
+    );
+    expect(grants.rows).toEqual([{ sel: true, ins: true, upd: false, del: false }]);
+
+    // Ein zweiter Lauf wendet 0006 nicht noch einmal an.
+    expect(await migrateTo(c, '0006_orders.sql')).toEqual([]);
+    expect((await c.query(`select count(*)::int as n from schema_migrations where name = '0006_orders.sql'`)).rows).toEqual([{ n: 1 }]);
   });
 });

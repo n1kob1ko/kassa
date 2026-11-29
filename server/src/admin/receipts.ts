@@ -54,7 +54,7 @@ const VOIDED = `exists (select 1 from receipts v where v.business_id = r.busines
 const HEAD = `
   r.id, r.number, coalesce(g.name, '') as register_name, r.created_at, r.kind,
   r.payload->>'staffName' as staff_name, r.total_cents, r.payment_kind, r.is_test,
-  ${VOIDED} as voided, r.voucher_cents,
+  ${VOIDED} as voided, r.voucher_cents, r.order_id, r.order_name,
   array_remove(array[case when r.voucher_cents <> 0 then 'voucher' end, case when ${hasCash('r.')} then 'cash' end,
                      case when ${hasCard('r.')} then 'card' end], null) as payment_kinds,
   to_char(r.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_micros`;
@@ -73,6 +73,8 @@ type HeadRow = {
   voided: boolean;
   voucher_cents: number;
   payment_kinds: string[];
+  order_id: string | null;
+  order_name: string | null;
   created_micros: string;
 };
 
@@ -92,6 +94,9 @@ function head(r: HeadRow) {
     paymentKinds: r.payment_kinds,
     test: r.is_test,
     voided: r.voided,
+    /** Die Bestellung, aus der der Bon kommt (ab v: 4, "Tisch 5"); null bei allen anderen Bons. */
+    orderId: r.order_id,
+    orderName: r.order_name,
   };
 }
 

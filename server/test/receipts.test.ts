@@ -4,9 +4,9 @@ import { withBusiness } from '../src/db/tenant.js';
 import { testApp, type TestApp } from './support/app.js';
 import { allKeys, createProvider, FORBIDDEN_KEYS, send, setTimeZone, siteFor, type Site } from './support/admin_data.js';
 import { sampleReceipt, sampleReceiptV2 } from './support/push.js';
-import { sendStufe1b } from './support/stufe_1b.js';
+import { freshToken, sendStufe1b } from './support/stufe_1b.js';
 import { authed, createChef, type TestUser } from './support/users.js';
-import { pushEntries } from './support/push.js';
+import { pushEntries, receiptV3 } from './support/push.js';
 
 let a: TestApp;
 let provider: TestUser;
@@ -34,8 +34,8 @@ describe('Bons', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       receipts: [
-        { id: late.id, number: 2, registerName: 'Kassa 1', createdAt: '2026-11-19T09:00:00.000Z', kind: 'sale', staffName: 'Anna', totalCents: 990, paymentKind: 'card', test: true, voided: false, voucherCents: 0, paymentKinds: ['card'] },
-        { id: early.id, number: 1, registerName: 'Kassa 1', createdAt: '2026-11-19T08:00:00.000Z', kind: 'sale', staffName: 'Chefin', totalCents: 990, paymentKind: 'cash', test: true, voided: false, voucherCents: 0, paymentKinds: ['cash'] },
+        { id: late.id, number: 2, registerName: 'Kassa 1', createdAt: '2026-11-19T09:00:00.000Z', kind: 'sale', staffName: 'Anna', totalCents: 990, paymentKind: 'card', test: true, voided: false, voucherCents: 0, paymentKinds: ['card'], orderId: null, orderName: null },
+        { id: early.id, number: 1, registerName: 'Kassa 1', createdAt: '2026-11-19T08:00:00.000Z', kind: 'sale', staffName: 'Chefin', totalCents: 990, paymentKind: 'cash', test: true, voided: false, voucherCents: 0, paymentKinds: ['cash'], orderId: null, orderName: null },
       ],
       next: null,
     });
@@ -140,6 +140,7 @@ describe('Bons', () => {
       id: r.id, number: 7, registerName: 'Kassa 1', createdAt: '2026-11-19T08:00:00.000Z', kind: 'sale', staffName: 'Chefin',
       totalCents: 1015, paymentKind: 'cash', test: true, voided: false,
       voucherCents: 0, paymentKinds: ['cash'],
+      orderId: null, orderName: null,
       goodsCents: 990, depositCents: 25,
       lines: [{
         position: 0, itemId: 'huhn-bowl', name: 'Huhn Bowl', info: null, unitPriceCents: 990, quantity: 1, unitDepositCents: 0,
@@ -356,5 +357,29 @@ describe('Rechnungsempfänger (Stufe 1b)', () => {
     expect([...allKeys(d)].filter((k) => FORBIDDEN_KEYS.includes(k))).toEqual([]);
     // Die Liste bleibt ohne Empfänger.
     expect(JSON.stringify((await list(s)).json())).not.toContain('Muster GmbH');
+  });
+});
+
+describe('Bons aus einer Bestellung (Stufe 2)', () => {
+  test('Liste und Detail tragen orderName "Tisch 5" beim Bon v: 4 und null sonst', async () => {
+    const s = await siteFor(a, provider);
+    const orderId = '5a7d3e10-8c2b-4f61-9d4e-2b6f0c8a1e05';
+    const v3 = receiptV3(4, { id: randomUUID(), number: 1, createdAt: '2026-11-27T09:30:00.000Z', publicToken: freshToken() });
+    const v4: Record<string, any> = { ...receiptV3(1, { id: randomUUID(), number: 2, createdAt: '2026-11-27T10:00:00.000Z', publicToken: freshToken() }), v: 4, orderId, orderName: 'Tisch 5' };
+    const v1 = bon('2026-11-27T08:00:00.000Z', { number: 3 });
+    const v2 = sampleReceiptV2({ createdAt: '2026-11-27T08:30:00.000Z', number: 4 });
+    await send(a, s, [['receipt', v1], ['receipt', v2], ['receipt', v3], ['receipt', v4]]);
+
+    const heads = (await list(s)).json().receipts as Record<string, unknown>[];
+    expect(heads.map((r) => [r.number, r.orderId, r.orderName])).toEqual([
+      [2, orderId, 'Tisch 5'],
+      [1, null, null],
+      [4, null, null],
+      [3, null, null],
+    ]);
+    for (const [r, id, name] of [[v4, orderId, 'Tisch 5'], [v3, null, null], [v2, null, null], [v1, null, null]] as const) {
+      const d = (await get(`/api/admin/businesses/${s.businessId}/receipts/${r.id}`)).json();
+      expect([d.orderId, d.orderName]).toEqual([id, name]);
+    }
   });
 });

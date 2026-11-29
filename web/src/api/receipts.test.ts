@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { discountText, filterFromParams, filterToParams, paymentKindText, type ReceiptFilter } from './receipts';
+import { discountText, filterFromParams, filterToParams, orderText, paymentKindText, type ReceiptFilter } from './receipts';
 
 const none: ReceiptFilter = { day: null, payment: null, voidedOnly: false };
 
@@ -35,4 +35,12 @@ test('Filter Gutschein: in der Adresse "zahlung=gutschein"', () => {
   expect(filterFromParams(new URLSearchParams('zahlung=gutschein'))).toEqual({ ...none, payment: 'voucher' });
   expect(filterToParams({ ...none, payment: 'voucher' }, new URLSearchParams('')).toString()).toBe('zahlung=gutschein');
   expect(paymentKindText('voucher')).toBe('Gutschein');
+});
+
+test('orderText: "Bestellung: Tisch 5"; ohne Bestellung leer', () => {
+  expect(orderText('Tisch 5')).toBe('Bestellung: Tisch 5');
+  expect(orderText('Theke 3')).toBe('Bestellung: Theke 3');
+  expect(orderText(null)).toBe('');
+  expect(orderText(undefined)).toBe('');
+  expect(orderText('')).toBe('');
 });

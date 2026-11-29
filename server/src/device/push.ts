@@ -7,6 +7,7 @@ import { contentHash } from './content_hash.js';
 import { handleCustomer } from './push_customer.js';
 import { handleDelivery } from './push_delivery.js';
 import { handleItemChange } from './push_item_change.js';
+import { handleOrderEvent } from './push_order_event.js';
 import { handleRecipient } from './push_recipient.js';
 import { handleReport } from './push_report.js';
 import { requireRegister, type Register } from './guard.js';
@@ -25,7 +26,7 @@ import {
   VOUCHER_SALE_ITEM_ID,
   type ParsedReceipt,
   type ParsedReceiptV2,
-  type ParsedReceiptV3,
+  type ParsedReceiptV3Up,
 } from './push_schema.js';
 
 export const PUSH_BODY_LIMIT = 2 * 1024 * 1024;
@@ -192,14 +193,14 @@ function sumProblems(v: ParsedReceipt): string[] {
     if (v.kind === 'sale' && v.payment !== null && v.payment.amountCents !== v.totalCents) problems.push('payment');
     return problems;
   }
-  return [...problems, ...sumProblemsV2(v), ...(v.v === 3 ? sumProblemsV3(v) : [])];
+  return [...problems, ...sumProblemsV2(v), ...(v.v === 3 || v.v === 4 ? sumProblemsV3(v) : [])];
 }
 
 /**
  * Passen die verkauften Gutscheine zu den Gutschein-Zeilen? Jeder zeigt auf eine solche Zeile, die Werte ergeben zusammen
  * voucher_sale_cents, und jeder Wert hat das Vorzeichen des Bons (Verkauf über 0, Storno unter 0).
  */
-function sumProblemsV3(v: ParsedReceiptV3): string[] {
+function sumProblemsV3(v: ParsedReceiptV3Up): string[] {
   const saleLines = new Set(v.lines.filter((l) => l.itemId === VOUCHER_SALE_ITEM_ID).map((l) => l.position));
   const sign = v.kind === 'voided' ? -1 : 1;
   const fits =
@@ -208,7 +209,7 @@ function sumProblemsV3(v: ParsedReceiptV3): string[] {
   return fits ? [] : ['vouchers'];
 }
 
-function sumProblemsV2(v: ParsedReceiptV2 | ParsedReceiptV3): string[] {
+function sumProblemsV2(v: ParsedReceiptV2 | ParsedReceiptV3Up): string[] {
   const problems: string[] = [];
   const sum = (values: number[]) => values.reduce((s, n) => s + n, 0);
   const payments: { kind: string; position: number; amountCents: number; tipCents: number }[] = v.payments;
@@ -223,7 +224,10 @@ function sumProblemsV2(v: ParsedReceiptV2 | ParsedReceiptV3): string[] {
   return problems;
 }
 
-/** Prüfwerte, unter denen derselbe Bon in einer älteren Form schon da sein kann (Muster asV1 aus 1a). */
+/**
+ * Prüfwerte, unter denen derselbe Bon in einer älteren Form schon da sein kann (Muster asV1 aus 1a). Ein Bon v: 4 hat
+ * keine ältere Form: ohne Bestellung wäre er ein anderer Bon.
+ */
 function olderHashes(v: ParsedReceipt): Buffer[] {
   const v2 = v.v === 3 ? asV2(v) : v.v === 2 ? v : null;
   if (v2 === null) return [];
@@ -233,7 +237,7 @@ function olderHashes(v: ParsedReceipt): Buffer[] {
 
 /** Ein Bon, der eine feste Regel bricht oder einen Schlüssel trägt, den schon ein anderer Bon hat: rejected/invalid. */
 async function receiptInvalid(c: pg.PoolClient, ctx: EntryContext, v: ParsedReceipt): Promise<EntryResult | null> {
-  if (v.v !== 3) return null;
+  if (v.v !== 3 && v.v !== 4) return null;
   const rules = ruleViolations(v);
   if (rules.length > 0) return { status: 'rejected', reason: 'invalid', paths: rules.map((r) => `receipt.rules.${r}`) };
   if (v.publicToken === null) return null;
@@ -250,10 +254,10 @@ async function receiptInvalid(c: pg.PoolClient, ctx: EntryContext, v: ParsedRece
 }
 
 /**
- * Schlüssel der Seite, Gutscheine und Bewegungen eines neuen Bons v: 3, in der Transaktion des Bons. Ein Gutschein entsteht
- * beim Verkauf (falls noch nicht da), das Storno legt keinen an. Das Guthaben prüft der Server nicht.
+ * Schlüssel der Seite, Gutscheine und Bewegungen eines neuen Bons v: 3 oder v: 4, in der Transaktion des Bons. Ein
+ * Gutschein entsteht beim Verkauf (falls noch nicht da), das Storno legt keinen an. Das Guthaben prüft der Server nicht.
  */
-async function writeReceiptV3(c: pg.PoolClient, ctx: EntryContext, v: ParsedReceiptV3): Promise<void> {
+async function writeReceiptV3(c: pg.PoolClient, ctx: EntryContext, v: ParsedReceiptV3Up): Promise<void> {
   const businessId = ctx.register.businessId;
   if (v.publicToken !== null) {
     await c.query('insert into receipt_links (token, business_id, receipt_id) values ($1, $2, $3)', [v.publicToken, businessId, v.id]);
@@ -312,20 +316,24 @@ async function handleReceipt(c: pg.PoolClient, ctx: EntryContext, body: unknown)
   const rejected = await receiptInvalid(c, ctx, v);
   if (rejected) return rejected;
   const sums = paymentColumns(v);
+  const withVouchers = v.v === 3 || v.v === 4 ? v : null;
+  // Nur ein Bon v: 4 kommt aus einer Bestellung; alle anderen haben beide Spalten leer.
+  const order = v.v === 4 ? { id: v.orderId.toLowerCase(), name: v.orderName } : null;
   // Das Original ist der Bon, wie er kam (auch Felder, die der Server noch nicht kennt), der Prüfwert hängt an den gelesenen.
   const payload = JSON.stringify((body as { receipt: unknown }).receipt);
   const inserted = await c.query(
     `insert into receipts (business_id, id, register_id, device_id, number, created_at, kind, staff_id, staff_name, business_day_id,
                            voids_receipt_id, goods_cents, deposit_cents, total_cents, payment_kind, is_test, content_hash, payload, received_at,
                            cash_cents, card_cents, tip_cents, discount_cents, voucher_cents, voucher_sale_cents, deposit_return_cents,
-                           public_token)
+                           public_token, order_id, order_name)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23,
-             $24, $25, $26, $27)
+             $24, $25, $26, $27, $28, $29)
      on conflict do nothing`,
     [ctx.register.businessId, v.id, ctx.register.id, ctx.deviceId, v.number, v.createdAt, v.kind, v.staffId, v.staffName,
       v.businessDayId, v.voidsReceiptId, v.goodsCents, v.depositCents, v.totalCents, sums.paymentKind, v.test,
       hash, payload, ctx.at, sums.cashCents, sums.cardCents, sums.tipCents, sums.discountCents,
-      sums.voucherCents, sums.voucherSaleCents, sums.depositReturnCents, v.v === 3 ? v.publicToken : null],
+      sums.voucherCents, sums.voucherSaleCents, sums.depositReturnCents, withVouchers ? withVouchers.publicToken : null,
+      order?.id ?? null, order?.name ?? null],
   );
   // Zwischen der Frage oben und hier angekommen (zweite Sendung zur selben Zeit): wie ein schon bekannter Bon.
   if (inserted.rowCount !== 1) {
@@ -347,7 +355,7 @@ async function handleReceipt(c: pg.PoolClient, ctx: EntryContext, body: unknown)
     );
   }
   if (rksv) await writeRksvEntry(c, ctx, v.id, rksv);
-  if (v.v === 3) await writeReceiptV3(c, ctx, v);
+  if (withVouchers) await writeReceiptV3(c, ctx, withVouchers);
 
   const problems = sumProblems(v);
   if (problems.length > 0) await report(c, ctx, 'receipt_sums', { receiptId: v.id, number: v.number, problems });
@@ -366,13 +374,15 @@ export const handlers: Record<string, EntryHandler> = {
   customer: handleCustomer,
   recipient: handleRecipient,
   delivery: handleDelivery,
+  order_event: handleOrderEvent,
 };
 
 /**
  * Arten, die eine Änderungs-Nummer ziehen und darum in withBusinessWrite laufen (ein Bon v: 3 für Gutscheine und
- * Bewegungen, ein Firmenkunde für das Holen der anderen Tablets).
+ * Bewegungen, ein Firmenkunde für das Holen der anderen Tablets). Das Protokoll der Bestellungen (order_event) holt kein
+ * anderes Tablet und gehört nicht dazu.
  */
-const WRITE_KINDS = new Set(['item_change', 'receipt', 'customer']);
+export const WRITE_KINDS: ReadonlySet<string> = new Set(['item_change', 'receipt', 'customer']);
 
 type Result = { seq: number } & (EntryResult | { status: 'error' });
 type Entry = { seq: number; kind: string } & Record<string, unknown>;

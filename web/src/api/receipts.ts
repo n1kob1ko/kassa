@@ -36,6 +36,12 @@ export type ReceiptHead = {
   test: boolean;
   /** Ein Verkauf, den ein Storno-Bon storniert hat. */
   voided: boolean;
+  /**
+   * Die Bestellung, aus der der Bon kommt (ab App 1.13.0), und ihr Name, wie das Tablet ihn schickt ("Tisch 5"). Der
+   * Server liefert beide immer, `null` ohne Bestellung; fehlen sie, gilt dasselbe.
+   */
+  orderId?: string | null;
+  orderName?: string | null;
 };
 
 export type ReceiptPage = { receipts: ReceiptHead[]; next: string | null };
@@ -126,6 +132,11 @@ export type ReceiptRecipient = {
 export function paymentKindText(kind: ReceiptHead['paymentKind']): string {
   if (kind === null) return '';
   return paymentKindsText(kind === 'mixed' ? ['cash', 'card'] : [kind]);
+}
+
+/** Die Zeile im Detail eines Bons aus einer Bestellung: "Bestellung: Tisch 5"; ohne Bestellung leer. */
+export function orderText(orderName: string | null | undefined): string {
+  return orderName ? `Bestellung: ${orderName}` : '';
 }
 
 /** Gründe eines Rabatts wie in der App; ein unbekannter Grund steht, wie er kommt. */
