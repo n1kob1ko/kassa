@@ -206,11 +206,10 @@ void main() {
     expect([for (final l in both.lines) l.name], ['Teigtaschen']);
   });
 
-  test('Kategorie nach dem Bestellen auf "ohne Küche" gestellt: der '
-      'Storno-Zettel kommt trotzdem (forKitchen der Zeile)', () async {
+  test('Storno-Zettel entscheidet nach forKitchen der Zeile, nicht nach der '
+      'Speisekarte (Aufbau; die Umstellung der Kategorie prüft '
+      'order_kitchen_test über printSlip)', () async {
     final order = await tisch5(orders);
-    // Die Zeile wurde für die Küche bestellt; die Speisekarte kennt dazu
-    // nichts mehr im Zettel: nur die Zeile entscheidet.
     final taschen = lineOfItem(order, teigtaschen.id);
     expect(taschen.forKitchen, isTrue);
     final t = buildCancelTicket(

@@ -210,24 +210,46 @@ class _TicketLayout {
             ),
     );
     final numberWidth = number.width;
+    // Passt der Name der Bestellung nicht in eine Zeile neben den Titel,
+    // steht er darunter, am Zeilenanfang.
+    var stacked = false;
+    if (orderName != null) {
+      final probe = _text(
+        ticket.title,
+        size: 52,
+        weight: ui.FontWeight.w800,
+        width: _content,
+      );
+      stacked = probe.maxIntrinsicWidth + numberWidth + _px(16) > _content;
+      probe.dispose();
+    }
     final title = _text(
       ticket.title,
       size: 52,
       weight: ui.FontWeight.w800,
-      width: _content - numberWidth - _px(16),
+      width: stacked ? _content : _content - numberWidth - _px(16),
     );
-    final baseline = math.max(
-      title.alphabeticBaseline,
-      number.alphabeticBaseline,
-    );
-    final titleTop = y + baseline - title.alphabeticBaseline;
-    final numberTop = y + baseline - number.alphabeticBaseline;
-    _texts
-      ..add(_Placed(title, _x(0, title.width), titleTop))
-      ..add(
-        _Placed(number, _x(_content - numberWidth, numberWidth), numberTop),
+    if (stacked) {
+      final titleTop = y;
+      final numberTop = titleTop + title.height;
+      _texts
+        ..add(_Placed(title, _x(0, title.width), titleTop))
+        ..add(_Placed(number, _x(0, numberWidth), numberTop));
+      y = numberTop + number.height;
+    } else {
+      final baseline = math.max(
+        title.alphabeticBaseline,
+        number.alphabeticBaseline,
       );
-    y = math.max(titleTop + title.height, numberTop + number.height);
+      final titleTop = y + baseline - title.alphabeticBaseline;
+      final numberTop = y + baseline - number.alphabeticBaseline;
+      _texts
+        ..add(_Placed(title, _x(0, title.width), titleTop))
+        ..add(
+          _Placed(number, _x(_content - numberWidth, numberWidth), numberTop),
+        );
+      y = math.max(titleTop + title.height, numberTop + number.height);
+    }
 
     // Datum, Uhrzeit, Bedienung.
     final t = ticket.time;

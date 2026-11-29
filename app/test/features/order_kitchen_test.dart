@@ -389,4 +389,77 @@ void main() {
       'Teigtaschen',
     ]);
   });
+
+  /// Nach dem Bestellen: die Kategorie der Teigtaschen ist "ohne Küche", und
+  /// der Artikel heißt anders ([deleted]: ist weg).
+  Future<void> changeMenu({required bool deleted}) async {
+    final repo = container.read(settingsRepositoryProvider);
+    await repo.save(
+      (await repo.current()).copyWith(
+        kitchenSkipCategories: {teigtaschen.categoryId, huhnBowl.categoryId},
+      ),
+    );
+    if (deleted) {
+      await shop.db.customStatement(
+        "DELETE FROM items WHERE id IN ('${teigtaschen.id}', '${huhnBowl.id}')",
+      );
+    } else {
+      await shop.db.customStatement(
+        "UPDATE items SET name = 'Umbenannt' "
+        "WHERE id IN ('${teigtaschen.id}', '${huhnBowl.id}')",
+      );
+    }
+  }
+
+  for (final deleted in [false, true]) {
+    final what = deleted ? 'Artikel gelöscht' : 'Artikel umbenannt';
+    test('Storno-Zettel nach "ohne Küche" und $what: kommt mit Name aus der '
+        'Bestellung', () async {
+      await roundTwoSlip();
+      final orders = container.read(orderRepositoryProvider);
+      final order = (await orders.find(tisch5Id))!;
+      final cancel = await orders.cancel(
+        tisch5Id,
+        lineId: lineOfItem(order, teigtaschen.id).id,
+        quantity: 1,
+        reason: CancelReason.wrongEntry,
+        staff: orderStaff,
+        kitchenOn: true,
+      );
+      await changeMenu(deleted: deleted);
+      final outcome = await container
+          .read(orderKitchenProvider)
+          .printSlip(cancel.slip!.id);
+      expect(outcome?.ok, isTrue);
+      expect(transport.sent, hasLength(1));
+      final t = rendered.single;
+      expect(t.kind, KitchenTicketKind.voided);
+      expect(
+        [for (final l in t.lines) (l.quantity, l.name)],
+        [(1, 'Teigtaschen')],
+      );
+    });
+
+    test('Rundenzettel (pending) nach "ohne Küche" und $what: kommt mit Name '
+        'und Optionen aus der Bestellung', () async {
+      final slip = await roundTwoSlip();
+      final orders = container.read(orderRepositoryProvider);
+      // Runde 1 hat die Bowl mit Optionen; ihren Zettel gibt es auch.
+      final first =
+          (await container
+                  .read(kitchenSlipRepositoryProvider)
+                  .forOrder(tisch5Id))
+              .first;
+      await changeMenu(deleted: deleted);
+      final kitchen = container.read(orderKitchenProvider);
+      await kitchen.printSlip(first.id);
+      await kitchen.printSlip(slip.id);
+      expect(rendered, hasLength(2));
+      final bowl = rendered[0].lines.single;
+      expect(bowl.name, 'Huhn Bowl');
+      expect(bowl.options, ['XXL', 'Nudeln']);
+      expect(rendered[1].lines.single.name, 'Teigtaschen');
+      expect(await orders.find(tisch5Id), isNotNull);
+    });
+  }
 }

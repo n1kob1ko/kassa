@@ -162,4 +162,84 @@ void main() {
       'bestellung_tischwechsel_de_576',
     );
   });
+
+  // Schmales Papier, längerer Name: passt er nicht neben den Titel, steht er
+  // in einer eigenen Zeile darunter.
+  test(
+    'Langer Name auf schmalem Papier (de, Tisch 12) bei 384 Punkten',
+    () async {
+      await _expectGolden(
+        _round(name: 'Tisch 12'),
+        384,
+        'bestellung_name_tisch12_de_384',
+      );
+    },
+  );
+
+  test(
+    'Langer Name auf schmalem Papier (de, Theke 123) bei 384 Punkten',
+    () async {
+      await _expectGolden(
+        _round(name: 'Theke 123'),
+        384,
+        'bestellung_name_theke123_de_384',
+      );
+    },
+  );
+
+  test('Langer Name auf schmalem Papier (ar) bei 384 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: 'المطبخ',
+        name: 'الكاونتر 12',
+        language: AppLanguage.ar,
+        lines: const [KitchenLine(quantity: 2, name: 'طبق دجاج')],
+      ),
+      384,
+      'bestellung_name_ar_384',
+    );
+  });
+
+  test('Langer Name auf schmalem Papier (zh) bei 384 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: '厨房',
+        name: '柜台 12',
+        language: AppLanguage.zh,
+        lines: const [KitchenLine(quantity: 2, name: '饺子')],
+      ),
+      384,
+      'bestellung_name_zh_384',
+    );
+  });
+
+  test(
+    'Name neben längerem Titel passt nicht (en, Counter 123) bei 384 Punkten',
+    () async {
+      await _expectGolden(
+        _round(
+          title: 'KITCHEN',
+          name: 'Counter 123',
+          language: AppLanguage.en,
+          lines: const [KitchenLine(quantity: 2, name: 'Chicken bowl')],
+        ),
+        384,
+        'bestellung_name_untereinander_en_384',
+      );
+    },
+  );
+
+  test('Name neben längerem Titel passt nicht (ar, Zeilenanfang rechts) bei '
+      '384 Punkten', () async {
+    await _expectGolden(
+      _round(
+        title: 'المطبخ الرئيسي',
+        name: 'الكاونتر 123',
+        language: AppLanguage.ar,
+        lines: const [KitchenLine(quantity: 2, name: 'طبق دجاج')],
+      ),
+      384,
+      'bestellung_name_untereinander_ar_384',
+    );
+  });
 }
