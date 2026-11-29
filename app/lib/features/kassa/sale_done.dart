@@ -8,6 +8,7 @@ import '../../core/app_language.dart';
 import '../../core/money.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
 import '../../domain/receipt.dart';
 import '../../domain/voucher.dart';
@@ -15,6 +16,7 @@ import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/print_problem_text.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../customers/customer_picker.dart';
 import 'cash_sheet.dart';
@@ -94,6 +96,9 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
   /// keiner fällig ist.
   PrintOutcome? _kitchen;
 
+  /// Die Ergebnisse der weiteren Stationen (leer ohne weitere Station).
+  StationOutcomes _extra = const {};
+
   /// "Küchenbon drucken" wurde getippt und läuft.
   bool _kitchenAgain = false;
 
@@ -103,6 +108,9 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
 
   /// Der letzte Küchenbon dieses Verkaufs (der erste oder ein Nachdruck).
   late Future<PrintOutcome?> _currentKitchen;
+
+  /// Die letzten Zettel der weiteren Stationen dieses Verkaufs.
+  late Future<StationOutcomes> _currentExtra;
 
   /// Übernimmt beim Weggehen den Küchenbon; beim Aufräumen darf das Widget
   /// `ref` nicht mehr lesen.
@@ -146,6 +154,7 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
       if (mounted) setState(() => _fallback = f);
     }, onError: (Object _) {});
     _awaitKitchen(widget.result.kitchen);
+    _awaitExtra(widget.result.extraStations);
     widget.result.voucherPrints.then(
       (outcomes) {
         if (!mounted) return;
@@ -192,39 +201,69 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
     _fallbackSub?.cancel();
     // Gedruckt oder keiner fällig: nichts. Läuft er noch oder ist er
     // gescheitert, steht er danach über dem Bon der Kassa.
-    _late.follow(widget.result.receipt, _currentKitchen);
+    _late.follow(widget.result.receipt, _currentKitchen, extra: _currentExtra);
     super.dispose();
   }
 
-  void _awaitKitchen(Future<PrintOutcome?> kitchen) {
+  void _awaitKitchen(Future<PrintOutcome?> kitchen, {bool endsRetry = true}) {
     _currentKitchen = kitchen;
     kitchen.then(
       (outcome) {
         if (!mounted) return;
         setState(() {
           _kitchen = outcome;
-          _kitchenAgain = false;
+          if (endsRetry) _kitchenAgain = false;
         });
       },
       onError: (_) {
         if (!mounted) return;
         setState(() {
           _kitchen = const PrintOutcome.failed(PrintProblem.unreachable);
-          _kitchenAgain = false;
+          if (endsRetry) _kitchenAgain = false;
         });
       },
     );
   }
 
+  void _awaitExtra(Future<StationOutcomes> extra) {
+    _currentExtra = extra;
+    extra.then((outcomes) {
+      if (!mounted || outcomes.isEmpty) return;
+      setState(() => _extra = outcomes);
+    }, onError: (Object _) {});
+  }
+
   void _reprintKitchen() {
     if (_kitchenAgain) return;
+    final service = ref.read(kitchenServiceProvider);
+    final receipt = widget.result.receipt;
+    final failedExtra = {
+      for (final e in _extra.entries)
+        if (!e.value.ok) e.key,
+    };
     setState(() {
       _kitchenAgain = true;
       _kitchenRetried = true;
     });
-    _awaitKitchen(
-      ref.read(kitchenServiceProvider).printFor(widget.result.receipt),
-    );
+    if (failedExtra.isEmpty) {
+      _awaitKitchen(service.printFor(receipt));
+      return;
+    }
+    // Nur die Zettel, die fehlen: die Küche, wenn ihrer fehlt, und die
+    // Stationen mit gescheitertem Zettel.
+    final kitchenFailed = _kitchen != null && !_kitchen!.ok;
+    final kitchen = kitchenFailed
+        ? service.printFor(receipt)
+        : Future<PrintOutcome?>.value(_kitchen);
+    final before = _extra;
+    final extra = service
+        .printExtraStations(receipt, only: failedExtra)
+        .then((again) => {...before, ...again});
+    _awaitKitchen(kitchen, endsRetry: false);
+    _awaitExtra(extra);
+    Future.wait<Object?>([kitchen, extra]).whenComplete(() {
+      if (mounted) setState(() => _kitchenAgain = false);
+    });
   }
 
   void _await(Future<PrintOutcome> print) {
@@ -377,14 +416,22 @@ class _SaleDoneState extends ConsumerState<SaleDone> {
                     ],
                     // Gescheitert immer, auch ohne Küchendrucker: sonst
                     // käme nie ein Küchenbon, ohne dass es jemand merkt.
-                    if (_kitchen case final kitchen?
-                        when !kitchen.ok || _kitchenRetried) ...[
+                    if (combineKitchenOutcomes(_kitchen, _extra)
+                        case (
+                          outcome: final kitchen?,
+                          failed: final failedStations,
+                        )
+                        when failedStations.isNotEmpty || _kitchenRetried) ...[
                       const SizedBox(height: KassaTokens.spaceMd),
                       KitchenStateBox(
                         outcome: kitchen,
                         mode: settings.kitchenMode,
                         printing: _kitchenAgain,
                         onReprint: _reprintKitchen,
+                        // Mit weiteren Stationen steht da, welche.
+                        stations: settings.hasExtraStations
+                            ? failedStations
+                            : const {},
                       ),
                     ],
                     const SizedBox(height: 20),
@@ -992,10 +1039,15 @@ class KitchenStateBox extends StatelessWidget {
     required this.onReprint,
     this.boxKey = const Key('kitchen-state'),
     this.reprintKey = const Key('kitchen-reprint'),
+    this.stations = const {},
   });
 
   final Key boxKey;
   final Key reprintKey;
+
+  /// Die Stationen, deren Zettel fehlt: ist die Menge nicht leer, nennt die
+  /// Überschrift sie ("Küchenbon nicht gedruckt: Bar").
+  final Set<String> stations;
 
   final PrintOutcome outcome;
 
@@ -1034,7 +1086,9 @@ class KitchenStateBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l.kassaKitchenNotPrinted,
+            stations.isEmpty
+                ? l.kassaKitchenNotPrinted
+                : l.stationNotPrinted(stationNames(l, stations)),
             style: text.bodyLarge!.copyWith(
               fontWeight: FontWeight.w800,
               color: c.warnInk,

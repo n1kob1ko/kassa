@@ -2383,4 +2383,41 @@ class L10nDe extends L10n {
   String kitchenCourse(int number) {
     return '$number. Gang';
   }
+
+  @override
+  String get stationKitchen => 'Küche';
+
+  @override
+  String get stationBar => 'Bar';
+
+  @override
+  String get stationSchank => 'Schank';
+
+  @override
+  String get stationGrill => 'Grill';
+
+  @override
+  String get stationPizza => 'Pizza';
+
+  @override
+  String get stationSushi => 'Sushi';
+
+  @override
+  String get stationCold => 'Kalte Küche';
+
+  @override
+  String get stationDessert => 'Dessert';
+
+  @override
+  String get stationKitchen2 => 'Küche 2';
+
+  @override
+  String stationSlipMissing(String station) {
+    return 'Küchenbon fehlt: $station';
+  }
+
+  @override
+  String stationNotPrinted(String stations) {
+    return 'Küchenbon nicht gedruckt: $stations';
+  }
 }

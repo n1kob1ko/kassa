@@ -108,7 +108,9 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
       );
       // Wirft nie; scheitert der Druck, zeigt die Bestellung "Küchenbon
       // fehlt".
-      if (done.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
+      if (done.slip case final slip?) {
+        unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
+      }
       onDone();
     } catch (_) {
       if (!mounted) return;

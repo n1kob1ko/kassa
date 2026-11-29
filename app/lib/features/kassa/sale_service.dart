@@ -20,6 +20,7 @@ import '../../data/order_repository.dart'
 import '../../data/providers.dart';
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/card_terminal.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/printer.dart';
@@ -54,10 +55,12 @@ class SaleResult {
     required this.receipt,
     required this.print,
     Future<PrintOutcome?>? kitchen,
+    Future<StationOutcomes>? extraStations,
     Future<List<PrintOutcome>>? voucherPrints,
     this.receiptMode = ReceiptMode.alwaysPrint,
     Future<ReceiptFallback>? fallback,
   }) : kitchen = kitchen ?? Future.value(),
+       extraStations = extraStations ?? Future.value(const {}),
        voucherPrints = voucherPrints ?? Future.value(const []),
        _fallback = fallback ?? Future.value(ReceiptFallback.none);
 
@@ -66,6 +69,7 @@ class SaleResult {
     receipt: receipt,
     print: print,
     kitchen: kitchen,
+    extraStations: extraStations,
     voucherPrints: voucherPrints,
     receiptMode: receiptMode,
     fallback: _fallback,
@@ -103,6 +107,12 @@ class SaleResult {
   /// Ergebnis; [print] und der gespeicherte Bon bleiben davon unberührt.
   /// Wirft nie.
   final Future<PrintOutcome?> kitchen;
+
+  /// Die Ergebnisse der Küchenbons der weiteren Stationen (Bar und so weiter),
+  /// nur der Stationen, die einen Zettel bekamen; ohne weitere Station und für
+  /// einen Bon aus einer Bestellung leer. [kitchen] bleibt der Küchenbon der
+  /// Küche. Wirft nie.
+  final Future<StationOutcomes> extraStations;
 
   /// Die Abschnitte der verkauften Gutscheine, je Gutschein ein Ergebnis in
   /// der Reihenfolge der Zeilen. Sie kommen nach dem Kundenbon und nur, wenn
@@ -849,7 +859,7 @@ class SaleService {
     ReceiptMode mode, {
     required bool openDrawer,
   }) {
-    final (print, kitchen) = _withKitchen(
+    final (print, kitchen, extra) = _withKitchen(
       receipt,
       settings,
       (queued) => _outputSale(
@@ -868,6 +878,7 @@ class SaleService {
       receipt: receipt,
       print: print,
       kitchen: kitchen,
+      extraStations: extra,
       voucherPrints: vouchers,
       receiptMode: mode,
     );
@@ -888,6 +899,9 @@ class SaleService {
     final kitchen = !_kitchenDue(receipt, settings)
         ? Future<PrintOutcome?>.value()
         : _startKitchen(receipt, settings);
+    final extra = _extraDue(receipt, settings)
+        ? _startExtra(receipt, settings, null)
+        : Future<StationOutcomes>.value(const {});
     final vouchers = _vouchersAfter(
       receipt,
       Future.value(const PrintOutcome.ok()),
@@ -903,6 +917,7 @@ class SaleService {
       receipt: receipt,
       print: first.future,
       kitchen: kitchen,
+      extraStations: extra,
       voucherPrints: vouchers,
       receiptMode: ReceiptMode.digitalOnRequest,
       fallback: done.future,
@@ -1141,12 +1156,17 @@ class SaleService {
         .read(receiptRepositoryProvider)
         .voidReceipt(receiptId, staff: staff);
     final settings = await _settings();
-    final (print, kitchen) = _withKitchen(
+    final (print, kitchen, extra) = _withKitchen(
       receipt,
       settings,
       (queued) => _output(receipt, settings, openDrawer: false, queued: queued),
     );
-    return SaleResult(receipt: receipt, print: print, kitchen: kitchen);
+    return SaleResult(
+      receipt: receipt,
+      print: print,
+      kitchen: kitchen,
+      extraStations: extra,
+    );
   }
 
   /// Bon und Küchenbon zum eben gespeicherten Bon. [customer] stößt den Bon
@@ -1158,7 +1178,67 @@ class SaleService {
   /// los. Bei "Aus" und für einen Bon aus einer Bestellung (Verkauf und
   /// Storno: die Küche hat ihre Zettel schon beim Bestellen bekommen) wird
   /// nichts gerufen. Der Küchenbon wirft nie.
-  (Future<PrintOutcome>, Future<PrintOutcome?>) _withKitchen(
+  (Future<PrintOutcome>, Future<PrintOutcome?>, Future<StationOutcomes>)
+  _withKitchen(
+    Receipt receipt,
+    RegisterSettings settings,
+    Future<PrintOutcome> Function(void Function() queued) customer,
+  ) {
+    // Ohne weitere Station (und für einen Bon aus einer Bestellung) bleibt es
+    // genau bei dem Weg von 1.13.0.
+    if (!_extraDue(receipt, settings)) {
+      final (print, kitchen) = _withKitchenOnly(receipt, settings, customer);
+      return (print, kitchen, Future.value(const {}));
+    }
+    final kitchenDue = _kitchenDue(receipt, settings);
+    final kitchenShared = kitchenDue && kitchenSharesReceiptPrinter(settings);
+    final extraShared = settings.stations.any(
+      (s) => stationSharesReceiptPrinter(settings, s.key),
+    );
+    if (!kitchenShared && !extraShared) {
+      final print = customer(() {});
+      return (
+        print,
+        kitchenDue ? _startKitchen(receipt, settings) : Future.value(),
+        _startExtra(receipt, settings, null),
+      );
+    }
+    // Der Küchenbon der Küche und die Zettel der Stationen am Bondrucker
+    // kommen direkt hinter den Bon, in dieser Reihenfolge, in dieselbe
+    // Warteschlange; die Stationen mit eigenem Drucker gehen sofort los.
+    final started =
+        Completer<(Future<PrintOutcome?>, Future<StationOutcomes>)>();
+    void queue() {
+      if (started.isCompleted) return;
+      started.complete((
+        kitchenShared
+            ? _startKitchen(receipt, settings)
+            : Future<PrintOutcome?>.value(),
+        extraShared
+            ? _startExtra(receipt, settings, true)
+            : Future<StationOutcomes>.value(const {}),
+      ));
+    }
+
+    final print = customer(queue);
+    // Kam der Bon nie in die Warteschlange (kein Drucker, Fehler), gehen die
+    // Zettel los, sobald das Ergebnis des Bons feststeht.
+    unawaited(print.whenComplete(queue));
+    final ownKitchen = !kitchenShared && kitchenDue
+        ? _startKitchen(receipt, settings)
+        : null;
+    final ownExtra = _startExtra(receipt, settings, false);
+    return (
+      print,
+      kitchenShared
+          ? started.future.then<PrintOutcome?>((r) => r.$1)
+          : ownKitchen ?? Future.value(),
+      Future.wait([ownExtra, started.future.then((r) => r.$2)])
+          .then((parts) => {...parts[0], ...parts[1]}),
+    );
+  }
+
+  (Future<PrintOutcome>, Future<PrintOutcome?>) _withKitchenOnly(
     Receipt receipt,
     RegisterSettings settings,
     Future<PrintOutcome> Function(void Function() queued) customer,
@@ -1193,6 +1273,40 @@ class SaleService {
   /// Bon aus einer Bestellung.
   static bool _kitchenDue(Receipt receipt, RegisterSettings settings) =>
       settings.kitchenMode != KitchenMode.off && receipt.orderId == null;
+
+  /// Ob zu [receipt] Zettel der weiteren Stationen gehören: es gibt welche,
+  /// und der Bon stammt nicht aus einer Bestellung (die hat ihre Zettel schon
+  /// beim Bestellen bekommen). Anders als beim Küchenbon zählt "Aus" bei der
+  /// Küche hier nicht.
+  static bool _extraDue(Receipt receipt, RegisterSettings settings) =>
+      settings.hasExtraStations && receipt.orderId == null;
+
+  /// Stellt die Zettel der weiteren Stationen sofort in die Warteschlange
+  /// (`atReceiptPrinter` wie bei `queueExtraStations`). Wirft nie.
+  Future<StationOutcomes> _startExtra(
+    Receipt receipt,
+    RegisterSettings settings,
+    bool? atReceiptPrinter,
+  ) {
+    StationOutcomes failed() => {
+      for (final s in settings.stations)
+        if (atReceiptPrinter == null ||
+            stationSharesReceiptPrinter(settings, s.key) == atReceiptPrinter)
+          s.key: const PrintOutcome.failed(PrintProblem.unreachable),
+    };
+    try {
+      return _ref
+          .read(kitchenServiceProvider)
+          .queueExtraStations(
+            receipt,
+            settings,
+            atReceiptPrinter: atReceiptPrinter,
+          )
+          .then((o) => o, onError: (Object _) => failed());
+    } catch (_) {
+      return Future.value(failed());
+    }
+  }
 
   /// Stellt den Küchenbon sofort in die Warteschlange. Wirft nie.
   Future<PrintOutcome?> _startKitchen(

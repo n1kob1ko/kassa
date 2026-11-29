@@ -4171,6 +4171,72 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{number}. Gang'**
   String kitchenCourse(int number);
+
+  /// Name der Station Küche an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Küche'**
+  String get stationKitchen;
+
+  /// Name der Station Bar an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Bar'**
+  String get stationBar;
+
+  /// Name der Station Schank an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Schank'**
+  String get stationSchank;
+
+  /// Name der Station Grill an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Grill'**
+  String get stationGrill;
+
+  /// Name der Station Pizza an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Pizza'**
+  String get stationPizza;
+
+  /// Name der Station Sushi an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Sushi'**
+  String get stationSushi;
+
+  /// Name der Station Kalte Küche an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Kalte Küche'**
+  String get stationCold;
+
+  /// Name der Station Dessert an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Dessert'**
+  String get stationDessert;
+
+  /// Name der Station Küche 2 an der Kassa (Hinweise, Tasten), in der Bediensprache.
+  ///
+  /// In de, this message translates to:
+  /// **'Küche 2'**
+  String get stationKitchen2;
+
+  /// Hinweis, wenn der Zettel einer Station einer Bestellung nicht gedruckt ist und es mehr als eine Station gibt, zum Beispiel "Küchenbon fehlt: Bar". station ist der Name der Station oder mehrere, durch Komma getrennt.
+  ///
+  /// In de, this message translates to:
+  /// **'Küchenbon fehlt: {station}'**
+  String stationSlipMissing(String station);
+
+  /// Überschrift des Hinweises, wenn der Küchenbon eines Verkaufs nicht gedruckt ist und es mehr als eine Station gibt, zum Beispiel "Küchenbon nicht gedruckt: Bar, Küche". stations sind die Namen der Stationen, durch Komma getrennt.
+  ///
+  /// In de, this message translates to:
+  /// **'Küchenbon nicht gedruckt: {stations}'**
+  String stationNotPrinted(String stations);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

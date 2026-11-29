@@ -2362,4 +2362,41 @@ class L10nTr extends L10n {
   String kitchenCourse(int number) {
     return '$number. servis';
   }
+
+  @override
+  String get stationKitchen => 'Mutfak';
+
+  @override
+  String get stationBar => 'Bar';
+
+  @override
+  String get stationSchank => 'İçecek tezgâhı';
+
+  @override
+  String get stationGrill => 'Izgara';
+
+  @override
+  String get stationPizza => 'Pizza';
+
+  @override
+  String get stationSushi => 'Suşi';
+
+  @override
+  String get stationCold => 'Soğuk mutfak';
+
+  @override
+  String get stationDessert => 'Tatlı';
+
+  @override
+  String get stationKitchen2 => 'Mutfak 2';
+
+  @override
+  String stationSlipMissing(String station) {
+    return 'Mutfak fişi eksik: $station';
+  }
+
+  @override
+  String stationNotPrinted(String stations) {
+    return 'Mutfak fişi yazdırılmadı: $stations';
+  }
 }

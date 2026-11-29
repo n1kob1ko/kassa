@@ -49,6 +49,22 @@ class _Transport implements PrinterTransport {
   }
 }
 
+/// Ein Zettel-Speicher, dessen Lesen nach [onRead] einen veralteten Stand
+/// liefert: der Aufruf liest "wartet", während ein anderer Aufruf den Zettel
+/// schon gedruckt hat oder gescheitert ist.
+class _StaleSlips extends KitchenSlipRepository {
+  _StaleSlips(super.db, super.clock, this.onRead);
+
+  final Future<void> Function() onRead;
+
+  @override
+  Future<List<KitchenSlip>> forEvent(String orderId, int eventSeq) async {
+    final seen = await super.forEvent(orderId, eventSeq);
+    await onRead();
+    return seen;
+  }
+}
+
 void main() {
   late TestShop shop;
   late ProviderContainer container;
@@ -223,6 +239,59 @@ void main() {
       expect(barT().sent, hasLength(1));
     },
   );
+
+  test('printEvent: ein Zettel, der seit dem Lesen gescheitert ist, druckt '
+      'nicht von selbst noch einmal', () async {
+    await configure();
+    final seq = await place();
+    final bar = await slipOf(tisch5GaengeId, seq, 'bar');
+    // Ein zweiter Aufruf liest "wartet"; bevor er druckt, ist der Druck eines
+    // anderen Aufrufs als gescheitert zu Ende gegangen.
+    final stale = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(shop.db),
+        clockProvider.overrideWithValue(shop.clock),
+        transportFactoryProvider.overrideWithValue(
+          (settings) => transports[settings.printerAddress],
+        ),
+        kitchenImageRendererProvider.overrideWithValue((
+          ticket, {
+          required widthDots,
+        }) async {
+          rendered.add(ticket);
+          return _tinyImage;
+        }),
+        kitchenSlipRepositoryProvider.overrideWith(
+          (ref) => _StaleSlips(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+            () => slips().setState(bar.id, KitchenSlipState.failed),
+          ),
+        ),
+      ],
+    );
+    addTearDown(stale.dispose);
+    stale.listen(kitchenPrinterProvider, (_, _) {});
+    stale.listen(stationPrinterProvider('bar'), (_, _) {});
+    for (var i = 0; i < 100; i++) {
+      // Die Drucker folgen den Strömen der Einstellungen und der Speisekarte.
+      if (stale.read(settingsStreamProvider).value != null &&
+          stale.read(catalogStreamProvider).value != null &&
+          stale.read(stationPrinterProvider('bar')) != null &&
+          stale.read(kitchenPrinterProvider) != null) {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    final result = await stale
+        .read(orderKitchenProvider)
+        .printEvent(tisch5GaengeId, seq);
+    expect(result.keys, [kitchenStation]);
+    expect(kitchenT().sent, hasLength(1));
+    expect(barT().sent, isEmpty, reason: 'nichts von selbst ein zweites Mal');
+    expect(await stateOf(bar), KitchenSlipState.failed);
+  });
 
   test('Rundenzettel der Küche nach callCourse über printSlip gedruckt: '
       'heading "2. GANG: WARTEN" steht noch da', () async {

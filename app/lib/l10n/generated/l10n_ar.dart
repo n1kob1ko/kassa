@@ -2382,4 +2382,41 @@ class L10nAr extends L10n {
   String kitchenCourse(int number) {
     return 'الطبق $number';
   }
+
+  @override
+  String get stationKitchen => 'المطبخ';
+
+  @override
+  String get stationBar => 'البار';
+
+  @override
+  String get stationSchank => 'ركن المشروبات';
+
+  @override
+  String get stationGrill => 'الشواية';
+
+  @override
+  String get stationPizza => 'البيتزا';
+
+  @override
+  String get stationSushi => 'السوشي';
+
+  @override
+  String get stationCold => 'المطبخ البارد';
+
+  @override
+  String get stationDessert => 'الحلويات';
+
+  @override
+  String get stationKitchen2 => 'المطبخ 2';
+
+  @override
+  String stationSlipMissing(String station) {
+    return 'تذكرة المطبخ لم تُطبع: $station';
+  }
+
+  @override
+  String stationNotPrinted(String stations) {
+    return 'لم تُطبع تذكرة المطبخ: $stations';
+  }
 }

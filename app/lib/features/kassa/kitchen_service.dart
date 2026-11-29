@@ -20,6 +20,32 @@ import '../../domain/receipt.dart';
 import '../../domain/station.dart';
 import '../../ui/kitchen_texts.dart';
 
+/// Die Ergebnisse der weiteren Stationen: nur Stationen, die einen Zettel
+/// bekamen (der Station ohne Zeile im Bon fehlt der Eintrag).
+typedef StationOutcomes = Map<String, PrintOutcome>;
+
+/// Das Ergebnis der Küche und der weiteren Stationen eines Bons als eines:
+/// [outcome] ist das erste gescheiterte (die Küche zuerst, dann die übrigen
+/// Stationen in ihrer Reihenfolge), sonst das erste gedruckte, sonst `null`
+/// (für nichts war ein Zettel fällig); [failed] sind die Stationen, deren
+/// Zettel fehlt.
+({PrintOutcome? outcome, Set<String> failed}) combineKitchenOutcomes(
+  PrintOutcome? kitchen,
+  StationOutcomes extra,
+) {
+  final all = <String, PrintOutcome>{
+    kitchenStation: ?kitchen,
+    for (final key in extra.keys.toList()..sort(compareStations))
+      key: extra[key]!,
+  };
+  final failed = {
+    for (final e in all.entries)
+      if (!e.value.ok) e.key,
+  };
+  final first = failed.isEmpty ? null : all[failed.first];
+  return (outcome: first ?? all.values.firstOrNull, failed: failed);
+}
+
 class KitchenService {
   KitchenService(this._ref);
 
@@ -89,6 +115,119 @@ class KitchenService {
       skipCategories: settings.kitchenSkipCategories,
       copy: copy,
       voidedNumber: await _voidedNumber(receipt),
+      // Mit weiteren Stationen bekommt die Küche nur ihre Kategorien; ohne
+      // sie bleibt es bei der Rechnung von 1.13.0.
+      routing: settings.hasExtraStations ? settings.routing : null,
+    );
+  }
+
+  /// Reiht ohne `await` je weiterer Station einen Küchenbon zum Bon [receipt]
+  /// ein (nie für die Küche); die Küche druckt [printForSale]. Die weiteren
+  /// Stationen drucken auch, wenn die Küche auf "Aus" steht. [atReceiptPrinter]:
+  /// nur die Stationen in der Warteschlange des Bondruckers (`true`), nur die
+  /// anderen (`false`), alle (`null`). [only]: nur diese Stationen.
+  /// Das Ergebnis enthält nur Stationen, die einen Zettel bekamen. Wirft nie.
+  Future<StationOutcomes> queueExtraStations(
+    Receipt receipt,
+    RegisterSettings settings, {
+    bool? atReceiptPrinter,
+    Set<String>? only,
+    bool copy = false,
+  }) {
+    final stations = <String>[
+      for (final s in settings.stations)
+        if ((only == null || only.contains(s.key)) &&
+            (atReceiptPrinter == null ||
+                stationSharesReceiptPrinter(settings, s.key) ==
+                    atReceiptPrinter))
+          s.key,
+    ];
+    const failed = PrintOutcome.failed(PrintProblem.unreachable);
+    try {
+      if (stations.isEmpty ||
+          (receipt.kind != ReceiptKind.sale &&
+              receipt.kind != ReceiptKind.voided)) {
+        return Future.value(const {});
+      }
+      final voidedNumber = _voidedNumber(receipt);
+      final jobs = <String, Future<PrintOutcome?>>{};
+      for (final station in stations) {
+        final ticket = _stationTicket(
+          receipt,
+          settings,
+          station,
+          copy: copy,
+          voidedNumber: voidedNumber,
+        );
+        ticket.ignore();
+        jobs[station] = _outcome(
+          ticket,
+          _enqueue(ticket, settings, station: station),
+        );
+      }
+      return _collect(jobs);
+    } catch (_) {
+      return Future.value({for (final s in stations) s: failed});
+    }
+  }
+
+  /// Wie [queueExtraStations] mit den Einstellungen von jetzt (für den
+  /// Nachdruck). Wirft nie.
+  Future<StationOutcomes> printExtraStations(
+    Receipt receipt, {
+    bool copy = false,
+    Set<String>? only,
+  }) async {
+    try {
+      final settings = await _ref.read(settingsRepositoryProvider).current();
+      return await queueExtraStations(
+        receipt,
+        settings,
+        only: only,
+        copy: copy,
+      );
+    } catch (_) {
+      return {
+        for (final s in only ?? const <String>{})
+          s: const PrintOutcome.failed(PrintProblem.unreachable),
+      };
+    }
+  }
+
+  Future<StationOutcomes> _collect(
+    Map<String, Future<PrintOutcome?>> jobs,
+  ) async {
+    final done = <String, PrintOutcome>{};
+    await Future.wait([
+      for (final e in jobs.entries)
+        e.value.then((o) {
+          if (o != null) done[e.key] = o;
+        }),
+    ]);
+    return {for (final k in jobs.keys) k: ?done[k]};
+  }
+
+  Future<KitchenTicket?> _stationTicket(
+    Receipt receipt,
+    RegisterSettings settings,
+    String station, {
+    required bool copy,
+    required Future<int?> voidedNumber,
+  }) async {
+    final language = settings.stationLanguage(station);
+    return buildKitchenTicket(
+      receipt,
+      language: language,
+      texts: kitchenTextsFor(language),
+      dictionary: await _ref.read(translationRepositoryProvider).current(),
+      categoryOfItem: await _ref
+          .read(catalogRepositoryProvider)
+          .categoryOfItems(),
+      skipCategories: settings.kitchenSkipCategories,
+      copy: copy,
+      voidedNumber: await voidedNumber,
+      routing: settings.routing,
+      station: station,
     );
   }
 

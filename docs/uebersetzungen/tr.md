@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 678 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 689 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -779,6 +779,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | Ara hesap yazdırılamadı. Lütfen tekrar deneyin. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | Boş masa yok. | Bestellung: `orderMoveNoFreeTable` |
 
+## Stationen
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Küche | Mutfak | Stationen: `stationKitchen` |
+| Bar | Bar | Stationen: `stationBar` |
+| Schank | İçecek tezgâhı | Stationen: `stationSchank` |
+| Grill | Izgara | Stationen: `stationGrill` |
+| Pizza | Pizza | Stationen: `stationPizza` |
+| Sushi | Suşi | Stationen: `stationSushi` |
+| Kalte Küche | Soğuk mutfak | Stationen: `stationCold` |
+| Dessert | Tatlı | Stationen: `stationDessert` |
+| Küche 2 | Mutfak 2 | Stationen: `stationKitchen2` |
+| Küchenbon fehlt: {station} | Mutfak fişi eksik: {station} | Stationen: `stationSlipMissing` |
+| Küchenbon nicht gedruckt: {stations} | Mutfak fişi yazdırılmadı: {stations} | Stationen: `stationNotPrinted` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -798,5 +814,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | {number}. SERVİS: BEKLET | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "2. SERVİS: BEKLET". Ist "BEKLET" in der Küche üblich? |
 | Küchenbon: `kitchenCall` | ABRUF | HAZIRLA | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "HAZIRLA". Ist das in der Küche üblich? |
 | Küchenbon: `kitchenStationSchank` | SCHANK | İÇECEK TEZGÂHI | Station "Schank" (Ausschank für Getränke): "İÇECEK TEZGÂHI". Passt das? |
+| Stationen: `stationSchank` | Schank | İçecek tezgâhı | Name der Station "Schank" (Ausschank) in Hinweisen: "İçecek tezgâhı". Passt das? |
+| Stationen: `stationCold` | Kalte Küche | Soğuk mutfak | Name der Station "Kalte Küche" in Hinweisen: "Soğuk mutfak". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

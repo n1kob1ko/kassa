@@ -2327,4 +2327,41 @@ class L10nZh extends L10n {
   String kitchenCourse(int number) {
     return '第$number道';
   }
+
+  @override
+  String get stationKitchen => '厨房';
+
+  @override
+  String get stationBar => '吧台';
+
+  @override
+  String get stationSchank => '酒水台';
+
+  @override
+  String get stationGrill => '烧烤';
+
+  @override
+  String get stationPizza => '披萨';
+
+  @override
+  String get stationSushi => '寿司';
+
+  @override
+  String get stationCold => '冷菜';
+
+  @override
+  String get stationDessert => '甜品';
+
+  @override
+  String get stationKitchen2 => '厨房 2';
+
+  @override
+  String stationSlipMissing(String station) {
+    return '厨房单未打印：$station';
+  }
+
+  @override
+  String stationNotPrinted(String stations) {
+    return '厨房单未打印：$stations';
+  }
 }

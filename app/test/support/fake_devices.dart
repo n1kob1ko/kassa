@@ -378,6 +378,25 @@ class FakeKitchenService implements KitchenService {
     return next ?? const PrintOutcome.ok();
   }
 
+  /// Die weiteren Stationen eines Verkaufs: Vorgabe ein leeres Ergebnis, kein
+  /// Eintrag im Protokoll.
+  @override
+  Future<StationOutcomes> queueExtraStations(
+    Receipt receipt,
+    RegisterSettings settings, {
+    bool? atReceiptPrinter,
+    Set<String>? only,
+    bool copy = false,
+  }) => Future.value(const {});
+
+  /// Wie [queueExtraStations]: leer, ohne Eintrag im Protokoll.
+  @override
+  Future<StationOutcomes> printExtraStations(
+    Receipt receipt, {
+    bool copy = false,
+    Set<String>? only,
+  }) => Future.value(const {});
+
   /// Die Probe einer Station; im Protokoll `sample:<Station>`.
   @override
   Future<PrintOutcome> printStationSample(String station) async {

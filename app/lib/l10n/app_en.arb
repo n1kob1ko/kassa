@@ -677,5 +677,16 @@
   "kitchenStationKitchen2": "KITCHEN 2",
   "kitchenCourseHold": "COURSE {number}: HOLD",
   "kitchenCall": "FIRE",
-  "kitchenCourse": "Course {number}"
+  "kitchenCourse": "Course {number}",
+  "stationKitchen": "Kitchen",
+  "stationBar": "Bar",
+  "stationSchank": "Drinks counter",
+  "stationGrill": "Grill",
+  "stationPizza": "Pizza",
+  "stationSushi": "Sushi",
+  "stationCold": "Cold kitchen",
+  "stationDessert": "Dessert",
+  "stationKitchen2": "Kitchen 2",
+  "stationSlipMissing": "Kitchen ticket missing: {station}",
+  "stationNotPrinted": "Kitchen ticket not printed: {stations}"
 }

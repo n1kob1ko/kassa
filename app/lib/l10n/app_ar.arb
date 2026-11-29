@@ -677,5 +677,16 @@
   "kitchenStationKitchen2": "المطبخ 2",
   "kitchenCourseHold": "الطبق {number}: انتظار",
   "kitchenCall": "ابدأ",
-  "kitchenCourse": "الطبق {number}"
+  "kitchenCourse": "الطبق {number}",
+  "stationKitchen": "المطبخ",
+  "stationBar": "البار",
+  "stationSchank": "ركن المشروبات",
+  "stationGrill": "الشواية",
+  "stationPizza": "البيتزا",
+  "stationSushi": "السوشي",
+  "stationCold": "المطبخ البارد",
+  "stationDessert": "الحلويات",
+  "stationKitchen2": "المطبخ 2",
+  "stationSlipMissing": "تذكرة المطبخ لم تُطبع: {station}",
+  "stationNotPrinted": "لم تُطبع تذكرة المطبخ: {stations}"
 }

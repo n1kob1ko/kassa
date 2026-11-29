@@ -12,10 +12,12 @@ import '../../data/kitchen_slip_repository.dart';
 import '../../data/order_repository.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
 import 'kitchen_missing_notice.dart';
@@ -65,6 +67,19 @@ class TablesScreen extends ConsumerWidget {
             (s.state == KitchenSlipState.pending && !printing.contains(s.id)))
           s.orderId,
     };
+    // Mit weiteren Stationen sagt die Kachel, welche Zettel fehlen.
+    String missingLabel(String orderId) => !settings.hasExtraStations
+        ? l.tablesKitchenMissing
+        : l.stationSlipMissing(
+            stationNames(l, {
+              for (final s in missing)
+                if (s.orderId == orderId &&
+                    (s.state == KitchenSlipState.failed ||
+                        (s.state == KitchenSlipState.pending &&
+                            !printing.contains(s.id))))
+                  s.station,
+            }),
+          );
 
     final atTable = <int, OrderSummary>{
       for (final o in open)
@@ -93,6 +108,7 @@ class TablesScreen extends ConsumerWidget {
             name: l.tablesTable(n),
             order: o,
             kitchenMissing: kitchenMissing.contains(o.id),
+            missingLabel: missingLabel(o.id),
             onTap: openOf(o),
           ),
         },
@@ -103,6 +119,7 @@ class TablesScreen extends ConsumerWidget {
             name: l.tablesCounter(o.number),
             order: o,
             kitchenMissing: kitchenMissing.contains(o.id),
+            missingLabel: missingLabel(o.id),
             onTap: openOf(o),
           ),
     ];
@@ -357,12 +374,17 @@ class _OrderTile extends StatelessWidget {
     required this.name,
     required this.order,
     required this.kitchenMissing,
+    required this.missingLabel,
     required this.onTap,
   });
 
   final String name;
   final OrderSummary order;
   final bool kitchenMissing;
+
+  /// Der Text des Zeichens "Küchenbon fehlt", mit Station, wenn es mehrere
+  /// gibt.
+  final String missingLabel;
   final VoidCallback? onTap;
 
   @override
@@ -377,7 +399,7 @@ class _OrderTile extends StatelessWidget {
       if (order.locked)
         _Mark(label: l.tablesCardPending, bg: c.solid, fg: c.solidInk),
       if (kitchenMissing)
-        _Mark(label: l.tablesKitchenMissing, bg: c.warnBg, fg: c.warnInk),
+        _Mark(label: missingLabel, bg: c.warnBg, fg: c.warnInk),
       if (order.hasDraft)
         _Mark(label: l.tablesNotOrdered, bg: c.accentSoft, fg: c.accentInk),
       if (order.interimCurrent)

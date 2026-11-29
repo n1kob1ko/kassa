@@ -169,7 +169,11 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
         widget.onPrint(sale.print);
         // Das Blatt ist gleich weg: einen gescheiterten Küchenbon meldet der
         // Hinweis über dem Bon der Kassa, mit "Küchenbon drucken".
-        lateKitchen.follow(sale.receipt, sale.kitchen);
+        lateKitchen.follow(
+          sale.receipt,
+          sale.kitchen,
+          extra: sale.extraStations,
+        );
       } else {
         await service.discardUnclear(p);
       }

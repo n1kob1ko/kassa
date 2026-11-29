@@ -3458,5 +3458,59 @@
         "type": "int"
       }
     }
+  },
+  "stationKitchen": "Küche",
+  "@stationKitchen": {
+    "description": "Name der Station Küche an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationBar": "Bar",
+  "@stationBar": {
+    "description": "Name der Station Bar an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationSchank": "Schank",
+  "@stationSchank": {
+    "description": "Name der Station Schank an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationGrill": "Grill",
+  "@stationGrill": {
+    "description": "Name der Station Grill an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationPizza": "Pizza",
+  "@stationPizza": {
+    "description": "Name der Station Pizza an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationSushi": "Sushi",
+  "@stationSushi": {
+    "description": "Name der Station Sushi an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationCold": "Kalte Küche",
+  "@stationCold": {
+    "description": "Name der Station Kalte Küche an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationDessert": "Dessert",
+  "@stationDessert": {
+    "description": "Name der Station Dessert an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationKitchen2": "Küche 2",
+  "@stationKitchen2": {
+    "description": "Name der Station Küche 2 an der Kassa (Hinweise, Tasten), in der Bediensprache."
+  },
+  "stationSlipMissing": "Küchenbon fehlt: {station}",
+  "@stationSlipMissing": {
+    "description": "Hinweis, wenn der Zettel einer Station einer Bestellung nicht gedruckt ist und es mehr als eine Station gibt, zum Beispiel \"Küchenbon fehlt: Bar\". station ist der Name der Station oder mehrere, durch Komma getrennt.",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "stationNotPrinted": "Küchenbon nicht gedruckt: {stations}",
+  "@stationNotPrinted": {
+    "description": "Überschrift des Hinweises, wenn der Küchenbon eines Verkaufs nicht gedruckt ist und es mehr als eine Station gibt, zum Beispiel \"Küchenbon nicht gedruckt: Bar, Küche\". stations sind die Namen der Stationen, durch Komma getrennt.",
+    "placeholders": {
+      "stations": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -10,12 +10,14 @@ import '../../data/providers.dart';
 import '../../data/receipt_repository.dart'
     show NotInCurrentChainException, VoucherSaleRedeemedException;
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
 import '../../domain/cart.dart' show isDepositReturnItemId;
 import '../../domain/discount.dart';
 import '../../domain/receipt.dart';
 import '../../domain/receipt_layout.dart'
     show givenChangePayment, isPayoutReceipt;
+import '../../domain/station.dart' show kitchenStation;
 import '../../domain/voucher.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../rksv/rksv_state.dart';
@@ -23,6 +25,7 @@ import '../../ui/ltr.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/print_problem_text.dart';
 import '../../ui/qr_view.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
@@ -97,6 +100,9 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
   /// Das letzte Ergebnis seines Küchenbons.
   PrintOutcome? _voidKitchen;
 
+  /// Die Stationen, deren STORNO-Zettel fehlt (die Küche, wenn ihrer fehlt).
+  Set<String> _voidStations = const {};
+
   /// "Küchenbon drucken" für den Storno läuft.
   bool _voidKitchenAgain = false;
 
@@ -125,7 +131,12 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
       // der Kassa zu ihm geht weg (der STORNO-Zettel hat seinen eigenen Weg).
       lateKitchen.dismiss(receipt.id);
       _announce(result.print);
-      _followVoidKitchen(result.receipt, result.kitchen, retry: false);
+      _followVoidKitchen(
+        result.receipt,
+        result.kitchen,
+        extra: result.extraStations,
+        retry: false,
+      );
       if (!mounted) return;
       setState(() {
         _asking = false;
@@ -179,35 +190,71 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
   /// Zeigt einen gescheiterten Küchenbon des Stornos an. Beim ersten
   /// Ergebnis ([retry] falsch) nur, wenn er gescheitert ist; nach
   /// "Küchenbon drucken" auch, dass er gedruckt ist. Wartet nie auf ihn.
+  /// [extra] sind die Zettel der weiteren Stationen.
   void _followVoidKitchen(
     Receipt voidReceipt,
     Future<PrintOutcome?> kitchen, {
+    Future<StationOutcomes>? extra,
     required bool retry,
   }) {
-    void show(PrintOutcome? outcome) {
+    void show(PrintOutcome? outcome, [Set<String> stations = const {}]) {
       if (!mounted) return;
       if (!retry && (outcome == null || outcome.ok)) return;
       setState(() {
         _voidReceipt = outcome == null ? null : voidReceipt;
         _voidKitchen = outcome;
+        _voidStations = stations;
         _voidKitchenAgain = false;
       });
     }
 
-    kitchen.then(
-      show,
-      onError: (Object _) =>
-          show(const PrintOutcome.failed(PrintProblem.unreachable)),
-    );
+    if (extra == null) {
+      kitchen.then(
+        show,
+        onError: (Object _) =>
+            show(const PrintOutcome.failed(PrintProblem.unreachable)),
+      );
+      return;
+    }
+    () async {
+      PrintOutcome? k;
+      try {
+        k = await kitchen;
+      } catch (_) {
+        k = const PrintOutcome.failed(PrintProblem.unreachable);
+      }
+      StationOutcomes e;
+      try {
+        e = await extra;
+      } catch (_) {
+        e = const {};
+      }
+      final all = combineKitchenOutcomes(k, e);
+      show(all.outcome, all.failed);
+    }();
   }
 
   void _reprintVoidKitchen() {
     final voidReceipt = _voidReceipt;
     if (voidReceipt == null || _voidKitchenAgain) return;
     setState(() => _voidKitchenAgain = true);
+    final service = ref.read(kitchenServiceProvider);
+    final others = {..._voidStations}..remove(kitchenStation);
+    if (others.isEmpty) {
+      _followVoidKitchen(
+        voidReceipt,
+        service.printFor(voidReceipt, copy: true),
+        retry: true,
+      );
+      return;
+    }
+    // Nur die Zettel, die fehlen.
     _followVoidKitchen(
       voidReceipt,
-      ref.read(kitchenServiceProvider).printFor(voidReceipt, copy: true),
+      _voidStations.contains(kitchenStation)
+          ? service.printFor(voidReceipt, copy: true)
+          : Future<PrintOutcome?>.value(),
+      extra: service.printExtraStations(voidReceipt, copy: true, only: others),
       retry: true,
     );
   }
@@ -244,16 +291,28 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
   /// Solange "Küchenbon drucken" läuft, tun weitere Tipps darauf nichts.
   bool _printingKitchen = false;
 
-  Future<void> _printKitchen(Receipt receipt, KitchenMode mode) async {
+  Future<void> _printKitchen(
+    Receipt receipt,
+    KitchenMode mode, {
+    required bool extraStations,
+  }) async {
     if (_printingKitchen) return;
     _printingKitchen = true;
     final lateKitchen = ref.read(lateKitchenProvider.notifier);
     try {
-      final outcome = await ref
-          .read(kitchenServiceProvider)
-          .printFor(receipt, copy: true);
+      final service = ref.read(kitchenServiceProvider);
+      // Die Küche wie in 1.13.0; mit weiteren Stationen dazu je Station eine
+      // Kopie.
+      final kitchenJob = service.printFor(receipt, copy: true);
+      final extraJob = extraStations
+          ? service.printExtraStations(receipt, copy: true)
+          : Future<StationOutcomes>.value(const {});
+      final all = combineKitchenOutcomes(await kitchenJob, await extraJob);
+      final outcome = all.outcome;
       // Gedruckt: der Hinweis der Kassa zu diesem Bon ist erledigt.
-      if (outcome != null && outcome.ok) lateKitchen.dismiss(receipt.id);
+      if (outcome != null && all.failed.isEmpty) {
+        lateKitchen.dismiss(receipt.id);
+      }
       if (!mounted) return;
       final l = L10n.of(context);
       showUndoToast(
@@ -261,8 +320,11 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
         // `null`: keine Zeile des Bons gehört in die Küche.
         message: outcome == null
             ? l.bonsKitchenNothing
-            : outcome.ok
+            : all.failed.isEmpty
             ? l.kassaKitchenPrinted
+            : extraStations
+            ? '${l.stationNotPrinted(stationNames(l, all.failed))}\n'
+                  '${kitchenProblemText(l, outcome.problem!, mode)}'
             : kitchenProblemText(l, outcome.problem!, mode),
       );
     } finally {
@@ -308,7 +370,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
         receipt.orderId == null &&
         ((receipt.kind == ReceiptKind.sale && !receipt.isVoided) ||
             receipt.kind == ReceiptKind.voided) &&
-        settings.kitchenMode != KitchenMode.off;
+        (settings.kitchenMode != KitchenMode.off || settings.hasExtraStations);
     // Bei einem Bon aus einer Bestellung sagt die Rückfrage, wo seine Zeilen
     // danach offen stehen.
     final reopens = canVoid && _asking && receipt.orderId != null
@@ -336,7 +398,11 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
             label: l.kassaKitchenPrint,
             filled: false,
             height: KassaTokens.secondaryActionHeight,
-            onPressed: () => _printKitchen(receipt, settings.kitchenMode),
+            onPressed: () => _printKitchen(
+              receipt,
+              settings.kitchenMode,
+              extraStations: settings.hasExtraStations,
+            ),
           );
     final voidButton = !canVoid
         ? null
@@ -409,6 +475,9 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
                         mode: settings.kitchenMode,
                         printing: _voidKitchenAgain,
                         onReprint: _reprintVoidKitchen,
+                        stations: settings.hasExtraStations
+                            ? _voidStations
+                            : const {},
                       ),
                     ),
                   if (rows.isNotEmpty)

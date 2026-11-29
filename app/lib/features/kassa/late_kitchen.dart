@@ -10,12 +10,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
 import '../../domain/receipt.dart';
+import '../../domain/station.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/print_problem_text.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import 'kitchen_service.dart';
 
@@ -25,10 +28,14 @@ class LateKitchenTicket {
     required this.receipt,
     required this.problem,
     this.printing = false,
+    this.stations = const {kitchenStation},
   });
 
   final Receipt receipt;
   final PrintProblem problem;
+
+  /// Die Stationen, deren Zettel fehlt.
+  final Set<String> stations;
 
   /// "Küchenbon drucken" läuft.
   final bool printing;
@@ -43,10 +50,40 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
   /// Wartet auf [kitchen], den Küchenbon zu [receipt]; scheitert er, kommt
   /// er in den Hinweis. Ist kein Küchenbon fällig (`null`) oder ist er
   /// gedruckt, geschieht nichts. Wirft nie.
-  void follow(Receipt receipt, Future<PrintOutcome?> kitchen) {
-    kitchen.then((outcome) {
-      if (outcome != null && !outcome.ok) _add(receipt, outcome.problem!);
-    }, onError: (Object _) => _add(receipt, PrintProblem.unreachable));
+  ///
+  /// [extra] sind die Zettel der weiteren Stationen: jede, die scheitert,
+  /// kommt in denselben Hinweis.
+  void follow(
+    Receipt receipt,
+    Future<PrintOutcome?> kitchen, {
+    Future<StationOutcomes>? extra,
+  }) {
+    if (extra == null) {
+      kitchen.then((outcome) {
+        if (outcome != null && !outcome.ok) _add(receipt, outcome.problem!);
+      }, onError: (Object _) => _add(receipt, PrintProblem.unreachable));
+      return;
+    }
+    // Was bis jetzt gescheitert ist; jedes Ergebnis ergänzt den Hinweis.
+    final failed = <String, PrintProblem>{};
+    void note(String station, PrintOutcome? outcome) {
+      if (outcome == null || outcome.ok) return;
+      failed[station] = outcome.problem!;
+      _addStations(receipt, failed);
+    }
+
+    kitchen.then(
+      (outcome) => note(kitchenStation, outcome),
+      onError: (Object _) => note(
+        kitchenStation,
+        const PrintOutcome.failed(PrintProblem.unreachable),
+      ),
+    );
+    extra.then((outcomes) {
+      for (final e in outcomes.entries) {
+        note(e.key, e.value);
+      }
+    }, onError: (Object _) {});
   }
 
   void _add(Receipt receipt, PrintProblem problem) {
@@ -58,15 +95,33 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
     ];
   }
 
+  /// Der Hinweis zu [receipt] für diese gescheiterten Stationen; der Grund ist
+  /// der der ersten (die Küche zuerst).
+  void _addStations(Receipt receipt, Map<String, PrintProblem> failed) {
+    if (!ref.mounted || failed.isEmpty) return;
+    final stations = failed.keys.toList()..sort(compareStations);
+    state = [
+      for (final t in state)
+        if (t.receipt.id != receipt.id) t,
+      LateKitchenTicket(
+        receipt: receipt,
+        problem: failed[stations.first]!,
+        stations: stations.toSet(),
+      ),
+    ];
+  }
+
   /// Nimmt den Hinweis zu diesem Bon weg, ohne zu drucken.
   void dismiss(String receiptId) => state = [
     for (final t in state)
       if (t.receipt.id != receiptId) t,
   ];
 
-  /// Druckt den Küchenbon noch einmal. Gedruckt (oder nichts mehr für die
-  /// Küche): der Hinweis geht. Gescheitert: er bleibt mit dem neuen Grund.
-  /// Ist der Verkauf inzwischen storniert, geht der Hinweis ohne Druck.
+  /// Druckt den Küchenbon noch einmal, nur für die Stationen des Hinweises
+  /// (die Küche über `printFor`, weitere über `printExtraStations`). Gedruckt
+  /// (oder nichts mehr für die Station): der Hinweis geht. Gescheitert: er
+  /// bleibt mit den Stationen, die noch fehlen, und dem neuen Grund. Ist der
+  /// Verkauf inzwischen storniert, geht der Hinweis ohne Druck.
   Future<void> reprint(String receiptId) async {
     final ticket = state.where((t) => t.receipt.id == receiptId).firstOrNull;
     if (ticket == null || ticket.printing) return;
@@ -75,9 +130,11 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
         receipt: ticket.receipt,
         problem: ticket.problem,
         printing: true,
+        stations: ticket.stations,
       ),
     );
-    PrintOutcome? outcome;
+    // Was noch fehlt, mit dem Grund; die Küche zuerst.
+    final missing = <String, PrintProblem>{};
     try {
       // Der Bon, wie er jetzt ist: inzwischen storniert, käme eine abgesagte
       // Bestellung noch einmal in die Küche. Dann geht nur der Hinweis weg.
@@ -94,16 +151,38 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
         dismiss(receiptId);
         return;
       }
-      outcome = await ref.read(kitchenServiceProvider).printFor(current);
+      final service = ref.read(kitchenServiceProvider);
+      final others = {...ticket.stations}..remove(kitchenStation);
+      final kitchenJob = ticket.stations.contains(kitchenStation)
+          ? service.printFor(current)
+          : Future<PrintOutcome?>.value();
+      final extraJob = others.isEmpty
+          ? Future<StationOutcomes>.value(const {})
+          : service.printExtraStations(current, only: others);
+      final kitchen = await kitchenJob;
+      final extra = await extraJob;
+      if (kitchen != null && !kitchen.ok) {
+        missing[kitchenStation] = kitchen.problem!;
+      }
+      for (final e in extra.entries) {
+        if (!e.value.ok) missing[e.key] = e.value.problem!;
+      }
     } catch (_) {
-      outcome = const PrintOutcome.failed(PrintProblem.unreachable);
+      for (final k in ticket.stations) {
+        missing[k] = PrintProblem.unreachable;
+      }
     }
     if (!ref.mounted) return;
-    if (outcome == null || outcome.ok) {
+    if (missing.isEmpty) {
       dismiss(receiptId);
     } else {
+      final stations = missing.keys.toList()..sort(compareStations);
       _replace(
-        LateKitchenTicket(receipt: ticket.receipt, problem: outcome.problem!),
+        LateKitchenTicket(
+          receipt: ticket.receipt,
+          problem: missing[stations.first]!,
+          stations: stations.toSet(),
+        ),
       );
     }
   }
@@ -153,9 +232,9 @@ class _Notice extends ConsumerWidget {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
-    final mode =
-        (ref.watch(settingsStreamProvider).value ?? const RegisterSettings())
-            .kitchenMode;
+    final settings =
+        ref.watch(settingsStreamProvider).value ?? const RegisterSettings();
+    final mode = settings.kitchenMode;
     final notifier = ref.read(lateKitchenProvider.notifier);
     final id = ticket.receipt.id;
     final line = text.bodyLarge!.copyWith(
@@ -183,7 +262,12 @@ class _Notice extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l.kassaKitchenNotPrinted,
+                        // Mit weiteren Stationen steht da, welche.
+                        settings.hasExtraStations
+                            ? l.stationNotPrinted(
+                                stationNames(l, ticket.stations),
+                              )
+                            : l.kassaKitchenNotPrinted,
                         style: text.bodyLarge!.copyWith(
                           fontWeight: FontWeight.w800,
                           color: c.warnInk,

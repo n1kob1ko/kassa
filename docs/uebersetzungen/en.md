@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 678 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 689 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -779,6 +779,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | The interim bill did not work. Please try again. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | No table is free. | Bestellung: `orderMoveNoFreeTable` |
 
+## Stationen
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Küche | Kitchen | Stationen: `stationKitchen` |
+| Bar | Bar | Stationen: `stationBar` |
+| Schank | Drinks counter | Stationen: `stationSchank` |
+| Grill | Grill | Stationen: `stationGrill` |
+| Pizza | Pizza | Stationen: `stationPizza` |
+| Sushi | Sushi | Stationen: `stationSushi` |
+| Kalte Küche | Cold kitchen | Stationen: `stationCold` |
+| Dessert | Dessert | Stationen: `stationDessert` |
+| Küche 2 | Kitchen 2 | Stationen: `stationKitchen2` |
+| Küchenbon fehlt: {station} | Kitchen ticket missing: {station} | Stationen: `stationSlipMissing` |
+| Küchenbon nicht gedruckt: {stations} | Kitchen ticket not printed: {stations} | Stationen: `stationNotPrinted` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -795,5 +811,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | COURSE {number}: HOLD | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "COURSE 2: HOLD". Passt "HOLD" in einer Küche, oder besser "WAIT"? |
 | Küchenbon: `kitchenCall` | ABRUF | FIRE | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "FIRE". Verstehen Köche das so? |
 | Küchenbon: `kitchenStationSchank` | SCHANK | DRINKS COUNTER | Station "Schank" (Ausschank für Getränke): "DRINKS COUNTER". Passt das? |
+| Stationen: `stationSchank` | Schank | Drinks counter | Name der Station "Schank" (Ausschank) in Hinweisen: "Drinks counter". Passt das? |
+| Stationen: `stationCold` | Kalte Küche | Cold kitchen | Name der Station "Kalte Küche" in Hinweisen: "Cold kitchen". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert).

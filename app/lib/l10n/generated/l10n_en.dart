@@ -2377,4 +2377,41 @@ class L10nEn extends L10n {
   String kitchenCourse(int number) {
     return 'Course $number';
   }
+
+  @override
+  String get stationKitchen => 'Kitchen';
+
+  @override
+  String get stationBar => 'Bar';
+
+  @override
+  String get stationSchank => 'Drinks counter';
+
+  @override
+  String get stationGrill => 'Grill';
+
+  @override
+  String get stationPizza => 'Pizza';
+
+  @override
+  String get stationSushi => 'Sushi';
+
+  @override
+  String get stationCold => 'Cold kitchen';
+
+  @override
+  String get stationDessert => 'Dessert';
+
+  @override
+  String get stationKitchen2 => 'Kitchen 2';
+
+  @override
+  String stationSlipMissing(String station) {
+    return 'Kitchen ticket missing: $station';
+  }
+
+  @override
+  String stationNotPrinted(String stations) {
+    return 'Kitchen ticket not printed: $stations';
+  }
 }

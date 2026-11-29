@@ -677,5 +677,16 @@
   "kitchenStationKitchen2": "厨房 2",
   "kitchenCourseHold": "第{number}道：等叫",
   "kitchenCall": "起菜",
-  "kitchenCourse": "第{number}道"
+  "kitchenCourse": "第{number}道",
+  "stationKitchen": "厨房",
+  "stationBar": "吧台",
+  "stationSchank": "酒水台",
+  "stationGrill": "烧烤",
+  "stationPizza": "披萨",
+  "stationSushi": "寿司",
+  "stationCold": "冷菜",
+  "stationDessert": "甜品",
+  "stationKitchen2": "厨房 2",
+  "stationSlipMissing": "厨房单未打印：{station}",
+  "stationNotPrinted": "厨房单未打印：{stations}"
 }

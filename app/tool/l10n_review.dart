@@ -42,6 +42,7 @@ const _areas = {
   'settings': 'Einstellungen',
   'kitchen': 'Küchenbon',
   'tables': 'Tische',
+  'station': 'Stationen',
   'order': 'Bestellung',
 };
 
@@ -85,6 +86,8 @@ const _unsure = <String, Map<String, String>>{
     'kitchenStationSchank':
         'Station "Schank" (Ausschank für Getränke): "DRINKS COUNTER". Passt '
         'das?',
+    'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "Drinks counter". Passt das?',
+    'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "Cold kitchen". Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -127,6 +130,10 @@ const _unsure = <String, Map<String, String>>{
         'Ist das in der Küche üblich?',
     'kitchenStationSchank':
         'Station "Schank" (Ausschank für Getränke): "酒水台". Passt das?',
+    'stationSchank':
+        'Name der Station "Schank" (Ausschank) in Hinweisen: "酒水台". Passt das?',
+    'stationCold':
+        'Name der Station "Kalte Küche" in Hinweisen: "冷菜". Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -176,6 +183,8 @@ const _unsure = <String, Map<String, String>>{
     'kitchenStationSchank':
         'Station "Schank" (Ausschank für Getränke): "İÇECEK TEZGÂHI". Passt '
         'das?',
+    'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "İçecek tezgâhı". Passt das?',
+    'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "Soğuk mutfak". Passt das?',
   },
   'ar': {
     'bonsDeposit':
@@ -223,6 +232,8 @@ const _unsure = <String, Map<String, String>>{
     'kitchenStationSchank':
         'Station "Schank" (Ausschank für Getränke): "ركن المشروبات". Passt '
         'das?',
+    'stationSchank': 'Name der Station "Schank" (Ausschank) in Hinweisen: "ركن المشروبات". Passt das?',
+    'stationCold': 'Name der Station "Kalte Küche" in Hinweisen: "المطبخ البارد". Passt das?',
   },
 };
 

@@ -12,6 +12,7 @@ import '../../data/order_repository.dart' show OrderPaymentConflictException;
 import '../../data/providers.dart';
 import '../../data/receipt_repository.dart' show VoucherBalanceException;
 import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../devices/card_terminal.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/printer_discovery.dart';
@@ -412,7 +413,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
         ),
       );
       // Wirft nie; scheitert der Druck, zeigt die Kachel "Küchenbon fehlt".
-      if (placed.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
+      if (placed.slip case final slip?) {
+        unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
+      }
       if (mounted) _leaveOrder();
     } catch (_) {
       if (!mounted) return;
@@ -544,7 +547,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       );
       // Wirft nie; scheitert der Druck, zeigt die Bestellung "Küchenbon
       // fehlt".
-      if (moved.slip case final slip?) unawaited(kitchen.printSlip(slip.id));
+      if (moved.slip case final slip?) {
+        unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
+      }
       if (!mounted) return;
       setState(() {
         _moving = false;
@@ -1238,7 +1243,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               onOpenAmount: single == HeadAction.openAmount
                   ? () => open(HeadAction.openAmount)
                   : null,
-              kitchenOn: stored.kitchenMode != KitchenMode.off,
+              kitchenOn:
+                  stored.kitchenMode != KitchenMode.off ||
+                  stored.hasExtraStations,
             ),
           ),
           _Side.cart => AbsorbPointer(

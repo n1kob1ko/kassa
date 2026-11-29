@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 678 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 689 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -779,6 +779,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Bestellung: `orderMoveNoFreeTable` |
 
+## Stationen
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Küche | المطبخ | Stationen: `stationKitchen` |
+| Bar | البار | Stationen: `stationBar` |
+| Schank | ركن المشروبات | Stationen: `stationSchank` |
+| Grill | الشواية | Stationen: `stationGrill` |
+| Pizza | البيتزا | Stationen: `stationPizza` |
+| Sushi | السوشي | Stationen: `stationSushi` |
+| Kalte Küche | المطبخ البارد | Stationen: `stationCold` |
+| Dessert | الحلويات | Stationen: `stationDessert` |
+| Küche 2 | المطبخ 2 | Stationen: `stationKitchen2` |
+| Küchenbon fehlt: {station} | تذكرة المطبخ لم تُطبع: {station} | Stationen: `stationSlipMissing` |
+| Küchenbon nicht gedruckt: {stations} | لم تُطبع تذكرة المطبخ: {stations} | Stationen: `stationNotPrinted` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -798,3 +814,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | الطبق {number}: انتظار | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "الطبق 2: انتظار". Ist "انتظار" in der Küche üblich? |
 | Küchenbon: `kitchenCall` | ABRUF | ابدأ | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "ابدأ". Ist das in der Küche üblich? |
 | Küchenbon: `kitchenStationSchank` | SCHANK | ركن المشروبات | Station "Schank" (Ausschank für Getränke): "ركن المشروبات". Passt das? |
+| Stationen: `stationSchank` | Schank | ركن المشروبات | Name der Station "Schank" (Ausschank) in Hinweisen: "ركن المشروبات". Passt das? |
+| Stationen: `stationCold` | Kalte Küche | المطبخ البارد | Name der Station "Kalte Küche" in Hinweisen: "المطبخ البارد". Passt das? |

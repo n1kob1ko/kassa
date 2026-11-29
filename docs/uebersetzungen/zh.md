@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 678 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 689 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -779,6 +779,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | 预结单没有打印成功。请再试一次。 | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | 没有空桌。 | Bestellung: `orderMoveNoFreeTable` |
 
+## Stationen
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Küche | 厨房 | Stationen: `stationKitchen` |
+| Bar | 吧台 | Stationen: `stationBar` |
+| Schank | 酒水台 | Stationen: `stationSchank` |
+| Grill | 烧烤 | Stationen: `stationGrill` |
+| Pizza | 披萨 | Stationen: `stationPizza` |
+| Sushi | 寿司 | Stationen: `stationSushi` |
+| Kalte Küche | 冷菜 | Stationen: `stationCold` |
+| Dessert | 甜品 | Stationen: `stationDessert` |
+| Küche 2 | 厨房 2 | Stationen: `stationKitchen2` |
+| Küchenbon fehlt: {station} | 厨房单未打印：{station} | Stationen: `stationSlipMissing` |
+| Küchenbon nicht gedruckt: {stations} | 厨房单未打印：{stations} | Stationen: `stationNotPrinted` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -798,3 +814,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | 第{number}道：等叫 | Dicke Überschrift am Zettel über den Zeilen eines wartenden Gangs: "第2道：等叫". Ist "等叫" in der Küche üblich? |
 | Küchenbon: `kitchenCall` | ABRUF | 起菜 | Großes Wort auf dem Zettel, wenn ein Gang abgerufen wird: "起菜". Ist das in der Küche üblich? |
 | Küchenbon: `kitchenStationSchank` | SCHANK | 酒水台 | Station "Schank" (Ausschank für Getränke): "酒水台". Passt das? |
+| Stationen: `stationSchank` | Schank | 酒水台 | Name der Station "Schank" (Ausschank) in Hinweisen: "酒水台". Passt das? |
+| Stationen: `stationCold` | Kalte Küche | 冷菜 | Name der Station "Kalte Küche" in Hinweisen: "冷菜". Passt das? |

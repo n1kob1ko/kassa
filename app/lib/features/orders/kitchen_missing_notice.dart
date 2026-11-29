@@ -10,9 +10,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/kitchen_slip_repository.dart';
 import '../../data/providers.dart';
+import '../../data/settings_repository.dart';
+import '../../data/station_settings.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/primary_button.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import 'order_kitchen.dart';
 
@@ -143,6 +146,9 @@ class _Notice extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final kitchen = ref.read(orderKitchenProvider);
+    final extraStations =
+        (ref.watch(settingsStreamProvider).value ?? const RegisterSettings())
+            .hasExtraStations;
     final name = switch (kind) {
       OrderKind.table => l.tablesTable(number),
       OrderKind.counter => l.tablesCounter(number),
@@ -179,7 +185,23 @@ class _Notice extends ConsumerWidget {
                     color: c.warnInk,
                   ),
                 ),
-                Expanded(child: Text(l.orderKitchenMissing(name), style: line)),
+                Expanded(
+                  child: extraStations
+                      // Mit weiteren Stationen steht da, welche fehlt.
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l.stationSlipMissing(
+                                stationName(l, slip.station),
+                              ),
+                              style: line.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            Text(l.orderKitchenMissing(name), style: line),
+                          ],
+                        )
+                      : Text(l.orderKitchenMissing(name), style: line),
+                ),
               ],
             ),
             if (more > 0) ...[

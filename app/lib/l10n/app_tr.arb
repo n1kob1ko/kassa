@@ -677,5 +677,16 @@
   "kitchenStationKitchen2": "MUTFAK 2",
   "kitchenCourseHold": "{number}. SERVİS: BEKLET",
   "kitchenCall": "HAZIRLA",
-  "kitchenCourse": "{number}. servis"
+  "kitchenCourse": "{number}. servis",
+  "stationKitchen": "Mutfak",
+  "stationBar": "Bar",
+  "stationSchank": "İçecek tezgâhı",
+  "stationGrill": "Izgara",
+  "stationPizza": "Pizza",
+  "stationSushi": "Suşi",
+  "stationCold": "Soğuk mutfak",
+  "stationDessert": "Tatlı",
+  "stationKitchen2": "Mutfak 2",
+  "stationSlipMissing": "Mutfak fişi eksik: {station}",
+  "stationNotPrinted": "Mutfak fişi yazdırılmadı: {stations}"
 }

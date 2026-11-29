@@ -90,15 +90,23 @@ class OrderKitchen {
   ) async {
     final out = <String, PrintOutcome>{};
     try {
-      final all = await _ref
-          .read(kitchenSlipRepositoryProvider)
-          .forEvent(orderId, eventSeq);
+      final slips = _ref.read(kitchenSlipRepositoryProvider);
+      final all = await slips.forEvent(orderId, eventSeq);
       await Future.wait([
         for (final slip in all)
           if (slip.state == KitchenSlipState.pending)
-            printSlip(slip.id).then((o) {
+            () async {
+              // Der Stand von eben kann veraltet sein: hat inzwischen ein
+              // anderer Aufruf diesen Zettel gedruckt oder ist er gescheitert,
+              // druckt er nicht von selbst noch einmal (dafür gibt es
+              // "Drucken").
+              final fresh = await slips.find(slip.id);
+              if (fresh == null || fresh.state != KitchenSlipState.pending) {
+                return;
+              }
+              final o = await printSlip(slip.id);
               if (o != null) out[slip.station] = o;
-            }),
+            }(),
       ]);
     } catch (_) {
       // Was fertig ist, bleibt im Ergebnis.
