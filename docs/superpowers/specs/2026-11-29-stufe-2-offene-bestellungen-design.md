@@ -239,6 +239,12 @@ Regeln, die die Datenbank und das Programm halten: Eine Zeile kann nicht öfter 
 - Der Tag und die Abrechnungen gehen zum Server wie in 1.12.0. Die zwei neuen Zeilen des Abschlusses gibt es nur am Tablet.
 - Server-Migration `0006`. Ausrollen wie immer: zuerst der Server, dann die App.
 
+**Nachtrag beim Bau (enger als oben):**
+
+- Nur ein Bon aus einer Bestellung geht als `v: 4`. Jeder andere Bon (Imbiss, "Sofort kassieren", jeder Bon von vor dem Update) geht weiter als `v: 3`, Byte für Byte wie in 1.12.0. So ändert sich im Imbiss auch im Abgleich nichts. Der Server versteht `v: 1` bis `v: 4`.
+- Das Protokoll kennt eine Art mehr als oben aufgezählt: `payment_voided`. Sie steht da, wenn ein Bon aus der Bestellung storniert wird; die Einzelheiten nennen den Bon, den Storno-Bon und welche Stück welcher Zeile dadurch wieder offen sind. Ein Storno eines Bons schreibt also `payment_voided`, und wenn die Bestellung schon zu Ende war, gleich danach `reopened` mit dem Platz, an dem sie wieder offen ist.
+- Ein Storno mit "Alles Offene stornieren" schreibt je Zeile einen Eintrag `line_cancelled` wie ein einzelner Storno, dazu in den Einzelheiten `"all": true`. Daran erkennt die Küche genau, welche Einträge auf einen gemeinsamen Zettel "STORNO" gehören. Der Server nimmt den Schlüssel an.
+
 ### 5.11 Version
 
 App 1.13.0 Build 15, Datenbank am Tablet 10, Server-Migration 0006, Bon `v: 4`.
@@ -305,3 +311,55 @@ Für die Steuerberatung, ändert höchstens eine Stelle im Code:
 - Zwischenrechnung ohne Signatur mit dem Satz "Keine Rechnung": in Ordnung?
 - Reicht das Protokoll der Bestellungen (jede Zeile, jedes Storno mit Person, Zeit und Grund, unveränderlich, am Tablet und am Server) als "Protokollierung der Datenerfassung und nachträglicher Änderungen"?
 - Eine Bestellung, die über den Tagesabschluss offen bleibt: in Ordnung, solange sie im Abschluss steht?
+
+## 10. Beim Bau festgelegt und offen
+
+Stand: 29.11.2026, nach dem Bau von Version 1.13.0. Was hier steht, hat die Leitung beim Bauen entschieden, weil der Entwurf es offen ließ oder weil der Code es verlangte. Niko kann jedem Punkt widersprechen.
+
+### Abgleich und Protokoll
+
+- Ein Bon geht nur dann als `v: 4` zum Server, wenn er aus einer Bestellung kommt. Alle anderen Bons bleiben `v: 3`, genau wie in 1.12.0 (Nachtrag in 5.10).
+- Das Protokoll hat die Art `payment_voided` für den Storno eines Bons aus einer Bestellung (Nachtrag in 5.10).
+- "Alles Offene stornieren" schreibt bei jedem seiner Einträge `"all": true`. Der Zettel "STORNO" für die Küche nimmt nur Einträge, die so zusammengehören; ein einzelner Storno direkt danach kommt nicht mit auf diesen Zettel.
+- Eine Sendung an den Server wird nach Größe geteilt: jede Anfrage bleibt unter 1 MB. Das gilt auch im Imbiss; eine sehr große Sendung geht dann als zwei Anfragen.
+- Lehnt der Server einen Eintrag des Protokolls ab, wird er wie ein abgelehnter Bon behandelt: er steht bei den abgelehnten, der Abgleich läuft weiter.
+
+### Geld und Bons
+
+- Vor jeder Zahlung aus einer Bestellung prüft die Kassa in derselben Transaktion, ob die Stück noch offen sind ("zahlbar", `requirePayable`). Das geschieht vor der Signatur, damit nie eine Signatur für einen Bon entsteht, den es dann nicht gibt. Bei der Karte geschieht es, bevor das Terminal etwas erfährt. Die Prüfung beim Vermerken der Stück bleibt als zweite Sicherung.
+- Hat sich die Bestellung geändert, bevor die Karte startet (zum Beispiel ist ein Stück inzwischen storniert), meldet die Kassa "Diese Bestellung hat sich geändert. Bitte neu wählen." und führt zurück zur Bestellung. Das Terminal hat nichts erfahren, es ist nichts gebucht. Lag schon ein Bar-Teil in der Hand, sagt der Hinweis dazu, dass er zurückgeht. Im Code heißt das `CardSaleProblem.orderChanged`.
+- Ist die Bestellung schon von einer anderen Kartenzahlung gesperrt, sagt die Kassa "Die Kartenzahlung konnte nicht gestartet werden." (`CardSaleProblem.notStarted`). Auch dann hat das Terminal nichts erfahren.
+- Die Kachel einer gesperrten Bestellung zeigt "Kartenzahlung offen" und öffnet nicht. Sagt die Person bei der unklaren Zahlung "Nein", steht im Blatt: "… bleibt offen und lässt sich neu kassieren."
+- "Einnahmen" im Abschluss sind die gültigen Bons ohne verkaufte Gutscheine, wie in 1.12.0. Ein verkaufter Gutschein ist kein Umsatz.
+- Für einen Bon aus einer Bestellung gibt es in "Bons" keine Taste "Küchenbon drucken". Die Küche hat beim Bestellen gedruckt; jede Runde lässt sich in der Bestellung mit "Küchenbon noch einmal" als Kopie drucken.
+- Am Bon steht der Name der Bestellung fett unter der Bon-Nummer.
+- Wohin die Zeilen nach dem Storno eines Bons kommen: an die Bestellung, wenn sie offen ist; ist sie zu Ende, an ihren Tisch, wenn der frei ist, sonst als Bestellung an der Theke mit der nächsten freien Nummer. Eine Theke behält ihre Nummer, solange keine andere offene Bestellung sie trägt. Die Rückfrage sagt das vorher dazu.
+- Eine Bestellung nur mit "Neu" (nichts bestellt) zählt im Abschluss als offen mit 0 €, denn sie bleibt offen und steht morgen wieder da. Ihre Kachel zeigt keine Summe, nur Name, seit wann, wer und "Nicht bestellt".
+- Ein Storno zählt zu dem Monat, in dem sein Kassentag begann, nicht zum Monat seiner Uhrzeit. Ein Kassentag, der am 31. beginnt und erst im neuen Monat abgeschlossen wird, gibt seine Stornos also dem alten Monat. Bons zählen wie bisher nach ihrer Zeit.
+- Eine Nummer an der Theke, die am Kassentag schon im Protokoll stand, wird am selben Kassentag nicht noch einmal vergeben, auch wenn ihre Bestellung schon zu Ende ist.
+
+### Bedienung
+
+- Die Karte "Art der Kassa" steht oben in der rechten Spalte der Einstellungen, vor "Sprache". Das gilt als "ganz oben", denn die Einstellungen haben zwei Spalten und links oben bleibt "Signatur".
+- "Mehr" in der Bestellung hat genau zwei Einträge: "Zwischenrechnung" und "Tisch wechseln". Liegt etwas in "Neu", sind beide gesperrt mit "Zuerst bestellen."; ist nichts offen, mit "Nichts offen.". "Alles Offene stornieren" steht im Blatt "Stornieren", nicht unter "Mehr".
+- "Zahlen" mit genau einem offenen Stück führt gleich zur Zahl-Ansicht, ohne die Wahl "Alles" oder "Getrennt".
+- "Nächste Rechnung" führt immer zu "Getrennt" mit dem Rest, auch wenn nur noch ein Stück offen ist. "Zurück" in der Zahl-Ansicht führt zur Bestellung (die Auswahl ist weg), "Zurück" beim Aufteilen ebenfalls zur Bestellung.
+- Rabatt und Gutschein einlösen gibt es nur in der Zahl-Ansicht, nicht auf der Bestellung.
+- In "Bestellt" und "Neu" zeigen die Zeilen den Preis ohne Pfand, wie am Bon. Unter der Summe steht "inkl. Pfand …" wie heute.
+- Während "Bestellen" speichert und druckt, nimmt die ganze Kassa keinen Tipp an. Danach geht sie zur Übersicht.
+- Die Übersicht zeigt auf dem kleinen Tablet (1024 x 600) bei normaler Schrift alle zwölf Tische ohne Rollen.
+- Die Zwischenrechnung druckt über den Weg, den der Bondrucker schon hat (fertige Druckdaten über `printRaster`), nicht über eine eigene Methode. Darum wartet die Kassa bei einem hängenden Drucker bis zu 20 Sekunden statt 5. Eine eigene Methode hätte eine Test-Attrappe aus 1.12.0 gebrochen.
+- Das Zeichen "Zwischenrechnung" an der Kachel bleibt nach einem Tischwechsel stehen. Der Gast hat den Zettel, und die Summe ist dieselbe. Es geht weg, sobald sich Stück oder Beträge ändern (neue Runde, Storno, Zahlung).
+- Am Küchenbon steht der Name der Bestellung neben dem Titel. Passt er dort nicht (schmales Papier, "Tisch 12"), steht er in eigener Zeile direkt darunter, gleich groß, nie abgeschnitten.
+- Die Reiter "Bons" und "Bestellungen" in "Bons" gibt es im Restaurant immer. Im Imbiss gibt es sie, solange eine Bestellung offen ist (auch eine von einem früheren Tag) oder am offenen Kassentag eine Bestellung etwas ins Protokoll geschrieben hat. Sonst ist "Bons" wie in 1.12.0.
+- In der Liste "Bestellungen" hat jede Bestellung einen von drei Zuständen: "offen", "bezahlt" (zu Ende, mindestens ein Stück bezahlt) oder "storniert" (zu Ende, nichts bezahlt).
+- Die Überschrift der neuen Zahlen im Abschluss heißt "Bestellungen", am Ausdruck "BESTELLUNGEN", wie die anderen Teile.
+
+### Offen
+
+- Die Fragen an Niko und an die Steuerberatung aus Abschnitt 9 sind weiter offen.
+- In den Einstellungen ist "Deutsch" in der Sprachwahl bei 1024 x 600 und Textgröße 1,3 abgeschnitten. Das war schon in 1.12.0 so und kommt nicht aus dieser Stufe. Beheben würde Bilder aus 1.12.0 ändern und braucht Nikos Ja.
+- Im Blatt "Stornieren" muss man auf dem kleinen Tablet (1024 x 600) nach unten rollen, um "Alles Offene stornieren" zu sehen.
+- Der vorhandene Test "alle Tippflächen im Feld sind mindestens 48 dp hoch" (`printer_settings_test.dart`) tippt seit der neuen Karte "Art der Kassa" ins Leere: Er bleibt grün, prüft aber nichts mehr. Ihn anzupassen ändert einen Test aus 1.12.0 und braucht Nikos Ja.
+- Beim Zurück von der Zahl-Ansicht oder von "Getrennt" zur Bestellung kann die Spalte kurz flackern (ein bis zwei Bilder ohne die Runden). Ob man das am Tablet sieht, zeigt die Prüfliste.
+- Für Stufe 4 merken: Einige lesende Abfragen (wohin ein Storno die Zeilen legt, die Liste "Bestellungen") lesen in mehreren Schritten ohne Transaktion. An einer Kassa ist das in Ordnung, mit mehreren Geräten nicht mehr.

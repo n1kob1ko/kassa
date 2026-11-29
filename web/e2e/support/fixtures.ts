@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test as base, expect, type Page } from '@playwright/test';
 import { E2E_CLIENT_HEADER, E2E_PROVIDER, E2E_SETUP_TOKEN } from './server';
 
@@ -9,8 +10,11 @@ import { E2E_CLIENT_HEADER, E2E_PROVIDER, E2E_SETUP_TOKEN } from './server';
 export const test = base.extend<{ pageProblems: string[] }>({
   // Alle Tests kommen von 127.0.0.1. Der Server zählt Anmeldungen pro Adresse (30 in 15 Minuten) und liest sie hier
   // aus E2E_CLIENT_HEADER (CLIENT_IP_HEADER in server.ts): Jeder Test ist so ein eigenes Gegenüber.
+  // Der Server nimmt dort nur eine echte IP-Adresse an und zählt IPv6 je Netz /64: darum eine erfundene Adresse
+  // aus dem Bereich für eigene Netze (fd00::/8), deren erste vier Gruppen aus der Kennung des Tests kommen.
   extraHTTPHeaders: async ({}, use, testInfo) => {
-    await use({ [E2E_CLIENT_HEADER]: `e2e-${testInfo.testId}` });
+    const h = createHash('sha256').update(testInfo.testId).digest('hex');
+    await use({ [E2E_CLIENT_HEADER]: `fd00:${h.slice(0, 4)}:${h.slice(4, 8)}:${h.slice(8, 12)}::1` });
   },
   pageProblems: [
     async ({ page }, use) => {
