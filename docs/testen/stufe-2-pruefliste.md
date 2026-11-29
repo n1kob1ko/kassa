@@ -28,8 +28,8 @@ Für die Steuerberatung (ändert höchstens eine Stelle in der Kassa, der Test g
 
 ## A. Update von 1.12.0: Die Kassa steht auf Imbiss, alles wie vorher
 
-- [ ] Warten, bis ich dir sage, dass der Server neu ist. Erst danach die App laden.
-  Die Reihenfolge ist wichtig: zuerst der Server, dann die App. Ein Bon aus einer Bestellung geht in einer neuen Form zum Server. Ein Server, der noch nicht neu ist, nimmt ihn nicht an. Darum prüfe ich vorher, dass der neue Server einen Bon in der neuen Form annimmt, und sage dir erst dann Bescheid. Ohne dein Ja wird nichts davon eingespielt.
+Die Reihenfolge ist wichtig: zuerst der Server, dann die App. Ein Bon aus einer Bestellung geht in einer neuen Form zum Server, und ein Server, der noch nicht neu ist, nimmt ihn nicht an. Darum spiele ich zuerst den Server ein und prüfe, dass er läuft. Erst danach bekommst du die neue Version. Wenn du diese Liste mit der neuen Version bekommen hast, ist der Server schon neu.
+
 - [ ] Die neue Version am Tablet laden und antippen. Android fragt, ob die App aktualisiert werden soll: ja.
   Die Kassa startet wie vorher. Deine Bons, Artikel, Preise und Einstellungen sind noch da. Unter "Bons" stehen die Bons von vorher. Ein Bon, den du vor dem Update angefangen hast, steht noch da.
 - [ ] Einstellungen öffnen (Regler-Symbol oben rechts) und ganz nach unten sehen.
