@@ -765,6 +765,9 @@
   "allergenSave": "Save",
   "allergenSaveNone": "Save: no allergens",
   "allergenReset": "Set back to not recorded",
+  "allergenResetQuestion": "Delete the recorded allergens? The item will then be back to “Not recorded”.",
+  "allergenResetBack": "Back",
+  "allergenResetConfirm": "Delete",
   "allergenBack": "Back",
   "allergenNameA": "Cereals containing gluten",
   "allergenNameB": "Crustaceans",
@@ -781,6 +784,7 @@
   "allergenNameP": "Lupin",
   "allergenNameR": "Molluscs",
   "allergenPrint": "Print allergen list",
+  "allergenPrinted": "Allergen list printed.",
   "allergenSoldOutNone": "None of the 14 main allergens (according to the menu)",
   "allergenSoldOutUnknown": "Allergens not recorded",
   "stationPrinterSearch": "Search for printers"

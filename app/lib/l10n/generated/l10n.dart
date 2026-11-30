@@ -4700,6 +4700,24 @@ abstract class L10n {
   /// **'Wieder auf nicht erfasst'**
   String get allergenReset;
 
+  /// Rückfrage im Blatt der Allergene nach "Wieder auf nicht erfasst": die erfassten Buchstaben werden gelöscht.
+  ///
+  /// In de, this message translates to:
+  /// **'Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“.'**
+  String get allergenResetQuestion;
+
+  /// Taste in der Rückfrage des Blatts der Allergene: es ändert sich nichts.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get allergenResetBack;
+
+  /// Rote umrandete Taste in der Rückfrage des Blatts der Allergene: löscht die erfassten Allergene, der Artikel steht wieder auf "Nicht erfasst".
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get allergenResetConfirm;
+
   /// Vorlese-Text des Zurück-Pfeils oben im Blatt der Allergene; es wird nichts gespeichert.
   ///
   /// In de, this message translates to:
@@ -4795,6 +4813,12 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Allergenliste drucken'**
   String get allergenPrint;
+
+  /// Kurzer Hinweis unten, nachdem die Allergenliste am Bondrucker gedruckt wurde.
+  ///
+  /// In de, this message translates to:
+  /// **'Allergenliste gedruckt.'**
+  String get allergenPrinted;
 
   /// Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem erfasst ist: keines der 14 Allergene.
   ///

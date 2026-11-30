@@ -16,7 +16,14 @@ void main() {
     expect(decodeAllergens(''), isNotNull);
     expect(decodeAllergens('A,C,G'), {'A', 'C', 'G'});
     expect(decodeAllergens('A,X,g'), {'A'});
-    expect(decodeAllergens(',,'), isEmpty);
+    // Nur Leerzeichen zählen als leer; Text ohne einen bekannten Buchstaben
+    // ist nicht erfasst, nie "keine".
+    expect(decodeAllergens(' '), isNotNull);
+    expect(decodeAllergens(' '), isEmpty);
+    expect(decodeAllergens('X'), isNull);
+    expect(decodeAllergens('X,Y'), isNull);
+    expect(decodeAllergens('A,X'), {'A'});
+    expect(decodeAllergens(',,'), isNull);
     // Hin und zurück bleibt jeder Zustand.
     for (final s in const <Set<String>?>[
       null,

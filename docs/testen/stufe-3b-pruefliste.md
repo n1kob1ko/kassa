@@ -117,7 +117,7 @@ Vorher: Du bist als Chef angemeldet.
   "Tisch 1" steht als Quadrat auf dem Feld, die kleine Kachel ist aus der Reihe darunter verschwunden. Jede Änderung ist sofort gespeichert.
 - [ ] "Tisch 1" im Raster antippen und die Taste "Rund" tippen. Dann "Quer" und "Hoch" (wenn Platz ist).
   Die Form ändert sich. "Quer" ist zwei Felder breit, "Hoch" zwei Felder hoch. Eine Form, die an der Stelle nicht passt, ist abgeblendet.
-- [ ] Zwei weitere Tische (die Nummern 2 und 3) auf freie Felder setzen.
+- [ ] Zwei weitere Tische (die Nummern 2 und 3) auf freie Felder setzen. Setz Tisch 3 so, dass rechts von ihm noch ein Feld frei ist: nicht in die letzte Spalte und nicht direkt links neben einen anderen Tisch. Sonst ist "Quer" im nächsten Schritt abgeblendet.
   Sie stehen als Quadrate im Raster.
 - [ ] "Tisch 3" im Raster antippen und "Quer" tippen. Dann ein Feld ganz rechts in der letzten Spalte antippen.
   Dort passt ein Tisch, der zwei Felder breit ist, nicht mehr hin. Die Kassa sagt kurz: "Hier ist kein Platz." Der Tisch bleibt, wo er war. Dasselbe gilt für ein Feld neben einem anderen Tisch, wenn dort nur ein Feld frei ist. Ein Quadrat dagegen passt auf jedes freie Feld.
@@ -166,7 +166,11 @@ Vorher: Du bist als Chef angemeldet. Nimm drei Artikel: Artikel X (zum Beispiel 
 - [ ] Bei Artikel Y die Zeile "Allergene" tippen und keinen Schalter einschalten. Die Taste unten heißt jetzt "Speichern: keine Allergene". Tippe sie.
   In der Zeile steht "Keine". Das ist etwas anderes als "Nicht erfasst": Es heißt, du hast geprüft, und der Artikel enthält keines der 14.
 - [ ] Bei Artikel Y die Zeile noch einmal öffnen.
-  Unten steht jetzt auch "Wieder auf nicht erfasst". Tipp sie, und die Zeile zeigt wieder "Nicht erfasst". Setz danach wieder "Keine" ("Speichern: keine Allergene").
+  Unten steht jetzt auch "Wieder auf nicht erfasst". Tipp sie. Es wird noch nichts gelöscht: Unten steht jetzt die Frage "Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“." mit den Tasten "Zurück" und "Löschen". "Speichern" und die 14 Schalter sind in dieser Zeit ohne Wirkung.
+- [ ] In der Frage "Zurück" tippen.
+  Nichts ist geändert: Die zwei Tasten "Speichern" und "Wieder auf nicht erfasst" sind wieder da, die Schalter stehen wie vorher, und in der Zeile steht weiter "Keine".
+- [ ] Noch einmal "Wieder auf nicht erfasst" und diesmal "Löschen" tippen.
+  Das Blatt geht zu, und die Zeile zeigt "Nicht erfasst". Setz danach wieder "Keine" ("Speichern: keine Allergene").
 - [ ] Bei Artikel X alle 14 Schalter einschalten und "Speichern" tippen. Das brauchst du für Teil G.
   In der Zeile stehen alle Buchstaben.
 - [ ] Zur Kassa gehen, "Tisch 1" öffnen, lange auf Artikel X tippen.
@@ -187,7 +191,7 @@ Dein erster echter Ausdruck der Liste. Sieh genau hin, die Prüfung vorher war n
 - [ ] "Artikel" öffnen und oben im Kopf die Taste "Allergenliste drucken" suchen.
   Sie steht da, weil jetzt bei mindestens einem Artikel etwas erfasst ist. Ist der Kopf zu eng (kleiner Bildschirm, große Schrift), steht sie rechts in einer eigenen Zeile unter dem Titel.
 - [ ] "Allergenliste drucken" tippen.
-  Am Bondrucker kommt ein Zettel. Er ist immer Deutsch, auch wenn die Bedienung eine andere Sprache hat.
+  Am Bondrucker kommt ein Zettel. Er ist immer Deutsch, auch wenn die Bedienung eine andere Sprache hat. Die Kassa sagt dazu unten kurz: "Allergenliste gedruckt." Der Satz geht nach ein paar Sekunden von selbst weg. Kommt der Zettel nicht, weil der Drucker aus ist oder das Papier fehlt, steht der Satz nicht da, sondern der Hinweis zum Drucker.
 - [ ] Den Zettel von oben nach unten ansehen.
   Oben stehen der Name des Betriebs und "Stand:" mit dem Datum, dann die Überschrift "Allergeninformation gemäß Codex-Empfehlung", dann die Legende mit allen 14 Buchstaben und ihren Namen (A, B, C, D, E, F, G, H, L, M, N, O, P, R). Danach stehen je Kategorie die Artikel im Verkauf (nicht die, die aus dem Verkauf sind) mit ihren Buchstaben, mit "keine" oder mit "nicht erfasst".
 - [ ] Sieh dir besonders an: Artikel mit langem Namen, Artikel X mit allen 14 Buchstaben, Umlaute (ä, ö, ü, ß).

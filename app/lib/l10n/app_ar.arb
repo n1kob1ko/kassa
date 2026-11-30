@@ -765,6 +765,9 @@
   "allergenSave": "حفظ",
   "allergenSaveNone": "حفظ: بدون مسببات حساسية",
   "allergenReset": "إعادة إلى غير مسجّلة",
+  "allergenResetQuestion": "حذف مسببات الحساسية المسجّلة؟ سيعود الصنف إلى «غير مسجّلة».",
+  "allergenResetBack": "رجوع",
+  "allergenResetConfirm": "حذف",
   "allergenBack": "رجوع",
   "allergenNameA": "حبوب تحتوي على الغلوتين",
   "allergenNameB": "القشريات",
@@ -781,6 +784,7 @@
   "allergenNameP": "الترمس",
   "allergenNameR": "الرخويات",
   "allergenPrint": "طباعة قائمة مسببات الحساسية",
+  "allergenPrinted": "تمت طباعة قائمة مسببات الحساسية.",
   "allergenSoldOutNone": "لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام)",
   "allergenSoldOutUnknown": "مسببات الحساسية غير مسجّلة",
   "stationPrinterSearch": "البحث عن طابعة"

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 784 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 788 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -896,6 +896,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Speichern | Save | Allergene: `allergenSave` |
 | Speichern: keine Allergene | Save: no allergens | Allergene: `allergenSaveNone` |
 | Wieder auf nicht erfasst | Set back to not recorded | Allergene: `allergenReset` |
+| Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | Delete the recorded allergens? The item will then be back to “Not recorded”. | Allergene: `allergenResetQuestion` |
+| Zurück | Back | Allergene: `allergenResetBack` |
+| Löschen | Delete | Allergene: `allergenResetConfirm` |
 | Zurück | Back | Allergene: `allergenBack` |
 | Glutenhaltiges Getreide | Cereals containing gluten | Allergene: `allergenNameA` |
 | Krebstiere | Crustaceans | Allergene: `allergenNameB` |
@@ -912,6 +915,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Lupinen | Lupin | Allergene: `allergenNameP` |
 | Weichtiere | Molluscs | Allergene: `allergenNameR` |
 | Allergenliste drucken | Print allergen list | Allergene: `allergenPrint` |
+| Allergenliste gedruckt. | Allergen list printed. | Allergene: `allergenPrinted` |
 | Keine der 14 Hauptallergene (laut Speisekarte) | None of the 14 main allergens (according to the menu) | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | Allergens not recorded | Allergene: `allergenSoldOutUnknown` |
 
@@ -966,6 +970,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenSave` | Speichern | Save | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
 | Allergene: `allergenSaveNone` | Speichern: keine Allergene | Save: no allergens | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
 | Allergene: `allergenReset` | Wieder auf nicht erfasst | Set back to not recorded | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenResetQuestion` | Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | Delete the recorded allergens? The item will then be back to “Not recorded”. | Rückfrage im Blatt der Allergene nach "Wieder auf nicht erfasst" (nicht in der Wortliste, abgeleitet): "Die erfassten Allergene löschen? Der Artikel steht dann wieder auf Nicht erfasst." Passt das? |
+| Allergene: `allergenPrinted` | Allergenliste gedruckt. | Allergen list printed. | Kurzer Hinweis nach dem Druck der Allergenliste (nicht in der Wortliste, abgeleitet): "Allergenliste gedruckt." Passt das? |
 | Allergene: `allergenNameA` | Glutenhaltiges Getreide | Cereals containing gluten | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameB` | Krebstiere | Crustaceans | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameC` | Ei | Egg | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |

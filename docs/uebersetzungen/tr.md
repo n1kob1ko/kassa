@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 784 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 788 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -896,6 +896,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Speichern | Kaydet | Allergene: `allergenSave` |
 | Speichern: keine Allergene | Kaydet: alerjen yok | Allergene: `allergenSaveNone` |
 | Wieder auf nicht erfasst | Girilmedi olarak geri al | Allergene: `allergenReset` |
+| Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur. | Allergene: `allergenResetQuestion` |
+| Zurück | Geri | Allergene: `allergenResetBack` |
+| Löschen | Sil | Allergene: `allergenResetConfirm` |
 | Zurück | Geri | Allergene: `allergenBack` |
 | Glutenhaltiges Getreide | Gluten içeren tahıllar | Allergene: `allergenNameA` |
 | Krebstiere | Kabuklular | Allergene: `allergenNameB` |
@@ -912,6 +915,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Lupinen | Acı bakla | Allergene: `allergenNameP` |
 | Weichtiere | Yumuşakçalar | Allergene: `allergenNameR` |
 | Allergenliste drucken | Alerjen listesini yazdır | Allergene: `allergenPrint` |
+| Allergenliste gedruckt. | Alerjen listesi yazdırıldı. | Allergene: `allergenPrinted` |
 | Keine der 14 Hauptallergene (laut Speisekarte) | 14 ana alerjenden hiçbiri yok (menüye göre) | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | Alerjenler girilmedi | Allergene: `allergenSoldOutUnknown` |
 
@@ -969,6 +973,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenSave` | Speichern | Kaydet | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
 | Allergene: `allergenSaveNone` | Speichern: keine Allergene | Kaydet: alerjen yok | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
 | Allergene: `allergenReset` | Wieder auf nicht erfasst | Girilmedi olarak geri al | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenResetQuestion` | Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur. | Rückfrage im Blatt der Allergene nach "Wieder auf nicht erfasst" (nicht in der Wortliste, abgeleitet): "Die erfassten Allergene löschen? Der Artikel steht dann wieder auf Nicht erfasst." Passt das? |
+| Allergene: `allergenPrinted` | Allergenliste gedruckt. | Alerjen listesi yazdırıldı. | Kurzer Hinweis nach dem Druck der Allergenliste (nicht in der Wortliste, abgeleitet): "Allergenliste gedruckt." Passt das? |
 | Allergene: `allergenNameA` | Glutenhaltiges Getreide | Gluten içeren tahıllar | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameB` | Krebstiere | Kabuklular | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameC` | Ei | Yumurta | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |

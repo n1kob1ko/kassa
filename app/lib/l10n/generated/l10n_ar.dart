@@ -2740,6 +2740,16 @@ class L10nAr extends L10n {
   String get allergenReset => 'إعادة إلى غير مسجّلة';
 
   @override
+  String get allergenResetQuestion =>
+      'حذف مسببات الحساسية المسجّلة؟ سيعود الصنف إلى «غير مسجّلة».';
+
+  @override
+  String get allergenResetBack => 'رجوع';
+
+  @override
+  String get allergenResetConfirm => 'حذف';
+
+  @override
   String get allergenBack => 'رجوع';
 
   @override
@@ -2786,6 +2796,9 @@ class L10nAr extends L10n {
 
   @override
   String get allergenPrint => 'طباعة قائمة مسببات الحساسية';
+
+  @override
+  String get allergenPrinted => 'تمت طباعة قائمة مسببات الحساسية.';
 
   @override
   String get allergenSoldOutNone =>

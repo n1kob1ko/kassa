@@ -56,14 +56,18 @@ String? encodeAllergens(Set<String>? letters) =>
     letters == null ? null : sortedAllergens(letters).join(',');
 
 /// Liest den Text aus der Datenbank. Wirft nie: `null` ist nicht erfasst,
-/// `''` ist keine; unbekannte Buchstaben fallen weg.
+/// `''` (auch nur Leerzeichen) ist keine; unbekannte Buchstaben fallen weg.
+/// Steht Text da, aber kein einziger bekannter Buchstabe, ist es nicht erfasst
+/// (`null`): "keine" kommt nur aus dem leeren Text.
 Set<String>? decodeAllergens(String? stored) {
   if (stored == null) return null;
   final parts = {for (final p in stored.split(',')) p.trim()};
-  return {
+  final known = {
     for (final l in allergenLetters)
       if (parts.contains(l)) l,
   };
+  if (known.isEmpty && stored.trim().isNotEmpty) return null;
+  return known;
 }
 
 /// Ist bei irgendeinem Artikel von [items] etwas erfasst (Buchstaben oder

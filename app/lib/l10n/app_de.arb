@@ -3937,6 +3937,18 @@
   "@allergenReset": {
     "description": "Umrandete Taste im Blatt der Allergene, nur wenn beim Artikel schon etwas erfasst ist: setzt ihn zurück auf \"Nicht erfasst\"."
   },
+  "allergenResetQuestion": "Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“.",
+  "@allergenResetQuestion": {
+    "description": "Rückfrage im Blatt der Allergene nach \"Wieder auf nicht erfasst\": die erfassten Buchstaben werden gelöscht."
+  },
+  "allergenResetBack": "Zurück",
+  "@allergenResetBack": {
+    "description": "Taste in der Rückfrage des Blatts der Allergene: es ändert sich nichts."
+  },
+  "allergenResetConfirm": "Löschen",
+  "@allergenResetConfirm": {
+    "description": "Rote umrandete Taste in der Rückfrage des Blatts der Allergene: löscht die erfassten Allergene, der Artikel steht wieder auf \"Nicht erfasst\"."
+  },
   "allergenBack": "Zurück",
   "@allergenBack": {
     "description": "Vorlese-Text des Zurück-Pfeils oben im Blatt der Allergene; es wird nichts gespeichert."
@@ -4000,6 +4012,10 @@
   "allergenPrint": "Allergenliste drucken",
   "@allergenPrint": {
     "description": "Taste oben unter \"Artikel\": druckt die Allergenliste am Bondrucker (die Liste selbst bleibt immer deutsch)."
+  },
+  "allergenPrinted": "Allergenliste gedruckt.",
+  "@allergenPrinted": {
+    "description": "Kurzer Hinweis unten, nachdem die Allergenliste am Bondrucker gedruckt wurde."
   },
   "allergenSoldOutNone": "Keine der 14 Hauptallergene (laut Speisekarte)",
   "@allergenSoldOutNone": {

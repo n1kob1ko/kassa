@@ -16,7 +16,9 @@ import '../../ui/close_if_current.dart';
 import '../../ui/language_picker.dart' show showKassaSheet;
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
+import '../../ui/outlined_danger_button.dart';
 import '../../ui/pressable.dart';
+import '../../ui/primary_button.dart';
 import '../../ui/tokens.dart';
 import 'item_detail.dart' show FailedHint;
 
@@ -49,8 +51,13 @@ class _AllergenSheetState extends ConsumerState<AllergenSheet> {
   bool _busy = false;
   bool _failed = false;
 
+  /// Die Rückfrage vor "Wieder auf nicht erfasst" steht unten statt der zwei
+  /// Tasten. Sie betrifft den gespeicherten Stand, darum schalten die
+  /// Schalter solange nicht.
+  bool _asking = false;
+
   void _toggle(String letter, bool on) {
-    if (_busy) return;
+    if (_busy || _asking) return;
     setState(() {
       _failed = false;
       if (on) {
@@ -180,6 +187,50 @@ class _AllergenSheetState extends ConsumerState<AllergenSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_asking) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l.allergenResetQuestion,
+                      key: const Key('allergen-reset-question'),
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  if (_failed) const FailedHint(),
+                  const SizedBox(height: KassaTokens.spaceXl),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PrimaryButton(
+                          key: const Key('allergen-reset-back'),
+                          label: l.allergenResetBack,
+                          filled: false,
+                          height: 60,
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                  _asking = false;
+                                  _failed = false;
+                                }),
+                        ),
+                      ),
+                      const SizedBox(width: KassaTokens.spaceLg),
+                      Expanded(
+                        child: KeyedSubtree(
+                          key: const Key('allergen-reset-confirm'),
+                          child: OutlinedDangerButton(
+                            label: l.allergenResetConfirm,
+                            onPressed: _busy ? null : () => _write(null),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ] else ...[
                 if (_failed) const FailedHint(),
                 // Beide Tasten gleich hoch, auch wenn ein Text zwei Zeilen hat.
                 IntrinsicHeight(
@@ -204,13 +255,19 @@ class _AllergenSheetState extends ConsumerState<AllergenSheet> {
                           key: const Key('allergen-reset'),
                           label: l.allergenReset,
                           outlined: true,
-                          onTap: _busy ? null : () => _write(null),
+                          onTap: _busy
+                              ? null
+                              : () => setState(() {
+                                  _asking = true;
+                                  _failed = false;
+                                }),
                         ),
                       ),
                     ],
                   ],
                   ),
                 ),
+                ],
               ],
             ),
           ),

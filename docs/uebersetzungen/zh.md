@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 784 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 788 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -896,6 +896,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Speichern | 保存 | Allergene: `allergenSave` |
 | Speichern: keine Allergene | 保存：无过敏原 | Allergene: `allergenSaveNone` |
 | Wieder auf nicht erfasst | 改回未登记 | Allergene: `allergenReset` |
+| Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | 删除已登记的过敏原？该商品将恢复为“未登记”。 | Allergene: `allergenResetQuestion` |
+| Zurück | 返回 | Allergene: `allergenResetBack` |
+| Löschen | 删除 | Allergene: `allergenResetConfirm` |
 | Zurück | 返回 | Allergene: `allergenBack` |
 | Glutenhaltiges Getreide | 含麸质谷物 | Allergene: `allergenNameA` |
 | Krebstiere | 甲壳类 | Allergene: `allergenNameB` |
@@ -912,6 +915,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Lupinen | 羽扇豆 | Allergene: `allergenNameP` |
 | Weichtiere | 软体动物 | Allergene: `allergenNameR` |
 | Allergenliste drucken | 打印过敏原表 | Allergene: `allergenPrint` |
+| Allergenliste gedruckt. | 过敏原表已打印。 | Allergene: `allergenPrinted` |
 | Keine der 14 Hauptallergene (laut Speisekarte) | 14 种主要过敏原均无（以菜单为准） | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | 过敏原未登记 | Allergene: `allergenSoldOutUnknown` |
 
@@ -971,6 +975,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenSave` | Speichern | 保存 | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
 | Allergene: `allergenSaveNone` | Speichern: keine Allergene | 保存：无过敏原 | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
 | Allergene: `allergenReset` | Wieder auf nicht erfasst | 改回未登记 | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenResetQuestion` | Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“. | 删除已登记的过敏原？该商品将恢复为“未登记”。 | Rückfrage im Blatt der Allergene nach "Wieder auf nicht erfasst" (nicht in der Wortliste, abgeleitet): "Die erfassten Allergene löschen? Der Artikel steht dann wieder auf Nicht erfasst." Passt das? |
+| Allergene: `allergenPrinted` | Allergenliste gedruckt. | 过敏原表已打印。 | Kurzer Hinweis nach dem Druck der Allergenliste (nicht in der Wortliste, abgeleitet): "Allergenliste gedruckt." Passt das? |
 | Allergene: `allergenNameA` | Glutenhaltiges Getreide | 含麸质谷物 | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameB` | Krebstiere | 甲壳类 | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameC` | Ei | 蛋类 | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |

@@ -2725,6 +2725,16 @@ class L10nDe extends L10n {
   String get allergenReset => 'Wieder auf nicht erfasst';
 
   @override
+  String get allergenResetQuestion =>
+      'Die erfassten Allergene löschen? Der Artikel steht dann wieder auf „Nicht erfasst“.';
+
+  @override
+  String get allergenResetBack => 'Zurück';
+
+  @override
+  String get allergenResetConfirm => 'Löschen';
+
+  @override
   String get allergenBack => 'Zurück';
 
   @override
@@ -2771,6 +2781,9 @@ class L10nDe extends L10n {
 
   @override
   String get allergenPrint => 'Allergenliste drucken';
+
+  @override
+  String get allergenPrinted => 'Allergenliste gedruckt.';
 
   @override
   String get allergenSoldOutNone =>

@@ -14,6 +14,7 @@ import '../../domain/allergen_list_layout.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
+import '../../ui/undo_toast.dart';
 
 TextStyle _printStyle(BuildContext context) =>
     Theme.of(context).textTheme.titleLarge!.copyWith(
@@ -44,7 +45,8 @@ double allergenPrintWidth(BuildContext context) {
 
 /// Die Taste (`allergen-print`). Solange der Druck läuft, ist sie gesperrt.
 /// Scheitert er, meldet [onProblem] das Problem (und `null`, sobald ein neuer
-/// Druck beginnt oder gelingt); den Satz dazu zeigt der Bildschirm.
+/// Druck beginnt oder gelingt); den Satz dazu zeigt der Bildschirm. Gelingt
+/// er, steht kurz "Allergenliste gedruckt." (`allergen-printed-toast`).
 class AllergenPrintButton extends ConsumerStatefulWidget {
   const AllergenPrintButton({super.key, required this.onProblem});
 
@@ -89,6 +91,16 @@ class _AllergenPrintButtonState extends ConsumerState<AllergenPrintButton> {
     if (!mounted) return;
     setState(() => _busy = false);
     widget.onProblem(problem);
+    // Gelungen: kurz sagen, dass es gedruckt ist (sonst tippt man vielleicht
+    // noch einmal).
+    if (problem == null) {
+      showUndoToast(
+        context,
+        message: L10n.of(context).allergenPrinted,
+        viewKey: const Key('allergen-printed-toast'),
+        liveRegion: true,
+      );
+    }
   }
 
   @override

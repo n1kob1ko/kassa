@@ -187,6 +187,7 @@ void main() {
     expect(_saveLabel(t), 'Speichern');
     expect(find.text('Wieder auf nicht erfasst'), findsOneWidget);
     await _tap(t, 'allergen-reset');
+    await _tap(t, 'allergen-reset-confirm');
     expect(find.byKey(const Key('allergen-sheet')), findsNothing);
     expect(_text(t, 'detail-allergens-value'), 'Nicht erfasst');
     expect(await _stored(t, 'cola'), isNull);

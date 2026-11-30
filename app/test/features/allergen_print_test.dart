@@ -134,4 +134,28 @@ void main() {
     expect(text, isNot(contains('Cereals')));
     expect(text, isNot(contains('not recorded')));
   });
+
+  testWidgets('nach dem Druck steht kurz "Allergenliste gedruckt."; nach einem '
+      'gescheiterten Druck nicht', (t) async {
+    await pumpItems(t);
+    await _record(t);
+    expect(_key('allergen-printed-toast'), findsNothing);
+    printerOf(t).next = const PrintOutcome.failed(PrintProblem.paperOut);
+    await t.tap(_key('allergen-print'));
+    await t.pumpAndSettle();
+    expect(_key('allergen-print-failed'), findsOneWidget);
+    expect(_key('allergen-printed-toast'), findsNothing);
+    expect(find.text('Allergenliste gedruckt.'), findsNothing);
+    printerOf(t).next = const PrintOutcome.ok();
+    await t.tap(_key('allergen-print'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(_key('allergen-printed-toast'), findsOneWidget);
+    expect(find.text('Allergenliste gedruckt.'), findsOneWidget);
+    expect(_key('allergen-print-failed'), findsNothing);
+    // Er geht von selbst wieder weg.
+    await t.pump(const Duration(seconds: 10));
+    await t.pumpAndSettle();
+    expect(_key('allergen-printed-toast'), findsNothing);
+  });
 }

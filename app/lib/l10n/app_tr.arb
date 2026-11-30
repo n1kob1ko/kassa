@@ -765,6 +765,9 @@
   "allergenSave": "Kaydet",
   "allergenSaveNone": "Kaydet: alerjen yok",
   "allergenReset": "Girilmedi olarak geri al",
+  "allergenResetQuestion": "Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur.",
+  "allergenResetBack": "Geri",
+  "allergenResetConfirm": "Sil",
   "allergenBack": "Geri",
   "allergenNameA": "Gluten içeren tahıllar",
   "allergenNameB": "Kabuklular",
@@ -781,6 +784,7 @@
   "allergenNameP": "Acı bakla",
   "allergenNameR": "Yumuşakçalar",
   "allergenPrint": "Alerjen listesini yazdır",
+  "allergenPrinted": "Alerjen listesi yazdırıldı.",
   "allergenSoldOutNone": "14 ana alerjenden hiçbiri yok (menüye göre)",
   "allergenSoldOutUnknown": "Alerjenler girilmedi",
   "stationPrinterSearch": "Yazıcı ara"

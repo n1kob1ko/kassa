@@ -2704,6 +2704,16 @@ class L10nTr extends L10n {
   String get allergenReset => 'Girilmedi olarak geri al';
 
   @override
+  String get allergenResetQuestion =>
+      'Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur.';
+
+  @override
+  String get allergenResetBack => 'Geri';
+
+  @override
+  String get allergenResetConfirm => 'Sil';
+
+  @override
   String get allergenBack => 'Geri';
 
   @override
@@ -2750,6 +2760,9 @@ class L10nTr extends L10n {
 
   @override
   String get allergenPrint => 'Alerjen listesini yazdır';
+
+  @override
+  String get allergenPrinted => 'Alerjen listesi yazdırıldı.';
 
   @override
   String get allergenSoldOutNone =>

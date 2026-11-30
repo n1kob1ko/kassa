@@ -765,6 +765,9 @@
   "allergenSave": "保存",
   "allergenSaveNone": "保存：无过敏原",
   "allergenReset": "改回未登记",
+  "allergenResetQuestion": "删除已登记的过敏原？该商品将恢复为“未登记”。",
+  "allergenResetBack": "返回",
+  "allergenResetConfirm": "删除",
   "allergenBack": "返回",
   "allergenNameA": "含麸质谷物",
   "allergenNameB": "甲壳类",
@@ -781,6 +784,7 @@
   "allergenNameP": "羽扇豆",
   "allergenNameR": "软体动物",
   "allergenPrint": "打印过敏原表",
+  "allergenPrinted": "过敏原表已打印。",
   "allergenSoldOutNone": "14 种主要过敏原均无（以菜单为准）",
   "allergenSoldOutUnknown": "过敏原未登记",
   "stationPrinterSearch": "搜索打印机"

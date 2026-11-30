@@ -4,12 +4,14 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/room.dart';
 import 'package:kassa/data/kitchen_slip_repository.dart';
 import 'package:kassa/data/providers.dart';
+import 'package:kassa/features/orders/move_table_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/kassa_pump.dart';
@@ -398,5 +400,48 @@ void main() {
     await _tap(t, 'order-more-move');
     expect(_key('move-table-none'), findsOneWidget);
     expect(_key('move-room-lokal'), findsNothing);
+  });
+
+  testWidgets('Imbiss mit früher gespeicherten Räumen: "Tisch wechseln" zeigt '
+      'keine Raumüberschrift und dieselben Tische wie ohne Räume', (t) async {
+    await pumpApp(
+      t,
+      MoveTableSheet(onChoose: (_) {}, onBack: () {}),
+      overrides: await memoryOverrides(),
+    );
+    Set<String> shown() => {
+      for (final e in find.byWidgetPredicate(
+        (w) => w.key.toString().contains('move-table-'),
+      ).evaluate())
+        e.widget.key.toString(),
+    };
+    Future<void> kind(RegisterKind k, List<Room> rooms) async {
+      final repo = ProviderScope.containerOf(
+        t.element(find.byType(MoveTableSheet)),
+      ).read(settingsRepositoryProvider);
+      await repo.save(
+        (await repo.current()).copyWith(
+          registerKind: k,
+          tableCount: 12,
+          rooms: rooms,
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await kind(RegisterKind.imbiss, const []);
+    final without = shown();
+    expect(without, contains("[<'move-table-1'>]"));
+    expect(without, contains("[<'move-table-12'>]"));
+    await kind(RegisterKind.imbiss, beispielRoomsOhnePlan());
+    expect(find.byWidgetPredicate(
+      (w) => w.key.toString().contains('move-room-'),
+    ), findsNothing);
+    expect(shown(), without);
+    expect(_key('move-table-21'), findsNothing);
+    // Im Restaurant dieselben Räume: Überschriften da.
+    await kind(RegisterKind.restaurant, beispielRoomsOhnePlan());
+    expect(_key('move-room-lokal'), findsOneWidget);
+    expect(_key('move-table-21'), findsOneWidget);
   });
 }

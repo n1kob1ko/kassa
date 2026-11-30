@@ -301,22 +301,38 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(container.read(sessionProvider)?.isChef, isFalse);
+    // Die Räume stehen auch im Speicher: nur so kann ein Tipp auf einen
+    // Zähler etwas ändern, wenn die Sperre fehlt.
+    final repo = container.read(settingsRepositoryProvider);
+    await t.runAsync(() => saveRooms(repo, beispielRooms()));
+    await t.pumpAndSettle();
+    expect((await repo.current()).rooms, beispielRooms());
     // Zu sehen ist alles; gesperrt und halb durchsichtig.
     expect(find.byKey(const Key('room-block-lokal')), findsOneWidget);
     expect(_enabled(t, 'room-add'), isFalse);
     for (final k in [
-      'room-add',
       'room-first-plus-lokal',
+      'room-first-minus-gastgarten',
+      'room-count-plus-gastgarten',
       'room-count-minus-lokal',
+      'room-add',
       'room-remove-lokal',
     ]) {
+      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+      await t.ensureVisible(find.byKey(Key(k)));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(Key(k)), warnIfMissed: false);
       await t.pumpAndSettle();
+      // Das Schreiben in den Speicher läuft in echter Zeit.
+      await t.runAsync(() => Future<void>.delayed(
+        const Duration(milliseconds: 50),
+      ));
+      await t.pumpAndSettle();
     }
+    // Zuerst der Speicher: er zeigt, dass kein Zähler etwas geändert hat.
+    expect((await repo.current()).rooms, beispielRooms());
     expect(find.byKey(const Key('room-name-sheet')), findsNothing);
     expect(find.byKey(const Key('room-remove-question')), findsNothing);
-    final s = await container.read(settingsRepositoryProvider).current();
-    expect(s.rooms, isEmpty);
     expect(
       t.widget<Opacity>(
         find.ancestor(

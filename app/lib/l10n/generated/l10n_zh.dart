@@ -2661,6 +2661,15 @@ class L10nZh extends L10n {
   String get allergenReset => '改回未登记';
 
   @override
+  String get allergenResetQuestion => '删除已登记的过敏原？该商品将恢复为“未登记”。';
+
+  @override
+  String get allergenResetBack => '返回';
+
+  @override
+  String get allergenResetConfirm => '删除';
+
+  @override
   String get allergenBack => '返回';
 
   @override
@@ -2707,6 +2716,9 @@ class L10nZh extends L10n {
 
   @override
   String get allergenPrint => '打印过敏原表';
+
+  @override
+  String get allergenPrinted => '过敏原表已打印。';
 
   @override
   String get allergenSoldOutNone => '14 种主要过敏原均无（以菜单为准）';

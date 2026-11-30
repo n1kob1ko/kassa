@@ -295,6 +295,10 @@ Stand: Version 1.15.0 (Build 17), Datenbank am Tablet 12, Server-Schritt 0008. D
 31. **Probedateien für den Server:** `shared/fixtures/menu/inputs/allergene.json`, `fehler-allergen-unbekannt.json` und `shared/fixtures/sync/item_allergens.json` sind neu. Die alten Dateien bleiben bis auf Stelle U unverändert.
 32. **Das Gerüst "nichts eingestellt, nichts anders"** (`stufe_3b_off_test.dart`) erlaubt `room-section`, `room-add` und `detail-allergens*` nur an ihren Orten und verlangt sie dort mit einem eigenen Test. Überall sonst sind die neuen Schlüssel verboten, im Imbiss auch `room-add`. Neu zu sehen sind ohne Einstellung also genau zwei Dinge: die Karte "Räume" in den Einstellungen (nur bei "Restaurant") und die Zeile "Allergene" im Detail unter "Artikel".
 33. **Reihenfolge beim Ausrollen ist Pflicht:** zuerst der Server (mit Schritt 0008), dann das Tablet. Ein Tablet mit 1.14.0 liest das neue Feld nicht und arbeitet weiter; ein alter Server lehnt eine Änderung an `allergens` ab, und das Tablet sendet sie nicht noch einmal.
+34. **"Wieder auf nicht erfasst" fragt erst nach:** Ein Tipp schreibt nichts. Unten im Blatt steht die Frage mit "Zurück" und "Löschen" (wie bei "Raum entfernen"); erst "Löschen" schreibt. Solange die Frage steht, sind "Speichern" und die 14 Schalter ohne Wirkung. Der Zurück-Pfeil und das Zurück des Systems schließen das Blatt, ohne zu schreiben.
+35. **Nach dem Druck der Allergenliste** steht kurz "Allergenliste gedruckt." (`allergen-printed-toast`). Scheitert der Druck, bleibt es beim Hinweis `allergen-print-failed`.
+36. **Ein gespeicherter Wert nur mit unbekannten Buchstaben ist "nicht erfasst".** `decodeAllergens` gibt dann `null`; "keine" kommt nur aus dem leeren Text (oder nur Leerzeichen). Ein Wert mit mindestens einem bekannten Buchstaben behält die bekannten.
+37. **"Tisch wechseln" im Imbiss** zeigt keine Raumüberschriften und die Tische wie in 1.14.0, auch wenn früher Räume gespeichert wurden. Räume zählen dort nur, wenn die Kassa auf "Restaurant" steht (wie in der Übersicht "Tische").
 
 ### Alte Tests und Bilder, die rot sind und auf Nikos Ja warten
 
@@ -319,12 +323,13 @@ Stand nach Task 14. Erledigt sind die zwei Punkte zum Kopf von "Artikel" und zur
 
 - Die Zähler, die Namen und "Raum entfernen" in der Karte "Räume" sind für Nicht-Chefs nur mit `IgnorePointer` und `Opacity` gesperrt. Besser: `onTap` auf `null`, wie beim Zähler der Tische, damit Vorlese-Hilfen sie als gesperrt melden.
 - Der Test `room_settings_test` "Mitarbeiter" prüft die Räume nur in den Props, `s.rooms isEmpty` ist immer wahr. Besser: Räume ins Repository setzen und prüfen, dass sie nach den Tipps gleich sind.
+- Das Ausrollen bleibt "zuerst der Server, dann das Tablet": Eine abgelehnte Änderung an `allergens` wartet nicht weiter. Käme das Tablet vor dem Server, könnten zwischendurch erfasste Buchstaben später wieder auf "nicht erfasst" fallen (nie auf "keine").
 
 *Später:*
 
 - `floor_plan_arrange.dart` (um Zeile 575): Nach gelungenem `placeTable` räumt nur der Listener `_wanted[n]` weg. Kommt der Strom vor dem Future, bleibt der Eintrag bis zur nächsten Meldung (unsichtbar). Im Erfolgsweg zusätzlich `_wanted.removeWhere((_, w) => w.seq <= _doneSeq)`. Ein falsch umbrochener Kommentar in der Nähe; kein Test mit zwei Speicherungen zugleich.
 - `allergen_sheet.dart`: `_busy` bleibt wahr, wenn `closeIfCurrent` nach gelungenem Schreiben `false` gibt. Dann zurücksetzen. `FailedHint` nach `lib/ui/` (heute importieren sich `allergen_sheet` und `item_detail` gegenseitig). Feste Maße (60, 40, 64, 190) statt `KassaTokens`. Kein Test "Zurücksetzen scheitert".
-- `allergen_sheet.dart` (um Zeile 223 bis 251): Die Einrückung der Tasten unten (`IntrinsicHeight`, `Row`) ist nicht im Stil der Datei. `item_row.dart`: Die Importe stehen nicht in der Reihenfolge (`data/providers.dart` und `domain/allergen.dart` nach `domain/catalog.dart`); Task 14 hat daran nichts geändert.
+- `allergen_sheet.dart` (um Zeile 235 bis 268): Die Einrückung der Tasten unten (`IntrinsicHeight`, `Row`) ist nicht im Stil der Datei. `item_row.dart`: Die Importe stehen nicht in der Reihenfolge (`data/providers.dart` und `domain/allergen.dart` nach `domain/catalog.dart`); Task 14 hat daran nichts geändert.
 - `wire.dart` in `catalogToWire`: `i.allergens ?? const {}` ist unerreichbar. Besser `i.allergens!`, damit "nicht erfasst" nie still zu "keine" wird.
 - `parse_menu.ts`: Der Kommentar über `allergensOf` sagt "wie `parseAllergenInput`". Ein Satz dazu, dass die Zahl `5.0` am Server als `5` in der Meldung steht. Ein leerer Listeneintrag gibt `Allergen "" kennt die Kassa nicht.` Der Test zu `{"a":1}` prüft nur Anfang und Ende der Meldung. Kein Test "ungültiger Eintrag neben gültigem in einem Stapel". Besser eine eigene Datei `src/allergens.ts` statt der Funktionen in `push_item_change.ts`. Die Reihenfolge `seq` der gemeinsamen Datei wird am Tablet nicht geprüft.
 - Task 3: `_pick` und `_setRange` in `room_section.dart` wiederholen busy, try und catch; ein `false` von `addRoom` oder `setRoomRange` bleibt still.

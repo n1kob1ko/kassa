@@ -2718,6 +2718,16 @@ class L10nEn extends L10n {
   String get allergenReset => 'Set back to not recorded';
 
   @override
+  String get allergenResetQuestion =>
+      'Delete the recorded allergens? The item will then be back to “Not recorded”.';
+
+  @override
+  String get allergenResetBack => 'Back';
+
+  @override
+  String get allergenResetConfirm => 'Delete';
+
+  @override
   String get allergenBack => 'Back';
 
   @override
@@ -2764,6 +2774,9 @@ class L10nEn extends L10n {
 
   @override
   String get allergenPrint => 'Print allergen list';
+
+  @override
+  String get allergenPrinted => 'Allergen list printed.';
 
   @override
   String get allergenSoldOutNone =>

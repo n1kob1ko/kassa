@@ -8,7 +8,9 @@ import '../../data/order_repository.dart' show OrderSummary;
 import '../../data/providers.dart';
 import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
+import '../../core/app_language.dart' show RegisterKind;
 import '../../domain/order.dart';
+import '../../domain/room.dart' show TableLayout;
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/room_texts.dart';
@@ -50,12 +52,16 @@ class MoveTableSheet extends ConsumerWidget {
         if (o.kind == OrderKind.table) o.number,
     };
     // Je Raum die freien Tische; ohne Räume ein Eintrag ohne Namen. Ein Raum
-    // ohne freien Tisch fällt weg.
+    // ohne freien Tisch fällt weg. Räume zählen nur im Restaurant: im Imbiss
+    // (mit früher gespeicherten Räumen) bleibt das Blatt wie in 1.14.0.
+    final layout = settings.registerKind == RegisterKind.restaurant
+        ? settings.tableLayout
+        : TableLayout(tableCount: settings.tableCount);
     final groups = [
-      for (final g in settings.tableLayout.freeByRoom(taken))
+      for (final g in layout.freeByRoom(taken))
         if (g.tables.isNotEmpty) g,
     ];
-    final withRooms = settings.tableLayout.hasRooms;
+    final withRooms = layout.hasRooms;
     return PayColumnFrame(
       child: Column(
         key: const Key('move-table-sheet'),
