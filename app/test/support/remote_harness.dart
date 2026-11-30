@@ -1,0 +1,718 @@
+// Testaufbau für Kassa und Handgeräte im Ganzen (Stufe 4b-1, Task 8, Spec
+// 7): eine echte Kassa (Datenbank im Speicher oder in einer Datei, die
+// Provider der App, Küchenbons über OrderKitchen, Zahlungen über
+// SaleService) und Handgeräte mit echtem HandheldClient und HandheldDrafts,
+// jedes mit seiner eigenen Datenbank. Dazwischen nur Leitungen im Speicher
+// (MemoryFrameChannel), kein Socket. Keine Erwartungen.
+//
+// Die Zentrale entsteht wie an der echten Kassa erst, wenn es ein
+// Handgerät gibt: beim ersten Koppeln oder beim Start mit einer Zeile in
+// `handhelds`.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kassa/core/app_language.dart' show KitchenMode, RegisterKind;
+import 'package:kassa/core/clock.dart';
+import 'package:kassa/data/database.dart';
+import 'package:kassa/data/handheld_draft_repository.dart';
+import 'package:kassa/data/handheld_repository.dart';
+import 'package:kassa/data/kitchen_slip_repository.dart';
+import 'package:kassa/data/order_repository.dart';
+import 'package:kassa/data/providers.dart';
+import 'package:kassa/data/settings_repository.dart';
+import 'package:kassa/devices/device_providers.dart';
+import 'package:kassa/domain/cart.dart';
+import 'package:kassa/domain/menu_dictionary.dart';
+import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/staff.dart';
+import 'package:kassa/features/handheld/handheld_drafts.dart';
+import 'package:kassa/features/kassa/kitchen_service.dart';
+import 'package:kassa/features/kassa/sale_service.dart';
+import 'package:kassa/features/orders/order_kitchen.dart';
+import 'package:kassa/remote/client.dart';
+import 'package:kassa/remote/command.dart';
+import 'package:kassa/remote/command_runner.dart';
+import 'package:kassa/remote/finder.dart';
+import 'package:kassa/remote/frame_channel.dart';
+import 'package:kassa/remote/handheld_keys.dart';
+import 'package:kassa/remote/hub.dart';
+import 'package:kassa/remote/mirror.dart';
+import 'package:kassa/remote/mirror_publisher.dart';
+import 'package:kassa/remote/mirror_wire.dart' show menuStampOf;
+import 'package:kassa/remote/secure_link.dart';
+import 'package:uuid/uuid.dart';
+
+import '../remote/handheld_rig.dart' show content, until;
+import 'demo_fixtures.dart' as demo;
+import 'fake_devices.dart';
+import 'station_rig.dart';
+
+export '../remote/handheld_rig.dart' show content, until;
+
+/// Die Version der App an Kassa und Handgerät.
+const harnessApp = '1.17.0';
+
+/// Die Adresse der Kassa im Netz des Tests (nur ein Name).
+const harnessAddress = '192.0.2.30';
+
+/// Die PINs der Personen der Kassa im Test (offensichtliche Muster).
+const annaPin = '1111';
+const chefPin = '2222';
+const benPin = '3333';
+
+/// Die Fristen eines Handgeräts im Test (statt 2 s, 5 s, 5 s, 2 s, 10 s
+/// und 2 s).
+class HarnessTiming {
+  const HarnessTiming({
+    this.ping = const Duration(milliseconds: 100),
+    this.silence = const Duration(milliseconds: 1500),
+    this.answer = const Duration(seconds: 2),
+    this.retry = const Duration(milliseconds: 100),
+    this.searchEvery = const Duration(milliseconds: 300),
+    this.askAgain = const Duration(milliseconds: 200),
+  });
+
+  final Duration ping, silence, answer, retry, searchEvery, askAgain;
+}
+
+/// Die Küchenbons gehen an einen [FakeKitchenService] (`ticket:<Name>` je
+/// Zettel der Küche, `ticket:<Name>:<Station>` je Zettel einer weiteren
+/// Station); im Auftrag heißt dieser Teil "FakeKitchenPrinter".
+typedef FakeKitchenPrinter = FakeKitchenService;
+
+/// Ein [HandheldRepository], das in der Transaktion des Runners vor dem
+/// Speichern der Antwort [beforeSaveAnswer] ruft (einmal).
+class HookedHandhelds extends HandheldRepository {
+  HookedHandhelds(super.db, super.clock);
+
+  Future<void> Function()? beforeSaveAnswer;
+
+  @override
+  Future<void> saveAnswer({
+    required String commandId,
+    required String handheldId,
+    required String staffId,
+    required String kind,
+    required String answerJson,
+  }) async {
+    final hook = beforeSaveAnswer;
+    if (hook != null) {
+      beforeSaveAnswer = null;
+      await hook();
+    }
+    return super.saveAnswer(
+      commandId: commandId,
+      handheldId: handheldId,
+      staffId: staffId,
+      kind: kind,
+      answerJson: answerJson,
+    );
+  }
+}
+
+/// Der Runner der Kassa im Test: nach jedem Auftrag (Transaktion fertig,
+/// Antwort noch nicht gesendet) einmal [afterRun], wenn gesetzt.
+class HarnessRunner extends CommandRunner {
+  HarnessRunner({
+    required super.db,
+    required super.orders,
+    required super.settings,
+    required super.catalog,
+    required super.soldOut,
+    required super.staff,
+    required super.slips,
+    required super.handhelds,
+    required super.clock,
+    required super.menuStamp,
+    required super.printKitchen,
+    required super.printSlip,
+    required super.printInterim,
+  });
+
+  Future<void> Function(String commandId, RemoteAnswer answer)? afterRun;
+
+  /// Jeder Auftrag, der hier ankam (Nummern, in der Reihenfolge).
+  final runs = <String>[];
+
+  @override
+  Future<RemoteAnswer> run(
+    String commandId,
+    RemoteCommand command, {
+    required String handheldId,
+    required Staff staff,
+  }) async {
+    runs.add(commandId);
+    final answer = await super.run(
+      commandId,
+      command,
+      handheldId: handheldId,
+      staff: staff,
+    );
+    final hook = afterRun;
+    if (hook != null) {
+      afterRun = null;
+      await hook(commandId, answer);
+    }
+    return answer;
+  }
+}
+
+/// Der Publisher der Kassa im Test: zählt die Ströme aus [open] (in der
+/// Reihenfolge der Verbindungen) und kann die nächste Änderung eines Stroms
+/// über die größte erlaubte Nachricht aufblasen.
+class HarnessPublisher extends MirrorPublisher {
+  HarnessPublisher({
+    required super.catalog,
+    required super.translations,
+    required super.staff,
+    required super.settings,
+    required super.soldOut,
+    required super.orders,
+    required super.slips,
+    required super.clock,
+    super.printing,
+  });
+
+  /// Wie viele Ströme [open] schon gab.
+  int opened = 0;
+  final _inflate = <int>{};
+
+  /// Die nächste Änderung im Strom Nummer [feed] (ab 0) bekommt ein
+  /// Wörterbuch mit über [maxFrameBytes] Bytes.
+  void inflateNext(int feed) => _inflate.add(feed);
+
+  @override
+  Future<({RegisterMirror mirror, Stream<MirrorChange> changes})>
+  open() async {
+    final o = await super.open();
+    final no = opened++;
+    return (
+      mirror: o.mirror,
+      changes: o.changes.map((c) => _inflate.remove(no) ? _huge(c) : c),
+    );
+  }
+
+  static MirrorChange _huge(MirrorChange c) => MirrorChange(
+    seq: c.seq,
+    at: c.at,
+    catalog: c.catalog,
+    menuStamp: c.menuStamp,
+    dictionary: MenuDictionary({
+      for (var i = 0; i < 5000; i++)
+        'Gericht $i': {'en': 'x' * 900},
+    }),
+    staff: c.staff,
+    config: c.config,
+    soldOut: c.soldOut,
+    missingSlips: c.missingSlips,
+    ordersPut: c.ordersPut,
+    ordersDrop: c.ordersDrop,
+  );
+}
+
+/// Die Kassa im Test.
+class RegisterUnderTest {
+  RegisterUnderTest._(this.file, this.clock, this.keys, this.printer);
+
+  /// Die Datenbank in einer Datei; null: im Speicher.
+  final File? file;
+  final FixedClock clock;
+
+  /// Der geschützte Speicher der Kassa (übersteht einen Neustart).
+  final MemoryHandheldKeys keys;
+
+  /// Die Küchenbons (übersteht einen Neustart, zählt weiter).
+  final FakeKitchenPrinter printer;
+  final terminal = FakeCardTerminal();
+  final receiptPrinter = FakePrinter();
+
+  late KassaDatabase db;
+  late ProviderContainer container;
+  late OrderRepository orders;
+  late SettingsRepository settings;
+  late KitchenSlipRepository slips;
+  late HookedHandhelds handhelds;
+  late OrderKitchen kitchen;
+  late Staff anna, ben, chef;
+
+  /// Die Zettel, die gerade drucken (der Inhalt von printingSlipsProvider).
+  late ValueNotifier<Set<String>> printing;
+
+  HandheldHub? _hub;
+  late HarnessPublisher publisher;
+  late HarnessRunner runner;
+
+  /// Zwischenrechnungen, die ein Handgerät drucken ließ.
+  final interims = <String>[];
+
+  /// false: keine Verbindung kommt an (Neustart, Absturz).
+  bool reachable = true;
+  final address = harnessAddress;
+
+  /// Jede Leitung zur Kassa: (Handgerät, Kassa).
+  final links = <(MemoryFrameChannel, MemoryFrameChannel)>[];
+
+  /// Wie oft ein Handgerät anklopfte.
+  int dials = 0;
+  bool _down = false;
+
+  /// Startet die Kassa: Restaurant, Küche und Bar drucken, Gänge an. Eine
+  /// neue Datenbank bekommt den Beispiel-Imbiss und Anna (1111), Ben (3333)
+  /// und den Chef (2222).
+  static Future<RegisterUnderTest> start({File? file}) async {
+    final r = RegisterUnderTest._(
+      file,
+      FixedClock(DateTime(2026, 11, 17, 18)),
+      MemoryHandheldKeys(),
+      FakeKitchenPrinter(),
+    );
+    await r._open();
+    return r;
+  }
+
+  HandheldHub get hub => _hub ?? (throw StateError('Keine Zentrale'));
+
+  /// Ob die Zentrale läuft.
+  bool get hubStarted => _hub != null;
+
+  Future<void> _open() async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    _down = false;
+    db = KassaDatabase(
+      file == null ? NativeDatabase.memory() : NativeDatabase(file!),
+    );
+    final stations = StationRig();
+    container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(clock),
+        kitchenServiceProvider.overrideWithValue(printer),
+        receiptPrinterProvider.overrideWithValue(receiptPrinter),
+        cardTerminalProvider.overrideWithValue(terminal),
+      ],
+    );
+    orders = container.read(orderRepositoryProvider);
+    settings = container.read(settingsRepositoryProvider);
+    slips = container.read(kitchenSlipRepositoryProvider);
+    kitchen = container.read(orderKitchenProvider);
+    handhelds = HookedHandhelds(db, clock);
+    printing = ValueNotifier(container.read(printingSlipsProvider));
+    container.listen(
+      printingSlipsProvider,
+      (_, next) => printing.value = next,
+      fireImmediately: true,
+    );
+    final staffRepo = container.read(staffRepositoryProvider);
+    if ((await staffRepo.all()).isEmpty) {
+      await container.read(catalogRepositoryProvider).importCatalog(
+        demo.catalog,
+      );
+      await staffRepo.create(name: 'Anna', pin: annaPin, role: StaffRole.staff);
+      await staffRepo.create(name: 'Ben', pin: benPin, role: StaffRole.staff);
+      await staffRepo.create(name: 'Chef', pin: chefPin, role: StaffRole.chef);
+      await settings.save(
+        stations
+            .settings(await settings.current())
+            .copyWith(
+              registerKind: RegisterKind.restaurant,
+              kitchenMode: KitchenMode.kitchenPrinter,
+              coursesEnabled: true,
+              tableCount: 12,
+            ),
+      );
+    }
+    final people = await staffRepo.all();
+    Staff named(String n) => people.firstWhere((p) => p.name == n);
+    anna = named('Anna');
+    ben = named('Ben');
+    chef = named('Chef');
+    // Wie an der Kassa: ohne Handgerät keine Zentrale.
+    if ((await handhelds.watchPaired().first).isNotEmpty) ensureHub();
+  }
+
+  /// Startet Publisher, Runner und Zentrale (einmal).
+  HandheldHub ensureHub() {
+    final existing = _hub;
+    if (existing != null) return existing;
+    publisher = HarnessPublisher(
+      catalog: container.read(catalogRepositoryProvider),
+      translations: container.read(translationRepositoryProvider),
+      staff: container.read(staffRepositoryProvider),
+      settings: settings,
+      soldOut: container.read(soldOutRepositoryProvider),
+      orders: orders,
+      slips: slips,
+      clock: clock,
+      printing: printing,
+    );
+    runner = HarnessRunner(
+      db: db,
+      orders: orders,
+      settings: settings,
+      catalog: container.read(catalogRepositoryProvider),
+      soldOut: container.read(soldOutRepositoryProvider),
+      staff: container.read(staffRepositoryProvider),
+      slips: slips,
+      handhelds: handhelds,
+      clock: clock,
+      // Dieselbe Quelle wie der Publisher: der Stempel der gelesenen Karte.
+      menuStamp: menuStampOf,
+      printKitchen: (orderId, seq) =>
+          unawaited(kitchen.printEvent(orderId, seq)),
+      printSlip: (slipId) => unawaited(kitchen.printSlip(slipId)),
+      printInterim: (orderId, _, _) => interims.add(orderId),
+    );
+    return _hub = HandheldHub(
+      handhelds: handhelds,
+      keys: keys,
+      staff: container.read(staffRepositoryProvider),
+      runner: runner,
+      publisher: publisher,
+      businessName: () async => 'YICHI',
+      clock: clock,
+      appVersion: harnessApp,
+    );
+  }
+
+  /// Ein Handgerät klopft an: eine neue Leitung zur Zentrale.
+  Future<(MemoryFrameChannel, MemoryFrameChannel)> connect(String to) async {
+    dials++;
+    final hub = _hub;
+    if (!reachable || _down || hub == null || to != address) {
+      throw SocketException('nicht erreichbar: $to');
+    }
+    final (hand, reg) = MemoryFrameChannel.pair();
+    links.add((hand, reg));
+    unawaited(hub.attach(reg));
+    return (hand, reg);
+  }
+
+  SaleService get sales => container.read(saleServiceProvider);
+
+  /// Der Stand, wie ein neuer Publisher ihn jetzt aus der Datenbank liest
+  /// (ohne Nummer und Zeit).
+  Future<Map<String, dynamic>> freshContent() async {
+    final p = MirrorPublisher(
+      catalog: container.read(catalogRepositoryProvider),
+      translations: container.read(translationRepositoryProvider),
+      staff: container.read(staffRepositoryProvider),
+      settings: settings,
+      soldOut: container.read(soldOutRepositoryProvider),
+      orders: orders,
+      slips: slips,
+      clock: clock,
+      printing: printing,
+    );
+    try {
+      return content(await p.current());
+    } finally {
+      await p.close();
+    }
+  }
+
+  /// Eine Runde an der Kassa, mit Küchenbon wie am Bildschirm.
+  Future<Order> placeAtRegister({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required String roundId,
+    required Cart lines,
+    Staff? staff,
+  }) async {
+    final s = await settings.current();
+    final placed = await orders.placeRound(
+      orderId: orderId,
+      kind: kind,
+      number: number,
+      roundId: roundId,
+      lines: lines,
+      staff: staff ?? chef,
+      kitchenOn: s.kitchenMode != KitchenMode.off,
+      kitchenSkipCategories: s.kitchenSkipCategories,
+    );
+    final slip = placed.slip;
+    if (slip != null) unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
+    return placed.order;
+  }
+
+  /// Wartet, bis kein Küchenbon mehr wartet oder druckt.
+  Future<void> untilPrinted({Duration limit = const Duration(seconds: 10)}) =>
+      _poll(() async {
+        if (printing.value.isNotEmpty) return false;
+        final rows = await db.select(db.kitchenSlipRows).get();
+        return rows.every((r) => r.state != KitchenSlipState.pending.name);
+      }, limit, 'Küchenbons gedruckt');
+
+  /// Absturz: ab sofort geht kein Byte mehr hinaus, keine Verbindung kommt
+  /// an; Zentrale, Publisher, Provider und Datenbank enden ohne weiteres
+  /// Schreiben (die Zentrale schließt als Erste: sie merkt sich danach nichts
+  /// mehr in `handhelds`).
+  Future<void> crash() => _closing = _crash();
+
+  Future<void> _crash() async {
+    halt();
+    final hub = _hub, publisher = hub == null ? null : this.publisher;
+    final container = this.container, db = this.db;
+    _hub = null;
+    await hub?.close();
+    await publisher?.close();
+    container.dispose();
+    await db.close();
+  }
+
+  /// Ein Absturz oder ein Ende, das noch läuft.
+  Future<void>? _closing;
+
+  /// Der erste Teil von [crash], ohne zu warten: keine Leitung trägt mehr
+  /// etwas, keine neue kommt an. Für einen Absturz mitten in einer
+  /// Transaktion (dort darf nichts auf die Datenbank warten).
+  void halt() {
+    _down = true;
+    for (final (hand, reg) in links) {
+      reg.onSend = (_) => null;
+      hand.onSend = (_) => null;
+      reg.cut();
+    }
+    links.clear();
+  }
+
+  /// Startet die Kassa nach [crash] oder [stop] neu (dieselbe Datei,
+  /// dieselben Schlüssel).
+  Future<void> restart() async {
+    await _closing;
+    _closing = null;
+    await _open();
+  }
+
+  /// Ordentlich beenden (nach einem Absturz: nur warten, bis er fertig ist).
+  Future<void> stop() async {
+    final closing = _closing;
+    if (closing != null) return closing;
+    _down = true;
+    final hub = _hub;
+    _hub = null;
+    await hub?.close();
+    if (hub != null) await publisher.close();
+    for (final (_, reg) in links) {
+      reg.cut();
+    }
+    links.clear();
+    container.dispose();
+    await db.close();
+    _closing = Future.value();
+  }
+}
+
+/// Ein Client, der jeden Auftrag und jede Nachfrage mitschreibt.
+class RecordingClient extends HandheldClient {
+  RecordingClient({
+    required super.dial,
+    required super.identities,
+    required super.finder,
+    required super.appVersion,
+    required super.onAddress,
+    super.ping,
+    super.silence,
+    super.answer,
+    super.retry,
+    super.searchEvery,
+  });
+
+  /// Gesendete Aufträge (Nummer, Auftrag).
+  final sent = <(String, RemoteCommand)>[];
+
+  /// Antworten, die ankamen: direkt oder über ask (bekannt mit Antwort).
+  final answers = <String, RemoteAnswer>{};
+
+  @override
+  Future<RemoteAnswer?> send(String commandId, RemoteCommand command) async {
+    if (state.value.phase == LinkPhase.online) sent.add((commandId, command));
+    final a = await super.send(commandId, command);
+    if (a != null) answers[commandId] = a;
+    return a;
+  }
+
+  @override
+  Future<({bool known, RemoteAnswer? answer})?> ask(String commandId) async {
+    final r = await super.ask(commandId);
+    final a = r?.answer;
+    if (r != null && r.known && a != null) answers[commandId] = a;
+    return r;
+  }
+}
+
+class _HarnessFinder implements RegisterFinder {
+  _HarnessFinder(this.register);
+
+  final RegisterUnderTest register;
+
+  @override
+  Future<String?> find({
+    required DeviceIdentity identity,
+    String? lastAddress,
+  }) async {
+    if (register.reachable && !register._down) return register.address;
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return null;
+  }
+}
+
+/// Ein Handgerät im Test: echter Client und echtes "Neu" auf eigener
+/// Datenbank im Speicher.
+class HandheldUnderTest {
+  HandheldUnderTest._(this.register, this.identities, this.number);
+
+  final RegisterUnderTest register;
+  final MemoryIdentityStore identities;
+
+  /// Die Nummer des Geräts an der Kassa.
+  final int number;
+  late final RecordingClient client;
+  late final HandheldDrafts drafts;
+  late final KassaDatabase db;
+  late final HandheldDraftRepository repo;
+
+  /// Die jetzige Leitung (Ende des Handgeräts, Ende der Kassa).
+  MemoryFrameChannel? wire;
+  MemoryFrameChannel? _registerEnd;
+
+  /// Koppelt ein neues Gerät, startet es, wartet bis online und meldet die
+  /// Person mit [pin] an.
+  static Future<HandheldUnderTest> pair(
+    RegisterUnderTest register, {
+    required String pin,
+    HarnessTiming timing = const HarnessTiming(),
+  }) async {
+    final hub = register.ensureHub();
+    final code = await hub.startPairing(
+      addresses: [register.address],
+      port: handheldPort,
+    );
+    final ids = MemoryIdentityStore();
+    await ids.write(
+      DeviceIdentity(
+        deviceId: code.deviceId,
+        key: code.key,
+        installId: _install(code.number),
+      ),
+    );
+    final h = HandheldUnderTest._(register, ids, code.number);
+    h.db = KassaDatabase(NativeDatabase.memory());
+    h.repo = HandheldDraftRepository(h.db, FixedClock(DateTime(2026, 11, 17)));
+    h.client = RecordingClient(
+      dial: h._dial,
+      identities: ids,
+      finder: _HarnessFinder(register),
+      appVersion: harnessApp,
+      onAddress: (_) async {},
+      ping: timing.ping,
+      silence: timing.silence,
+      answer: timing.answer,
+      retry: timing.retry,
+      searchEvery: timing.searchEvery,
+    );
+    h.drafts = HandheldDrafts(
+      repo: h.repo,
+      client: h.client,
+      uuid: const Uuid(),
+      askAgain: timing.askAgain,
+    );
+    await h.drafts.load();
+    h.client.start(lastAddress: register.address);
+    await h.untilOnline();
+    final login = await h.client.login(pin);
+    if (login is! LoginOk) throw StateError('Anmeldung: $login');
+    return h;
+  }
+
+  static String _install(int n) => n.toRadixString(16).padLeft(2, '0') * 16;
+
+  Future<FrameChannel> _dial(String to) async {
+    final (hand, reg) = await register.connect(to);
+    wire = hand;
+    _registerEnd = reg;
+    return hand;
+  }
+
+  ClientState get state => client.state.value;
+  RegisterMirror? get mirror => state.mirror;
+  bool get online => state.phase == LinkPhase.online;
+
+  /// Die Leitung reißt ab (beide Enden zu).
+  void cutWire() => wire?.cut();
+
+  /// Die nächsten [n] Nachrichten der Kassa an dieses Gerät gehen verloren.
+  void dropAnswers(int n) => _registerEnd?.dropNext(n);
+
+  /// Die nächsten [n] Nachrichten dieses Geräts an die Kassa gehen verloren.
+  void dropCommands(int n) => wire?.dropNext(n);
+
+  Future<void> untilOnline({Duration limit = const Duration(seconds: 10)}) =>
+      until(
+        () => online,
+        limit: limit,
+        what: 'Handgerät $number online, jetzt ${state.phase}',
+      );
+
+  /// Wartet, bis kein Platz mehr in Zweifel ist.
+  Future<void> untilNoDoubt({Duration limit = const Duration(seconds: 10)}) =>
+      until(
+        () => drafts.drafts.value.values.every((d) => !d.inDoubt),
+        limit: limit,
+        what: 'Handgerät $number ohne Zweifel',
+      );
+
+  /// Legt [lines] unter "Neu" an [place] (zu dem, was dort liegt).
+  Future<void> add(String place, Cart Function(Cart) lines) =>
+      drafts.update(place, lines);
+
+  /// Ein Auftrag außer "Bestellen", mit neuer Nummer.
+  Future<RemoteAnswer?> send(RemoteCommand command) =>
+      client.send(const Uuid().v4(), command);
+
+  Future<void> close() async {
+    drafts.dispose();
+    await client.stop();
+    await db.close();
+  }
+}
+
+/// true, wenn der Stand des Handgeräts gleich dem der Datenbank der Kassa
+/// ist (als JSON verglichen, ohne seq und at).
+Future<bool> sameState(RegisterUnderTest r, HandheldUnderTest h) async {
+  final m = h.mirror;
+  if (m == null) return false;
+  return jsonEncode(content(m)) == jsonEncode(await r.freshContent());
+}
+
+/// Wartet, bis jedes Gerät von [hands] den Stand der Kassa hat.
+Future<void> untilSameState(
+  RegisterUnderTest r,
+  List<HandheldUnderTest> hands, {
+  Duration limit = const Duration(seconds: 10),
+}) => _poll(() async {
+  for (final h in hands) {
+    if (!await sameState(r, h)) return false;
+  }
+  return true;
+}, limit, 'derselbe Stand an allen Geräten');
+
+Future<void> _poll(
+  Future<bool> Function() check,
+  Duration limit,
+  String what,
+) async {
+  final end = DateTime.now().add(limit);
+  while (!await check()) {
+    if (DateTime.now().isAfter(end)) {
+      throw TimeoutException('Wartet vergeblich: $what');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
