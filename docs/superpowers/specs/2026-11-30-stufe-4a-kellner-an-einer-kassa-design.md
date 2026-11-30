@@ -253,9 +253,9 @@ Stand: Version 1.16.0 (Build 18), Datenbank am Tablet 13, Server-Schritt 0009. D
 18. **Trinkgeld über Karte bar ausbezahlt:** Der Schalter bucht nichts in die Lade. Zahlt der Chef einer Kellnerin das Trinkgeld bar aus, bucht er es wie in 1.15.0 als Entnahme mit dem Grund "Trinkgeld" ("Bargeld entnehmen", "Entnahme speichern" im Abschluss), damit der erwartete Betrag der Lade beim Abschluss stimmt.
 19. **Übergeben nach dem Abschluss öffnet einen neuen Geschäftstag** (`_setOwner` ruft `openOrCreateDay()`), wie jede Aktion an einer offenen Bestellung nach dem Abschluss schon seit 1.15.0 (Runde, Storno, Tisch wechseln). Die Verkäufe laufen dann unter dem neuen Tag. In 4a nicht geändert, weil der Eintrag eine `businessDayId` braucht, die der Server prüft. Frage an Niko: Soll eine Übergabe nach dem Abschluss keinen neuen Tag öffnen?
 
-### Rot, wartet auf Nikos Ja
+### Alte Tests und Bilder, mit Nikos Ja angepasst
 
-Die Tests und Bilder aus 1.15.0 sind nicht angefasst. Was rot ist, steht hier, und nach Nikos Ja holt Task 14 es nach (die Listen je Aufgabe liegen in `.superpowers/sdd/2026-11-30-stufe-4a-kellner-an-einer-kassa/`).
+Niko hat am 30.11.2026 um 17:51 Uhr (Wien) die Stellen A, B, C, E, F, G, H und I erlaubt und um 19:30 Uhr die Stelle J. Genau diese Stellen sind angepasst: 32 Tests und 54 Bilder. Kein Betrag wurde geändert, kein Test abgeschwächt, jedes neue Bild wurde angesehen. Was an jeder Stelle anders war:
 
 - **A (Task 1):** 30 Tests der Datenbank-Umstellung (`migration_test.dart`, `migration_v6_test.dart` bis `migration_v12_test.dart`) erwarten Version 12. Die Datenbank ist jetzt 13.
 - **B (Task 2):** `server/test/migrate.test.ts` (Zeile 151): Die Liste der Schritte kennt `0009_order_handed_over.sql` nicht.
@@ -263,7 +263,8 @@ Die Tests und Bilder aus 1.15.0 sind nicht angefasst. Was rot ist, steht hier, u
 - **E (Task 5):** 3 Bilder der Einstellungen bei "Restaurant" (`einstellungen_raeume_leer_hell`, `einstellungen_raeume_entfernen_hell`, `gaenge_einstellungen_hell`): Die neue Karte "Mitarbeiter" ist im Bild.
 - **F (Task 9):** 5 Bilder von "Bons" in `bons_orders_golden_test.dart` (`bons_bestellung_liste_hell`, `bons_bestellung_detail_hell`, `bons_bestellung_storno_frage_hell`, `bons_bestellungen_hell`, `bons_bestellungen_klein_dunkel`): Die Taste "Meine Abrechnung" ist im Bild.
 - **G (Task 4):** 4 Bilder des Blatts "Mehr" in `order_more_golden_test.dart`: Die Zeile "Tisch übergeben" ist im Bild.
-- **Nicht genannt, im Plan nicht vorgesehen:** `app/test/domain/order_course_test.dart`, der Test "courseCalled ist die zehnte Art …" (es gibt jetzt elf Arten, die letzte ist `handed_over`), und 2 Bilder "Protokoll mit jeder Art von Eintrag" (deutsch hell, arabisch hell) in `bons_orders_golden_test.dart` (das Protokoll hat jetzt auch den Eintrag der Übergabe). Beide brauchen eine zweite Karte von Niko.
+- **H und I (im Plan nicht vorgesehen):** `app/test/domain/order_course_test.dart`, der Test "courseCalled ist die zehnte Art …" (es gibt jetzt elf Arten, die letzte ist `handed_over`), und 2 Bilder "Protokoll mit jeder Art von Eintrag" (deutsch hell, arabisch hell) in `bons_orders_golden_test.dart`. Die Hilfe `_everyKind` des Tests legt dafür eine Übergabe um 19:30 Uhr an; die Erwartung des Tests ist gleich geblieben.
+- **J (im Plan nicht vorgesehen, erst beim Lauf aller Tests gefunden):** 10 Bilder der Tischübersicht in `tables_golden_test.dart` (`tische_*` und `tische_kuechenbon_*`): Über den Tischen stehen die Tasten "Alle" und "Meine".
 
 ### Offen
 
