@@ -83,7 +83,7 @@ Warum 4a zuerst: In einem Gasthaus mit einem Tablet an der Schank arbeiten heute
 - **Wer eine "Person" ist:** jede Zeile der Mitarbeiter am Tablet. Sie kommen wie bisher aus der Verwaltung im Browser (Anlegen und Löschen dort; das Tablet holt sie beim Abgleich). Eine Sperre oder ein "inaktiv" gibt es nicht und kommt in 4a nicht dazu.
 - Die Kachel eines besetzten Tischs zeigt heute den Namen der Person, die geöffnet hat (im Plan steht kein Name, er wird nur vorgelesen). Ab jetzt ist es an beiden Stellen die zuständige Person. Solange niemand übergibt, ist das derselbe Name. Der Plan bekommt keinen sichtbaren Namen dazu.
 - Bons und Küchenbons ändern sich nicht. Am Bon steht weiter, wer kassiert hat.
-- **Filter "Meine".** Über der Tischübersicht stehen zwei Tasten "Alle" und "Meine", sobald offene Bestellungen von mindestens zwei verschiedenen Personen da sind. Bei "Meine" sind fremde besetzte Tische abgeblendet (Kachel und Plan) und fremde Bestellungen in der Liste der Bestellungen an der Theke auf demselben Bildschirm ebenso; die eigenen und die freien Tische bleiben, wie sie sind. Abgeblendet heißt nicht gesperrt: Ob ein Tipp öffnet, regelt 5.3. Die Wahl gilt, bis sich jemand anderer anmeldet; dann steht wieder "Alle". Gibt es die zwei Tasten nicht, ist die Übersicht wie in 1.15.0.
+- **Filter "Meine".** Über der Tischübersicht stehen zwei Tasten "Alle" und "Meine", sobald offene Bestellungen von mindestens zwei verschiedenen Personen da sind. Bei "Meine" sind fremde besetzte Tische abgeblendet (Kachel und Plan) und fremde Bestellungen an der Theke (ihre Kacheln auf demselben Bildschirm) ebenso; die eigenen und die freien Tische bleiben, wie sie sind. Abgeblendet heißt nicht gesperrt: Ob ein Tipp öffnet, regelt 5.3. Die Wahl gilt, bis sich jemand anderer anmeldet; dann steht wieder "Alle". Gibt es die zwei Tasten nicht, ist die Übersicht wie in 1.15.0.
 - **Die Person gibt es nicht mehr** (in der Verwaltung gelöscht): Die Bestellung behält den Namen. Jede angemeldete Person darf sie öffnen und übergeben, auch bei "Nur wer zuständig ist". So bleibt kein Tisch liegen.
 
 ### 5.2 Tisch übergeben
@@ -110,9 +110,9 @@ Bei "Nur wer zuständig ist":
 - Freie Tische öffnet jeder; wer öffnet, ist zuständig.
 - "Tisch wechseln" auf einen freien Tisch bleibt erlaubt (für die eigene Bestellung).
 - Übergeben dürfen die zuständige Person und der Chef.
-- Die Liste "Bestellungen" (Theke) folgt derselben Regel.
+- Bestellungen an der Theke folgen derselben Regel.
 - Die Zeile "Küchenbon fehlt" über der Übersicht zeigt weiter alle Bestellungen (die Küche wartet, egal wem der Tisch gehört); "Drucken" darf jeder.
-- Die Regel gilt überall, wo eine offene Bestellung geöffnet wird: Kachel, Plan und die Liste der Bestellungen an der Theke.
+- Die Regel gilt überall, wo eine offene Bestellung geöffnet wird: Kachel, Plan und die Kacheln der Bestellungen an der Theke. Der Reiter "Bestellungen" unter "Bons" zeigt nur an und öffnet nichts.
 - Die zwei Schalter, die es schon gibt, bleiben, wie sie sind: "Stornieren nur Chef" für eine Zeile einer Bestellung (`orderCancelChefOnly`) und "Storno braucht den Chef" für einen Bon unter "Bons" (`voidRequiresChef`). Bons ansehen darf weiter jeder.
 
 ### 5.4 Abmelden nach dem Bonieren
@@ -157,7 +157,7 @@ Regeln:
 **Wo sie steht**
 
 - Für jede Person: Im Bereich "Bons" steht oben rechts die Taste "Meine Abrechnung" (nur bei "Restaurant"). Sie öffnet das Blatt "Abrechnung" mit dem Namen und dem Geschäftstag.
-- Für den Chef: Im Bereich "Abschluss" steht die Karte "Mitarbeiter heute" (nur bei "Restaurant" und nur, wenn heute Bons von mindestens zwei Personen da sind oder offene Tische von jemand anderem). Je Person eine Zeile mit Name und "Zusammen". Ein Tipp öffnet dasselbe Blatt für diese Person.
+- Für den Chef: Im Bereich "Abschluss" steht die Karte "Mitarbeiter heute" (nur bei "Restaurant" und nur, wenn heute außer dem angemeldeten Chef noch jemand Bons, Trinkgeld oder offene Tische hat). Je Person eine Zeile mit Name und "Zusammen". Ein Tipp öffnet dasselbe Blatt für diese Person.
 - Das Blatt hat unten "Drucken". Der Ausdruck kommt am Bondrucker, mit Betrieb, "Abrechnung", Name, Geschäftstag, Uhrzeit des Drucks und den Zeilen von oben. Er ist kein Beleg, wird nicht signiert und steht nicht unter "Bons". Scheitert der Druck, steht der Hinweis wie bei der Allergenliste; gelingt er, sagt die Kassa kurz "Abrechnung gedruckt."
 - Das Blatt rechnet bei jedem Öffnen neu. Gespeichert wird nichts.
 - Nach dem Tagesabschluss zeigt "Meine Abrechnung" den neuen (leeren) Tag. Die Abrechnung eines abgeschlossenen Tages gibt es in 4a nicht mehr am Tablet (der Tagesbericht hat das Trinkgeld je Person wie bisher). Der Hinweis im Abschluss auf offene Bestellungen bleibt, wie er ist; die Karte "Mitarbeiter heute" steht darüber, damit der Chef vor dem Abschließen drucken kann.
@@ -168,7 +168,7 @@ Regeln:
 - Bereich "Bons", bei "Restaurant": die Taste "Meine Abrechnung".
 - In einer Bestellung unter "Mehr", bei mindestens zwei aktiven Personen: "Tisch übergeben".
 - Tischübersicht: "Alle" und "Meine", sobald Tische von zwei Personen offen sind.
-- Abschluss, bei "Restaurant": die Karte "Mitarbeiter heute", sobald zwei Personen Bons haben.
+- Abschluss, bei "Restaurant": die Karte "Mitarbeiter heute", sobald außer dem Chef noch jemand Bons oder offene Tische hat.
 - Bei "Imbiss": nichts.
 
 ### 5.7 Daten
@@ -202,7 +202,7 @@ App 1.16.0 (Build 18). Prüfliste für Niko: `docs/testen/stufe-4a-pruefliste.md
 - Schritt 12 auf 13 an einer echten Datei aus 1.15.0 mit offenen Tischen, Gängen, Räumen: jede Bestellung hat danach als zuständige Person die, die sie geöffnet hat; sonst ist jede Zeile gleich.
 - Ein Abend im Ganzen: zwei Kellner und ein Chef, Tische öffnen, übergeben, rückgängig, kassieren, stornieren, Abrechnung von beiden, Summe gleich Tagesabschluss.
 - Zufallstest: zufällige Bons, Zahlungsarten, Stornos, Trinkgelder, Gutscheine, Pfand zurück von drei Personen; die Summe der Abrechnungen ist gleich den Beträgen des Tagesabschlusses, auf den Cent.
-- "Nur wer zuständig ist": ein Mitarbeiter kommt auf keinem Weg in einen fremden Tisch (Kachel, Plan, Liste "Bestellungen", "Tisch wechseln" auf einen besetzten Tisch gibt es nicht, Zeile "Küchenbon fehlt" öffnet nichts).
+- "Nur wer zuständig ist": ein Mitarbeiter kommt auf keinem Weg in einen fremden Tisch (Kachel, Plan, Bestellung an der Theke, "Tisch wechseln" auf einen besetzten Tisch gibt es nicht, Zeile "Küchenbon fehlt" öffnet nichts).
 - Abmelden nach dem Bonieren: nie mitten in einer Zahlung; nach einem Absturz beim Kassieren ist der Stand wie in 1.15.0.
 - Ohne Einstellung und bei "Imbiss": Bon, Küchenbon und Abschluss sind Byte für Byte wie in 1.15.0.
 - Altes Tablet mit neuem Server, neues Tablet mit altem Server.
@@ -218,6 +218,7 @@ App 1.16.0 (Build 18). Prüfliste für Niko: `docs/testen/stufe-4a-pruefliste.md
 6. Alles in 4a gibt es nur bei "Restaurant".
 7. "Meine Abrechnung" steht unter "Bons", nicht hinter dem Namen oben rechts (dort bleibt ein Tipp gleich Abmelden).
 8. Die Abrechnung eines abgeschlossenen Tages gibt es am Tablet nicht mehr.
+9. Der Chef sieht "Mitarbeiter heute", sobald außer ihm jemand Bons oder offene Tische hat (auch wenn nur eine Kellnerin kassiert hat).
 
 ## 9. Offen (Fragen an Niko, keine hält den Bau auf)
 
