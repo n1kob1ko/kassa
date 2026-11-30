@@ -95,9 +95,7 @@ typedef Look = Future<void> Function(String screen, Finder root);
 /// Prüft jedes Bild: kein Überlauf, kein abgeschnittener Text, Tippflächen,
 /// Richtung, stehen gebliebenes Deutsch. [sameAsGerman] sind Wörter, die in
 /// dieser Sprache laut Wörterbuch so heißen wie auf Deutsch (der Name der
-/// Station "Bar" in Englisch): sie zählen nicht als stehen geblieben. Die
-/// Texte in [skipClipCheckIn] werden nicht auf Abschneiden geprüft (nur dort,
-/// wo ein anderer Test es streng prüft).
+/// Station "Bar" in Englisch): sie zählen nicht als stehen geblieben.
 Future<void> checkScreen(
   WidgetTester t,
   AppLanguage language,
@@ -105,7 +103,6 @@ Future<void> checkScreen(
   String screen,
   Finder root, {
   Set<String> sameAsGerman = const {},
-  Finder? skipClipCheckIn,
 }) async {
   final where = '$at $screen';
   final error = t.takeException();
@@ -116,12 +113,6 @@ Future<void> checkScreen(
   // [root]); was daneben aus 1.12.0 steht, prüfen die Tests von damals.
   final area = t.getRect(root.first);
   final texts = <String>[];
-  final skipped = skipClipCheckIn == null
-      ? <Element>{}
-      : find
-            .descendant(of: skipClipCheckIn, matching: find.byType(RichText))
-            .evaluate()
-            .toSet();
   for (final element in find.byType(RichText).evaluate()) {
     final box = element.renderObject;
     if (box is! RenderParagraph || !box.attached || !box.hasSize) continue;
@@ -160,9 +151,7 @@ Future<void> checkScreen(
         );
       }
     }
-    if (box.overflow == TextOverflow.ellipsis || skipped.contains(element)) {
-      continue;
-    }
+    if (box.overflow == TextOverflow.ellipsis) continue;
     final needed = box.getMinIntrinsicHeight(box.size.width);
     expect(
       box.didExceedMaxLines || needed > box.size.height + 0.5,

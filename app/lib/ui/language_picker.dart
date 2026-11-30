@@ -95,8 +95,6 @@ class _LanguageButton extends StatelessWidget {
                   // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
                   // nach dieser Sprache.
                   locale: language.locale,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
                   style: TextStyle(
                     fontFamily: KassaTokens.fontFamily,
                     fontFamilyFallback: KassaTokens.fontFallback,
