@@ -10,7 +10,7 @@ Was neu ist:
 
 Wer nichts einstellt, merkt nichts. Ohne weitere Station, mit Gängen aus und ohne ausverkauften Artikel ist alles wie in 1.13.0.
 
-**Wichtig: Teil E enthält einen echten Tagesabschluss.** Mach die Teile A bis D, F und G an einem Tag vor dem Abschluss, zum Beispiel am Vormittag. Teil E machst du zuletzt, am Ende desselben Tages, wenn du sowieso abschließen würdest.
+**Wichtig: Teil H ist ein echter Tagesabschluss.** Mach die Teile A bis G in dieser Reihenfolge, zum Beispiel am Vormittag. Teil H machst du zuletzt, am Ende desselben Tages, wenn du sowieso abschließen würdest.
 
 Wichtig zum Test:
 
@@ -33,7 +33,7 @@ Der Server ist beim Test schon neu.
   Unten steht "Kassa Version 1.14.0".
 - [ ] In den Einstellungen die Karte "Küche" ansehen.
   Sie sieht aus wie vorher: "Küchenbon" mit "Aus", "Am Bondrucker" und "Am Küchendrucker", dazu die Sprache und die Kategorien. Neu ist nur die Taste "Weitere Station" oben rechts in der Überschrift der Karte.
-- [ ] In der Karte "Tische" ansehen. Die Karte gibt es nur, wenn die Kassa auf "Restaurant" steht. Steht sie auf "Imbiss", lass diesen Punkt jetzt aus und sieh ihn nach dem ersten Punkt von Teil B an.
+- [ ] Die Karte "Tische" ansehen. Die Karte gibt es nur, wenn die Kassa auf "Restaurant" steht. Steht sie auf "Imbiss", lass diesen Punkt jetzt aus und sieh ihn nach dem ersten Punkt von Teil B an.
   Der neue Schalter "Gänge" steht da und ist aus.
 - [ ] Zur Kassa gehen. Einen Artikel bonieren und bar bezahlen.
   Alles wie immer: Die Lade springt auf, der Kundenbon kommt, der Küchenbon kommt wie bisher (wenn er an ist). Nirgends steht "Nächster Gang" oder "Ausverkauft".
@@ -118,9 +118,7 @@ Offen nach Teil C: "Tisch 1" und "Tisch 2". Beide bezahlst du in Teil E.
 
 Offen nach Teil D: weiter "Tisch 1" und "Tisch 2". Tisch 3 und Tisch 4 sind bezahlt.
 
-## E. Ausverkauft: sperren, Storno "Ist aus", Tagesabschluss
-
-Teil E macht den Abschluss. Mach ihn am Ende des Testtags.
+## E. Ausverkauft: sperren, "Wieder da", Storno "Ist aus"
 
 - [ ] "Tisch 5" öffnen und lange auf einen Artikel tippen (zum Beispiel ein Getränk, nennen wir es Artikel X).
   Ein kleines Blatt kommt mit dem Namen des Artikels und der großen Taste "Heute ausverkauft".
@@ -136,16 +134,12 @@ Teil E macht den Abschluss. Mach ihn am Ende des Testtags.
   Der Zettel "STORNO" kommt. Artikel Y steht danach in der Kassa grau mit "Ausverkauft". Artikel Z ist an "Tisch 5" noch bestellt und offen.
 - [ ] Bezahle jetzt alle offenen Tische bar: "Tisch 1", "Tisch 2" und "Tisch 5". Je Tisch öffnen, "Zahlen", "Alles", bar bezahlen, "Fertig" tippen. Sind noch andere Bestellungen offen (zum Beispiel von vor dem Test), bezahl oder storniere auch diese.
   Danach ist in der Übersicht "Tische" kein Tisch mehr besetzt. Teil F und das Entfernen der Station am Ende brauchen das.
-- [ ] Zum Abschluss: "Abschluss" öffnen.
-  Vor dem Abschließen steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y).
-- [ ] "Tag abschließen" tippen und den Tag wie immer abschließen.
-  Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Die erste Bestellung oder der erste Verkauf danach beginnt den neuen Kassentag, die Kassa fragt wie immer nach dem Wechselgeld.
 
-Offen nach Teil E: nichts.
+Offen nach Teil E: nichts. Artikel X und Artikel Y bleiben bis zum Abschluss in Teil H gesperrt. Nimm in F und G andere Artikel.
 
 ## F. Imbiss mit offener Bestellung
 
-- [ ] Die Kassa steht auf "Restaurant", und nichts ist offen (siehe Ende von Teil E). Bestelle an "Tisch 6" zwei Artikel und zahle sie bar ("Zahlen", "Alles", "Fertig"). Stell dann in der Karte "Art der Kassa" auf "Imbiss".
+- [ ] Die Kassa steht auf "Restaurant", und nichts ist offen (siehe Ende von Teil E). Bestelle an "Tisch 6" zwei Artikel (nicht X und nicht Y, die sind noch gesperrt) und zahle sie bar ("Zahlen", "Alles", "Fertig"). Stell dann in der Karte "Art der Kassa" auf "Imbiss".
   Der Haken springt auf "Imbiss". Die Kassa sieht aus wie im Imbiss. Sagt die Kassa stattdessen, dass Bestellungen offen sind, bezahl oder storniere sie zuerst.
 - [ ] "Bons" öffnen, den Bon von "Tisch 6" tippen und "Stornieren" und "Ja, stornieren" tippen.
   Der Storno-Bon kommt. Die Zeilen stehen wieder offen an "Tisch 6".
@@ -162,7 +156,7 @@ Offen nach Teil F: nichts. Die Kassa steht auf "Imbiss".
 
 - [ ] Stell die Kassa in der Karte "Art der Kassa" auf "Restaurant". Nach Teil F steht sie auf "Imbiss".
   Der Haken springt auf "Restaurant", die Übersicht "Tische" ist da.
-- [ ] "Tisch 7" öffnen, zwei Stück derselben Speise bonieren und "Bestellen" tippen. "Tisch 7" wieder öffnen, einen anderen Artikel bonieren (er bleibt unter "Neu") und unter "Bestellt" auf die Zeile der Speise tippen.
+- [ ] "Tisch 7" öffnen, zwei Stück derselben Speise bonieren (nicht X oder Y) und "Bestellen" tippen. "Tisch 7" wieder öffnen, einen anderen Artikel bonieren (er bleibt unter "Neu"; nimm nicht X oder Y, sie sind noch gesperrt) und unter "Bestellt" auf die Zeile der Speise tippen.
   Das Blatt "Stornieren" kommt. Die Taste "Alles Offene stornieren" ist ohne Scrollen zu sehen, auch auf dem kleinen Tablet.
 - [ ] "Alles Offene stornieren" tippen.
   Die Frage nennt auch die Zeile unter "Neu", die dabei wegfällt: "Dazu fällt 1 Zeile unter Neu weg: …". Tippe "Zurück". Es ist nichts storniert. Schließ das Blatt mit "Zurück".
@@ -175,7 +169,20 @@ Offen nach Teil F: nichts. Die Kassa steht auf "Imbiss".
 
 Offen nach Teil G: nichts. Den Satz "Tisch … ist erledigt." siehst du in Teil D.
 
+## H. Tagesabschluss (zuletzt, am Ende des Testtags)
+
+- [ ] "Tische" ansehen. Ist noch ein Tisch besetzt, bezahl ihn bar ("Zahlen", "Alles", "Fertig") oder storniere ihn.
+  Kein Tisch ist besetzt.
+- [ ] "Abschluss" öffnen.
+  Vor dem Abschließen steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y).
+- [ ] "Tag abschließen" tippen und den Tag wie immer abschließen.
+  Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Der erste Verkauf danach beginnt den neuen Kassentag, die Kassa fragt wie immer nach dem Wechselgeld.
+
+Offen nach Teil H: nichts.
+
 ## Am Ende
+
+Das geht vor oder nach dem Abschluss, es sind nur Einstellungen.
 
 - [ ] Die Station "Bar" wieder entfernen, wenn du sie im Betrieb nicht brauchst (geht nur ohne offene Bestellung): Abschnitt "Bar", "Station entfernen". Die Frage sagt, dass die Kategorien danach wieder zur Küche gehören. "Entfernen" tippen.
 - [ ] Den Schalter "Gänge" so stellen, wie du ihn im Betrieb willst.
