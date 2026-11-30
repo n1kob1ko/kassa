@@ -248,7 +248,7 @@ Was die Aufträge tun (jeder nur bei "Restaurant", sonst `notAllowed`; jeder lie
 | Auftrag | Ablauf | Antworten |
 | --- | --- | --- |
 | `placeRound` | Stempel vergleichen (`menuStamp(catalog)`). Zeilen mit `Cart.fromJson` gegen die Speisekarte der Kassa bauen, nur aus `lineId`, `itemId`, `quantity`, `optionIds`, `course` (kein Rabatt, kein freier Betrag, kein Pfand zurück, kein Gutschein). Platz: `table` mit offener Bestellung dort: an sie anhängen, wenn `canOpenOrder`; ohne Bestellung: neue Kennung, [staff] ist zuständig. `counterNew`: `nextCounterNumber()`. `order`: diese Bestellung. Dann `placeRound(roundId: commandId, keepDraft: true, …)` mit den Küchen-Einstellungen von jetzt und `printKitchen` nach der Transaktion. | ok `{orderId, kind, number, round}`; `menuChanged` (Stempel anders oder eine Zeile fiel weg); `soldOut {itemIds}`; `notYours {ownerName}`; `locked`; `closed`; `nothingToOrder` |
-| `cancel` | `voidRequiresChef` und kein Chef: `notAllowed`. `canOpenOrder`. `orders.cancel`, `printKitchen`. | ok; `changed` (Zeile oder Menge nicht mehr offen); `notYours`; `locked`; `closed`; `notAllowed` |
+| `cancel` | `orderCancelChefOnly` ("Nur der Chef storniert Bestelltes", dieselbe Einstellung wie im Blatt "Stornieren" der Kassa) und kein Chef: `notAllowed`. `canOpenOrder`. `orders.cancel`, `printKitchen`. | ok; `changed` (Zeile oder Menge nicht mehr offen); `notYours`; `locked`; `closed`; `notAllowed` |
 | `callCourse` | `canOpenOrder`, `orders.callCourse`, `printKitchen`. | ok `{course}`; `changed` (nichts wartet); `notYours`; `locked`; `closed` |
 | `move` | `canOpenOrder`, `orders.moveToTable`, `printKitchen`. | ok; `tableTaken`; `notYours`; `locked`; `closed` |
 | `handOver` | `canHandOver`; Person [toStaffId] muss es geben, sonst `changed`. `orders.handOver`. | ok `{fromId, fromName}`; `notYours`; `locked`; `closed`; `changed` |
@@ -405,7 +405,7 @@ Spec 5.1, 5.5 (eine Wahrheit, Speisekarte ändert sich).
 ```dart
 // remote/mirror.dart
 class MirrorConfig { final int tableCount; final List<Room> rooms; final bool coursesEnabled; final TableAccess tableAccess;
-  final bool logoutAfterOrder; final bool voidRequiresChef; }
+  final bool logoutAfterOrder; final bool orderCancelChefOnly; }
 class MissingSlip { final String slipId, orderId, station; }
 class RegisterMirror { final int seq; final DateTime at; final Catalog catalog; final String menuStamp; final MenuDictionary dictionary;
   final List<Staff> staff; final MirrorConfig config; final Set<String> soldOut; final List<Order> orders; final List<MissingSlip> missingSlips;
