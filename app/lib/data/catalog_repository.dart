@@ -177,6 +177,21 @@ class CatalogRepository {
     return _watch(tables);
   }
 
+  /// Stufe 4b-1: meldet jede Änderung an der Speisekarte (dieselben
+  /// Tabellen wie [watch]), ohne sie zu lesen.
+  Stream<void> changes() => _db
+      .tableUpdates(
+        TableUpdateQuery.onAllTables({
+          _db.businessRows,
+          _db.categoryRows,
+          _db.itemRows,
+          _db.modifierTemplateRows,
+          _db.modifierGroupRows,
+          _db.modifierOptionRows,
+        }),
+      )
+      .map((_) {});
+
   Stream<Catalog?> _watch(Set<TableInfo> tables) async* {
     yield await current();
     await for (final _ in _db.tableUpdates(

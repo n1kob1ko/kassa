@@ -64,6 +64,12 @@ class StaffRepository {
     return [for (final r in rows) _toStaff(r)];
   }
 
+  /// Stufe 4b-1: wie [all], bei jeder Änderung neu.
+  Stream<List<Staff>> watchAll() => _db
+      .select(_db.staffRows)
+      .watch()
+      .map((rows) => [for (final r in rows) _toStaff(r)]);
+
   Future<StaffRow?> _rowFor(String pin) async {
     for (final r in await _db.select(_db.staffRows).get()) {
       if (r.pinHash == _hash(r.pinSalt, pin)) return r;

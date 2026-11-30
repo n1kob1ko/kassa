@@ -1118,6 +1118,25 @@ class OrderRepository {
     return _hydrate(await query.get());
   }
 
+  /// Stufe 4b-1: die offenen Bestellungen für die Handgeräte, Tische nach
+  /// Nummer, dann Theke nach Nummer. Ohne den Entwurf der Kassa (er bleibt
+  /// leer, die Speisekarte wird dafür nicht gelesen): eine Bestellung nur mit
+  /// Entwurf steht ohne Zeilen darin.
+  Future<List<Order>> openForHandhelds() async {
+    final rows =
+        await (_db.select(_db.orderRows)
+              ..where((t) => t.state.equals(OrderState.open.wire))
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.kind.equals(OrderKind.table.wire)),
+                (t) => OrderingTerm.asc(t.number),
+                (t) => OrderingTerm.asc(t.openedAt),
+              ]))
+            .get();
+    return _hydrate([
+      for (final r in rows) r.copyWith(draftJson: const Value(null)),
+    ]);
+  }
+
   /// Stück und Summe der Stornos vor der Rechnung am Kassentag
   /// [businessDayId] ([OrderTotals.cancelledOn]).
   Future<({int units, int cents})> cancelledOn(String businessDayId) =>
