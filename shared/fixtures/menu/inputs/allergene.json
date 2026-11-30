@@ -1,0 +1,14 @@
+{
+  "betrieb": "Beispiel-Gasthaus",
+  "kategorien": [
+    { "id": "speisen", "name": "Speisen" },
+    { "id": "getraenke", "name": "Getränke" }
+  ],
+  "artikel": [
+    { "id": "schnitzel", "name": "Schnitzel", "preis_cent": 1490, "kategorie": "speisen", "mwst": 10, "allergene": "A, F, N" },
+    { "id": "kaesespaetzle", "name": "Käsespätzle", "preis_cent": 1190, "kategorie": "speisen", "mwst": 10, "allergene": ["g", "A"] },
+    { "id": "salat", "name": "Grüner Salat", "preis_cent": 590, "kategorie": "speisen", "mwst": 10, "allergene": "" },
+    { "id": "wasser", "name": "Mineralwasser 0,5 l", "preis_cent": 290, "kategorie": "getraenke", "mwst": 20, "allergene": "keine" },
+    { "id": "tagessuppe", "name": "Tagessuppe", "preis_cent": 490, "kategorie": "speisen", "mwst": 10 }
+  ]
+}

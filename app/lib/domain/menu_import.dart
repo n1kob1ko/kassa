@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'allergen.dart';
 import 'cart.dart'
     show isDepositReturnItemId, isOpenAmountItemId, isReservedItemId;
 import 'catalog.dart';
@@ -78,6 +79,7 @@ Catalog parseMenuFile(String jsonText) {
 
   final items = <Item>[];
   final itemIds = <String>{};
+  final allergensGiven = <String>{};
   for (final raw in itemsJson) {
     final a = raw is Map<String, dynamic> ? raw : const <String, dynamic>{};
     final id = _text(a['id']);
@@ -170,7 +172,20 @@ Catalog parseMenuFile(String jsonText) {
       }
     }
 
+    // Fehlt der Schlüssel oder ist er null, bleibt beim Einspielen, was der
+    // Artikel hat (Spec 5.3).
+    Set<String>? allergens;
+    final allergenRaw = a['allergene'];
+    if (allergenRaw != null) {
+      try {
+        allergens = parseAllergenInput(allergenRaw);
+      } on FormatException catch (e) {
+        fail('Allergen "${e.message}" kennt die Kassa nicht.');
+      }
+    }
+
     if (ok) {
+      if (allergens != null) allergensGiven.add(id);
       items.add(
         Item(
           id: id,
@@ -183,6 +198,7 @@ Catalog parseMenuFile(String jsonText) {
           info: _text(a['info']),
           templateId: templateId,
           position: items.length,
+          allergens: allergens,
         ),
       );
     }
@@ -249,6 +265,7 @@ Catalog parseMenuFile(String jsonText) {
     templates: templates,
     staffSeeds: staffSeeds,
     translations: translations,
+    allergensGiven: allergensGiven,
   );
 }
 

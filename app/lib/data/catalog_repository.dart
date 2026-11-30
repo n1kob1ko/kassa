@@ -1,5 +1,7 @@
 // Speichert den Katalog (Speisekarte) in der Datenbank.
 
+import 'dart:convert' show jsonEncode;
+
 import 'package:drift/drift.dart';
 
 import '../core/clock.dart';
@@ -18,7 +20,9 @@ class CatalogRepository {
 
   /// Spielt [c] ein. Läuft in einer Transaktion: scheitert etwas, bleibt der
   /// alte Stand. Favorit und Im-Verkauf bestehender Artikel bleiben erhalten,
-  /// alles andere kommt aus der Datei. Artikel, die in der Datei fehlen,
+  /// alles andere kommt aus der Datei. Die Allergene schreibt es nur für die
+  /// Artikel in `c.allergensGiven`; die anderen behalten ihren Wert (ein
+  /// neuer Artikel ist nicht erfasst). Artikel, die in der Datei fehlen,
   /// werden stillgelegt, nicht gelöscht. Mitarbeiter legt der Import nicht an.
   /// Übersetzungen aus der Datei ersetzen die gespeicherten je Name und
   /// Sprache; was nicht in der Datei steht, bleibt.
@@ -137,6 +141,9 @@ class CatalogRepository {
                 photoPath: Value(i.photoPath),
                 position: i.position,
                 archived: const Value(false),
+                allergens: c.allergensGiven.contains(i.id)
+                    ? Value(encodeAllergens(i.allergens))
+                    : const Value.absent(),
               ),
             );
       }
@@ -346,6 +353,39 @@ class CatalogRepository {
       );
     }
   });
+
+  /// Setzt die Allergene von [itemId]: `null` heißt nicht erfasst, die leere
+  /// Menge heißt keine. Wirft [StateError], wenn es den Artikel nicht gibt.
+  ///
+  /// Schreibt nur, wenn sich der Wert ändert. Dann entsteht an einem
+  /// gekoppelten Tablet in derselben Transaktion ein Eintrag "noch zu senden"
+  /// mit dem Feld `allergens` und dem Wert als JSON: `null`, `[]` oder
+  /// `["A","C","G"]` (sortiert wie [allergenLetters]).
+  Future<void> setItemAllergens(String itemId, Set<String>? allergens) =>
+      _db.transaction(() async {
+        final old = await (_db.select(
+          _db.itemRows,
+        )..where((t) => t.id.equals(itemId))).getSingleOrNull();
+        if (old == null) throw StateError('Artikel "$itemId" gibt es nicht.');
+        final stored = encodeAllergens(allergens);
+        if (stored == old.allergens) return;
+
+        await (_db.update(_db.itemRows)..where((t) => t.id.equals(itemId)))
+            .write(ItemRowsCompanion(allergens: Value(stored)));
+
+        final state = await (_db.select(
+          _db.syncStateRows,
+        )..where((t) => t.id.equals(1))).getSingleOrNull();
+        if (state?.registerId == null) return;
+        await OutboxRepository(_db).addItemChangeJson(
+          itemId: itemId,
+          field: 'allergens',
+          valueJson: allergens == null
+              ? 'null'
+              : jsonEncode(sortedAllergens(allergens)),
+          changedAt: _clock.now(),
+        );
+      });
 }
 
 /// Die Kennzeichen eines Artikels, wie die Spalte `tags` sie hält.

@@ -1,0 +1,97 @@
+{
+  "menu": {
+    "business": {
+      "addressLines": [],
+      "name": "Beispiel-Gasthaus",
+      "receiptFooter": null,
+      "vatId": null
+    },
+    "categories": [
+      {
+        "id": "speisen",
+        "name": "Speisen",
+        "position": 0
+      },
+      {
+        "id": "getraenke",
+        "name": "Getränke",
+        "position": 1
+      }
+    ],
+    "items": [
+      {
+        "allergens": [
+          "A",
+          "F",
+          "N"
+        ],
+        "categoryId": "speisen",
+        "depositCents": 0,
+        "id": "schnitzel",
+        "info": null,
+        "name": "Schnitzel",
+        "position": 0,
+        "priceCents": 1490,
+        "tags": [],
+        "taxPercent": 10,
+        "templateId": null
+      },
+      {
+        "allergens": [
+          "A",
+          "G"
+        ],
+        "categoryId": "speisen",
+        "depositCents": 0,
+        "id": "kaesespaetzle",
+        "info": null,
+        "name": "Käsespätzle",
+        "position": 1,
+        "priceCents": 1190,
+        "tags": [],
+        "taxPercent": 10,
+        "templateId": null
+      },
+      {
+        "allergens": [],
+        "categoryId": "speisen",
+        "depositCents": 0,
+        "id": "salat",
+        "info": null,
+        "name": "Grüner Salat",
+        "position": 2,
+        "priceCents": 590,
+        "tags": [],
+        "taxPercent": 10,
+        "templateId": null
+      },
+      {
+        "allergens": [],
+        "categoryId": "getraenke",
+        "depositCents": 0,
+        "id": "wasser",
+        "info": null,
+        "name": "Mineralwasser 0,5 l",
+        "position": 3,
+        "priceCents": 290,
+        "tags": [],
+        "taxPercent": 20,
+        "templateId": null
+      },
+      {
+        "categoryId": "speisen",
+        "depositCents": 0,
+        "id": "tagessuppe",
+        "info": null,
+        "name": "Tagessuppe",
+        "position": 4,
+        "priceCents": 490,
+        "tags": [],
+        "taxPercent": 10,
+        "templateId": null
+      }
+    ],
+    "staffSeeds": [],
+    "templates": []
+  }
+}

@@ -1,6 +1,7 @@
 // Nachrichtenformen zwischen Kassa und Server (Teil C1).
 // Reines Dart, ohne Flutter: auch das Werkzeug `tool/menu_fixture.dart` nutzt es.
 
+import '../domain/allergen.dart';
 import '../domain/catalog.dart';
 import '../domain/staff.dart';
 import '../domain/wire_file.dart';
@@ -90,6 +91,8 @@ class WireItem {
     required this.position,
     required this.archived,
     this.photo,
+    this.allergensPresent = false,
+    this.allergens,
   });
 
   factory WireItem.fromJson(Map<String, dynamic> json) => WireItem(
@@ -113,7 +116,23 @@ class WireItem {
     position: _field(json, 'position'),
     archived: _field(json, 'archived'),
     photo: _file(json, 'photo'),
+    allergensPresent: json.containsKey('allergens'),
+    allergens: _allergens(json),
   );
+
+  /// `allergens`: `null` (oder ein fehlender Schlüssel) ist nicht erfasst,
+  /// eine Liste von Buchstaben die Menge.
+  static Set<String>? _allergens(Map<String, dynamic> json) {
+    final list = _optional<List<dynamic>>(json, 'allergens');
+    if (list == null) return null;
+    return {
+      for (final l in list)
+        if (l is String && allergenLetters.contains(l))
+          l
+        else
+          throw FormatException('Unbekanntes Allergen: $l'),
+    };
+  }
 
   final String id;
   final String name;
@@ -131,6 +150,14 @@ class WireItem {
 
   /// Das Foto des Artikels, oder `null`.
   final WireFile? photo;
+
+  /// Ob die Zeile den Schlüssel `allergens` hat. Ein Server ohne Schritt
+  /// 0008 schickt ihn nicht; dann bleibt am Tablet, was erfasst ist.
+  final bool allergensPresent;
+
+  /// Die Allergene, wenn [allergensPresent]: `null` heißt nicht erfasst, die
+  /// leere Menge heißt keine.
+  final Set<String>? allergens;
 }
 
 class WireTemplate {
@@ -478,6 +505,10 @@ Map<String, Object?> catalogToWire(Catalog c) => {
         'info': i.info,
         'templateId': i.templateId,
         'position': i.position,
+        // Nur, wenn die Datei den Schlüssel `allergene` hatte; die älteren
+        // erwarteten Dateien haben ihn nicht.
+        if (c.allergensGiven.contains(i.id))
+          'allergens': sortedAllergens(i.allergens ?? const {}),
       },
   ],
   'templates': [

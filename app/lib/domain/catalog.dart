@@ -174,6 +174,7 @@ class Catalog {
     required this.templates,
     this.staffSeeds = const [],
     this.translations = const {},
+    this.allergensGiven = const {},
   });
 
   final BusinessInfo business;
@@ -185,6 +186,12 @@ class Catalog {
   /// Übersetzungen aus der Speisekarten-Datei: Name -> Sprachkürzel -> Text.
   /// Nur beim Einlesen gefüllt; die Datenbank hält sie in `translations`.
   final Map<String, Map<String, String>> translations;
+
+  /// Die Kennungen der Artikel, deren Eintrag in der Speisekarten-Datei den
+  /// Schlüssel `allergene` hatte (nicht `null`). Nur beim Einlesen gefüllt:
+  /// beim Einspielen schreibt nur ihr Wert `Item.allergens`, alle anderen
+  /// Artikel behalten, was sie haben.
+  final Set<String> allergensGiven;
 
   /// Abkürzung für `business.name`.
   String get businessName => business.name;

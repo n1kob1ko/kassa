@@ -16,6 +16,7 @@ import '../data/outbox_repository.dart';
 import '../data/settings_repository.dart';
 import '../data/translation_repository.dart';
 import '../data/voucher_repository.dart';
+import '../domain/allergen.dart';
 import '../domain/catalog.dart';
 import '../domain/staff.dart';
 import 'wire.dart';
@@ -304,6 +305,12 @@ class ServerChanges {
       final photoPath = i.photo == null
           ? const Value<String?>(null)
           : const Value<String?>.absent();
+      // Die Allergene nur, wenn die Zeile den Schlüssel hat (Spec 5.3): ein
+      // Server ohne Schritt 0008 löscht sonst, was am Tablet erfasst ist. Ein
+      // neuer Artikel ist dann nicht erfasst.
+      final allergens = i.allergensPresent
+          ? Value(encodeAllergens(i.allergens))
+          : const Value<String?>.absent();
       final held = known.contains(i.id) ? keep[i.id]! : const <String>{};
       if (held.isNotEmpty) {
         await (_db.update(_db.itemRows)..where((t) => t.id.equals(i.id))).write(
@@ -333,6 +340,9 @@ class ServerChanges {
             photoFileId: Value(i.photo?.id),
             photoColor: Value(i.photo?.color),
             photoPath: photoPath,
+            allergens: held.contains('allergens')
+                ? const Value.absent()
+                : allergens,
           ),
         );
         continue;
@@ -357,6 +367,7 @@ class ServerChanges {
               photoFileId: Value(i.photo?.id),
               photoColor: Value(i.photo?.color),
               photoPath: photoPath,
+              allergens: allergens,
             ),
           );
     }

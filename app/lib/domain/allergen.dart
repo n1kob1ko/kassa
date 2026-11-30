@@ -2,6 +2,8 @@
 // Allergeninformationsverordnung und wie die Kassa sie am Artikel speichert.
 // Reines Dart, ohne Flutter und ohne Datenbank.
 
+import 'dart:convert' show jsonEncode;
+
 /// Die Buchstaben in ihrer festen Reihenfolge.
 const allergenLetters = [
   'A',
@@ -65,3 +67,39 @@ Set<String>? decodeAllergens(String? stored) {
 /// Die Buchstaben zum Lesen: `'A, C, G'`.
 String allergenLettersText(Set<String> letters) =>
     sortedAllergens(letters).join(', ');
+
+/// Der Wert des Schlüssels `allergene` aus der Speisekarten-Datei: ein Text
+/// (`"A, C, G"`; Komma, Strichpunkt oder Leerzeichen trennen, klein
+/// geschrieben geht) oder eine Liste von Texten, je Eintrag ein Buchstabe.
+/// `""`, `"keine"` (ohne Rücksicht auf Groß und Klein) und `[]` ergeben die
+/// leere Menge. Wirft [FormatException] mit dem unbekannten Stück als
+/// `message`; ein Wert, der weder Text noch Liste ist, und ein Eintrag der
+/// Liste, der kein Text ist, gelten selbst als Stück (als JSON).
+Set<String> parseAllergenInput(Object raw) {
+  final List<String> pieces;
+  if (raw is String) {
+    final text = raw.trim();
+    if (text.toLowerCase() == 'keine') return {};
+    pieces = [
+      for (final p in text.split(RegExp(r'[,;\s]+')))
+        if (p.isNotEmpty) p,
+    ];
+  } else if (raw is List) {
+    pieces = [
+      for (final p in raw)
+        if (p is String)
+          p.trim()
+        else
+          throw FormatException(jsonEncode(p)),
+    ];
+  } else {
+    throw FormatException(jsonEncode(raw));
+  }
+  final letters = <String>{};
+  for (final p in pieces) {
+    final letter = p.toUpperCase();
+    if (!allergenLetters.contains(letter)) throw FormatException(p);
+    letters.add(letter);
+  }
+  return letters;
+}

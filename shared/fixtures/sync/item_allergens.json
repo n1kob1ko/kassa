@@ -1,0 +1,119 @@
+{
+  "push": [
+    {
+      "seq": 1,
+      "kind": "item_change",
+      "change": {
+        "itemId": "huhn-bowl",
+        "field": "allergens",
+        "value": [
+          "A",
+          "C",
+          "G"
+        ],
+        "changedAt": "2026-11-30T09:00:00.000Z"
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "item_change",
+      "change": {
+        "itemId": "huhn-bowl",
+        "field": "allergens",
+        "value": [],
+        "changedAt": "2026-11-30T09:01:00.000Z"
+      }
+    },
+    {
+      "seq": 3,
+      "kind": "item_change",
+      "change": {
+        "itemId": "huhn-bowl",
+        "field": "allergens",
+        "value": null,
+        "changedAt": "2026-11-30T09:02:00.000Z"
+      }
+    }
+  ],
+  "pullRows": [
+    {
+      "id": "huhn-bowl",
+      "name": "Huhn Bowl",
+      "priceCents": 990,
+      "categoryId": "bowls",
+      "taxPercent": 10,
+      "depositCents": 0,
+      "tags": [
+        "spicy"
+      ],
+      "info": null,
+      "templateId": "bowl",
+      "favorite": false,
+      "inSale": true,
+      "position": 0,
+      "archived": false,
+      "photo": null,
+      "allergens": [
+        "A",
+        "C",
+        "G"
+      ]
+    },
+    {
+      "id": "huhn-bowl",
+      "name": "Huhn Bowl",
+      "priceCents": 990,
+      "categoryId": "bowls",
+      "taxPercent": 10,
+      "depositCents": 0,
+      "tags": [
+        "spicy"
+      ],
+      "info": null,
+      "templateId": "bowl",
+      "favorite": false,
+      "inSale": true,
+      "position": 0,
+      "archived": false,
+      "photo": null,
+      "allergens": []
+    },
+    {
+      "id": "huhn-bowl",
+      "name": "Huhn Bowl",
+      "priceCents": 990,
+      "categoryId": "bowls",
+      "taxPercent": 10,
+      "depositCents": 0,
+      "tags": [
+        "spicy"
+      ],
+      "info": null,
+      "templateId": "bowl",
+      "favorite": false,
+      "inSale": true,
+      "position": 0,
+      "archived": false,
+      "photo": null,
+      "allergens": null
+    }
+  ],
+  "pullRowOld": {
+    "id": "huhn-bowl",
+    "name": "Huhn Bowl",
+    "priceCents": 990,
+    "categoryId": "bowls",
+    "taxPercent": 10,
+    "depositCents": 0,
+    "tags": [
+      "spicy"
+    ],
+    "info": null,
+    "templateId": "bowl",
+    "favorite": false,
+    "inSale": true,
+    "position": 0,
+    "archived": false,
+    "photo": null
+  }
+}

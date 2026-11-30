@@ -186,6 +186,20 @@ class OutboxRepository {
     required String field,
     required Object value,
     required DateTime changedAt,
+  }) => addItemChangeJson(
+    itemId: itemId,
+    field: field,
+    valueJson: jsonEncode(value),
+    changedAt: changedAt,
+  );
+
+  /// Wie [addItemChange], aber mit dem fertigen JSON-Text [valueJson], auch
+  /// `null` (die Allergene eines Artikels, der wieder "nicht erfasst" ist).
+  Future<void> addItemChangeJson({
+    required String itemId,
+    required String field,
+    required String valueJson,
+    required DateTime changedAt,
   }) => _db.transaction(() async {
     await (_db.delete(_db.outboxRows)..where(
           (t) =>
@@ -202,7 +216,7 @@ class OutboxRepository {
             kind: _itemChange,
             ref: itemId,
             field: Value(field),
-            value: Value(jsonEncode(value)),
+            value: Value(valueJson),
             changedAt: Value(changedAt),
           ),
         );
