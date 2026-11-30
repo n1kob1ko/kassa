@@ -3878,17 +3878,17 @@ abstract class L10n {
   /// **'Ein Tipp auf ein Stück am Tisch legt es hierher.'**
   String get orderSplitBillEmpty;
 
-  /// Für Bildschirmleser: was ein Tipp auf eine Zeile in "Am Tisch" tut.
+  /// Für Bildschirmleser: eine Zeile beim Aufteilen mit Menge, Namen samt Optionen, Betrag, ihrer Spalte und dem, was ein Tipp tut ("1 mal Huhn Bowl, XXL, 11,90 Euro, Am Tisch, tippen verschiebt auf Diese Rechnung").
   ///
   /// In de, this message translates to:
-  /// **'{name}: ein Stück auf diese Rechnung'**
-  String orderSplitToBill(String name);
-
-  /// Für Bildschirmleser: was ein Tipp auf eine Zeile in "Diese Rechnung" tut.
-  ///
-  /// In de, this message translates to:
-  /// **'{name}: ein Stück zurück an den Tisch'**
-  String orderSplitToTable(String name);
+  /// **'{quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target}'**
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  );
 
   /// Taste oben in der Zahl-Ansicht einer Bestellung: zurück zur Bestellung, ohne zu zahlen; ein gewählter Rabatt oder Gutschein ist wieder weg.
   ///

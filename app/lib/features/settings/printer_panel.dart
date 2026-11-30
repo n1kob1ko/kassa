@@ -113,6 +113,9 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
   @override
   void initState() {
     super.initState();
+    // Wer die Drucker-Einstellungen öffnet, kümmert sich um den Drucker: die
+    // Kassa darf danach wieder nach der Erlaubnis fragen.
+    ref.read(printerAskProvider).forget();
     if (!_isStation) return;
     // Ein Drucker für die Station fehlt noch: die Auswahl steht gleich offen,
     // mit der Suche.

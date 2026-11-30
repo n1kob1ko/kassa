@@ -82,8 +82,9 @@ class CartController extends Notifier<Cart> {
   /// dem Wechsel begann, setzt danach nichts mehr.
   int _generation = 0;
 
-  /// Zählt die Aufrufe von [editExistingOrder] und [backToInstant]: Ein Aufruf,
-  /// dem inzwischen ein anderer folgte, öffnet keine Bestellung mehr.
+  /// Zählt die Aufrufe von [editExistingOrder], [backToInstant] und das
+  /// Setzen der Zahl-Ansicht ([payOrder]): Ein Aufruf, dem inzwischen ein
+  /// anderer folgte, öffnet keine Bestellung mehr.
   int _openSeq = 0;
 
   /// Die Schreibvorgänge an den Entwurf einer Bestellung, als Kette: jeder
@@ -392,6 +393,9 @@ class CartController extends Notifier<Cart> {
     }
     // Im Imbiss nur für eine Bestellung, die er geöffnet hat.
     if (_imbiss && !_drafting) return;
+    // Ein [editExistingOrder], das noch liest, öffnet danach nichts mehr: der
+    // Entwurf läge sonst über der Zahl-Ansicht.
+    _openSeq++;
     _generation++;
     _changed = true;
     ref

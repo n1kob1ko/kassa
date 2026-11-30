@@ -2211,13 +2211,14 @@ class L10nDe extends L10n {
       'Ein Tipp auf ein Stück am Tisch legt es hierher.';
 
   @override
-  String orderSplitToBill(String name) {
-    return '$name: ein Stück auf diese Rechnung';
-  }
-
-  @override
-  String orderSplitToTable(String name) {
-    return '$name: ein Stück zurück an den Tisch';
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
+    return '$quantity mal $details, $amount Euro, $column, tippen verschiebt auf $target';
   }
 
   @override

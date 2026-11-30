@@ -118,6 +118,10 @@ class OrderMoreSheet extends ConsumerWidget {
                     label: l.orderMoveTable,
                     icon: LucideIcons.arrowRightLeft,
                     reason: reason,
+                    // Solange die Zwischenrechnung druckt, bleibt der Platz:
+                    // der Zettel trüge sonst den alten Namen. Der Stand
+                    // darüber ("wird gedruckt") sagt, warum.
+                    locked: interim is InterimPrinting,
                     onTap: onMove,
                   ),
                 ],
@@ -138,6 +142,7 @@ class _Entry extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.reason,
+    this.locked = false,
     required this.onTap,
   });
 
@@ -145,6 +150,9 @@ class _Entry extends StatelessWidget {
   final String label;
   final IconData icon;
   final String? reason;
+
+  /// Gesperrt, ohne Grund darunter (er steht schon an anderer Stelle).
+  final bool locked;
   final VoidCallback onTap;
 
   @override
@@ -162,7 +170,7 @@ class _Entry extends StatelessWidget {
             icon: icon,
             filled: false,
             height: KassaTokens.secondaryActionHeight,
-            onPressed: reason == null ? onTap : null,
+            onPressed: reason == null && !locked ? onTap : null,
           ),
         ),
         if (reason != null)

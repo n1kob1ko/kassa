@@ -2159,13 +2159,14 @@ class L10nZh extends L10n {
   String get orderSplitBillEmpty => '点一下桌上的菜品，放到这里。';
 
   @override
-  String orderSplitToBill(String name) {
-    return '$name：一份放到本张账单';
-  }
-
-  @override
-  String orderSplitToTable(String name) {
-    return '$name：一份放回桌上';
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
+    return '$quantity份$details，$amount欧元，$column，点按移到$target';
   }
 
   @override

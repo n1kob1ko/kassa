@@ -30,9 +30,16 @@ VoidCallback showUndoToast(
   _current?.remove();
   _current?.dispose();
   late final OverlayEntry entry;
+  // Schließt ihn ein Tipp im selben Bild, in dem er erschien, ist er noch
+  // nicht gebaut ([OverlayEntry.mounted] falsch), steht aber im Overlay: er
+  // muss trotzdem heraus, bevor er entsorgt wird.
+  var removed = false;
   void close() {
     if (identical(_current, entry)) _current = null;
-    if (entry.mounted) entry.remove();
+    if (!removed) {
+      removed = true;
+      entry.remove();
+    }
     entry.dispose();
   }
 

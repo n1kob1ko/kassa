@@ -2207,13 +2207,14 @@ class L10nEn extends L10n {
   String get orderSplitBillEmpty => 'Tap an item at the table to put it here.';
 
   @override
-  String orderSplitToBill(String name) {
-    return '$name: one item to this bill';
-  }
-
-  @override
-  String orderSplitToTable(String name) {
-    return '$name: one item back to the table';
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
+    return '$quantity times $details, $amount euros, $column, tap moves to $target';
   }
 
   @override

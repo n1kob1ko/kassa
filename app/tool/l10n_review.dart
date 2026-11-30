@@ -52,6 +52,11 @@ const _areas = {
 /// und warum. Der jetzige Text kommt beim Schreiben aus der ARB-Datei.
 const _unsure = <String, Map<String, String>>{
   'en': {
+    'orderSplitRow':
+        'Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): '
+        '"1 times Huhn Bowl, XXL, 11,90 euros, At the table, tap moves to This '
+        'bill". Der Betrag steht mit Komma, wie auf dem Bildschirm. Passt '
+        '"times" und "tap moves to"?',
     'kassaStillMissing':
         'Neu "Remaining" (vorher "Still due"). Steht, wenn zu wenig Bargeld '
         'gegeben wurde, vor dem fehlenden Betrag.',
@@ -108,6 +113,10 @@ const _unsure = <String, Map<String, String>>{
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Table 2 is done." (abgeleitet). Passt das?',
   },
   'zh': {
+    'orderSplitRow':
+        'Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): '
+        '"1份Huhn Bowl，XXL，11,90欧元，桌上，点按移到本张账单". Passt das, '
+        'auch "份" als Maß für jedes Gericht und Getränk?',
     'closeStillOpen':
         'Steht bei "Wechselgeld am Morgen" und "Gezählt", solange noch nichts '
         'eingetragen ist. Vorschlag war "未结"; "待定" ist geblieben, weil es '
@@ -173,6 +182,11 @@ const _unsure = <String, Map<String, String>>{
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "桌台 2 已完成。" (abgeleitet). Passt das?',
   },
   'tr': {
+    'orderSplitRow':
+        'Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): '
+        '"1 adet Huhn Bowl, XXL, 11,90 euro, Masada. Dokununca gideceği yer: '
+        'Bu hesap". Ein Satz ohne Fall-Endung, weil die Spaltennamen so '
+        'bleiben. Klingt das natürlich?',
     'outageRepin':
         'Anrede: Tasten stehen in der kurzen Befehlsform ("Kaydet", "PIN\'i '
         'yeniden gir"), ganze Sätze höflich ("Lütfen tekrar deneyin"). Ist '
@@ -240,6 +254,10 @@ const _unsure = <String, Map<String, String>>{
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Masa 2 tamamlandı." (abgeleitet). Passt das?',
   },
   'ar': {
+    'orderSplitRow':
+        'Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): '
+        '"1 × Huhn Bowl، XXL، 11,90 يورو، على الطاولة، اللمس ينقل إلى هذه '
+        'الفاتورة". Bitte lesen, auch die Reihenfolge mit dem Betrag.',
     'bonsDeposit':
         'Pfand (für Flaschen) heißt überall "تأمين". Passt das für '
         'Flaschenpfand? "رهن" wäre falsch (heißt Pfand im Sinn von '

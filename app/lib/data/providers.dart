@@ -406,3 +406,23 @@ final forgottenCloseProvider = Provider.autoDispose<bool>((ref) {
   final open = ref.watch(openDayStreamProvider).value;
   return isForgottenClose(open, ref.watch(clockProvider).now());
 });
+
+/// Wie es um die Frage nach der Erlaubnis für den Drucker (USB, Bluetooth)
+/// steht. Es gilt für die ganze App, nicht für einen Bildschirm: Im
+/// Restaurant entsteht der Kassenbildschirm bei jeder Bestellung neu, und
+/// jeder neue hätte nach einer Ablehnung wieder gefragt.
+class PrinterAsk {
+  /// Eine Frage läuft gerade.
+  bool asking = false;
+
+  /// Wann die letzte Frage abgelehnt wurde; null: nie, oder seither haben die
+  /// Einstellungen des Druckers oder "Geräte testen" gesagt, dass es wieder
+  /// gefragt werden darf ([forget]).
+  DateTime? refusedAt;
+
+  /// Die Ablehnung gilt nicht mehr: Wer die Drucker-Einstellungen oder
+  /// "Geräte testen" öffnet, kümmert sich um den Drucker.
+  void forget() => refusedAt = null;
+}
+
+final printerAskProvider = Provider<PrinterAsk>((ref) => PrinterAsk());

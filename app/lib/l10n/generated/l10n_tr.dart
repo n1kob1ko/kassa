@@ -2191,13 +2191,14 @@ class L10nTr extends L10n {
   String get orderSplitBillEmpty => 'Masadaki bir ürüne dokunun, buraya gelir.';
 
   @override
-  String orderSplitToBill(String name) {
-    return '$name: bir adet bu hesaba';
-  }
-
-  @override
-  String orderSplitToTable(String name) {
-    return '$name: bir adet masaya geri';
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
+    return '$quantity adet $details, $amount euro, $column. Dokununca gideceği yer: $target';
   }
 
   @override

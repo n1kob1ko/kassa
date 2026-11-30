@@ -2213,13 +2213,14 @@ class L10nAr extends L10n {
   String get orderSplitBillEmpty => 'اضغط على قطعة على الطاولة لنقلها إلى هنا.';
 
   @override
-  String orderSplitToBill(String name) {
-    return '$name: قطعة واحدة إلى هذه الفاتورة';
-  }
-
-  @override
-  String orderSplitToTable(String name) {
-    return '$name: قطعة واحدة إلى الطاولة';
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
+    return '$quantity × $details، $amount يورو، $column، اللمس ينقل إلى $target';
   }
 
   @override

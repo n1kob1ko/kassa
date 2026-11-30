@@ -3178,23 +3178,29 @@
   "@orderSplitBillEmpty": {
     "description": "Steht in der Spalte \"Diese Rechnung\", solange dort nichts liegt."
   },
-  "orderSplitToBill": "{name}: ein Stück auf diese Rechnung",
-  "@orderSplitToBill": {
-    "description": "Für Bildschirmleser: was ein Tipp auf eine Zeile in \"Am Tisch\" tut.",
+  "orderSplitRow": "{quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target}",
+  "@orderSplitRow": {
+    "description": "Für Bildschirmleser: eine Zeile beim Aufteilen mit Menge, Namen samt Optionen, Betrag, ihrer Spalte und dem, was ein Tipp tut (\"1 mal Huhn Bowl, XXL, 11,90 Euro, Am Tisch, tippen verschiebt auf Diese Rechnung\").",
     "placeholders": {
-      "name": {
+      "quantity": {
+        "type": "int",
+        "example": "1"
+      },
+      "details": {
         "type": "String",
-        "example": "Cola 0,33 l"
-      }
-    }
-  },
-  "orderSplitToTable": "{name}: ein Stück zurück an den Tisch",
-  "@orderSplitToTable": {
-    "description": "Für Bildschirmleser: was ein Tipp auf eine Zeile in \"Diese Rechnung\" tut.",
-    "placeholders": {
-      "name": {
+        "example": "Huhn Bowl, XXL"
+      },
+      "amount": {
         "type": "String",
-        "example": "Cola 0,33 l"
+        "example": "11,90"
+      },
+      "column": {
+        "type": "String",
+        "example": "Am Tisch"
+      },
+      "target": {
+        "type": "String",
+        "example": "Diese Rechnung"
       }
     }
   },

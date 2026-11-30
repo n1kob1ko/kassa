@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 724 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 723 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -767,8 +767,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zurück | رجوع | Bestellung: `orderSplitBack` |
 | Alles liegt auf dieser Rechnung. | كل شيء على هذه الفاتورة. | Bestellung: `orderSplitTableEmpty` |
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | اضغط على قطعة على الطاولة لنقلها إلى هنا. | Bestellung: `orderSplitBillEmpty` |
-| {name}: ein Stück auf diese Rechnung | {name}: قطعة واحدة إلى هذه الفاتورة | Bestellung: `orderSplitToBill` |
-| {name}: ein Stück zurück an den Tisch | {name}: قطعة واحدة إلى الطاولة | Bestellung: `orderSplitToTable` |
+| {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} × {details}، {amount} يورو، {column}، اللمس ينقل إلى {target} | Bestellung: `orderSplitRow` |
 | Zurück | رجوع | Bestellung: `orderPayBack` |
 | Nächste Rechnung | الفاتورة التالية | Bestellung: `orderPayNextBill` |
 | Fertig | تم | Bestellung: `orderPayDone` |
@@ -844,6 +843,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 
 | Wo | Deutsch | Übersetzung | Warum |
 | --- | --- | --- | --- |
+| Bestellung: `orderSplitRow` | {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} × {details}، {amount} يورو، {column}، اللمس ينقل إلى {target} | Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): "1 × Huhn Bowl، XXL، 11,90 يورو، على الطاولة، اللمس ينقل إلى هذه الفاتورة". Bitte lesen, auch die Reihenfolge mit dem Betrag. |
 | Bons: `bonsDeposit` | Pfand | تأمين | Pfand (für Flaschen) heißt überall "تأمين". Passt das für Flaschenpfand? "رهن" wäre falsch (heißt Pfand im Sinn von Verpfändung). |
 | Kassa: `kassaItemCount` | {count, plural, other{{count} Artikel}} | {count, plural, zero{لا أصناف}one{صنف واحد}two{صنفان}few{{count} أصناف}many{{count} صنفًا}other{{count} صنف}} | Neu: eigene Form für 0 Artikel ("لا أصناف") statt "0 صنف". Bitte alle Formen ansehen. |
 | Küchenbon: `kitchenVoided` | STORNO | إلغاء | Überschrift STORNO am Küchenbon. "إلغاء" heißt auch "Abbrechen" (Taste). |

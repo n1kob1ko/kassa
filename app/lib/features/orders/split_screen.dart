@@ -512,9 +512,14 @@ class _SplitRowState extends State<_SplitRow>
     );
     return Pressable(
       onTap: widget.onTap,
-      semanticLabel: widget.side == _Side.table
-          ? l.orderSplitToBill(widget.name)
-          : l.orderSplitToTable(widget.name),
+      // Was die Zeile zeigt, dazu ihre Spalte und was ein Tipp tut.
+      semanticLabel: l.orderSplitRow(
+        widget.quantity,
+        [widget.name, ?sub].join(l.uiListSeparator),
+        formatEuro(widget.cents).replaceFirst(' €', ''),
+        widget.side == _Side.table ? l.orderSplitTable : l.orderSplitBill,
+        widget.side == _Side.table ? l.orderSplitBill : l.orderSplitTable,
+      ),
       child: AnimatedBuilder(
         animation: _motion,
         builder: (context, child) {

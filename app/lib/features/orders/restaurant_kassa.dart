@@ -198,6 +198,14 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       return;
     }
     _cart.editOrder(orderId: orderId, kind: kind, number: number, draft: draft);
+    // Hat [CartController.editOrder] nichts getan (etwa im Imbiss bei einer
+    // neuen Bestellung, oder die Art wechselte, während dieser Bereich lebt),
+    // endet es nach diesem einen Versuch in der Übersicht: [_show] würde die
+    // Bestellung sonst wieder lesen und wieder hierher kommen, ohne Ende.
+    if (!_editing(orderId)) {
+      _leaveOrder();
+      return;
+    }
     _show(_Order(orderId: orderId, kind: kind, number: number));
   }
 
@@ -332,8 +340,13 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     _cart.payOrder(cart);
     // Hat [CartController.payOrder] nichts getan (im Imbiss steht der Bon
     // nicht an der Bestellung), zeigt die Kassa nie die Zahl-Ansicht mit dem
-    // falschen Bon: zurück zur Übersicht.
-    if (ref.read(cartTargetProvider) is! OrderPaymentTarget) {
+    // falschen Bon: zurück zur Übersicht. Die Zahl-Ansicht gilt nur, wenn der
+    // Bon jetzt wirklich für diese Bestellung und diesen Bon steht (ein
+    // altes Ziel mit leerem Bon zählt nicht).
+    final target = ref.read(cartTargetProvider);
+    if (target is! OrderPaymentTarget ||
+        target.orderId != order.id ||
+        !identical(ref.read(cartProvider), cart)) {
       _leaveOrder();
       return;
     }
@@ -369,6 +382,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     }
     final from = _view;
     Order? order;
+    var opened = true;
     try {
       // Im Imbiss bleibt der Bon an der Bestellung (ihr Entwurf): "Getrennt"
       // zahlt den Rest gegen sie, und der Sofort-Bon des Imbiss bleibt, wie
@@ -381,7 +395,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
           !order.isLocked &&
           order.state == OrderState.open &&
           order.hasOpen) {
-        await _cart.editExistingOrder(
+        opened = await _cart.editExistingOrder(
           orderId: order.id,
           kind: order.kind,
           number: order.number,
@@ -392,7 +406,11 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       order = null;
     }
     if (!mounted || !identical(_view, from)) return;
-    if (order == null ||
+    // Ließ sich die Bestellung nicht öffnen (ein Lesefehler, oder sie wurde
+    // inzwischen beendet), stünde der Bon noch am alten Ziel: wie bei einer
+    // Bestellung, die weg ist, geht es zur Übersicht.
+    if (!opened ||
+        order == null ||
         order.isLocked ||
         order.state != OrderState.open ||
         !order.hasOpen) {
@@ -454,6 +472,16 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         WidgetsBinding.instance.addPostFrameCallback((_) => _backToKassa());
       }
     }
+    // "Getrennt" und die Zahl-Ansicht lesen die Bestellung nicht selbst. Ohne
+    // einen, der zuhört, ginge ihr Strom weg, und beim "Zurück" stünde die
+    // Bestellung im ersten Bild leer da (ohne Runden, mit einer Taste
+    // "Bestellen" ohne Wirkung), bis der Strom wieder liefert.
+    final held = switch (_view) {
+      _Split(:final order) => order.id,
+      _Pay(:final orderId) => orderId,
+      _ => null,
+    };
+    if (held != null) ref.listen(orderProvider(held), (_, _) {});
     return switch (_view) {
       _Instant() => KassaScreen(
         key: const Key('restaurant-instant'),

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 724 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 723 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -767,8 +767,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zurück | Geri | Bestellung: `orderSplitBack` |
 | Alles liegt auf dieser Rechnung. | Hepsi bu hesapta. | Bestellung: `orderSplitTableEmpty` |
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | Masadaki bir ürüne dokunun, buraya gelir. | Bestellung: `orderSplitBillEmpty` |
-| {name}: ein Stück auf diese Rechnung | {name}: bir adet bu hesaba | Bestellung: `orderSplitToBill` |
-| {name}: ein Stück zurück an den Tisch | {name}: bir adet masaya geri | Bestellung: `orderSplitToTable` |
+| {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} adet {details}, {amount} euro, {column}. Dokununca gideceği yer: {target} | Bestellung: `orderSplitRow` |
 | Zurück | Geri | Bestellung: `orderPayBack` |
 | Nächste Rechnung | Sonraki hesap | Bestellung: `orderPayNextBill` |
 | Fertig | Bitti | Bestellung: `orderPayDone` |
@@ -844,6 +843,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 
 | Wo | Deutsch | Übersetzung | Warum |
 | --- | --- | --- | --- |
+| Bestellung: `orderSplitRow` | {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} adet {details}, {amount} euro, {column}. Dokununca gideceği yer: {target} | Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): "1 adet Huhn Bowl, XXL, 11,90 euro, Masada. Dokununca gideceği yer: Bu hesap". Ein Satz ohne Fall-Endung, weil die Spaltennamen so bleiben. Klingt das natürlich? |
 | Hinweis zur Signatur: `outageRepin` | PIN neu eingeben | PIN'i yeniden gir | Anrede: Tasten stehen in der kurzen Befehlsform ("Kaydet", "PIN'i yeniden gir"), ganze Sätze höflich ("Lütfen tekrar deneyin"). Ist das so üblich? |
 | Einstellungen: `settingsDeviceTestHelp` | Testdruck, Lade öffnen. | Test baskısı, çekmeceyi açma. | Neu "Test baskısı, çekmeceyi açma." (vorher "…, çekmeceyi aç."). |
 | Abschluss: `closeFloatTitle` | Wechselgeld | Bozuk para | Wechselgeld (das Geld, das morgens in der Lade liegt) heißt überall "Bozuk para". Passt das, oder besser "Kasa avansı"? |

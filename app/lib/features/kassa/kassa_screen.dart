@@ -491,7 +491,9 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
 
   /// "Mehr" in der Bestellung.
   void _openOrderMore() => setState(() {
-    _interim = null;
+    // Druckt die Zwischenrechnung noch, bleibt der Stand: "Tisch wechseln"
+    // bleibt gesperrt und ein zweiter Druck beginnt nicht.
+    if (_interim is! InterimPrinting) _interim = null;
     _side = _Side.orderMore;
   });
 
@@ -537,6 +539,10 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final mode = widget.mode;
     final staff = ref.read(sessionProvider);
     if (mode is! OrderMode || staff == null || _moving) return;
+    // Solange die Zwischenrechnung druckt, bleibt der Platz, wie er ist: Der
+    // Zettel trüge sonst den alten Namen und der Eintrag stünde an der
+    // verschobenen Bestellung.
+    if (_interim is InterimPrinting) return;
     setState(() => _moving = true);
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final orders = ref.read(orderRepositoryProvider);
@@ -594,7 +600,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _prepareTerminal();
-    _preparePrinter();
+    _preparePrinter(resumed: false);
     // Nur das erste Bild der Kassa nach dem Start der App darf Android nach
     // dem Kartenleser fragen lassen; ein Wechsel der Bereiche nicht (C5).
     final first = ref.read(_kassaMountsProvider);
@@ -625,7 +631,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _preparePrinter();
+      _preparePrinter(resumed: true);
       _warmUpSignature(ask: true);
     }
   }
@@ -672,30 +678,32 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     } catch (_) {}
   }
 
-  /// Eine Frage nach der Erlaubnis für den Drucker läuft gerade.
-  bool _askingPrinter = false;
-
-  /// Wann die letzte Frage abgelehnt wurde. Das Schließen der Frage selbst
-  /// bringt die App wieder in den Vordergrund; gleich danach wird nicht
-  /// noch einmal gefragt.
-  DateTime? _printerRefusedAt;
-
   static const _askAgainAfter = Duration(seconds: 10);
 
   /// Holt die Erlaubnis für einen USB- oder Bluetooth-Drucker, bevor der erste
   /// Bon gedruckt wird: Android vergisst sie für USB, wenn der Drucker
   /// ausgeschaltet oder das Tablet neu gestartet wird. Netzwerk braucht keine.
   /// Fehler gehen still unter: ein Gerät hält nie einen Verkauf auf.
-  Future<void> _preparePrinter() async {
-    if (_askingPrinter) return;
+  ///
+  /// Ob und wann abgelehnt wurde, gilt für die ganze App ([PrinterAsk]): Das
+  /// Schließen der Frage selbst bringt die App wieder in den Vordergrund, und
+  /// gleich danach wird nicht noch einmal gefragt. Nach einer Ablehnung fragt
+  /// nur noch die Rückkehr in die App ([resumed]), und das erst nach
+  /// [_askAgainAfter]; ein neuer Kassenbildschirm (im Restaurant einer je
+  /// Bestellung) fragt nicht mehr, bis jemand "Geräte testen" oder die
+  /// Drucker-Einstellungen öffnet ([PrinterAsk.forget]).
+  Future<void> _preparePrinter({required bool resumed}) async {
+    final ask = ref.read(printerAskProvider);
+    if (ask.asking) return;
     final clock = ref.read(clockProvider);
-    final refused = _printerRefusedAt;
-    if (refused != null && clock.now().difference(refused) < _askAgainAfter) {
+    final refused = ask.refusedAt;
+    if (refused != null &&
+        (!resumed || clock.now().difference(refused) < _askAgainAfter)) {
       return;
     }
     // Während einer Kartenzahlung liegt der Bildschirm von SumUp darüber.
     if (ref.read(activeCardPaymentProvider) != null) return;
-    _askingPrinter = true;
+    ask.asking = true;
     try {
       final settings = await ref.read(settingsRepositoryProvider).current();
       final address = settings.printerAddress?.trim() ?? '';
@@ -707,10 +715,10 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       final granted = await ref
           .read(printerDiscoveryProvider)
           .requestAccess(kind, address);
-      _printerRefusedAt = granted ? null : clock.now();
+      ask.refusedAt = granted ? null : clock.now();
     } catch (_) {
     } finally {
-      _askingPrinter = false;
+      ask.asking = false;
     }
   }
 

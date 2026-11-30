@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 724 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 723 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -767,8 +767,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zurück | Back | Bestellung: `orderSplitBack` |
 | Alles liegt auf dieser Rechnung. | Everything is on this bill. | Bestellung: `orderSplitTableEmpty` |
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | Tap an item at the table to put it here. | Bestellung: `orderSplitBillEmpty` |
-| {name}: ein Stück auf diese Rechnung | {name}: one item to this bill | Bestellung: `orderSplitToBill` |
-| {name}: ein Stück zurück an den Tisch | {name}: one item back to the table | Bestellung: `orderSplitToTable` |
+| {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} times {details}, {amount} euros, {column}, tap moves to {target} | Bestellung: `orderSplitRow` |
 | Zurück | Back | Bestellung: `orderPayBack` |
 | Nächste Rechnung | Next bill | Bestellung: `orderPayNextBill` |
 | Fertig | Done | Bestellung: `orderPayDone` |
@@ -844,6 +843,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 
 | Wo | Deutsch | Übersetzung | Warum |
 | --- | --- | --- | --- |
+| Bestellung: `orderSplitRow` | {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity} times {details}, {amount} euros, {column}, tap moves to {target} | Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): "1 times Huhn Bowl, XXL, 11,90 euros, At the table, tap moves to This bill". Der Betrag steht mit Komma, wie auf dem Bildschirm. Passt "times" und "tap moves to"? |
 | Kassa: `kassaStillMissing` | Fehlt noch | Remaining | Neu "Remaining" (vorher "Still due"). Steht, wenn zu wenig Bargeld gegeben wurde, vor dem fehlenden Betrag. |
 | Kassa: `kassaPaidExact` | Passend bezahlt | Exact amount | Neu "Exact amount" (vorher "Paid exact"). Steht bei "Verkauf fertig", wenn kein Rückgeld bleibt. |
 | Kopfleiste und Reiter: `shellTabKassa` | Kassa | Register | Der Reiter "Kassa" heißt "Register". Passt das? |

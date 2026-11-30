@@ -107,8 +107,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String? _announcement;
 
   @override
+  void initState() {
+    super.initState();
+    // "Geräte testen" ist schon offen (die Seite blieb von vorher).
+    if (widget.testingDevices) ref.read(printerAskProvider).forget();
+  }
+
+  @override
   void didUpdateWidget(SettingsScreen old) {
     super.didUpdateWidget(old);
+    // Wer "Geräte testen" öffnet, kümmert sich um die Geräte: die Kassa darf
+    // danach wieder nach der Erlaubnis für den Drucker fragen.
+    if (widget.testingDevices && !old.testingDevices) {
+      ref.read(printerAskProvider).forget();
+    }
     if (widget.testingDevices ||
         widget.checkingCard ||
         widget.checkingConnection != null ||

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 724 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 723 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -767,8 +767,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zurück | 返回 | Bestellung: `orderSplitBack` |
 | Alles liegt auf dieser Rechnung. | 全部都在本张账单上。 | Bestellung: `orderSplitTableEmpty` |
 | Ein Tipp auf ein Stück am Tisch legt es hierher. | 点一下桌上的菜品，放到这里。 | Bestellung: `orderSplitBillEmpty` |
-| {name}: ein Stück auf diese Rechnung | {name}：一份放到本张账单 | Bestellung: `orderSplitToBill` |
-| {name}: ein Stück zurück an den Tisch | {name}：一份放回桌上 | Bestellung: `orderSplitToTable` |
+| {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity}份{details}，{amount}欧元，{column}，点按移到{target} | Bestellung: `orderSplitRow` |
 | Zurück | 返回 | Bestellung: `orderPayBack` |
 | Nächste Rechnung | 下一张账单 | Bestellung: `orderPayNextBill` |
 | Fertig | 完成 | Bestellung: `orderPayDone` |
@@ -844,6 +843,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 
 | Wo | Deutsch | Übersetzung | Warum |
 | --- | --- | --- | --- |
+| Bestellung: `orderSplitRow` | {quantity} mal {details}, {amount} Euro, {column}, tippen verschiebt auf {target} | {quantity}份{details}，{amount}欧元，{column}，点按移到{target} | Satz für den Bildschirmleser je Zeile beim Aufteilen (abgeleitet): "1份Huhn Bowl，XXL，11,90欧元，桌上，点按移到本张账单". Passt das, auch "份" als Maß für jedes Gericht und Getränk? |
 | Abschluss: `closeStillOpen` | Noch offen | 待定 | Steht bei "Wechselgeld am Morgen" und "Gezählt", solange noch nichts eingetragen ist. Vorschlag war "未结"; "待定" ist geblieben, weil es zu beiden Zeilen passt. Bitte entscheiden. |
 | Abschluss: `closeSaveCashIn` | Einlage speichern | 确认存入 | Neu "确认存入" (vorher "保存存入"). Taste. |
 | Abschluss: `closeSaveCashOut` | Entnahme speichern | 确认取出 | Neu "确认取出" (vorher "保存取出"). Taste. |
