@@ -475,8 +475,10 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Storno "Alles Offene stornieren" mit "Ist aus" sperrt alle '
-      'Artikel der Zeilen, nicht den freien Betrag', (t) async {
+  // R27: Spec 5.3 nennt den Schalter nur für eine bestellte Zeile. Wer einen
+  // ganzen Tisch mit "Ist aus" storniert, sperrt nichts.
+  testWidgets('Storno "Alles Offene stornieren" mit "Ist aus": kein Schalter, '
+      'kein Artikel gesperrt', (t) async {
     await pumpRestaurant(t);
     final orders = ordersOf(t);
     await orders.placeRound(
@@ -487,7 +489,8 @@ void main() {
       lines: const Cart.empty()
           .addOpenAmount(amountCents: 500, rate: openAmountRates.first)
           .add(cola)
-          .add(teigtaschen),
+          .add(teigtaschen)
+          .add(leitungswasser),
       staff: orderStaff,
       kitchenOn: false,
       kitchenSkipCategories: const {},
@@ -504,9 +507,14 @@ void main() {
     // Vorgabe "Nicht bezahlt": kein Schalter.
     expect(_key('cancel-sold-out-toggle'), findsNothing);
     await _tap(t, 'cancel-reason-soldOut');
-    expect(_toggleOn(t, 'cancel-sold-out-toggle'), isTrue);
+    expect(_key('cancel-sold-out-toggle'), findsNothing);
     await _tap(t, 'cancel-all-confirm');
-    expect(await _blocked(t), {'cola', 'teigtaschen'});
+    expect(_key('cancel-sheet'), findsNothing);
+    final stored = (await orders.find('bestellung-tisch-7'))!;
+    for (final id in ['cola', 'teigtaschen', 'leitungswasser']) {
+      expect(lineOfItem(stored, id).cancelledQuantity, 1, reason: id);
+    }
+    expect(await _blocked(t), isEmpty);
     expect(t.takeException(), isNull);
   });
 

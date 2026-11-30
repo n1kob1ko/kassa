@@ -179,15 +179,8 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
   /// Ein freier Betrag ist kein Artikel: er lässt sich nicht sperren.
   bool _lockable(OrderLine line) => !isOpenAmountItemId(line.snapshot.itemId);
 
-  /// Die Artikel aller Zeilen, von denen noch etwas offen ist (ohne freie
-  /// Beträge); "Alles Offene stornieren" storniert genau diese.
-  Set<String> _allOpenItemIds() => {
-    for (final l in widget.order.lines)
-      if (l.openQuantity > 0 && _lockable(l)) l.snapshot.itemId,
-  };
-
   /// Der Schalter unter den Gründen, wenn er gilt.
-  Widget _lockSwitch(BuildContext context, {bool compact = false}) {
+  Widget _lockSwitch(BuildContext context, {required bool compact}) {
     return Padding(
       padding: EdgeInsets.only(
         top: compact ? KassaTokens.spaceXs : KassaTokens.spaceMd,
@@ -233,7 +226,6 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
         staff: staff,
         kitchenOn: kitchenOn,
       ),
-      lockItems: _lockOffered(reason) && _lock ? _allOpenItemIds() : const [],
     );
   }
 
@@ -487,9 +479,8 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
             selected: _allReason,
             onChoose: (r) => setState(() => _allReason = r),
           ),
-          // Nur bei "Ist aus", und nur wenn es einen Artikel zu sperren gibt.
-          if (_lockOffered(_allReason) && _allOpenItemIds().isNotEmpty)
-            _lockSwitch(context),
+          // Kein Schalter "Für heute sperren": Spec 5.3 nennt ihn nur für eine
+          // bestellte Zeile, ein ganzer Tisch sperrt nichts (R27).
         ],
       ),
     );
