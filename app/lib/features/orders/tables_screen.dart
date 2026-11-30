@@ -349,7 +349,11 @@ double _tileMinHeight(BuildContext context) =>
 /// Wie hoch der Plan mindestens ist, wenn Hinweise und Räume darüber fast
 /// die ganze Fläche nehmen: drei Felder und eine Reihe darunter.
 double _planMinHeight(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin) * 4 +
+    math.max(
+          KassaTokens.planCellMin,
+          MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin),
+        ) *
+        4 +
     KassaTokens.gridGap;
 
 /// Kacheln in Reihen: so viele Spalten, wie Kacheln von mindestens

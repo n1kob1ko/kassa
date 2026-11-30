@@ -312,6 +312,49 @@ void main() {
     expect(table.inflate(0.5).contains(shown.bottomRight), isTrue);
   });
 
+  testWidgets('Schrift 0,8 auf einer Fläche für Felder von 40 dp: jedes Feld '
+      'und jeder Tisch mindestens 48 dp', (t) async {
+    await pumpApp(
+      t,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 480,
+          height: 240,
+          child: FloorPlan(
+            room: beispielRooms().first,
+            tables: {
+              for (final n in [1, 2, 3, 4])
+                n: PlanTable(
+                  number: n,
+                  name: 'Tisch $n',
+                  onTap: () {},
+                  semantics: 'Tisch $n',
+                ),
+            },
+            rest: const [],
+          ),
+        ),
+      ),
+      textScale: 0.8,
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    final one = t.getRect(_key('plan-table-1'));
+    // Feld: Tisch 1 ist ein Feld, Tisch 2 liegt zwei Felder weiter.
+    expect(one.width, greaterThanOrEqualTo(48));
+    expect(one.height, greaterThanOrEqualTo(48));
+    expect(
+      t.getRect(_key('plan-table-2')).left - one.left,
+      greaterThanOrEqualTo(96),
+    );
+    for (var n = 1; n <= 4; n++) {
+      final r = t.getRect(_key('plan-table-$n'));
+      expect(r.width, greaterThanOrEqualTo(48), reason: 'Tisch $n');
+      expect(r.height, greaterThanOrEqualTo(48), reason: 'Tisch $n');
+    }
+  });
+
   testWidgets('1024 x 600 mit Schrift 1,3: jedes Feld mindestens 48 dp, der '
       'Plan rollt, plan-rest bleibt sichtbar', (t) async {
     await _pumpPlan(t, size: const Size(1024, 600), textScale: 1.3);

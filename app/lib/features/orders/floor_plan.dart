@@ -96,7 +96,11 @@ class FloorPlan extends StatelessWidget {
 
   Widget _grid(BuildContext context, BoxConstraints box) {
     final c = KassaColors.of(context);
-    final min = MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin);
+    // Wächst mit der Schrift, wird mit kleiner Schrift nie kleiner.
+    final min = math.max(
+      KassaTokens.planCellMin,
+      MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin),
+    );
     final side = math.max(
       min,
       math.min(box.maxWidth / planColumns, box.maxHeight / planRows),
