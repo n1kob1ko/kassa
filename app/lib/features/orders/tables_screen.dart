@@ -3,6 +3,8 @@
 // Bestellung an der Theke. Alles kommt aus der Datenbank; nach einem
 // Neustart steht sie da wie vorher.
 
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,7 @@ import '../../ui/pressable.dart';
 import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
+import 'floor_plan.dart';
 import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
 import 'room_tabs.dart';
@@ -123,6 +126,52 @@ class TablesScreen extends ConsumerWidget {
       ),
     };
 
+    // Ein Raum, in dem ein Tisch einen Platz hat, zeigt den Plan; unter dem
+    // Plan stehen die Tische ohne Platz, die fremden Nummern und die Theken.
+    final room = withRooms
+        ? layout.rooms.firstWhere((r) => r.key == current)
+        : null;
+    PlanTable planTable(int n, String name, OrderSummary? o) => PlanTable(
+      number: n,
+      name: name,
+      order: o,
+      kitchenMissing: o != null && kitchenMissing.contains(o.id),
+      onTap: o == null ? () => onOpenTable(n) : openOf(o),
+      semantics: _tableSentence(
+        context,
+        name: name,
+        order: o,
+        kitchenMissing: o != null && kitchenMissing.contains(o.id),
+        missingLabel: o == null ? '' : missingLabel(o.id),
+      ),
+    );
+    Widget? plan;
+    if (room != null && room.hasPlan) {
+      plan = FloorPlan(
+        room: room,
+        tables: {
+          for (final n in room.tables)
+            n: planTable(n, l.tablesTable(n), atTable[n]),
+        },
+        rest: [
+          for (final n in shown)
+            if (!room.plan.containsKey(n))
+              PlanRestTile(
+                key: Key('plan-rest-$n'),
+                table: planTable(n, l.tablesTable(n), atTable[n]),
+                label: '$n',
+              ),
+          for (final o in open)
+            if (o.kind == OrderKind.counter)
+              PlanRestTile(
+                key: Key('counter-tile-${o.number}'),
+                table: planTable(o.number, l.tablesCounter(o.number), o),
+                label: l.tablesCounter(o.number),
+              ),
+        ],
+      );
+    }
+
     final tiles = <Widget>[
       for (final n in shown)
         if (!onlyOpen || atTable[n] != null) tableTile(n),
@@ -158,6 +207,28 @@ class TablesScreen extends ConsumerWidget {
               .where(atTable.containsKey)
               .length,
     };
+
+    const bodyPadding = EdgeInsets.fromLTRB(
+      KassaTokens.spaceXxl,
+      0,
+      KassaTokens.spaceXxl,
+      KassaTokens.spaceXxl,
+    );
+    final above = <Widget>[
+      if (!onlyOpen && (openAsync.hasValue || openAsync.hasError))
+        KitchenMissingNotices(
+          rows: true,
+          except: withTile,
+          margin: const EdgeInsets.only(bottom: KassaTokens.gridGap),
+        ),
+      if (withRooms)
+        RoomTabs(
+          layout: layout,
+          current: current,
+          occupiedByRoom: occupiedByRoom,
+          onSelect: ref.read(selectedRoomProvider.notifier).select,
+        ),
+    ];
 
     return ColoredBox(
       key: Key(onlyOpen ? 'open-orders-screen' : 'tables-screen'),
@@ -212,44 +283,51 @@ class TablesScreen extends ConsumerWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  KassaTokens.spaceXxl,
-                  0,
-                  KassaTokens.spaceXxl,
-                  KassaTokens.spaceXxl,
-                ),
-                // Über den Kacheln: "Küchenbon fehlt" für Bestellungen ohne
-                // Kachel (zu Ende), eine Zeile je Zettel. Eine offene zeigt es
-                // an ihrer Kachel. Solange die offenen Bestellungen laden, ist
-                // nicht klar, welche eine Kachel haben: dann steht oben nichts
-                // (sonst stünde der Hinweis einer offenen Bestellung für einen
-                // Moment oben und danach an der Kachel). Im Imbiss ("nur
-                // offene") steht der Hinweis über dem Bon.
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!onlyOpen && (openAsync.hasValue || openAsync.hasError))
-                      KitchenMissingNotices(
-                        rows: true,
-                        except: withTile,
-                        margin: const EdgeInsets.only(
-                          bottom: KassaTokens.gridGap,
+              child: plan == null
+                  ? SingleChildScrollView(
+                      padding: bodyPadding,
+                      // Über den Kacheln: "Küchenbon fehlt" für Bestellungen
+                      // ohne Kachel (zu Ende), eine Zeile je Zettel. Eine
+                      // offene zeigt es an ihrer Kachel. Solange die offenen
+                      // Bestellungen laden, ist nicht klar, welche eine
+                      // Kachel haben: dann steht oben nichts (sonst stünde
+                      // der Hinweis einer offenen Bestellung für einen Moment
+                      // oben und danach an der Kachel). Im Imbiss ("nur
+                      // offene") steht der Hinweis über dem Bon.
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [...above, _TileGrid(tiles: tiles)],
+                      ),
+                    )
+                  // Mit Plan rollt nur das Raster; die Reihe darunter bleibt
+                  // stehen. Der Plan füllt die Fläche unter den Hinweisen und
+                  // den Räumen; nehmen die fast alles, bleibt er
+                  // [_planMinHeight] hoch und das Ganze rollt.
+                  : CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: bodyPadding,
+                          sliver: SliverMainAxisGroup(
+                            slivers: [
+                              SliverList.list(children: above),
+                              SliverLayoutBuilder(
+                                builder: (context, box) => SliverToBoxAdapter(
+                                  child: SizedBox(
+                                    height: math.max(
+                                      box.viewportMainAxisExtent -
+                                          box.precedingScrollExtent -
+                                          bodyPadding.bottom,
+                                      _planMinHeight(context),
+                                    ),
+                                    child: plan,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    if (withRooms)
-                      RoomTabs(
-                        layout: layout,
-                        current: current,
-                        occupiedByRoom: occupiedByRoom,
-                        onSelect: ref
-                            .read(selectedRoomProvider.notifier)
-                            .select,
-                      ),
-                    _TileGrid(tiles: tiles),
-                  ],
-                ),
-              ),
+                      ],
+                    ),
             ),
           ],
         ),
@@ -267,6 +345,12 @@ double _tileMinHeight(BuildContext context) =>
           ? KassaTokens.tableTileRoomyHeight
           : KassaTokens.tableTileMinHeight,
     );
+
+/// Wie hoch der Plan mindestens ist, wenn Hinweise und Räume darüber fast
+/// die ganze Fläche nehmen: drei Felder und eine Reihe darunter.
+double _planMinHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin) * 4 +
+    KassaTokens.gridGap;
 
 /// Kacheln in Reihen: so viele Spalten, wie Kacheln von mindestens
 /// [KassaTokens.tableTileMinWidth] hineinpassen. Jede Kachel ist so hoch wie
@@ -410,6 +494,7 @@ class _FreeTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Pressable(
       onTap: onTap,
+      semanticLabel: _tableSentence(context, name: name),
       child: Container(
         constraints: BoxConstraints(minHeight: _tileMinHeight(context)),
         padding: _tilePadding,
@@ -456,44 +541,47 @@ class _OrderTile extends StatelessWidget {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
     final text = Theme.of(context).textTheme;
-    final opened = order.openedAt.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    final time = '${two(opened.hour)}:${two(opened.minute)}';
+    final time = _since(order);
     final marks = [
-      if (order.locked)
-        _Mark(label: l.tablesCardPending, bg: c.solid, fg: c.solidInk),
-      if (kitchenMissing)
-        _Mark(label: missingLabel, bg: c.warnBg, fg: c.warnInk),
-      if (order.waitingCourse case final course?)
+      for (final m in _tileMarks(
+        context,
+        order,
+        kitchenMissing: kitchenMissing,
+        missingLabel: missingLabel,
+      ))
         _Mark(
-          key: Key('tile-waiting-${order.id}'),
-          label: l.courseWaiting(course),
-          bg: c.accent,
-          fg: c.onAccent,
+          key: m.kind == _TileMark.waiting
+              ? Key('tile-waiting-${order.id}')
+              : null,
+          label: m.label,
+          bg: switch (m.kind) {
+            _TileMark.locked => c.solid,
+            _TileMark.kitchen => c.warnBg,
+            _TileMark.waiting => c.accent,
+            _TileMark.draft => c.accentSoft,
+            _TileMark.interim => c.fill2,
+          },
+          fg: switch (m.kind) {
+            _TileMark.locked => c.solidInk,
+            _TileMark.kitchen => c.warnInk,
+            _TileMark.waiting => c.onAccent,
+            _TileMark.draft => c.accentInk,
+            _TileMark.interim => c.ink,
+          },
         ),
-      if (order.hasDraft)
-        _Mark(label: l.tablesNotOrdered, bg: c.accentSoft, fg: c.accentInk),
-      if (order.interimCurrent)
-        _Mark(label: l.tablesInterim, bg: c.fill2, fg: c.ink),
     ];
-    // Auf dem kleinen Tablet kürzt die Kachel mit wartendem Gang von hinten
-    // auf drei Zeichen ("Zwischenrechnung", dann "Nicht bestellt"), damit
-    // zwölf Tische ohne Rollen ins Bild passen. "Kartenzahlung offen",
-    // "Küchenbon fehlt" und "wartet" bleiben immer. Ohne wartenden Gang
-    // bleibt die Kachel, wie sie war.
-    final compact =
-        MediaQuery.sizeOf(context).height < KassaTokens.designHeight;
-    if (order.waitingCourse != null && compact && marks.length > 3) {
-      marks.removeRange(3, marks.length);
-    }
     final meta = text.bodySmall!.copyWith(color: c.ink2);
-    // Noch keine Runde: offen ist nichts, es liegt nur ein Entwurf darauf.
-    // (Die Übersicht kennt die Runden nicht; ohne offenen Betrag mit
-    // Entwurf ist nichts bestellt oder alles Bestellte erledigt.)
-    final onlyDraft = order.hasDraft && order.openCents == 0;
+    final onlyDraft = _onlyDraft(order);
     return Pressable(
       onTap: onTap,
       dimWhenDisabled: false,
+      semanticLabel: _tableSentence(
+        context,
+        name: name,
+        order: order,
+        kitchenMissing: kitchenMissing,
+        missingLabel: missingLabel,
+      ),
       child: Container(
         constraints: BoxConstraints(minHeight: _tileMinHeight(context)),
         padding: _tilePadding,
@@ -558,6 +646,83 @@ class _OrderTile extends StatelessWidget {
       ),
     );
   }
+}
+
+enum _TileMark { locked, kitchen, waiting, draft, interim }
+
+/// Die Zeichen einer besetzten Kachel mit ihrem Text, in der Reihenfolge der
+/// Kachel.
+List<({_TileMark kind, String label})> _tileMarks(
+  BuildContext context,
+  OrderSummary order, {
+  required bool kitchenMissing,
+  required String missingLabel,
+}) {
+  final l = L10n.of(context);
+  final marks = [
+    if (order.locked) (kind: _TileMark.locked, label: l.tablesCardPending),
+    if (kitchenMissing) (kind: _TileMark.kitchen, label: missingLabel),
+    if (order.waitingCourse case final course?)
+      (kind: _TileMark.waiting, label: l.courseWaiting(course)),
+    if (order.hasDraft) (kind: _TileMark.draft, label: l.tablesNotOrdered),
+    if (order.interimCurrent) (kind: _TileMark.interim, label: l.tablesInterim),
+  ];
+  // Auf dem kleinen Tablet kürzt die Kachel mit wartendem Gang von hinten
+  // auf drei Zeichen ("Zwischenrechnung", dann "Nicht bestellt"), damit
+  // zwölf Tische ohne Rollen ins Bild passen. "Kartenzahlung offen",
+  // "Küchenbon fehlt" und "wartet" bleiben immer. Ohne wartenden Gang
+  // bleibt die Kachel, wie sie war.
+  final compact = MediaQuery.sizeOf(context).height < KassaTokens.designHeight;
+  if (order.waitingCourse != null && compact && marks.length > 3) {
+    marks.removeRange(3, marks.length);
+  }
+  return marks;
+}
+
+/// Noch keine Runde: offen ist nichts, es liegt nur ein Entwurf darauf.
+/// (Die Übersicht kennt die Runden nicht; ohne offenen Betrag mit Entwurf
+/// ist nichts bestellt oder alles Bestellte erledigt.)
+bool _onlyDraft(OrderSummary order) => order.hasDraft && order.openCents == 0;
+
+/// Seit wann die Bestellung offen ist, "18:42".
+String _since(OrderSummary order) {
+  final opened = order.openedAt.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(opened.hour)}:${two(opened.minute)}';
+}
+
+/// Der Satz für Vorlese-Hilfen eines Tischs oder einer Theke, für Kachel und
+/// Plan derselbe: frei nur der Name; besetzt Name, offener Betrag (ohne,
+/// wenn nichts bestellt ist), seit wann, wer, dann die Zeichen der Kachel,
+/// je eine Zeile. So, wie die Kachel ihre Texte vorliest; der Betrag steht
+/// in einer Sprache von rechts nach links als eigener Abschnitt von links
+/// nach rechts.
+String _tableSentence(
+  BuildContext context, {
+  required String name,
+  OrderSummary? order,
+  bool kitchenMissing = false,
+  String missingLabel = '',
+}) {
+  if (order == null) return name;
+  final l = L10n.of(context);
+  final rtl = Directionality.of(context) == TextDirection.rtl;
+  final amount = formatEuro(order.openCents);
+  return [
+    name,
+    if (!_onlyDraft(order))
+      // LEFT-TO-RIGHT EMBEDDING … POP DIRECTIONAL FORMATTING
+      rtl ? '\u202A$amount\u202C' : amount,
+    l.tablesSince(ltrIsolate(context, _since(order))),
+    order.openedByName,
+    for (final m in _tileMarks(
+      context,
+      order,
+      kitchenMissing: kitchenMissing,
+      missingLabel: missingLabel,
+    ))
+      m.label,
+  ].join('\n');
 }
 
 /// Ein Zeichen auf einer Kachel: immer mit Text, die Farbe kommt nur dazu.
