@@ -120,15 +120,19 @@ Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) =>
     showKassaSheet(context, builder: (context) => const _LanguageSheet());
 
 /// Ein Blatt von unten im Stil der App: Karte mit Griff, Abdunkelung, lässt
-/// sich nach unten wischen und mit einem Tipp daneben schließen.
+/// sich nach unten wischen und mit einem Tipp daneben schließen. Mit
+/// [tall] darf das Blatt höher als die Vorgabe werden (ein Blatt mit einer
+/// langen Liste und fester Taste unten).
 Future<T?> showKassaSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool tall = false,
 }) {
   final c = KassaColors.of(context);
   final instant = MediaQuery.disableAnimationsOf(context);
   return showModalBottomSheet<T>(
     context: context,
+    isScrollControlled: tall,
     backgroundColor: c.card,
     barrierColor: KassaTokens.scrim,
     showDragHandle: true,

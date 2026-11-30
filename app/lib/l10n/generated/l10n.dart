@@ -4663,6 +4663,132 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Spalte {column}, Reihe {row}'**
   String planCell(int column, int row);
+
+  /// Zeile im Detail unter "Artikel" und Titel der Angabe: welche der 14 Allergene der Artikel hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Allergene'**
+  String get allergenRowLabel;
+
+  /// Stand eines Artikels, bei dem noch niemand die Allergene erfasst hat (ist etwas anderes als "Keine").
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erfasst'**
+  String get allergenNotRecorded;
+
+  /// Stand eines Artikels, bei dem erfasst ist: keines der 14 Allergene.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine'**
+  String get allergenNone;
+
+  /// Taste unten im Blatt der Allergene, wenn mindestens ein Schalter an ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get allergenSave;
+
+  /// Taste unten im Blatt der Allergene, wenn kein Schalter an ist: sie speichert "keine", nicht "nicht erfasst".
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern: keine Allergene'**
+  String get allergenSaveNone;
+
+  /// Umrandete Taste im Blatt der Allergene, nur wenn beim Artikel schon etwas erfasst ist: setzt ihn zurück auf "Nicht erfasst".
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder auf nicht erfasst'**
+  String get allergenReset;
+
+  /// Vorlese-Text des Zurück-Pfeils oben im Blatt der Allergene; es wird nichts gespeichert.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get allergenBack;
+
+  /// Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Glutenhaltiges Getreide'**
+  String get allergenNameA;
+
+  /// Name des Allergens B (Krebstiere) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Krebstiere'**
+  String get allergenNameB;
+
+  /// Name des Allergens C (Ei) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Ei'**
+  String get allergenNameC;
+
+  /// Name des Allergens D (Fisch) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Fisch'**
+  String get allergenNameD;
+
+  /// Name des Allergens E (Erdnuss) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Erdnuss'**
+  String get allergenNameE;
+
+  /// Name des Allergens F (Soja) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Soja'**
+  String get allergenNameF;
+
+  /// Name des Allergens G (Milch oder Laktose) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Milch oder Laktose'**
+  String get allergenNameG;
+
+  /// Name des Allergens H (Schalenfrüchte) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Schalenfrüchte'**
+  String get allergenNameH;
+
+  /// Name des Allergens L (Sellerie) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Sellerie'**
+  String get allergenNameL;
+
+  /// Name des Allergens M (Senf) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Senf'**
+  String get allergenNameM;
+
+  /// Name des Allergens N (Sesam) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Sesam'**
+  String get allergenNameN;
+
+  /// Name des Allergens O (Sulfite) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Sulfite'**
+  String get allergenNameO;
+
+  /// Name des Allergens P (Lupinen) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Lupinen'**
+  String get allergenNameP;
+
+  /// Name des Allergens R (Weichtiere) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Weichtiere'**
+  String get allergenNameR;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

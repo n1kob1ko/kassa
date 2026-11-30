@@ -2641,4 +2641,67 @@ class L10nZh extends L10n {
   String planCell(int column, int row) {
     return '第 $column 列，第 $row 行';
   }
+
+  @override
+  String get allergenRowLabel => '过敏原';
+
+  @override
+  String get allergenNotRecorded => '未登记';
+
+  @override
+  String get allergenNone => '无';
+
+  @override
+  String get allergenSave => '保存';
+
+  @override
+  String get allergenSaveNone => '保存：无过敏原';
+
+  @override
+  String get allergenReset => '改回未登记';
+
+  @override
+  String get allergenBack => '返回';
+
+  @override
+  String get allergenNameA => '含麸质谷物';
+
+  @override
+  String get allergenNameB => '甲壳类';
+
+  @override
+  String get allergenNameC => '蛋类';
+
+  @override
+  String get allergenNameD => '鱼类';
+
+  @override
+  String get allergenNameE => '花生';
+
+  @override
+  String get allergenNameF => '大豆';
+
+  @override
+  String get allergenNameG => '奶类或乳糖';
+
+  @override
+  String get allergenNameH => '坚果';
+
+  @override
+  String get allergenNameL => '芹菜';
+
+  @override
+  String get allergenNameM => '芥末';
+
+  @override
+  String get allergenNameN => '芝麻';
+
+  @override
+  String get allergenNameO => '亚硫酸盐';
+
+  @override
+  String get allergenNameP => '羽扇豆';
+
+  @override
+  String get allergenNameR => '软体动物';
 }

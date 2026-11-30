@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 759 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 780 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -885,6 +885,32 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | gewählt | محدد | Tischplan: `planSelected` |
 | Spalte {column}, Reihe {row} | العمود {column}، الصف {row} | Tischplan: `planCell` |
 
+## Allergene
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Allergene | مسببات الحساسية | Allergene: `allergenRowLabel` |
+| Nicht erfasst | غير مسجّلة | Allergene: `allergenNotRecorded` |
+| Keine | لا يوجد | Allergene: `allergenNone` |
+| Speichern | حفظ | Allergene: `allergenSave` |
+| Speichern: keine Allergene | حفظ: بدون مسببات حساسية | Allergene: `allergenSaveNone` |
+| Wieder auf nicht erfasst | إعادة إلى غير مسجّلة | Allergene: `allergenReset` |
+| Zurück | رجوع | Allergene: `allergenBack` |
+| Glutenhaltiges Getreide | حبوب تحتوي على الغلوتين | Allergene: `allergenNameA` |
+| Krebstiere | القشريات | Allergene: `allergenNameB` |
+| Ei | البيض | Allergene: `allergenNameC` |
+| Fisch | السمك | Allergene: `allergenNameD` |
+| Erdnuss | الفول السوداني | Allergene: `allergenNameE` |
+| Soja | الصويا | Allergene: `allergenNameF` |
+| Milch oder Laktose | الحليب أو اللاكتوز | Allergene: `allergenNameG` |
+| Schalenfrüchte | المكسرات | Allergene: `allergenNameH` |
+| Sellerie | الكرفس | Allergene: `allergenNameL` |
+| Senf | الخردل | Allergene: `allergenNameM` |
+| Sesam | السمسم | Allergene: `allergenNameN` |
+| Sulfite | الكبريتيت | Allergene: `allergenNameO` |
+| Lupinen | الترمس | Allergene: `allergenNameP` |
+| Weichtiere | الرخويات | Allergene: `allergenNameR` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -938,3 +964,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tischplan: `planShapeTall` | Hoch | طولي | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
 | Tischplan: `planSelected` | gewählt | محدد | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
 | Tischplan: `planCell` | Spalte {column}, Reihe {row} | العمود {column}، الصف {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
+| Allergene: `allergenSave` | Speichern | حفظ | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
+| Allergene: `allergenSaveNone` | Speichern: keine Allergene | حفظ: بدون مسببات حساسية | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
+| Allergene: `allergenReset` | Wieder auf nicht erfasst | إعادة إلى غير مسجّلة | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenNameA` | Glutenhaltiges Getreide | حبوب تحتوي على الغلوتين | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameB` | Krebstiere | القشريات | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameC` | Ei | البيض | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameD` | Fisch | السمك | Name des Allergens D (Fisch) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameE` | Erdnuss | الفول السوداني | Name des Allergens E (Erdnuss) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameF` | Soja | الصويا | Name des Allergens F (Soja) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameG` | Milch oder Laktose | الحليب أو اللاكتوز | Name des Allergens G (Milch oder Laktose) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameH` | Schalenfrüchte | المكسرات | Name des Allergens H (Schalenfrüchte) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameL` | Sellerie | الكرفس | Name des Allergens L (Sellerie) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameM` | Senf | الخردل | Name des Allergens M (Senf) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameN` | Sesam | السمسم | Name des Allergens N (Sesam) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameO` | Sulfite | الكبريتيت | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameP` | Lupinen | الترمس | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameR` | Weichtiere | الرخويات | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |

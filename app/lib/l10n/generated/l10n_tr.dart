@@ -2684,4 +2684,67 @@ class L10nTr extends L10n {
   String planCell(int column, int row) {
     return 'Sütun $column, satır $row';
   }
+
+  @override
+  String get allergenRowLabel => 'Alerjenler';
+
+  @override
+  String get allergenNotRecorded => 'Girilmedi';
+
+  @override
+  String get allergenNone => 'Yok';
+
+  @override
+  String get allergenSave => 'Kaydet';
+
+  @override
+  String get allergenSaveNone => 'Kaydet: alerjen yok';
+
+  @override
+  String get allergenReset => 'Girilmedi olarak geri al';
+
+  @override
+  String get allergenBack => 'Geri';
+
+  @override
+  String get allergenNameA => 'Gluten içeren tahıllar';
+
+  @override
+  String get allergenNameB => 'Kabuklular';
+
+  @override
+  String get allergenNameC => 'Yumurta';
+
+  @override
+  String get allergenNameD => 'Balık';
+
+  @override
+  String get allergenNameE => 'Yer fıstığı';
+
+  @override
+  String get allergenNameF => 'Soya';
+
+  @override
+  String get allergenNameG => 'Süt veya laktoz';
+
+  @override
+  String get allergenNameH => 'Sert kabuklu yemişler';
+
+  @override
+  String get allergenNameL => 'Kereviz';
+
+  @override
+  String get allergenNameM => 'Hardal';
+
+  @override
+  String get allergenNameN => 'Susam';
+
+  @override
+  String get allergenNameO => 'Sülfitler';
+
+  @override
+  String get allergenNameP => 'Acı bakla';
+
+  @override
+  String get allergenNameR => 'Yumuşakçalar';
 }

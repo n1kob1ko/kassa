@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../data/providers.dart';
 import '../../domain/catalog.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/allergen_texts.dart';
 import '../../ui/app_toggle.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
@@ -12,6 +14,7 @@ import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
+import 'allergen_sheet.dart';
 import 'item_row.dart';
 import 'price_entry.dart';
 
@@ -224,6 +227,8 @@ class _Normal extends ConsumerWidget {
                     onChanged: (on) => d.onTag(ItemTag.spicy, on),
                   ),
                 ),
+                // Allergene (Stufe 3b): die ganze Zeile öffnet das Blatt.
+                row(_AllergensRow(item: item)),
                 row(
                   Row(
                     children: [
@@ -283,6 +288,75 @@ class _Normal extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Die Zeile "Allergene" mit dem Stand des Artikels und einem Pfeil am Ende.
+/// Ein Tipp irgendwo auf der Zeile öffnet das Blatt mit den 14 Schaltern.
+class _AllergensRow extends StatelessWidget {
+  const _AllergensRow({required this.item});
+
+  final Item item;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    final state = allergenStateText(l, item.allergens);
+    return Pressable(
+      key: const Key('detail-allergens'),
+      onTap: () => showAllergenSheet(context, item),
+      semanticLabel: '${l.allergenRowLabel}, $state',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: KassaTokens.smallActionHeight,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.allergenRowLabel,
+                style: text.bodyMedium!.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: KassaTokens.spaceMd),
+            // Der Stand steht am Ende der Zeile; die Buchstaben darin von
+            // links nach rechts, auch auf Arabisch. Viele Buchstaben laufen
+            // auf eine zweite Zeile.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 190),
+              child: Ltr(
+                child: Text(
+                  state,
+                  key: const Key('detail-allergens-value'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: ltrAlign(context, TextAlign.end),
+                  style: text.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: item.allergens == null ? c.ink2 : c.ink,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: KassaTokens.spaceXs),
+            Icon(
+              directionalIcon(
+                context,
+                ltr: LucideIcons.chevronRight,
+                rtl: LucideIcons.chevronLeft,
+              ),
+              size: 22,
+              color: c.ink2,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

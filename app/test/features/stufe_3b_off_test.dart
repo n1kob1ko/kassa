@@ -516,13 +516,28 @@ void main() {
     await pumpItems(t, category: 'getraenke');
     await _expectNothingSet(t);
     expect(find.byKey(const Key('row-cola')), findsOneWidget);
-    _expectNoNewKey('Artikel, Liste');
+    _expectNoNewKey('Artikel, Liste', except: _detailOnly);
     await t.tap(find.byKey(const Key('row-cola')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('detail-price')), findsOneWidget);
     _expectNoNewKey('Artikel, Detail', except: _detailOnly);
     await selectCategory(t, 'bowls');
     _expectNoNewKey('Artikel, Bowls', except: _detailOnly);
+  });
+
+  testWidgets('"Artikel": das Detail eines Artikels aus 1.14.0 zeigt die Zeile '
+      '"Allergene" mit "Nicht erfasst"', (t) async {
+    await pumpItems(t, category: 'getraenke');
+    await _expectNothingSet(t);
+    await t.tap(find.byKey(const Key('row-cola')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('detail-allergens')), findsOneWidget);
+    expect(
+      t.widget<Text>(find.byKey(const Key('detail-allergens-value'))).data,
+      'Nicht erfasst',
+    );
+    // In der Liste steht dazu nichts.
+    expect(find.byKey(const Key('row-allergens-cola')), findsNothing);
   });
 
   testWidgets('Restaurant, Chef: Bons (Reiter Bestellungen, Protokoll), '
@@ -545,7 +560,7 @@ void main() {
     _expectNoNewKey('Bons, Protokoll');
     await t.tap(find.byKey(const Key('tab-Artikel')));
     await t.pumpAndSettle();
-    _expectNoNewKey('Artikel');
+    _expectNoNewKey('Artikel', except: _detailOnly);
     await t.tap(find.byKey(const Key('tab-Abschluss')));
     await t.pumpAndSettle();
     _expectNoNewKey('Abschluss');

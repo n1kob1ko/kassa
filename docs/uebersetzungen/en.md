@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 759 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 780 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -885,6 +885,32 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | gewählt | selected | Tischplan: `planSelected` |
 | Spalte {column}, Reihe {row} | Column {column}, row {row} | Tischplan: `planCell` |
 
+## Allergene
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Allergene | Allergens | Allergene: `allergenRowLabel` |
+| Nicht erfasst | Not recorded | Allergene: `allergenNotRecorded` |
+| Keine | None | Allergene: `allergenNone` |
+| Speichern | Save | Allergene: `allergenSave` |
+| Speichern: keine Allergene | Save: no allergens | Allergene: `allergenSaveNone` |
+| Wieder auf nicht erfasst | Set back to not recorded | Allergene: `allergenReset` |
+| Zurück | Back | Allergene: `allergenBack` |
+| Glutenhaltiges Getreide | Cereals containing gluten | Allergene: `allergenNameA` |
+| Krebstiere | Crustaceans | Allergene: `allergenNameB` |
+| Ei | Egg | Allergene: `allergenNameC` |
+| Fisch | Fish | Allergene: `allergenNameD` |
+| Erdnuss | Peanut | Allergene: `allergenNameE` |
+| Soja | Soy | Allergene: `allergenNameF` |
+| Milch oder Laktose | Milk or lactose | Allergene: `allergenNameG` |
+| Schalenfrüchte | Tree nuts | Allergene: `allergenNameH` |
+| Sellerie | Celery | Allergene: `allergenNameL` |
+| Senf | Mustard | Allergene: `allergenNameM` |
+| Sesam | Sesame | Allergene: `allergenNameN` |
+| Sulfite | Sulphites | Allergene: `allergenNameO` |
+| Lupinen | Lupin | Allergene: `allergenNameP` |
+| Weichtiere | Molluscs | Allergene: `allergenNameR` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -933,5 +959,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tischplan: `planShapeTall` | Hoch | Tall | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
 | Tischplan: `planSelected` | gewählt | selected | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
 | Tischplan: `planCell` | Spalte {column}, Reihe {row} | Column {column}, row {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
+| Allergene: `allergenSave` | Speichern | Save | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
+| Allergene: `allergenSaveNone` | Speichern: keine Allergene | Save: no allergens | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
+| Allergene: `allergenReset` | Wieder auf nicht erfasst | Set back to not recorded | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenNameA` | Glutenhaltiges Getreide | Cereals containing gluten | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameB` | Krebstiere | Crustaceans | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameC` | Ei | Egg | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameD` | Fisch | Fish | Name des Allergens D (Fisch) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameE` | Erdnuss | Peanut | Name des Allergens E (Erdnuss) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameF` | Soja | Soy | Name des Allergens F (Soja) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameG` | Milch oder Laktose | Milk or lactose | Name des Allergens G (Milch oder Laktose) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameH` | Schalenfrüchte | Tree nuts | Name des Allergens H (Schalenfrüchte) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameL` | Sellerie | Celery | Name des Allergens L (Sellerie) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameM` | Senf | Mustard | Name des Allergens M (Senf) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameN` | Sesam | Sesame | Name des Allergens N (Sesam) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameO` | Sulfite | Sulphites | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameP` | Lupinen | Lupin | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameR` | Weichtiere | Molluscs | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

@@ -2720,4 +2720,67 @@ class L10nAr extends L10n {
   String planCell(int column, int row) {
     return 'العمود $column، الصف $row';
   }
+
+  @override
+  String get allergenRowLabel => 'مسببات الحساسية';
+
+  @override
+  String get allergenNotRecorded => 'غير مسجّلة';
+
+  @override
+  String get allergenNone => 'لا يوجد';
+
+  @override
+  String get allergenSave => 'حفظ';
+
+  @override
+  String get allergenSaveNone => 'حفظ: بدون مسببات حساسية';
+
+  @override
+  String get allergenReset => 'إعادة إلى غير مسجّلة';
+
+  @override
+  String get allergenBack => 'رجوع';
+
+  @override
+  String get allergenNameA => 'حبوب تحتوي على الغلوتين';
+
+  @override
+  String get allergenNameB => 'القشريات';
+
+  @override
+  String get allergenNameC => 'البيض';
+
+  @override
+  String get allergenNameD => 'السمك';
+
+  @override
+  String get allergenNameE => 'الفول السوداني';
+
+  @override
+  String get allergenNameF => 'الصويا';
+
+  @override
+  String get allergenNameG => 'الحليب أو اللاكتوز';
+
+  @override
+  String get allergenNameH => 'المكسرات';
+
+  @override
+  String get allergenNameL => 'الكرفس';
+
+  @override
+  String get allergenNameM => 'الخردل';
+
+  @override
+  String get allergenNameN => 'السمسم';
+
+  @override
+  String get allergenNameO => 'الكبريتيت';
+
+  @override
+  String get allergenNameP => 'الترمس';
+
+  @override
+  String get allergenNameR => 'الرخويات';
 }

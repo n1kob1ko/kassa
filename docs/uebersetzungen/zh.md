@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 759 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 780 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -885,6 +885,32 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | gewählt | 已选 | Tischplan: `planSelected` |
 | Spalte {column}, Reihe {row} | 第 {column} 列，第 {row} 行 | Tischplan: `planCell` |
 
+## Allergene
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Allergene | 过敏原 | Allergene: `allergenRowLabel` |
+| Nicht erfasst | 未登记 | Allergene: `allergenNotRecorded` |
+| Keine | 无 | Allergene: `allergenNone` |
+| Speichern | 保存 | Allergene: `allergenSave` |
+| Speichern: keine Allergene | 保存：无过敏原 | Allergene: `allergenSaveNone` |
+| Wieder auf nicht erfasst | 改回未登记 | Allergene: `allergenReset` |
+| Zurück | 返回 | Allergene: `allergenBack` |
+| Glutenhaltiges Getreide | 含麸质谷物 | Allergene: `allergenNameA` |
+| Krebstiere | 甲壳类 | Allergene: `allergenNameB` |
+| Ei | 蛋类 | Allergene: `allergenNameC` |
+| Fisch | 鱼类 | Allergene: `allergenNameD` |
+| Erdnuss | 花生 | Allergene: `allergenNameE` |
+| Soja | 大豆 | Allergene: `allergenNameF` |
+| Milch oder Laktose | 奶类或乳糖 | Allergene: `allergenNameG` |
+| Schalenfrüchte | 坚果 | Allergene: `allergenNameH` |
+| Sellerie | 芹菜 | Allergene: `allergenNameL` |
+| Senf | 芥末 | Allergene: `allergenNameM` |
+| Sesam | 芝麻 | Allergene: `allergenNameN` |
+| Sulfite | 亚硫酸盐 | Allergene: `allergenNameO` |
+| Lupinen | 羽扇豆 | Allergene: `allergenNameP` |
+| Weichtiere | 软体动物 | Allergene: `allergenNameR` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -938,3 +964,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tischplan: `planShapeTall` | Hoch | 纵向 | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
 | Tischplan: `planSelected` | gewählt | 已选 | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
 | Tischplan: `planCell` | Spalte {column}, Reihe {row} | 第 {column} 列，第 {row} 行 | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
+| Allergene: `allergenSave` | Speichern | 保存 | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
+| Allergene: `allergenSaveNone` | Speichern: keine Allergene | 保存：无过敏原 | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
+| Allergene: `allergenReset` | Wieder auf nicht erfasst | 改回未登记 | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenNameA` | Glutenhaltiges Getreide | 含麸质谷物 | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameB` | Krebstiere | 甲壳类 | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameC` | Ei | 蛋类 | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameD` | Fisch | 鱼类 | Name des Allergens D (Fisch) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameE` | Erdnuss | 花生 | Name des Allergens E (Erdnuss) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameF` | Soja | 大豆 | Name des Allergens F (Soja) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameG` | Milch oder Laktose | 奶类或乳糖 | Name des Allergens G (Milch oder Laktose) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameH` | Schalenfrüchte | 坚果 | Name des Allergens H (Schalenfrüchte) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameL` | Sellerie | 芹菜 | Name des Allergens L (Sellerie) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameM` | Senf | 芥末 | Name des Allergens M (Senf) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameN` | Sesam | 芝麻 | Name des Allergens N (Sesam) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameO` | Sulfite | 亚硫酸盐 | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameP` | Lupinen | 羽扇豆 | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameR` | Weichtiere | 软体动物 | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |

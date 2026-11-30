@@ -3912,5 +3912,89 @@
         "type": "int"
       }
     }
+  },
+  "allergenRowLabel": "Allergene",
+  "@allergenRowLabel": {
+    "description": "Zeile im Detail unter \"Artikel\" und Titel der Angabe: welche der 14 Allergene der Artikel hat."
+  },
+  "allergenNotRecorded": "Nicht erfasst",
+  "@allergenNotRecorded": {
+    "description": "Stand eines Artikels, bei dem noch niemand die Allergene erfasst hat (ist etwas anderes als \"Keine\")."
+  },
+  "allergenNone": "Keine",
+  "@allergenNone": {
+    "description": "Stand eines Artikels, bei dem erfasst ist: keines der 14 Allergene."
+  },
+  "allergenSave": "Speichern",
+  "@allergenSave": {
+    "description": "Taste unten im Blatt der Allergene, wenn mindestens ein Schalter an ist."
+  },
+  "allergenSaveNone": "Speichern: keine Allergene",
+  "@allergenSaveNone": {
+    "description": "Taste unten im Blatt der Allergene, wenn kein Schalter an ist: sie speichert \"keine\", nicht \"nicht erfasst\"."
+  },
+  "allergenReset": "Wieder auf nicht erfasst",
+  "@allergenReset": {
+    "description": "Umrandete Taste im Blatt der Allergene, nur wenn beim Artikel schon etwas erfasst ist: setzt ihn zurück auf \"Nicht erfasst\"."
+  },
+  "allergenBack": "Zurück",
+  "@allergenBack": {
+    "description": "Vorlese-Text des Zurück-Pfeils oben im Blatt der Allergene; es wird nichts gespeichert."
+  },
+  "allergenNameA": "Glutenhaltiges Getreide",
+  "@allergenNameA": {
+    "description": "Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameB": "Krebstiere",
+  "@allergenNameB": {
+    "description": "Name des Allergens B (Krebstiere) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameC": "Ei",
+  "@allergenNameC": {
+    "description": "Name des Allergens C (Ei) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameD": "Fisch",
+  "@allergenNameD": {
+    "description": "Name des Allergens D (Fisch) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameE": "Erdnuss",
+  "@allergenNameE": {
+    "description": "Name des Allergens E (Erdnuss) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameF": "Soja",
+  "@allergenNameF": {
+    "description": "Name des Allergens F (Soja) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameG": "Milch oder Laktose",
+  "@allergenNameG": {
+    "description": "Name des Allergens G (Milch oder Laktose) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameH": "Schalenfrüchte",
+  "@allergenNameH": {
+    "description": "Name des Allergens H (Schalenfrüchte) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameL": "Sellerie",
+  "@allergenNameL": {
+    "description": "Name des Allergens L (Sellerie) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameM": "Senf",
+  "@allergenNameM": {
+    "description": "Name des Allergens M (Senf) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameN": "Sesam",
+  "@allergenNameN": {
+    "description": "Name des Allergens N (Sesam) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameO": "Sulfite",
+  "@allergenNameO": {
+    "description": "Name des Allergens O (Sulfite) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameP": "Lupinen",
+  "@allergenNameP": {
+    "description": "Name des Allergens P (Lupinen) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenNameR": "Weichtiere",
+  "@allergenNameR": {
+    "description": "Name des Allergens R (Weichtiere) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
   }
 }

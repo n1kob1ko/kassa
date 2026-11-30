@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 759 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 780 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -885,6 +885,32 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | gewählt | seçili | Tischplan: `planSelected` |
 | Spalte {column}, Reihe {row} | Sütun {column}, satır {row} | Tischplan: `planCell` |
 
+## Allergene
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Allergene | Alerjenler | Allergene: `allergenRowLabel` |
+| Nicht erfasst | Girilmedi | Allergene: `allergenNotRecorded` |
+| Keine | Yok | Allergene: `allergenNone` |
+| Speichern | Kaydet | Allergene: `allergenSave` |
+| Speichern: keine Allergene | Kaydet: alerjen yok | Allergene: `allergenSaveNone` |
+| Wieder auf nicht erfasst | Girilmedi olarak geri al | Allergene: `allergenReset` |
+| Zurück | Geri | Allergene: `allergenBack` |
+| Glutenhaltiges Getreide | Gluten içeren tahıllar | Allergene: `allergenNameA` |
+| Krebstiere | Kabuklular | Allergene: `allergenNameB` |
+| Ei | Yumurta | Allergene: `allergenNameC` |
+| Fisch | Balık | Allergene: `allergenNameD` |
+| Erdnuss | Yer fıstığı | Allergene: `allergenNameE` |
+| Soja | Soya | Allergene: `allergenNameF` |
+| Milch oder Laktose | Süt veya laktoz | Allergene: `allergenNameG` |
+| Schalenfrüchte | Sert kabuklu yemişler | Allergene: `allergenNameH` |
+| Sellerie | Kereviz | Allergene: `allergenNameL` |
+| Senf | Hardal | Allergene: `allergenNameM` |
+| Sesam | Susam | Allergene: `allergenNameN` |
+| Sulfite | Sülfitler | Allergene: `allergenNameO` |
+| Lupinen | Acı bakla | Allergene: `allergenNameP` |
+| Weichtiere | Yumuşakçalar | Allergene: `allergenNameR` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -936,5 +962,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tischplan: `planShapeTall` | Hoch | Dikey | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
 | Tischplan: `planSelected` | gewählt | seçili | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
 | Tischplan: `planCell` | Spalte {column}, Reihe {row} | Sütun {column}, satır {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
+| Allergene: `allergenSave` | Speichern | Kaydet | Taste unten im Blatt der Allergene (nicht in der Wortliste): "Speichern". Passt das Wort? |
+| Allergene: `allergenSaveNone` | Speichern: keine Allergene | Kaydet: alerjen yok | Taste unten im Blatt der Allergene, wenn kein Schalter an ist (nicht in der Wortliste, abgeleitet): "Speichern: keine Allergene". Passt das? |
+| Allergene: `allergenReset` | Wieder auf nicht erfasst | Girilmedi olarak geri al | Umrandete Taste im Blatt der Allergene (nicht in der Wortliste, abgeleitet): "Wieder auf nicht erfasst". Passt das? |
+| Allergene: `allergenNameA` | Glutenhaltiges Getreide | Gluten içeren tahıllar | Name des Allergens A (Glutenhaltiges Getreide) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameB` | Krebstiere | Kabuklular | Name des Allergens B (Krebstiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameC` | Ei | Yumurta | Name des Allergens C (Ei) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameD` | Fisch | Balık | Name des Allergens D (Fisch) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameE` | Erdnuss | Yer fıstığı | Name des Allergens E (Erdnuss) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameF` | Soja | Soya | Name des Allergens F (Soja) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameG` | Milch oder Laktose | Süt veya laktoz | Name des Allergens G (Milch oder Laktose) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameH` | Schalenfrüchte | Sert kabuklu yemişler | Name des Allergens H (Schalenfrüchte) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameL` | Sellerie | Kereviz | Name des Allergens L (Sellerie) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameM` | Senf | Hardal | Name des Allergens M (Senf) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameN` | Sesam | Susam | Name des Allergens N (Sesam) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameO` | Sulfite | Sülfitler | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameP` | Lupinen | Acı bakla | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenNameR` | Weichtiere | Yumuşakçalar | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

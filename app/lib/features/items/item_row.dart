@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/money.dart';
 import '../../domain/catalog.dart';
 import '../../data/providers.dart';
+import '../../domain/allergen.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/app_toggle.dart';
 import '../../ui/hex_color.dart';
@@ -207,6 +208,21 @@ class ItemRow extends ConsumerWidget {
     final soldOut =
         item.inSale &&
         (ref.watch(soldOutProvider).value?.contains(item.id) ?? false);
+    // Die Buchstaben der Allergene (Stufe 3b), klein; "keine" und "nicht
+    // erfasst" zeigen in der Liste nichts.
+    final allergens = item.allergens;
+    final letters = allergens == null || allergens.isEmpty
+        ? null
+        : Text(
+            allergenLettersText(allergens),
+            key: Key('row-allergens-${item.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall!.copyWith(
+              fontWeight: FontWeight.w700,
+              color: c.ink2,
+            ),
+          );
     return Container(
       height: _rowHeight,
       padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
@@ -289,16 +305,39 @@ class ItemRow extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
+                                    if (letters != null) ...[
+                                      const SizedBox(
+                                        width: KassaTokens.spaceMd,
+                                      ),
+                                      Flexible(child: Ltr(child: letters)),
+                                    ],
                                   ],
                                 )
-                              else if (second != null)
-                                Text(
-                                  second,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall!.copyWith(
-                                    color: c.ink2,
-                                  ),
+                              else if (second != null || letters != null)
+                                Row(
+                                  children: [
+                                    if (second != null)
+                                      Flexible(
+                                        flex: 3,
+                                        child: Text(
+                                          second,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.bodySmall!.copyWith(
+                                            color: c.ink2,
+                                          ),
+                                        ),
+                                      ),
+                                    if (second != null && letters != null)
+                                      const SizedBox(
+                                        width: KassaTokens.spaceMd,
+                                      ),
+                                    if (letters != null)
+                                      Flexible(
+                                        flex: 2,
+                                        child: Ltr(child: letters),
+                                      ),
+                                  ],
                                 ),
                             ],
                           ),

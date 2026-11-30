@@ -2705,4 +2705,67 @@ class L10nDe extends L10n {
   String planCell(int column, int row) {
     return 'Spalte $column, Reihe $row';
   }
+
+  @override
+  String get allergenRowLabel => 'Allergene';
+
+  @override
+  String get allergenNotRecorded => 'Nicht erfasst';
+
+  @override
+  String get allergenNone => 'Keine';
+
+  @override
+  String get allergenSave => 'Speichern';
+
+  @override
+  String get allergenSaveNone => 'Speichern: keine Allergene';
+
+  @override
+  String get allergenReset => 'Wieder auf nicht erfasst';
+
+  @override
+  String get allergenBack => 'Zurück';
+
+  @override
+  String get allergenNameA => 'Glutenhaltiges Getreide';
+
+  @override
+  String get allergenNameB => 'Krebstiere';
+
+  @override
+  String get allergenNameC => 'Ei';
+
+  @override
+  String get allergenNameD => 'Fisch';
+
+  @override
+  String get allergenNameE => 'Erdnuss';
+
+  @override
+  String get allergenNameF => 'Soja';
+
+  @override
+  String get allergenNameG => 'Milch oder Laktose';
+
+  @override
+  String get allergenNameH => 'Schalenfrüchte';
+
+  @override
+  String get allergenNameL => 'Sellerie';
+
+  @override
+  String get allergenNameM => 'Senf';
+
+  @override
+  String get allergenNameN => 'Sesam';
+
+  @override
+  String get allergenNameO => 'Sulfite';
+
+  @override
+  String get allergenNameP => 'Lupinen';
+
+  @override
+  String get allergenNameR => 'Weichtiere';
 }
