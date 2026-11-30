@@ -43,9 +43,10 @@ import '../support/sales.dart';
 /// Artikel steht keiner im Baum.
 const _newKeys = <String>[
   // Stationen (Task 7). Ein Schlüssel mit `-` am Ende steht für alle mit
-  // diesem Anfang (`station-block-$key` und so weiter). `station-add` steht
-  // nicht hier: Die Taste "Weitere Station" ist in den Einstellungen immer
-  // da, auch ohne weitere Station.
+  // diesem Anfang (`station-block-$key` und so weiter). `station-add`: Die
+  // Taste "Weitere Station" ist in den Einstellungen (Chef) immer da, auch
+  // ohne weitere Station; sonst steht sie nirgends (Task 16: `_settingsOnly`).
+  'station-add',
   'station-name-sheet',
   'station-name-',
   'station-block-',
@@ -57,8 +58,12 @@ const _newKeys = <String>[
   'station-sample-',
   'station-remove-',
   'category-station-',
-  // Gänge (Task 8). `courses-toggle` und `courses-blocked` stehen nur in den
-  // Einstellungen; die übrigen nur in der Bestellung mit Gängen an.
+  // Gänge (Task 8). `courses-toggle` steht in den Einstellungen im
+  // Restaurant immer da (Task 16: `_settingsOnly`), `courses-blocked` nur
+  // nach dem Ausschalten bei wartendem Gang; die übrigen nur in der
+  // Bestellung mit Gängen an.
+  'courses-toggle',
+  'courses-blocked',
   'next-course',
   'course-divider-',
   'line-waiting-',
@@ -80,6 +85,10 @@ const _newKeys = <String>[
   'sold-out-row-',
   'sold-out-clear',
   'close-sold-out-hint',
+  // Meldungen, wenn das Schreiben der Sperre scheitert (Task 10, Task 16).
+  'sold-out-failed',
+  'sold-out-lock-failed',
+  'sold-out-write-failed',
   // Imbiss mit offener Bestellung (Task 12): Hinweis, "Öffnen", die Übersicht
   // der offenen Bestellungen und "Zurück zur Kassa" stehen nur mit einer
   // offenen Bestellung im Imbiss. Nicht hier steht `order-done-toast`: Der
@@ -89,10 +98,18 @@ const _newKeys = <String>[
   'open-orders-open',
   'open-orders-screen',
   'open-orders-back',
+  'area-kassa-open-orders',
 ];
 
-void _expectNoNewKey(String where) {
+/// Die Schlüssel, die in den Einstellungen auch ohne alles dastehen: die Taste
+/// "Weitere Station" (Chef, Imbiss und Restaurant) und der Schalter "Gänge"
+/// (Restaurant). Nirgends sonst.
+const _settingsOnly = {'station-add', 'courses-toggle'};
+
+/// Kein Schlüssel aus [_newKeys] steht im Baum, außer denen in [except].
+void _expectNoNewKey(String where, {Set<String> except = const {}}) {
   for (final k in _newKeys) {
+    if (except.contains(k)) continue;
     final finder = k.endsWith('-')
         ? find.byWidgetPredicate(
             (w) => switch (w.key) {
@@ -419,6 +436,132 @@ void main() {
       'fromName': 'Tisch 5',
       'toName': 'Tisch 8',
     });
+  });
+
+  testWidgets('Imbiss, Einstellungen (Chef): kein neuer Schlüssel außer '
+      '"Weitere Station"', (t) async {
+    await pumpKassa(t, pin: '4711');
+    await _expectNothingSet(t);
+    await t.tap(find.byKey(const Key('settings')));
+    await t.pumpAndSettle();
+    // Der Bildschirm ist da und die Taste steht in der Karte "Küche".
+    expect(find.byKey(const Key('kitchen-card')), findsOneWidget);
+    expect(find.byKey(const Key('station-add')), findsOneWidget);
+    // Der Schalter "Gänge" gehört zur Karte "Tische": im Imbiss gibt es sie
+    // nicht.
+    expect(find.byKey(const Key('courses-toggle')), findsNothing);
+    _expectNoNewKey('Einstellungen Imbiss', except: {'station-add'});
+    // Und die Karte "Küche" ist die von 1.13.0: ein Schalter je Kategorie,
+    // keine Auswahl je Station.
+    expect(
+      find.byKey(const Key('category-station-list')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('kitchen-category-getraenke')),
+      findsNothing,
+      reason: 'Küche aus: die Liste der Kategorien steht nicht da',
+    );
+  });
+
+  testWidgets('Restaurant, Einstellungen (Chef): kein neuer Schlüssel außer '
+      '"Weitere Station" und "Gänge"; der Schalter "Gänge" steht auf aus', (
+    t,
+  ) async {
+    await pumpKassa(t, pin: '4711');
+    await setSettings(
+      t,
+      (s) => s.copyWith(
+        registerKind: RegisterKind.restaurant,
+        tableCount: 12,
+        kitchenMode: KitchenMode.receiptPrinter,
+      ),
+    );
+    await _expectNothingSet(t);
+    await t.tap(find.byKey(const Key('settings')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('station-add')), findsOneWidget);
+    expect(find.byKey(const Key('courses-toggle')), findsOneWidget);
+    expect(
+      (await containerOf(t).read(settingsRepositoryProvider).current())
+          .coursesEnabled,
+      isFalse,
+    );
+    _expectNoNewKey('Einstellungen Restaurant', except: _settingsOnly);
+    // Die Karte "Küche" ist die von 1.13.0: ein Schalter je Kategorie.
+    expect(
+      find.byKey(const Key('kitchen-category-getraenke')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('category-station-list')), findsNothing);
+  });
+
+  testWidgets('Restaurant, Chef: Bons (Reiter Bestellungen, Protokoll), '
+      'Artikel und Abschluss: kein neuer Schlüssel', (t) async {
+    await pumpKassa(t, pin: '4711');
+    await setSettings(
+      t,
+      (s) => s.copyWith(registerKind: RegisterKind.restaurant, tableCount: 12),
+    );
+    await _expectNothingSet(t);
+    final order = await tisch5(ordersOf(t), staff: await staffOf(t, '4711'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('tab-Bons')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('bons-tab-orders')));
+    await t.pumpAndSettle();
+    _expectNoNewKey('Bons, Bestellungen');
+    await t.tap(find.byKey(Key('order-row-${order.id}')));
+    await t.pumpAndSettle();
+    _expectNoNewKey('Bons, Protokoll');
+    await t.tap(find.byKey(const Key('tab-Artikel')));
+    await t.pumpAndSettle();
+    _expectNoNewKey('Artikel');
+    await t.tap(find.byKey(const Key('tab-Abschluss')));
+    await t.pumpAndSettle();
+    _expectNoNewKey('Abschluss');
+  });
+
+  testWidgets('Restaurant: der Entwurf der Bestellung ist gespeichert wie in '
+      '1.13.0: Zeilen mit Kennung, Artikel, Menge und Optionen, kein Gang, '
+      'keine Station', (t) async {
+    await pumpRestaurant(t);
+    await _expectNothingSet(t);
+    await t.tap(find.byKey(const Key('table-tile-5')));
+    await t.pumpAndSettle();
+    await tapItem(t, 'cola');
+    await tapItem(t, 'teigtaschen');
+    await tapItem(t, 'cola');
+    await t.pumpAndSettle();
+    _expectNoNewKey('Bestellung mit Entwurf');
+    final rows = await queryRows(t, 'SELECT id, draft_json FROM orders');
+    expect(rows, hasLength(1));
+    expect(jsonDecode(rows.single['draft_json']! as String), {
+      'lines': [
+        {
+          'lineId': isA<String>(),
+          'itemId': 'cola',
+          'quantity': 2,
+          'optionIds': <String>[],
+        },
+        {
+          'lineId': isA<String>(),
+          'itemId': 'teigtaschen',
+          'quantity': 1,
+          'optionIds': <String>[],
+        },
+      ],
+    });
+    // Ohne Zeilen in "Neu" und ohne bestellte Zeile fällt die Bestellung weg.
+    await t.tap(find.byKey(const Key('back-to-tables')));
+    await t.pumpAndSettle();
+    _expectNoNewKey('Übersicht mit Entwurf');
+    // Nach einem Neustart steht derselbe Entwurf da.
+    await pumpKassa(t, sameDatabase: true);
+    expect(
+      (await queryRows(t, 'SELECT draft_json FROM orders')).single['draft_json'],
+      rows.single['draft_json'],
+    );
   });
 
   group('gedruckt und gespeichert', () {
