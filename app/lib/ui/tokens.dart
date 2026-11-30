@@ -127,9 +127,15 @@ class KassaTokens {
   /// Bestellung am Bildschirm: Breite der Menge vor dem Namen ("2 ×").
   static const double orderedQuantityWidth = 34.0;
 
-  /// Blatt "Stornieren": unter dieser Höhe rückt es zusammen (1024 x 600;
-  /// 1280 x 720 mit Schrift 1,3 ist 660 dp hoch und braucht es auch).
+  /// Blatt "Stornieren": unter dieser Höhe rückt es zusammen. Die Grenze misst
+  /// die Höhe des Blatts, nicht die Schrift: 1024 x 600 und auch 1280 x 720
+  /// sind kompakt, 1280 x 720 schon bei normaler Schrift.
   static const double cancelCompactBelow = 680.0;
+
+  /// Das x einer neuen Trennlinie "Nächster Gang" nimmt in dieser Zeit nach
+  /// dem Anlegen keinen Tipp an (ein hastiger Doppeltipp auf "Nächster Gang"
+  /// träfe es sonst).
+  static const Duration courseSeparatorGuard = Duration(milliseconds: 300);
 
   /// Bestellung am Bildschirm: Breite der Taste "Mehr" neben der großen
   /// Taste ("Bestellen" oder "Zahlen"), die den Rest der Reihe füllt.

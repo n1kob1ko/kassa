@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 /// `mounted` reicht dafür nicht, das Blatt hängt während seiner
 /// Schließ-Animation noch im Baum. [route] merkt man sich mit
 /// `ModalRoute.of(context)`, bevor man wartet. Gibt zurück, ob geschlossen
-/// wurde.
-bool closeIfCurrent(ModalRoute<Object?>? route) {
+/// wurde. Mit [result] schließt es mit diesem Ergebnis (die Seite
+/// `customer-form` meldet so, dass sie gespeichert hat).
+bool closeIfCurrent(ModalRoute<Object?>? route, [Object? result]) {
   if (route == null || !route.isCurrent) return false;
-  route.navigator?.pop();
+  route.navigator?.pop(result);
   return true;
 }

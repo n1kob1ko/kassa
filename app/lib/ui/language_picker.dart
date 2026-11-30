@@ -70,7 +70,6 @@ class _LanguageButton extends StatelessWidget {
         duration: instant ? Duration.zero : KassaTokens.motionFast,
         curve: Curves.linear,
         height: KassaTokens.languageButtonHeight,
-        padding: const EdgeInsets.symmetric(horizontal: KassaTokens.spaceMd),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? c.accent : c.fill,
@@ -86,22 +85,31 @@ class _LanguageButton extends StatelessWidget {
             ],
             Flexible(
               // Passt der Name nicht auf die Taste (große Schrift), schrumpft
-              // er; passt er, bleibt alles, wie es war.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  language.nativeName,
-                  // Der Name steht in seiner eigenen Sprache, auch auf einem
-                  // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
-                  // nach dieser Sprache.
-                  locale: language.locale,
-                  style: TextStyle(
-                    fontFamily: KassaTokens.fontFamily,
-                    fontFamilyFallback: KassaTokens.fontFallback,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
-                    color: ink,
+              // er; passt er, bleibt alles, wie es war. Der Rand von
+              // [KassaTokens.spaceMd] steht nur bei den Tasten, die nicht
+              // gewählt sind, am Namen; bei der gewählten Taste nimmt der
+              // Haken diesen Platz. So ist der Name dort so groß wie auf den
+              // anderen Tasten und nicht um die Breite des Hakens kleiner.
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: selected ? 0 : KassaTokens.spaceMd,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    language.nativeName,
+                    // Der Name steht in seiner eigenen Sprache, auch auf einem
+                    // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
+                    // nach dieser Sprache.
+                    locale: language.locale,
+                    style: TextStyle(
+                      fontFamily: KassaTokens.fontFamily,
+                      fontFamilyFallback: KassaTokens.fontFallback,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                      color: ink,
+                    ),
                   ),
                 ),
               ),

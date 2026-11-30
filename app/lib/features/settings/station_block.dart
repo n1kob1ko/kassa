@@ -9,6 +9,7 @@ import '../../devices/printer.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/language_picker.dart';
 import '../../ui/ltr.dart';
+import '../../ui/outlined_danger_button.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/print_problem_text.dart';
@@ -348,11 +349,12 @@ class _StationBlockState extends ConsumerState<StationBlock> {
               if (!blocked) ...[
                 const SizedBox(width: KassaTokens.spaceLg),
                 Expanded(
-                  child: PrimaryButton(
+                  child: KeyedSubtree(
                     key: const Key('station-remove-confirm'),
-                    label: l.stationRemoveConfirm,
-                    height: 60,
-                    onPressed: _confirmRemove,
+                    child: OutlinedDangerButton(
+                      label: l.stationRemoveConfirm,
+                      onPressed: _confirmRemove,
+                    ),
                   ),
                 ),
               ],

@@ -57,8 +57,9 @@ const _lineReasons = [
 /// Einstellungen noch laden, ist das Storno gesperrt: das Blatt steht da,
 /// aber "Stornieren" und "Alles stornieren" tun nichts.
 ///
-/// Ist das Blatt niedriger als [KassaTokens.cancelCompactBelow] (1024 x 600,
-/// 1280 x 720 mit großer Schrift), rückt es
+/// Ist das Blatt niedriger als [KassaTokens.cancelCompactBelow] (1024 x 600;
+/// die Grenze misst die Höhe des Blatts, nicht die Schrift: 1280 x 720 ist
+/// auch bei normaler Schrift kompakt), rückt es
 /// zusammen: Menge in einer Zeile, schmalere Abstände, Tasten ab 48 dp. So
 /// stehen alle Gründe, der Schalter und "Alles Offene stornieren" ohne
 /// Rollen im Bild. Auf höheren Bildschirmen bleibt es, wie es war.

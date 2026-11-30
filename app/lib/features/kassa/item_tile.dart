@@ -376,8 +376,8 @@ class _PriceRow extends StatelessWidget {
         : soldOut
         ? null
         : ItemTile.extraText(l, item, info);
-    // Preis und Marke behalten ihre Größe. Der Zusatz weicht zuerst: erst
-    // gekürzt, dann ganz abgeschnitten.
+    // Preis und Marke behalten ihre Größe. Der Zusatz weicht zuerst: er wird
+    // kleiner, bis er in den Rest der Zeile passt.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -420,14 +420,17 @@ class _PriceRow extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(
                       start: KassaTokens.spaceSm,
                     ),
-                    child: ClipRect(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      // Passt der Zusatz nicht ("12 Stück" bei großer
+                      // Schrift), wird er kleiner; abgeschnitten wird er
+                      // nicht. Passt er, bleibt alles, wie es war.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         child: Text(
                           extra,
                           maxLines: 1,
                           softWrap: false,
-                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.end,
                           style: text.bodySmall!.copyWith(
                             fontSize: 12,

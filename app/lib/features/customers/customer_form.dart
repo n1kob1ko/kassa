@@ -10,6 +10,7 @@ import '../../domain/customer.dart';
 import '../../domain/receipt.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/app_toggle.dart';
+import '../../ui/close_if_current.dart';
 import '../../ui/ltr.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/tokens.dart';
@@ -167,6 +168,8 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
       _failed = false;
     });
     final repo = ref.read(customerRepositoryProvider);
+    // Das Blatt, das schließen soll, merkt man sich vor dem Warten.
+    final route = ModalRoute.of(context);
     try {
       String? customerId;
       if (_keep) {
@@ -188,7 +191,7 @@ class _CustomerFormState extends ConsumerState<CustomerForm> {
         vatId: _vat.text,
         staff: staff,
       );
-      if (mounted) Navigator.of(context).pop(true);
+      closeIfCurrent(route, true);
     } catch (_) {
       if (!mounted) return;
       setState(() {

@@ -1,6 +1,8 @@
 // Die rechte Spalte einer Bestellung (Spec 5.3): Kopf, "Küchenbon fehlt",
 // "Bestellt", "Neu", Summe und eine große Taste.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -470,18 +472,42 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
 /// Die Trennlinie eines Gangs in "Neu": der Name des Gangs ("2. Gang") auf
 /// ruhiger Fläche mit Linien oben und unten, wie der Kopf einer Runde in
 /// "Bestellt". Mit [onRemove] (nur die offene letzte) steht am Ende ein "x"
-/// von 48 dp; der Tipp nimmt die Trennlinie ohne Rückfrage weg.
-class _CourseDivider extends StatelessWidget {
+/// von 48 dp; der Tipp nimmt die Trennlinie ohne Rückfrage weg. In den ersten
+/// [KassaTokens.courseSeparatorGuard] nach dem Anlegen nimmt das "x" keinen
+/// Tipp an: ein hastiger Doppeltipp auf "Nächster Gang" träfe es sonst.
+class _CourseDivider extends StatefulWidget {
   const _CourseDivider({super.key, required this.course, this.onRemove});
 
   final int course;
   final VoidCallback? onRemove;
 
   @override
+  State<_CourseDivider> createState() => _CourseDividerState();
+}
+
+class _CourseDividerState extends State<_CourseDivider> {
+  /// Solange wahr, tut das "x" nichts.
+  bool _guarded = true;
+  Timer? _guard;
+
+  @override
+  void initState() {
+    super.initState();
+    _guard = Timer(KassaTokens.courseSeparatorGuard, () => _guarded = false);
+  }
+
+  @override
+  void dispose() {
+    _guard?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
+    final onRemove = widget.onRemove;
     final line = BorderSide(color: c.line, width: KassaTokens.borderThin);
     return Container(
       constraints: const BoxConstraints(minHeight: KassaTokens.minTap),
@@ -497,7 +523,7 @@ class _CourseDivider extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              l.courseNumber(course),
+              l.courseNumber(widget.course),
               style: text.labelLarge!.copyWith(
                 fontWeight: FontWeight.w800,
                 color: c.accentInk,
@@ -507,8 +533,10 @@ class _CourseDivider extends StatelessWidget {
           ),
           if (onRemove != null)
             Pressable(
-              key: Key('course-divider-remove-$course'),
-              onTap: onRemove,
+              key: Key('course-divider-remove-${widget.course}'),
+              onTap: () {
+                if (!_guarded) onRemove();
+              },
               semanticLabel: l.courseRemove,
               minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
               child: const SizedBox(
