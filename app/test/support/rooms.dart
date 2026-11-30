@@ -24,6 +24,12 @@ List<Room> beispielRooms() => const [
   Room(key: 'gastgarten', first: 20, count: 8),
 ];
 
+/// Dieselben Räume wie [beispielRooms], aber ohne Plan: Lokal (Tisch 1 bis
+/// 12) und Gastgarten (Tisch 20 bis 27) zeigen Kacheln.
+List<Room> beispielRoomsOhnePlan() => [
+  for (final r in beispielRooms()) r.copyWith(plan: const {}),
+];
+
 /// Speichert [rooms] in den Einstellungen der laufenden Kassa.
 Future<void> setRooms(WidgetTester t, List<Room> rooms) =>
     setSettings(t, (s) => s.copyWith(rooms: rooms));

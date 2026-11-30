@@ -33,7 +33,7 @@ Future<void> _pumpRooms(
   double textScale = 1.0,
 }) async {
   await pumpRestaurant(t, size: size, textScale: textScale);
-  await setRooms(t, beispielRooms());
+  await setRooms(t, beispielRoomsOhnePlan());
 }
 
 /// Ob die Kachel [later] im Raster nach [earlier] steht (links nach rechts).
@@ -174,7 +174,7 @@ void main() {
 
   testWidgets('nur ein Raum: keine room-tab-Taste', (t) async {
     await pumpRestaurant(t);
-    await setRooms(t, [beispielRooms().first]);
+    await setRooms(t, [beispielRoomsOhnePlan().first]);
     expect(_key('room-tab-lokal'), findsNothing);
     expect(_key('room-tabs'), findsNothing);
     for (var n = 1; n <= 12; n++) {
@@ -205,7 +205,7 @@ void main() {
     expect(_key('table-tile-20'), findsOneWidget);
     await setRooms(t, [
       const Room(key: 'bar', first: 30, count: 4),
-      beispielRooms().first,
+      beispielRoomsOhnePlan().first,
     ]);
     expect(_key('room-tab-bar'), findsOneWidget);
     expect(_key('table-tile-30'), findsOneWidget);
@@ -247,7 +247,7 @@ void main() {
   testWidgets('Imbiss mit offenen Bestellungen (onlyOpen): keine room-tabs, '
       'alle offenen Kacheln', (t) async {
     await pumpRestaurant(t);
-    await setRooms(t, beispielRooms());
+    await setRooms(t, beispielRoomsOhnePlan());
     await tableOrder(ordersOf(t), number: 21);
     await tableOrder(ordersOf(t), number: 3);
     await setSettings(

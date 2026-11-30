@@ -34,7 +34,7 @@ Future<void> _evening(
   );
   await setSettings(
     t,
-    (s) => s.copyWith(rooms: beispielRooms(), language: language),
+    (s) => s.copyWith(rooms: beispielRoomsOhnePlan(), language: language),
   );
   final orders = ordersOf(t);
   final slips = containerOf(t).read(kitchenSlipRepositoryProvider);
