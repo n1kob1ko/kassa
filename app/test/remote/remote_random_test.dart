@@ -3,7 +3,15 @@
 // Leitungen ab, gehen Antworten und Aufträge verloren, und Kellner tippen
 // zweimal. Am Ende gilt: keine Runde doppelt, keine bestätigte fehlt, kein
 // Platz in Zweifel, jede Kopie gleich dem Stand der Kassa, replayOrder wirft
-// nie. Bei einem Fehler nennt die Meldung den Samen und den Schritt.
+// nie.
+//
+// Wiederholbar: Wer in welchem Schub handelt, zieht ein eigener Zufall;
+// jede handelnde Seite (jedes Handgerät, die Kassa) hat ihren eigenen
+// `Random(_seed + nummer)` und zieht alle Entscheidungen eines Schritts vor
+// dem ersten `await`. Schritt N einer Seite bekommt so bei jedem Lauf
+// dieselben Entscheidungen; was sie bewirken, hängt vom Stand ab, den die
+// Zeit mitbestimmt. Bei einem Fehler nennt die Meldung den Samen, den
+// Schritt und die Entscheidungen der letzten Schritte.
 
 import 'dart:async';
 import 'dart:math';
@@ -23,6 +31,42 @@ import '../support/remote_harness.dart';
 const _seed = 80417;
 const _commands = 1000;
 
+/// Die Entscheidungen eines Schritts an einem Handgerät.
+class _HandPlan {
+  _HandPlan(Random r)
+    : pick = r.nextInt(1 << 30),
+      kind = r.nextInt(10),
+      fault = r.nextInt(12),
+      wait = r.nextInt(4),
+      table = 1 + r.nextInt(10),
+      counter = r.nextInt(8) == 0,
+      twice = r.nextInt(6) == 0,
+      lines = [for (var n = r.nextInt(3) + 1; n > 0; n--) r.nextInt(5)];
+
+  final int pick, kind, fault, wait, table;
+  final bool counter, twice;
+  final List<int> lines;
+
+  @override
+  String toString() =>
+      'pick $pick, Art $kind, Störung $fault/$wait, '
+      '${counter ? 'Theke' : 'Tisch $table'}${twice ? ', zweimal' : ''}, '
+      'Zeilen $lines';
+}
+
+/// Die Entscheidungen eines Schritts an der Kassa.
+class _RegisterPlan {
+  _RegisterPlan(Random r)
+    : pick = r.nextInt(1 << 30),
+      kind = r.nextInt(4),
+      table = 1 + r.nextInt(10);
+
+  final int pick, kind, table;
+
+  @override
+  String toString() => 'pick $pick, Art $kind, Tisch $table';
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -32,9 +76,16 @@ void main() {
       'bestätigte fehlt, kein Platz bleibt inDoubt, jede Kopie ist gleich dem '
       'Stand der Kassa, replayOrder wirft nie', () async {
     final watch = Stopwatch()..start();
-    final random = Random(_seed);
+    // Wer handelt: Random(_seed); Handgerät n: Random(_seed + 1 + n);
+    // Kassa: Random(_seed + 4).
+    final schedule = Random(_seed);
+    final handRandom = [for (var n = 0; n < 3; n++) Random(_seed + 1 + n)];
+    final registerRandom = Random(_seed + 4);
     var step = -1;
-    String where() => 'Samen $_seed, Schritt $step';
+    final decisions = <String>[];
+    String where() =>
+        'Samen $_seed, Schritt $step; letzte Entscheidungen:\n'
+        '${decisions.skip(max(0, decisions.length - 12)).join('\n')}';
 
     final r = await RegisterUnderTest.start();
     addTearDown(r.stop);
@@ -51,10 +102,10 @@ void main() {
     final outcomes = <String, int>{};
     void count(Map<String, int> m, String k) => m[k] = (m[k] ?? 0) + 1;
 
-    Cart lines(Cart c, Catalog k) {
+    Cart lines(Cart c, Catalog k, List<int> plan) {
       var cart = c;
-      for (var n = random.nextInt(3) + 1; n > 0; n--) {
-        switch (random.nextInt(5)) {
+      for (final which in plan) {
+        switch (which) {
           case 0:
             cart = cart.add(
               k.item('huhn-bowl'),
@@ -78,8 +129,8 @@ void main() {
 
     /// Eine Störung vor oder während des Auftrags; gibt zurück, was nach dem
     /// Senden noch geschieht.
-    void Function()? fault(HandheldUnderTest h) {
-      switch (random.nextInt(12)) {
+    void Function()? fault(HandheldUnderTest h, _HandPlan p) {
+      switch (p.fault) {
         case 0:
           count(faults, 'Leitung vorher ab');
           h.cutWire();
@@ -91,7 +142,7 @@ void main() {
           h.dropCommands(1);
         case 3:
           count(faults, 'Leitung währenddessen ab');
-          final wait = random.nextInt(4);
+          final wait = p.wait;
           return () => unawaited(
             Future<void>.delayed(
               Duration(milliseconds: wait),
@@ -101,30 +152,34 @@ void main() {
       return null;
     }
 
-    Future<void> handheldStep(HandheldUnderTest h) async {
+    Future<void> handheldStep(int i, int n) async {
+      final h = hands[n];
+      // Alle Entscheidungen vor dem ersten await.
+      final p = _HandPlan(handRandom[n]);
+      decisions.add('Schritt $i, Handgerät ${n + 1}: $p');
       // Wie der Kellner: nach einer Störung wartet er, bis das Gerät wieder
       // verbunden ist.
       await h.untilOnline();
       final m = h.mirror;
       final open = m?.orders ?? const <Order>[];
-      final pick = random.nextInt(1 << 30);
-      final kind = random.nextInt(10);
-      final after = fault(h);
+      final pick = p.pick;
+      final kind = p.kind;
+      final after = fault(h, p);
       if (kind < 6 || open.isEmpty) {
         // Bestellen an einem Tisch oder an der Theke; manchmal zweimal
         // getippt.
-        final table = 1 + random.nextInt(10);
-        final counter = random.nextInt(8) == 0;
+        final table = p.table;
+        final counter = p.counter;
         final place = counter ? 'counter:new' : 'table:$table';
         final target = counter
             ? const RemotePlace.counterNew()
             : RemotePlace.table(table);
         final d = h.drafts.drafts.value[place];
         if (m != null && (d == null || d.cart.isEmpty)) {
-          await h.add(place, (c) => lines(c, m.catalog));
+          await h.add(place, (c) => lines(c, m.catalog, p.lines));
         }
         after?.call();
-        final twice = random.nextInt(6) == 0;
+        final twice = p.twice;
         if (twice) count(faults, 'zweimal getippt');
         final results = await Future.wait([
           h.drafts.place(place, target),
@@ -175,11 +230,14 @@ void main() {
     }
 
     Future<void> registerStep(int i) async {
+      // Alle Entscheidungen vor dem ersten await.
+      final p = _RegisterPlan(registerRandom);
+      decisions.add('Schritt $i, Kassa: $p');
       final open = await r.orders.watchOpen().first;
-      final pick = random.nextInt(1 << 30);
-      final kind = random.nextInt(4);
+      final pick = p.pick;
+      final kind = p.kind;
       if (kind < 2 || open.isEmpty) {
-        final table = 1 + random.nextInt(10);
+        final table = p.table;
         final existing = open
             .where((o) => o.kind == OrderKind.table && o.number == table)
             .firstOrNull;
@@ -235,11 +293,11 @@ void main() {
         // Ein bis drei Geräte zugleich.
         final batch = <Future<void>>[];
         final who = <int>{};
-        for (var n = 1 + random.nextInt(3); n > 0 && step < _commands; n--) {
-          final actor = random.nextInt(4);
+        for (var n = 1 + schedule.nextInt(3); n > 0 && step < _commands; n--) {
+          final actor = schedule.nextInt(4);
           if (!who.add(actor)) continue;
           final i = step++;
-          batch.add(actor == 3 ? registerStep(i) : handheldStep(hands[actor]));
+          batch.add(actor == 3 ? registerStep(i) : handheldStep(i, actor));
         }
         await Future.wait(batch);
       }
@@ -256,82 +314,101 @@ void main() {
       fail('${where()}: $e');
     }
 
-    // Es kam wirklich vieles vor.
-    expect(outcomes['bestellt'] ?? 0, greaterThan(150), reason: '$outcomes');
-    expect(outcomes['keine Antwort'] ?? 0, greaterThan(20), reason: '$outcomes');
-    for (final f in [
-      'Leitung vorher ab',
-      'Antwort verloren',
-      'Auftrag verloren',
-      'Leitung währenddessen ab',
-      'zweimal getippt',
-    ]) {
-      expect(faults[f] ?? 0, greaterThan(5), reason: '$f $faults');
-    }
+    // Jede Prüfung nennt bei einem Fehler Samen, Schritt und die letzten
+    // Entscheidungen.
+    try {
+      // Es kam wirklich vieles vor. Die vier Störungen folgen allein aus
+      // den gezogenen Entscheidungen: genau diese Zahlen.
+      expect(
+        {
+          for (final f in [
+            'Leitung vorher ab',
+            'Antwort verloren',
+            'Auftrag verloren',
+            'Leitung währenddessen ab',
+          ])
+            f: faults[f],
+        },
+        {
+          'Leitung vorher ab': 72,
+          'Antwort verloren': 65,
+          'Auftrag verloren': 58,
+          'Leitung währenddessen ab': 50,
+        },
+      );
+      // Was vom Stand abhängt, hat mindestens Faktor 3 Luft zu fünf Läufen
+      // (zweimal getippt 63, bestellt 285 bis 288, keine Antwort 309 bis
+      // 312).
+      expect(faults['zweimal getippt'] ?? 0, greaterThanOrEqualTo(20));
+      expect(outcomes['bestellt'] ?? 0, greaterThanOrEqualTo(90));
+      expect(outcomes['keine Antwort'] ?? 0, greaterThanOrEqualTo(100));
 
-    final rows = await r.db.select(r.db.orderLineRows).get();
-    final rounds = <String, Set<(String, int)>>{};
-    for (final row in rows) {
-      (rounds[row.roundId] ??= {}).add((row.orderId, row.round));
-    }
-    // Jede Runde an genau einer Stelle.
-    for (final e in rounds.entries) {
-      expect(e.value, hasLength(1), reason: '${where()}: Runde ${e.key}');
-    }
-    final roundIds = rounds.keys.toSet();
-    for (final h in hands) {
-      // Je "Neu" (seine Zeilen am Handgerät): höchstens eine Runde an der
-      // Kassa; eine, wenn "Neu" weg ist, keine, wenn es noch liegt.
-      final byDraft = <String, List<String>>{};
-      for (final (id, c) in h.client.sent) {
-        if (c is! PlaceRound) continue;
-        (byDraft[c.lines.map((l) => l.lineId).join(',')] ??= []).add(id);
+      final rows = await r.db.select(r.db.orderLineRows).get();
+      final rounds = <String, Set<(String, int)>>{};
+      for (final row in rows) {
+        (rounds[row.roundId] ??= {}).add((row.orderId, row.round));
       }
-      final left = {
-        for (final d in h.drafts.drafts.value.values)
-          d.cart.lines.map((l) => l.lineId).join(','),
-      };
-      for (final e in byDraft.entries) {
-        final there = e.value.where(roundIds.contains).toList();
+      // Jede Runde an genau einer Stelle.
+      for (final e in rounds.entries) {
+        expect(e.value, hasLength(1), reason: '${where()}: Runde ${e.key}');
+      }
+      final roundIds = rounds.keys.toSet();
+      for (final h in hands) {
+        // Je "Neu" (seine Zeilen am Handgerät): höchstens eine Runde an der
+        // Kassa; eine, wenn "Neu" weg ist, keine, wenn es noch liegt.
+        final byDraft = <String, List<String>>{};
+        for (final (id, c) in h.client.sent) {
+          if (c is! PlaceRound) continue;
+          (byDraft[c.lines.map((l) => l.lineId).join(',')] ??= []).add(id);
+        }
+        final left = {
+          for (final d in h.drafts.drafts.value.values)
+            d.cart.lines.map((l) => l.lineId).join(','),
+        };
+        for (final e in byDraft.entries) {
+          final there = e.value.where(roundIds.contains).toList();
+          expect(
+            there.length,
+            left.contains(e.key) ? 0 : 1,
+            reason: 'Handgerät ${h.number}, "Neu" ${e.key}: $there',
+          );
+        }
+        // Jede bestätigte Runde ist da, jede abgelehnte nicht.
+        for (final (id, c) in h.client.sent) {
+          if (c is! PlaceRound) continue;
+          final a = h.client.answers[id];
+          if (a == null) continue;
+          expect(roundIds.contains(id), a.ok, reason: 'Auftrag $id: $a');
+        }
         expect(
-          there.length,
-          left.contains(e.key) ? 0 : 1,
-          reason: 'Handgerät ${h.number}, "Neu" ${e.key}: $there',
+          h.drafts.drafts.value.values.where((d) => d.inDoubt),
+          isEmpty,
+          reason: 'Handgerät ${h.number}',
         );
       }
-      // Jede bestätigte Runde ist da, jede abgelehnte nicht.
-      for (final (id, c) in h.client.sent) {
-        if (c is! PlaceRound) continue;
-        final a = h.client.answers[id];
-        if (a == null) continue;
-        expect(roundIds.contains(id), a.ok, reason: 'Auftrag $id: $a');
+      final sent = {
+        for (final h in hands)
+          for (final (id, _) in h.client.sent) id,
+      };
+      for (final id in roundIds) {
+        expect(
+          sent.contains(id) || kassaRounds.contains(id),
+          isTrue,
+          reason: 'Runde $id kommt von niemandem',
+        );
       }
-      expect(
-        h.drafts.drafts.value.values.where((d) => d.inDoubt),
-        isEmpty,
-        reason: 'Handgerät ${h.number}',
-      );
-    }
-    final sent = {
-      for (final h in hands)
-        for (final (id, _) in h.client.sent) id,
-    };
-    for (final id in roundIds) {
-      expect(
-        sent.contains(id) || kassaRounds.contains(id),
-        isTrue,
-        reason: 'Runde $id kommt von niemandem',
-      );
-    }
-    expect(kassaRounds.difference(roundIds), isEmpty);
-    for (final o in await r.db.select(r.db.orderRows).get()) {
-      final events = await r.orders.events(o.id);
-      expect(() => replayOrder(events), returnsNormally, reason: o.id);
-      expect(
-        [for (final e in events) e.seq],
-        [for (var i = 1; i <= events.length; i++) i],
-        reason: o.id,
-      );
+      expect(kassaRounds.difference(roundIds), isEmpty);
+      for (final o in await r.db.select(r.db.orderRows).get()) {
+        final events = await r.orders.events(o.id);
+        expect(() => replayOrder(events), returnsNormally, reason: o.id);
+        expect(
+          [for (final e in events) e.seq],
+          [for (var i = 1; i <= events.length; i++) i],
+          reason: o.id,
+        );
+      }
+    } on TestFailure catch (e) {
+      fail('${where()}\n${e.message}');
     }
     // ignore: avoid_print
     print(
