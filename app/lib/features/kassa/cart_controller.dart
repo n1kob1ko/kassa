@@ -382,6 +382,24 @@ class CartController extends Notifier<Cart> {
     state = draft;
   }
 
+  /// Die Bestellung [orderId], an deren Entwurf der Bon steht, liegt jetzt
+  /// an [kind] [number] (von außen verschoben, Stufe 4b-1): nur das Ziel
+  /// bekommt den neuen Platz. Der Bon und seine Schreibvorgänge bleiben, wie
+  /// sie sind. Steht der Bon an keiner oder einer anderen Bestellung, oder
+  /// stimmt der Platz schon, geschieht nichts.
+  void followMove({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+  }) {
+    final target = _target;
+    if (target is! OrderDraftTarget || target.orderId != orderId) return;
+    if (target.kind == kind && target.number == number) return;
+    ref
+        .read(cartTargetProvider.notifier)
+        ._set(OrderDraftTarget(orderId: orderId, kind: kind, number: number));
+  }
+
   /// Der Bon wird zur Zahl-Ansicht mit [orderCart] (Zeilen aus einer
   /// Bestellung, [Cart.order] gesetzt; sonst [ArgumentError]). Nichts wird
   /// gespeichert. Im Imbiss geschieht nichts, außer der Bon steht an einer

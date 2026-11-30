@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../data/order_repository.dart' show OrderSummary;
 import '../../data/providers.dart';
 import '../../domain/cart.dart';
 import '../../domain/order.dart';
@@ -344,6 +345,71 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     }
   }
 
+  /// Die offenen Bestellungen haben sich geändert, während eine Bestellung
+  /// am Bildschirm ist (Stufe 4b-1: ein Handgerät schreibt mit). Liegt die
+  /// Bestellung jetzt an einem anderen Platz (von außen verschoben), folgen
+  /// ihr die Ansicht und das Ziel des Bons; "Neu" bleibt. Ist sie noch nicht
+  /// gespeichert und ist an ihrem Tisch von außen eine Bestellung entstanden,
+  /// geht es in diese ([_joinOutside]).
+  void _followOutside(List<OrderSummary> open) {
+    final view = _view;
+    if (view is! _Order || !_editing(view.orderId)) return;
+    final mine = open.where((o) => o.id == view.orderId).firstOrNull;
+    if (mine != null) {
+      if (mine.kind == view.kind && mine.number == view.number) return;
+      _cart.followMove(
+        orderId: mine.id,
+        kind: mine.kind,
+        number: mine.number,
+      );
+      _show(
+        _Order(
+          orderId: mine.id,
+          kind: mine.kind,
+          number: mine.number,
+          choosing: view.choosing,
+        ),
+      );
+      return;
+    }
+    // Nur am Tisch: die Theke vergibt jeder Bestellung ihre eigene Nummer.
+    if (widget.onlyOpen || view.kind != OrderKind.table) return;
+    final other = open
+        .where((o) => o.kind == view.kind && o.number == view.number)
+        .firstOrNull;
+    if (other != null) unawaited(_joinOutside(view, other.id));
+  }
+
+  /// Die Bestellung von [from] ist nicht gespeichert, an ihrem Platz ist von
+  /// außen [otherId] mit einer Runde entstanden: Eine Bestellung am Tisch,
+  /// nicht zwei. Darf
+  /// die Person sie öffnen ([_mayOpen]), steht der Bon jetzt auf ihrem
+  /// Entwurf, und was eben unter "Neu" lag, kommt dazu. Sonst die Übersicht
+  /// mit dem Hinweis "Tisch 5 gehört Anna.". Ist die eigene Bestellung doch
+  /// gespeichert, oder hat inzwischen etwas anderes die Ansicht gewechselt,
+  /// ändert sich nichts.
+  Future<void> _joinOutside(_Order from, String otherId) async {
+    final orders = ref.read(orderRepositoryProvider);
+    Order? mine;
+    Order? other;
+    try {
+      mine = await orders.find(from.orderId);
+      other = await orders.find(otherId);
+    } catch (_) {
+      return;
+    }
+    if (!mounted || !identical(_view, from)) return;
+    if (mine != null || other == null) return;
+    if (other.isLocked || other.state != OrderState.open) return;
+    // Ein Handgerät legt eine Bestellung nur mit einer Runde an; eine
+    // Bestellung nur mit Entwurf bleibt, wie in 1.16.0, eine andere.
+    if (other.lines.isEmpty) return;
+    if (!await _mayOpen(other, from)) return;
+    final pending = ref.read(cartProvider);
+    _edit(other.id, other.kind, other.number, other.draft);
+    if (!pending.isEmpty && _editing(other.id)) _cart.restore(pending);
+  }
+
   /// "Zahlen": die Wahl "Alles" oder "Getrennt"; mit genau einem offenen
   /// Stück gleich "Alles".
   void _pay(Order order) {
@@ -537,6 +603,12 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       _ => null,
     };
     if (held != null) ref.listen(orderProvider(held), (_, _) {});
+    // Eine Bestellung ist am Bildschirm: Änderungen von außen (Stufe 4b-1).
+    if (_view is _Order) {
+      ref.listen(openOrdersProvider, (_, next) {
+        if (next.value case final open?) _followOutside(open);
+      });
+    }
     return switch (_view) {
       _Instant() => KassaScreen(
         key: const Key('restaurant-instant'),
