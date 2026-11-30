@@ -8,7 +8,9 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/core/app_language.dart' show KitchenMode;
 import 'package:kassa/data/providers.dart';
+import 'package:kassa/data/settings_repository.dart' show PrinterKind;
 import 'package:kassa/devices/card_terminal.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/catalog.dart';
@@ -26,6 +28,7 @@ import '../support/demo_fixtures.dart' as demo;
 import '../support/fake_devices.dart';
 import '../support/kassa_pump.dart';
 import '../support/orders.dart';
+import '../support/pump.dart' show textOf;
 import '../support/remote_harness.dart';
 
 /// Die Bowl (Normal, Reis) aus der Karte des Handgeräts.
@@ -476,9 +479,20 @@ void main() {
       'gespeichert, ein Handgerät legt eine Bestellung an der Theke an, '
       'danach der erste Tipp an der Kassa: zwei Bestellungen mit zwei '
       'verschiedenen Thekennummern', (t) async {
+    final kitchen = FakeKitchenService();
     await pumpRestaurant(
       t,
-      extra: [kitchenServiceProvider.overrideWithValue(FakeKitchenService())],
+      extra: [kitchenServiceProvider.overrideWithValue(kitchen)],
+    );
+    // Küchenbons über den Kassendrucker.
+    await setSettings(
+      t,
+      (s) => s.copyWith(
+        printerKind: PrinterKind.network,
+        printerAddress: '192.0.2.50',
+        printerName: 'Kassendrucker',
+        kitchenMode: KitchenMode.receiptPrinter,
+      ),
     );
     await t.tap(find.byKey(const Key('new-counter-order')));
     await t.pumpAndSettle();
@@ -529,6 +543,17 @@ void main() {
     expect(saved.number, mine.number, reason: 'der Bon folgt seiner Nummer');
     expect([for (final l in saved.draft.lines) l.item.id], ['teigtaschen']);
     expect(answer.data['number'], isNot(saved.number));
+    // Die Überschrift an der Kassa zeigt die neue Nummer.
+    expect(
+      textOf(t, const Key('order-header')),
+      contains('Theke ${saved.number}'),
+    );
+
+    // "Bestellen": der Küchenbon trägt die neue Nummer.
+    kitchen.calls.clear();
+    await t.tap(find.byKey(const Key('place-order')));
+    await t.pumpAndSettle();
+    expect(kitchen.calls, ['ticket:Theke ${saved.number}']);
     expect(t.takeException(), isNull);
   });
 }
