@@ -613,7 +613,8 @@ void main() {
           await _tour(t, tisch5, (screen, root) async {
             found[screen] = _amountsIn(t, root);
           });
-          expect(found.keys, _screens, reason: at);          for (final screen in _screensWithAmounts) {
+          expect(found.keys, _screens, reason: at);
+          for (final screen in _screensWithAmounts) {
             expect(
               found[screen],
               isNotEmpty,
