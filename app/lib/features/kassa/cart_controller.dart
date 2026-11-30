@@ -82,6 +82,10 @@ class CartController extends Notifier<Cart> {
   /// dem Wechsel begann, setzt danach nichts mehr.
   int _generation = 0;
 
+  /// Zählt die Aufrufe von [editExistingOrder] und [backToInstant]: Ein Aufruf,
+  /// dem inzwischen ein anderer folgte, öffnet keine Bestellung mehr.
+  int _openSeq = 0;
+
   /// Die Schreibvorgänge an den Entwurf einer Bestellung, als Kette: jeder
   /// beginnt erst, wenn der vorige fertig ist, in der Reihenfolge der
   /// Änderungen. "Bestellen" ([placeOrder]) reiht sich ein.
@@ -345,13 +349,19 @@ class CartController extends Notifier<Cart> {
     required int number,
     required Cart draft,
   }) async {
+    // Ein Wechsel, der während des Lesens kommt ([backToInstant], ein neuer
+    // Aufruf), gewinnt: dann öffnet dieser Aufruf nichts mehr.
+    final seq = ++_openSeq;
     Order? order;
     try {
       order = await ref.read(orderRepositoryProvider).find(orderId);
     } catch (_) {
       order = null;
     }
-    if (!ref.mounted || order == null || order.state != OrderState.open) {
+    if (!ref.mounted ||
+        seq != _openSeq ||
+        order == null ||
+        order.state != OrderState.open) {
       return false;
     }
     _openDraft(orderId, kind, number, draft);
@@ -359,6 +369,7 @@ class CartController extends Notifier<Cart> {
   }
 
   void _openDraft(String orderId, OrderKind kind, int number, Cart draft) {
+    _openSeq++;
     _generation++;
     _sealed.remove(orderId);
     // Ein Lesen des Sofort-Bons vom Start setzt danach nichts mehr; ihn liest
@@ -394,6 +405,9 @@ class CartController extends Notifier<Cart> {
   /// bis dahin bleibt der Bon, wie er war. Steht der Bon schon auf dem
   /// Sofort-Bon, geschieht nichts.
   Future<void> backToInstant() async {
+    // Eine Bestellung, die [editExistingOrder] gerade liest, öffnet nicht
+    // mehr.
+    _openSeq++;
     if (_target is InstantTarget) return;
     final generation = ++_generation;
     final repo = ref.read(settingsRepositoryProvider);

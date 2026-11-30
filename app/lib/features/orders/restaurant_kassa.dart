@@ -330,6 +330,13 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   /// Zahl-Ansicht.
   void _toPay(Order order, Cart cart) {
     _cart.payOrder(cart);
+    // Hat [CartController.payOrder] nichts getan (im Imbiss steht der Bon
+    // nicht an der Bestellung), zeigt die Kassa nie die Zahl-Ansicht mit dem
+    // falschen Bon: zurück zur Übersicht.
+    if (ref.read(cartTargetProvider) is! OrderPaymentTarget) {
+      _leaveOrder();
+      return;
+    }
     _show(
       _Pay(
         orderId: order.id,
@@ -363,8 +370,24 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     final from = _view;
     Order? order;
     try {
-      await _cart.backToInstant();
+      // Im Imbiss bleibt der Bon an der Bestellung (ihr Entwurf): "Getrennt"
+      // zahlt den Rest gegen sie, und der Sofort-Bon des Imbiss bleibt, wie
+      // er ist ([CartController.payOrder] gilt dort nur für sie). Im
+      // Restaurant wird der Bon wieder der Sofort-Bon.
+      if (!widget.onlyOpen) await _cart.backToInstant();
       order = await ref.read(orderRepositoryProvider).find(orderId);
+      if (widget.onlyOpen &&
+          order != null &&
+          !order.isLocked &&
+          order.state == OrderState.open &&
+          order.hasOpen) {
+        await _cart.editExistingOrder(
+          orderId: order.id,
+          kind: order.kind,
+          number: order.number,
+          draft: order.draft,
+        );
+      }
     } catch (_) {
       order = null;
     }

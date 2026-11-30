@@ -22,8 +22,11 @@ VoidCallback showUndoToast(
   Duration stay = KassaTokens.snackStay,
   Key viewKey = const Key('undo-toast'),
   bool liveRegion = false,
+  OverlayState? overlay,
 }) {
-  final overlay = Overlay.of(context, rootOverlay: true);
+  // [overlay]: das Overlay der App, das der Aufrufer früher gemerkt hat, wenn
+  // sein [context] inzwischen weg sein kann.
+  final target = overlay ?? Overlay.of(context, rootOverlay: true);
   _current?.remove();
   _current?.dispose();
   late final OverlayEntry entry;
@@ -49,7 +52,7 @@ VoidCallback showUndoToast(
     ),
   );
   _current = entry;
-  overlay.insert(entry);
+  target.insert(entry);
   var closed = false;
   return () {
     if (closed) return;
@@ -98,6 +101,11 @@ class _ToastHostState extends State<_ToastHost> {
   @override
   Widget build(BuildContext context) {
     final instant = MediaQuery.disableAnimationsOf(context);
+    final view = UndoToastView(
+      key: widget.viewKey,
+      message: widget.message,
+      onUndo: widget.onUndo,
+    );
     return Positioned.fill(
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -118,15 +126,13 @@ class _ToastHostState extends State<_ToastHost> {
             ),
             child: Material(
               type: MaterialType.transparency,
-              child: Semantics(
-                liveRegion: widget.liveRegion,
-                container: widget.liveRegion,
-                child: UndoToastView(
-                  key: widget.viewKey,
-                  message: widget.message,
-                  onUndo: widget.onUndo,
-                ),
-              ),
+              child: widget.liveRegion
+                  ? Semantics(
+                      liveRegion: true,
+                      container: true,
+                      child: view,
+                    )
+                  : view,
             ),
           ),
         ),

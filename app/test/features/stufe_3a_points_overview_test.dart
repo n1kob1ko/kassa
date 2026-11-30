@@ -3,9 +3,12 @@
 // der Imbiss mit offener Bestellung und der Satz "Tisch 2 ist erledigt.".
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
@@ -19,6 +22,8 @@ import 'package:kassa/domain/receipt.dart';
 import 'package:kassa/features/kassa/cart_controller.dart';
 import 'package:kassa/features/kassa/kassa_screen.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
+import 'package:kassa/features/login/session.dart';
+import 'package:kassa/domain/staff.dart';
 import 'package:kassa/l10n/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +33,7 @@ import '../support/fake_devices.dart';
 import '../support/kassa_pump.dart';
 import '../support/orders.dart';
 import '../support/pump.dart';
+import '../support/sales.dart';
 import '../support/station_rig.dart';
 import '../support/stations.dart';
 
@@ -136,6 +142,52 @@ Future<Order> _reopenedTable5(WidgetTester t) async {
   expect(again.hasOpen, isTrue);
   return again;
 }
+
+/// Eine Bestellungsverwaltung, deren Abfragen ein Test aufhält.
+class _GatedOrders extends OrderRepository {
+  _GatedOrders(super.db, super.clock, super.days);
+
+  /// Solange gesetzt, wartet [find] darauf.
+  Completer<void>? findGate;
+
+  /// Solange gesetzt, kommt das Ergebnis von [callCourse] erst danach (die
+  /// Datenbank hat da schon geschrieben und gemeldet).
+  Completer<void>? callGate;
+
+  @override
+  Future<Order?> find(String orderId) async {
+    final gate = findGate;
+    if (gate != null) await gate.future;
+    return super.find(orderId);
+  }
+
+  @override
+  Future<({Order order, int course, KitchenSlip? slip})> callCourse(
+    String orderId, {
+    required Staff staff,
+    required bool kitchenOn,
+  }) async {
+    final result = await super.callCourse(
+      orderId,
+      staff: staff,
+      kitchenOn: kitchenOn,
+    );
+    final gate = callGate;
+    if (gate != null) await gate.future;
+    return result;
+  }
+}
+
+Override _gated(void Function(_GatedOrders) take) =>
+    orderRepositoryProvider.overrideWith((ref) {
+      final orders = _GatedOrders(
+        ref.watch(databaseProvider),
+        ref.watch(clockProvider),
+        ref.watch(dayRepositoryProvider),
+      );
+      take(orders);
+      return orders;
+    });
 
 void _expectNoOverflow(WidgetTester t) {
   expect(t.takeException(), isNull);
@@ -391,6 +443,267 @@ void main() {
       containerOf(t).read(cartTargetProvider),
       isA<OrderDraftTarget>(),
     );
+    expect(await ordersOf(t).openCount(), 1);
+  });
+
+  testWidgets('12: Imbiss, wieder geöffnete Bestellung getrennt zahlen: '
+      '"Nächste Rechnung" zahlt den Rest gegen die Bestellung, der Bon des '
+      'Imbiss bleibt, der Hinweis ist weg', (t) async {
+    await _pump(t, restaurant: false);
+    final order = await _reopenedTable5(t);
+    await tapItem(t, 'cola');
+    await t.pumpAndSettle();
+    final instantBefore = jsonEncode(cartOf(t).toJson());
+    final draftBefore = await draftOf(t);
+    expect(draftBefore, isNotNull);
+    final before = await queryRows(t, 'SELECT id FROM receipts');
+
+    await _tap(t, 'open-orders-open');
+    await _tap(t, 'table-tile-5');
+    await _tap(t, 'pay-order');
+    await _tap(t, 'pay-split');
+    await _tap(t, 'split-table-${lineOfItem(order, 'cola').id}');
+    await _tap(t, 'split-continue');
+    expect(_key('order-pay-header'), findsOneWidget);
+    expect(cartOf(t).order?.orderId, order.id);
+    await _tap(t, 'pay-cash');
+    await _tap(t, 'finish-sale');
+    await _tap(t, 'next-bill');
+
+    // Der Rest: Teigtaschen, wieder gegen die Bestellung.
+    await _tap(t, 'split-table-${lineOfItem(order, 'teigtaschen').id}');
+    await _tap(t, 'split-continue');
+    expect(_key('order-pay-header'), findsOneWidget);
+    expect(cartOf(t).order?.orderId, order.id);
+    expect(
+      [for (final l in cartOf(t).lines) l.item.id],
+      ['teigtaschen'],
+    );
+    await _tap(t, 'pay-cash');
+    await _tap(t, 'finish-sale');
+    await _tap(t, 'order-done');
+
+    expect((await ordersOf(t).find(order.id))!.state, OrderState.closed);
+    final rows = await queryRows(
+      t,
+      'SELECT order_id, total_cents FROM receipts ORDER BY number',
+    );
+    final fresh = rows.skip(before.length).toList();
+    expect(fresh, [
+      {'order_id': order.id, 'total_cents': billOf(order, {'cola': 1}).totalCents},
+      {
+        'order_id': order.id,
+        'total_cents': billOf(order, {'teigtaschen': 1}).totalCents,
+      },
+    ]);
+    // Zurück beim Bon des Imbiss, wie er war, ohne Hinweis.
+    expect(_key('open-orders-screen'), findsNothing);
+    expect(_key('open-orders-notice'), findsNothing);
+    expect(find.byType(KassaScreen), findsOneWidget);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(jsonEncode(cartOf(t).toJson()), instantBefore);
+    expect(await draftOf(t), draftBefore);
+    expect(t.takeException(), isNull);
+  });
+
+  test('12: editExistingOrder: ein Wechsel zurück zum Sofort-Bon, während '
+      'die Bestellung noch gelesen wird, gewinnt; zwei schnelle Aufrufe '
+      'öffnen einmal', () async {
+    final shop = await TestShop.open();
+    late _GatedOrders slow;
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(shop.db),
+        clockProvider.overrideWithValue(shop.clock),
+        _gated((o) => slow = o),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await shop.close();
+    });
+    container.listen(cartProvider, (_, _) {});
+    expect(await container.read(sessionProvider.notifier).login('1111'), true);
+    final settings = container.read(settingsRepositoryProvider);
+    await settings.save(
+      (await settings.current()).copyWith(registerKind: RegisterKind.imbiss),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final orders = container.read(orderRepositoryProvider);
+    await tisch5(orders);
+    final cart = container.read(cartProvider.notifier);
+    Future<bool> open() => cart.editExistingOrder(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      draft: const Cart.empty(),
+    );
+
+    slow.findGate = Completer<void>();
+    final late = open();
+    await cart.backToInstant();
+    slow.findGate!.complete();
+    expect(await late, isFalse);
+    expect(container.read(cartTargetProvider), isA<InstantTarget>());
+
+    // Zwei schnelle Aufrufe: nur der zweite öffnet.
+    slow.findGate = Completer<void>();
+    final first = open();
+    final second = open();
+    slow.findGate!.complete();
+    expect([await first, await second], [false, true]);
+    expect(container.read(cartTargetProvider), isA<OrderDraftTarget>());
+  });
+
+  testWidgets('16: der Abruf beendet die Bestellung, das Ergebnis kommt erst '
+      'nach der Meldung der Datenbank: "Tisch 5 ist erledigt." genau '
+      'einmal', (t) async {
+    late _GatedOrders gated;
+    await _pump(t, extra: [_gated((o) => gated = o)]);
+    await setSettings(t, (s) => s.copyWith(coursesEnabled: true));
+    final o = await placeWithCourses(ordersOf(t), staff: await staffOf(t));
+    final repo = containerOf(t).read(kitchenSlipRepositoryProvider);
+    for (final s in await repo.forOrder(o.id)) {
+      await repo.setState(s.id, KitchenSlipState.printed);
+    }
+    await _pay(t, o);
+    await t.pumpAndSettle();
+    await _tap(t, 'table-tile-5');
+    gated.callGate = Completer<void>();
+    await t.tap(_key('call-course'));
+    await t.pumpAndSettle();
+    // Die Datenbank hat gemeldet: die Kassa hat die Bestellung verlassen,
+    // die Taste ist weg, der Satz noch nicht da.
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(_key('call-course'), findsNothing);
+    expect(_key('order-done-toast'), findsNothing);
+
+    gated.callGate!.complete();
+    await t.pumpAndSettle();
+    expect(_key('order-done-toast'), findsOneWidget);
+    expect(_in(_key('order-done-toast'), 'Tisch 5 ist erledigt.'), findsOne);
+    await t.pump(const Duration(seconds: 8));
+  });
+
+  testWidgets('16: eine Bestellung, die nur gesperrt oder von Hand verlassen '
+      'wird, sagt nichts', (t) async {
+    await _pump(t);
+    final order = await tableOrder(ordersOf(t), number: 6);
+    await _tap(t, 'table-tile-6');
+    await ordersOf(t).lockForPayment(cart: billOf(order), paymentId: 'z-6');
+    await t.pumpAndSettle();
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(_key('order-done-toast'), findsNothing);
+    await _tap(t, 'table-tile-3');
+    await _tap(t, 'back-to-tables');
+    expect(_key('order-done-toast'), findsNothing);
+  });
+
+  testWidgets('7: laden die offenen Bestellungen mit einem Fehler, steht der '
+      'Hinweis einer beendeten Bestellung einmal oben', (t) async {
+    await _pump(
+      t,
+      extra: [
+        openOrdersProvider.overrideWith(
+          (ref) => Stream<List<OrderSummary>>.error(StateError('kaputt')),
+        ),
+      ],
+    );
+    await _endedWithMissingSlips(t, 3);
+    expect(_key('kitchen-missing'), findsOneWidget);
+  });
+
+  testWidgets('6: zwei Zettel in der Übersicht: "Ausblenden" blendet nur '
+      'diese Zeile aus', (t) async {
+    final rig = StationRig(mode: KitchenMode.receiptPrinter);
+    await pumpRestaurant(t, extra: rig.overrides);
+    await setSettings(t, rig.settings);
+    await _endedWithMissingSlips(t, 5);
+    expect(_key('kitchen-missing'), findsNWidgets(2));
+    final bar = find.ancestor(
+      of: find.textContaining('Station Bar'),
+      matching: _key('kitchen-missing'),
+    );
+    final before = rig.rendered.length;
+    await t.tap(
+      find.descendant(of: bar, matching: _key('kitchen-missing-hide')),
+    );
+    await t.pumpAndSettle();
+    expect(_key('kitchen-missing'), findsOneWidget);
+    expect(find.textContaining('Station Bar'), findsNothing);
+    expect(find.textContaining('Station Küche'), findsOneWidget);
+    expect(rig.rendered.length, before);
+    expect(
+      await queryRows(
+        t,
+        "SELECT COUNT(*) AS c FROM kitchen_slips WHERE state = 'hidden'",
+      ),
+      [
+        {'c': 1},
+      ],
+    );
+  });
+
+  testWidgets('12: der Bon des Imbiss mit Zeilen übersteht "Öffnen", die '
+      'Bestellung und "Zurück zur Kassa"', (t) async {
+    await _pump(t, restaurant: false);
+    await _reopenedTable5(t);
+    await tapItem(t, 'cola');
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    final before = jsonEncode(cartOf(t).toJson());
+    final total = cartOf(t).totalCents;
+    final draft = await draftOf(t);
+    final orderBefore = (await ordersOf(t).find(tisch5Id))!;
+
+    await _tap(t, 'open-orders-open');
+    await _tap(t, 'table-tile-5');
+    expect(_key('order-header'), findsOneWidget);
+    // In der Bestellung steht ihr Entwurf, nicht der Bon des Imbiss.
+    expect(cartOf(t).isEmpty, isTrue);
+    await _tap(t, 'back-to-tables');
+    expect(_key('open-orders-screen'), findsOneWidget);
+    await _tap(t, 'open-orders-back');
+
+    expect(find.byType(KassaScreen), findsOneWidget);
+    expect(jsonEncode(cartOf(t).toJson()), before);
+    expect(cartOf(t).totalCents, total);
+    expect(await draftOf(t), draft);
+    final orderAfter = (await ordersOf(t).find(tisch5Id))!;
+    expect(orderAfter.lines.length, orderBefore.lines.length);
+    expect(orderAfter.draft.isEmpty, isTrue);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('12: in der Bestellung des Imbiss: "Tisch wechseln" verschiebt '
+      'nur diese Bestellung, eine neue entsteht nicht; die Übersicht bietet '
+      'weder freie Tische noch eine neue Theke', (t) async {
+    await _pump(t, restaurant: false);
+    await setSettings(t, (s) => s.copyWith(tableCount: 12));
+    final order = await _reopenedTable5(t);
+    await _tap(t, 'open-orders-open');
+    await _tap(t, 'table-tile-5');
+    await _tap(t, 'order-more');
+    await _tap(t, 'order-more-move');
+    expect(_key('move-table-sheet'), findsOneWidget);
+    // Der Tisch 5 selbst ist nicht frei; nur die freien Tische stehen da.
+    await _tap(t, 'move-table-8');
+    expect(await ordersOf(t).openCount(), 1);
+    final moved = (await ordersOf(t).find(order.id))!;
+    expect(moved.number, 8);
+    expect(await queryRows(t, 'SELECT id FROM orders'), hasLength(1));
+    expect(textOf(t, const Key('order-header')), 'Tisch 8');
+    expect(containerOf(t).read(cartTargetProvider), isA<OrderDraftTarget>());
+
+    await _tap(t, 'back-to-tables');
+    expect(_key('open-orders-screen'), findsOneWidget);
+    expect(_key('table-tile-8'), findsOneWidget);
+    for (var n = 1; n <= 12; n++) {
+      if (n != 8) expect(_key('table-tile-$n'), findsNothing, reason: '$n');
+    }
+    expect(_key('new-counter-order'), findsNothing);
+    expect(_key('instant-sale'), findsNothing);
+    expect(find.byKey(const Key('counter-tile-1')), findsNothing);
     expect(await ordersOf(t).openCount(), 1);
   });
 

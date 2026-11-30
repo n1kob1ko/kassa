@@ -64,6 +64,12 @@ class _CourseCallButtonState extends ConsumerState<CourseCallButton> {
     final orders = ref.read(orderRepositoryProvider);
     final kitchen = ref.read(orderKitchenProvider);
     final cart = ref.read(cartProvider.notifier);
+    // Der Satz "ist erledigt" hängt nicht an dieser Taste: Meldet die
+    // Datenbank das Ende der Bestellung vor dem Ergebnis, verlässt die Kassa
+    // die Bestellung, und die Taste ist weg. Darum jetzt merken, was der Satz
+    // braucht (die Sprache und das Overlay der App).
+    final l = L10n.of(context);
+    final overlay = Overlay.of(context, rootOverlay: true);
     try {
       final settings = await ref.read(settingsRepositoryProvider).current();
       // Der Entwurf von "Neu" ist vorher gespeichert: ohne ihn wäre die
@@ -79,14 +85,14 @@ class _CourseCallButtonState extends ConsumerState<CourseCallButton> {
       if (result.slip case final slip?) {
         unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
       }
-      if (!mounted) return;
-      setState(() => _busy = false);
-      // Der Abruf hat die Bestellung beendet: die Kassa verlässt sie gleich
-      // von selbst; vorher sagt sie, dass der Tisch erledigt ist.
-      if (result.order.state == OrderState.closed) {
-        final l = L10n.of(context);
+      if (mounted) setState(() => _busy = false);
+      // Der Abruf hat die Bestellung beendet: die Kassa verlässt sie von
+      // selbst und sagt, dass der Tisch erledigt ist, genau einmal, in
+      // welcher Reihenfolge auch Ergebnis und Meldung der Datenbank kommen.
+      if (result.order.state == OrderState.closed && overlay.mounted) {
         showUndoToast(
-          context,
+          overlay.context,
+          overlay: overlay,
           message: l.orderDoneToast(switch (result.order.kind) {
             OrderKind.table => l.tablesTable(result.order.number),
             OrderKind.counter => l.tablesCounter(result.order.number),

@@ -203,7 +203,7 @@ class TablesScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!onlyOpen && openAsync.hasValue)
+                    if (!onlyOpen && (openAsync.hasValue || openAsync.hasError))
                       KitchenMissingNotices(
                         rows: true,
                         except: {for (final o in open) o.id},
