@@ -11,10 +11,15 @@
 //   bleibt stehen (er trägt `at`, die Uhr der Kassa).
 // - Nach neuem Verbinden: `resume` mit dem token. Sonst geht nach neuem
 //   Verbinden nichts von selbst; ein Auftrag wird nie noch einmal gesendet.
-// - Schließt die Kassa bei der Begrüßung ohne Antwort: `unknownDevice`,
-//   kein neuer Versuch. Ebenso kein neuer Versuch nach `removed` und bei
-//   anderer Version. Kommt gar keine Verbindung zustande, versucht er es
-//   weiter: alle `retry` die bekannte Adresse, alle `searchEvery` die Suche.
+// - Schließt die Kassa bei der Begrüßung ohne Antwort, versucht er es im
+//   Abstand `retry` noch zweimal; erst das dritte stille Schließen
+//   hintereinander ist `unknownDevice`. In `unknownDevice`, `removed` und
+//   `versionMismatch` versucht er still alle `searchEvery` die bekannte
+//   Adresse weiter; gelingt es, ist er `online`. Kommt gar keine Verbindung
+//   zustande, versucht er es weiter: alle `retry` die bekannte Adresse, alle
+//   `searchEvery` die Suche; findet sie nichts, ist die Phase `notFound`
+//   (auch nach einem Abriss, der Stand bleibt). Jeder Versuch zu verbinden
+//   hat die Frist `answer`.
 // - Keine Zeit kommt von der Uhr des Geräts: Stille, Fristen und Abstände
 //   laufen über Zeitgeber.
 // - Das token liegt nur im Speicher, nie in der Datenbank oder einer
@@ -132,7 +137,10 @@ class LoginNoLink extends LoginResult {
 }
 
 /// Wie ein Versuch an einer Adresse ausging.
-enum _Try { connected, unreachable, final_ }
+enum _Try { connected, unreachable, silent, quiet }
+
+/// So viele stille Schließen hintereinander heißen `unknownDevice`.
+const _silentLimit = 3;
 
 /// Eine Begrüßung, bei der wir sehen wollen, ob die Kassa von sich aus
 /// schloss (unbekanntes Gerät) oder nur nichts kam (Frist).
@@ -222,8 +230,12 @@ class HandheldClient {
   bool _started = false;
   bool _stopped = false;
 
-  /// removed, unknownDevice, versionMismatch: kein neuer Versuch.
-  bool _final = false;
+  /// removed, unknownDevice, versionMismatch: nur noch still alle
+  /// `searchEvery` die bekannte Adresse; die Phase bleibt, bis es gelingt.
+  bool _quiet = false;
+
+  /// Stille Schließen bei der Begrüßung hintereinander.
+  int _silentCloses = 0;
   bool _attempting = false;
 
   /// Ein Versuch ist beendet, während schon der nächste gewünscht war.
@@ -231,10 +243,6 @@ class HandheldClient {
   bool _searchDue = true;
   Timer? _retryTimer;
   Timer? _searchTimer;
-
-  /// Seit dem letzten Online (oder seit start/searchAgain) noch nie online:
-  /// eine Suche ohne Ergebnis heißt dann "nicht gefunden".
-  bool _lostAfterOnline = false;
 
   /// Nur im Speicher.
   String? _token;
@@ -245,8 +253,9 @@ class HandheldClient {
   ValueListenable<ClientState> get state => _state;
 
   /// Beginnt zu verbinden und hört nicht auf, es wieder zu versuchen (alle
-  /// `retry` die bekannte Adresse, alle `searchEvery` suchen), außer bei
-  /// `removed`, `unknownDevice`, `versionMismatch`.
+  /// `retry` die bekannte Adresse, alle `searchEvery` suchen); bei
+  /// `removed`, `unknownDevice`, `versionMismatch` nur noch still alle
+  /// `searchEvery` (die Phase bleibt, bis es gelingt).
   void start({String? lastAddress}) {
     if (_started || _stopped) return;
     _started = true;
@@ -255,12 +264,14 @@ class HandheldClient {
     unawaited(_attempt());
   }
 
-  /// "Noch einmal suchen": sofort suchen.
+  /// "Noch einmal suchen": sofort suchen, auch in `unknownDevice`,
+  /// `removed` und `versionMismatch`.
   void searchAgain() {
-    if (!_started || _stopped || _final || _conn != null) return;
+    if (!_started || _stopped || _conn != null) return;
+    _quiet = false;
+    _silentCloses = 0;
     _searchDue = true;
     _searchTimer?.cancel();
-    _lostAfterOnline = false;
     _set(_state.value._with(phase: LinkPhase.connecting));
     unawaited(_attempt());
   }
@@ -336,7 +347,7 @@ class HandheldClient {
   // --- Verbinden ---
 
   Future<void> _attempt() async {
-    if (_stopped || _final || _conn != null) return;
+    if (_stopped || _conn != null) return;
     if (_attempting) {
       _again = true;
       return;
@@ -345,15 +356,15 @@ class HandheldClient {
     _retryTimer?.cancel();
     try {
       final identity = await _identities.read();
-      if (_stopped || _final) return;
+      if (_stopped) return;
       if (identity == null) {
-        _finish(LinkPhase.unknownDevice);
+        _goQuiet(LinkPhase.unknownDevice);
         return;
       }
       var outcome = _Try.unreachable;
       final known = _address;
       if (known != null) outcome = await _tryAddress(known, identity);
-      if (outcome == _Try.unreachable && _searchDue && !_stopped && !_final) {
+      if (outcome == _Try.unreachable && _searchDue && !_stopped && !_quiet) {
         _searchDue = false;
         _searchTimer?.cancel();
         _searchTimer = Timer(_searchEvery, () => _searchDue = true);
@@ -361,11 +372,10 @@ class HandheldClient {
           identity: identity,
           lastAddress: _address,
         );
-        if (_stopped || _final || _conn != null) return;
+        if (_stopped || _quiet || _conn != null) return;
         if (found == null) {
-          if (!_lostAfterOnline) {
-            _set(_state.value._with(phase: LinkPhase.notFound));
-          }
+          // Auch nach einem Abriss; der Stand bleibt stehen.
+          _set(_state.value._with(phase: LinkPhase.notFound));
         } else {
           _address = found;
           outcome = await _tryAddress(found, identity);
@@ -377,23 +387,34 @@ class HandheldClient {
     } finally {
       _attempting = false;
     }
-    if (_stopped || _final || _conn != null) return;
+    if (_stopped || _conn != null) return;
     if (_again) {
       _again = false;
       unawaited(_attempt());
       return;
     }
-    _retryTimer = Timer(_retry, () => unawaited(_attempt()));
+    _retryTimer = Timer(
+      _quiet ? _searchEvery : _retry,
+      () => unawaited(_attempt()),
+    );
   }
 
   Future<_Try> _tryAddress(String address, DeviceIdentity identity) async {
+    // Jeder Versuch hat eine Frist; ein Kanal, der danach doch noch kommt,
+    // wird geschlossen.
+    final dialing = _dial(address);
     final FrameChannel raw;
     try {
-      raw = await _dial(address);
+      raw = await dialing.timeout(_answer);
+    } on TimeoutException {
+      unawaited(
+        dialing.then((late) => late.close(), onError: (Object _) {}),
+      );
+      return _Try.unreachable;
     } on Object {
       return _Try.unreachable;
     }
-    if (_stopped || _final) {
+    if (_stopped) {
       unawaited(raw.close());
       return _Try.unreachable;
     }
@@ -408,22 +429,28 @@ class HandheldClient {
       );
     } on LinkRefused catch (e) {
       if (e.reason == 'version') {
-        _finish(LinkPhase.versionMismatch, requiredApp: e.requiredApp);
-        return _Try.final_;
+        _goQuiet(LinkPhase.versionMismatch, requiredApp: e.requiredApp);
+        return _Try.quiet;
       }
       if (channel.peerClosed) {
-        _finish(LinkPhase.unknownDevice);
-        return _Try.final_;
+        // Erst das dritte stille Schließen hintereinander heißt "unbekannt"
+        // (die Kassa startet vielleicht gerade neu oder hat viele Gäste).
+        _silentCloses++;
+        if (_silentCloses >= _silentLimit && !_quiet) {
+          _goQuiet(LinkPhase.unknownDevice);
+        }
+        return _Try.silent;
       }
       return _Try.unreachable;
     } on Object {
       unawaited(raw.close());
       return _Try.unreachable;
     }
-    if (_stopped || _final) {
+    if (_stopped) {
       await opened.link.close();
       return _Try.unreachable;
     }
+    _silentCloses = 0;
     final c = _Conn(opened.link, address, opened.number, opened.registerName);
     _conn = c;
     c.sub = c.link.messages.listen(
@@ -508,7 +535,7 @@ class HandheldClient {
           final k = m['k'], orderId = m['orderId'];
           if (k is String && orderId is String) _onNotice?.call(k, orderId);
         case 'removed':
-          _finish(LinkPhase.removed);
+          _goQuiet(LinkPhase.removed);
       }
     } on Object {
       // Lücke in seq oder Unlesbares: trennen und neu verbinden; der Stand
@@ -520,7 +547,7 @@ class HandheldClient {
   void _maybeOnline(_Conn c) {
     if (c.online || c.mirror == null || c.awaitingResume) return;
     c.online = true;
-    _lostAfterOnline = false;
+    _quiet = false;
     _set(
       _state.value._with(
         phase: LinkPhase.online,
@@ -576,8 +603,7 @@ class HandheldClient {
     if (c.ended || !identical(_conn, c)) return;
     final wasOnline = c.online;
     _end(c);
-    if (_stopped || _final) return;
-    if (wasOnline) _lostAfterOnline = true;
+    if (_stopped) return;
     if (wasOnline || _state.value.phase == LinkPhase.online) {
       _set(_state.value._with(phase: LinkPhase.offline));
     }
@@ -606,14 +632,19 @@ class HandheldClient {
     _logins.clear();
   }
 
-  /// Kein neuer Versuch mehr.
-  void _finish(LinkPhase phase, {String? requiredApp}) {
-    _final = true;
-    _retryTimer?.cancel();
-    _searchTimer?.cancel();
+  /// removed, unknownDevice, versionMismatch: die Phase zeigen und nur
+  /// noch still alle `searchEvery` die bekannte Adresse versuchen.
+  void _goQuiet(LinkPhase phase, {String? requiredApp}) {
+    _quiet = true;
+    _silentCloses = 0;
     final c = _conn;
     if (c != null) _end(c);
     _set(_state.value._with(phase: phase, requiredApp: requiredApp));
+    // Läuft gerade ein Versuch, plant er selbst den nächsten.
+    if (!_attempting && !_stopped) {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(_searchEvery, () => unawaited(_attempt()));
+    }
   }
 
   void _set(ClientState next) {

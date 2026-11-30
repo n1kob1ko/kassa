@@ -41,6 +41,9 @@ const rigAnswer = Duration(milliseconds: 500);
 const rigRetry = Duration(milliseconds: 100);
 const rigSearchEvery = Duration(milliseconds: 300);
 
+/// Abstand, in dem HandheldDrafts im Test wieder fragt (statt 2 s).
+const rigAskAgain = Duration(milliseconds: 200);
+
 /// Ein Runner, der jeden Aufruf zählt und auf [gate] warten kann.
 class SpyRunner extends CommandRunner {
   SpyRunner(RunnerRig r)
@@ -88,6 +91,37 @@ class SpyRunner extends CommandRunner {
   }
 }
 
+/// Ein Publisher, der auf Wunsch die nächste Änderung an die Handgeräte
+/// verschluckt (eine Lücke in `seq`).
+class GapPublisher extends MirrorPublisher {
+  GapPublisher({
+    required super.catalog,
+    required super.translations,
+    required super.staff,
+    required super.settings,
+    required super.soldOut,
+    required super.orders,
+    required super.slips,
+    required super.clock,
+  });
+
+  bool dropNext = false;
+
+  @override
+  Future<({RegisterMirror mirror, Stream<MirrorChange> changes})>
+  open() async {
+    final o = await super.open();
+    return (
+      mirror: o.mirror,
+      changes: o.changes.where((_) {
+        if (!dropNext) return true;
+        dropNext = false;
+        return false;
+      }),
+    );
+  }
+}
+
 /// Der Finder im Test: nennt die Adresse der Kassa, wenn sie erreichbar ist.
 class FakeFinder implements RegisterFinder {
   FakeFinder(this.rig);
@@ -101,7 +135,10 @@ class FakeFinder implements RegisterFinder {
     String? lastAddress,
   }) async {
     calls++;
-    return rig.reachable ? rig.address : null;
+    if (rig.reachable) return rig.address;
+    // Eine Suche ohne Ergebnis dauert (echt bis zu zehn Sekunden).
+    await Future<void>.delayed(rig.searchTime);
+    return null;
   }
 }
 
@@ -112,7 +149,16 @@ class HandheldRig {
   final RunnerRig r;
   final MemoryHandheldKeys keys;
   final SpyRunner runner;
-  late MirrorPublisher publisher;
+  late GapPublisher publisher;
+
+  /// Die Version der App an der Kassa.
+  String hubApp = rigApp;
+
+  /// So lange dauert im [FakeFinder] eine Suche ohne Ergebnis.
+  Duration searchTime = const Duration(milliseconds: 200);
+
+  /// true: ein Verbinden kommt nie zurück.
+  bool hangDial = false;
   late HandheldHub hub;
 
   /// Wo die Kassa gerade im Netz steht.
@@ -128,14 +174,15 @@ class HandheldRig {
   static Future<HandheldRig> open() async {
     final r = await RunnerRig.open();
     final rig = HandheldRig._(r, MemoryHandheldKeys(), SpyRunner(r));
-    rig._startHub();
+    rig.startHub();
     return rig;
   }
 
   FixedClock get clock => r.shop.clock;
 
-  void _startHub() {
-    publisher = MirrorPublisher(
+  /// Startet Publisher und Zentrale (nach [HandheldHub.close] neu).
+  void startHub() {
+    publisher = GapPublisher(
       catalog: r.shop.catalogRepo,
       translations: TranslationRepository(r.shop.db),
       staff: r.shop.staffRepo,
@@ -153,7 +200,7 @@ class HandheldRig {
       publisher: publisher,
       businessName: () async => 'YICHI',
       clock: r.shop.clock,
-      appVersion: rigApp,
+      appVersion: hubApp,
     );
   }
 
@@ -164,7 +211,7 @@ class HandheldRig {
     reachable = false;
     await hub.close();
     await publisher.close();
-    _startHub();
+    startHub();
     reachable = true;
   }
 
@@ -222,6 +269,7 @@ class HandheldRig {
   /// Der Weg zum Verbinden für den Client.
   Future<FrameChannel> dial(String to) async {
     dials.add(to);
+    if (hangDial) return Completer<FrameChannel>().future;
     if (!reachable || to != address) {
       throw SocketException('nicht erreichbar: $to');
     }

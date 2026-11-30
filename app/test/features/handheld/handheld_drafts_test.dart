@@ -18,6 +18,11 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/features/handheld/handheld_drafts.dart';
 import 'package:kassa/remote/client.dart';
 import 'package:kassa/remote/command.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:kassa/remote/finder.dart';
+import 'package:kassa/remote/frame_channel.dart';
+import 'package:kassa/remote/handheld_keys.dart';
+import 'package:kassa/remote/secure_link.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../remote/handheld_rig.dart';
@@ -50,6 +55,7 @@ void main() {
       repo: repo,
       client: client,
       uuid: const Uuid(),
+      askAgain: rigAskAgain,
     );
     addTearDown(drafts.dispose);
     await drafts.load();
@@ -221,14 +227,16 @@ void main() {
       await drafts.place('table:8', const RemotePlace.table(8)),
       isA<NoAnswer>(),
     );
+    // Die App endet; die Verbindung ist weg, bis die neue App läuft.
     drafts.dispose();
-    await untilPhase(client, LinkPhase.offline);
-    await untilPhase(client, LinkPhase.online);
+    rig.blackout();
+    await until(() => client.state.value.phase != LinkPhase.online);
 
     final again = HandheldDrafts(
       repo: repo,
       client: client,
       uuid: const Uuid(),
+      askAgain: rigAskAgain,
     );
     addTearDown(again.dispose);
     await again.load();
@@ -242,11 +250,119 @@ void main() {
     await settle(300);
     expect(again.drafts.value['table:8']!.inDoubt, isTrue);
 
-    await again.resolveDoubts();
-    expect(again.drafts.value, isEmpty);
+    // Die Verbindung kommt wieder: er klärt von selbst.
+    rig.reachable = true;
+    await until(() => again.drafts.value.isEmpty, what: 'von selbst geklärt');
     expect(await repo.find('table:8'), isNull);
     expect(rig.runner.runs, hasLength(1));
     expect((await rig.orderAt(8))!.rounds, hasLength(1));
+  });
+
+  test('die Antwort kommt zu spät, die Verbindung bleibt: der Platz wird '
+      'ohne neues Verbinden geklärt, die Kassa hat genau eine Runde; ask ohne '
+      'Antwort: wieder fragen; known ohne Antwort: bleibt in Zweifel',
+      () async {
+    final (client, drafts) = await ready();
+    final cola = item(client, 'cola');
+    await drafts.update('table:11', (c) => c.add(cola));
+    final links = rig.links.length;
+
+    // Die Kassa hängt beim Ausführen (ping beantwortet sie weiter).
+    final gate = Completer<void>();
+    rig.runner.gate = gate;
+    expect(
+      await drafts.place('table:11', const RemotePlace.table(11)),
+      isA<NoAnswer>(),
+    );
+    expect(drafts.drafts.value['table:11']!.inDoubt, isTrue);
+    // Das ask gleich danach und das nächste bleiben ohne Antwort (hinter dem
+    // hängenden Auftrag); die Verbindung steht.
+    await settle(1200);
+    expect(client.state.value.phase, LinkPhase.online);
+    expect(drafts.drafts.value['table:11']!.inDoubt, isTrue);
+    gate.complete();
+
+    await until(
+      () => drafts.drafts.value.isEmpty,
+      what: 'ohne neues Verbinden geklärt',
+    );
+    expect(await repo.find('table:11'), isNull);
+    expect(rig.links.length, links, reason: 'dieselbe Verbindung');
+    expect(rig.runner.runs, hasLength(1));
+    expect((await rig.orderAt(11))!.rounds, hasLength(1));
+
+    // Mit einem Client, dessen Antworten der Test vorgibt.
+    final stub = _StubClient(client.state.value);
+    final asking = HandheldDrafts(
+      repo: repo,
+      client: stub,
+      uuid: const Uuid(),
+      askAgain: rigAskAgain,
+    );
+    addTearDown(asking.dispose);
+    await asking.load();
+    await asking.update('table:12', (c) => c.add(cola));
+    expect(
+      await asking.place('table:12', const RemotePlace.table(12)),
+      isA<NoAnswer>(),
+    );
+    final id = stub.sent.single;
+    await until(() => stub.asks.length >= 2, what: 'fragt wieder');
+    expect(stub.asks.toSet(), {id});
+    expect(asking.drafts.value['table:12']!.inDoubt, isTrue);
+
+    stub.reply = (known: true, answer: null);
+    final asked = stub.asks.length;
+    await until(() => stub.asks.length > asked + 1);
+    await settle(300);
+    expect(asking.drafts.value['table:12']!.inDoubt, isTrue);
+    expect((await repo.find('table:12'))!.pendingCommandId, id);
+    expect(stub.sent, [id], reason: 'nie noch einmal gesendet');
+
+    asking.dispose();
+    final count = stub.asks.length;
+    await settle(500);
+    expect(stub.asks.length, count, reason: 'nach dispose kein Zeitgeber');
+  });
+
+  test('die App endet zwischen dem Merken des Auftrags und dem Senden: nach '
+      'dem Start klärt ask (unbekannt), "Neu" ist frei und unverändert',
+      () async {
+    // Was die alte App gespeichert hat: "Neu" und den gemerkten Auftrag.
+    final cartJson = jsonEncode({
+      'lines': [
+        {'lineId': 'z1', 'itemId': 'cola', 'quantity': 2, 'optionIds': []},
+      ],
+      'names': {'cola': 'Cola'},
+    });
+    await repo.save('table:13', cartJson: cartJson);
+    await repo.setPending('table:13', commandId: 'nie-gesendet');
+
+    final (_, ids) = await rig.pair();
+    final client = rig.client(ids);
+    addTearDown(client.stop);
+    final drafts = HandheldDrafts(
+      repo: repo,
+      client: client,
+      uuid: const Uuid(),
+      askAgain: rigAskAgain,
+    );
+    addTearDown(drafts.dispose);
+    await drafts.load();
+    expect(drafts.drafts.value, isEmpty, reason: 'noch ohne Speisekarte');
+
+    client.start(lastAddress: rigAddress);
+    await until(
+      () => drafts.drafts.value['table:13']?.inDoubt == false,
+      what: 'frei',
+    );
+    expect(lines(drafts, 'table:13'), [
+      ('cola', 2, item(client, 'cola').priceCents),
+    ]);
+    expect(drafts.drafts.value['table:13']!.cart.lines.single.lineId, 'z1');
+    expect((await repo.find('table:13'))!.pendingCommandId, isNull);
+    expect(rig.runner.runs, isEmpty);
+    expect(await rig.orderAt(13), isNull);
   });
 
   test('ohne Verbindung: update geht weiter, place sendet nichts und gibt '
@@ -335,4 +451,47 @@ void main() {
     await stopped.load();
     expect(stopped.drafts.value['table:2']!.droppedNames, [cola.name]);
   });
+}
+
+/// Ein Client, dessen send nie antwortet und dessen ask der Test vorgibt.
+class _StubClient extends HandheldClient {
+  _StubClient(ClientState online)
+    : _state = ValueNotifier(online),
+      super(
+        dial: (_) => Completer<FrameChannel>().future,
+        identities: MemoryIdentityStore(),
+        finder: _NoFinder(),
+        appVersion: rigApp,
+        onAddress: (_) async {},
+      );
+
+  final ValueNotifier<ClientState> _state;
+  final sent = <String>[];
+  final asks = <String>[];
+
+  /// Die Antwort auf ask; null heißt keine Antwort.
+  ({bool known, RemoteAnswer? answer})? reply;
+
+  @override
+  ValueListenable<ClientState> get state => _state;
+
+  @override
+  Future<RemoteAnswer?> send(String commandId, RemoteCommand command) async {
+    sent.add(commandId);
+    return null;
+  }
+
+  @override
+  Future<({bool known, RemoteAnswer? answer})?> ask(String commandId) async {
+    asks.add(commandId);
+    return reply;
+  }
+}
+
+class _NoFinder implements RegisterFinder {
+  @override
+  Future<String?> find({
+    required DeviceIdentity identity,
+    String? lastAddress,
+  }) async => null;
 }

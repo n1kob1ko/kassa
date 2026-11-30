@@ -157,11 +157,10 @@ void main() {
     expect(s.mirror!.at, before.at);
     expect(s.staff!.name, 'Anna');
 
-    // Ein paar Versuche später ist sie immer noch offline, nicht "nicht
-    // gefunden".
+    // Er versucht es weiter; der Stand bleibt.
     await settle(400);
-    expect(client.state.value.phase, LinkPhase.offline);
     expect(rig.dials.length, greaterThan(2));
+    expect(client.state.value.mirror, same(before));
 
     rig.reachable = true;
     await untilPhase(client, LinkPhase.online);
@@ -210,42 +209,138 @@ void main() {
     expect(rig.dials, contains(rigAddress));
   });
 
-  test('entfernt, während verbunden: Phase removed, kein neuer Versuch; '
-      'entfernt, während getrennt: unknownDevice', () async {
+  test('entfernt, während verbunden: Phase removed; entfernt, während '
+      'getrennt: unknownDevice erst nach dem dritten stillen Schließen; nach '
+      'restore an der Kassa kommt das Gerät von selbst wieder online',
+      () async {
     final (code, ids) = await rig.pair();
     final client = await online(ids);
     await rig.hub.remove(code.deviceId);
     await untilPhase(client, LinkPhase.removed);
+    // Er versucht es still weiter, aber nur alle searchEvery (300 ms).
     final dials = rig.dials.length;
-    await settle(500);
-    expect(rig.dials.length, dials);
+    await settle(700);
+    expect(rig.dials.length - dials, inInclusiveRange(1, 3));
     expect(client.state.value.phase, LinkPhase.removed);
+    await rig.hub.restore(code.deviceId);
+    await untilPhase(client, LinkPhase.online);
 
     final (code2, ids2) = await rig.pair();
     final second = await online(ids2);
+    final phases = <LinkPhase>[];
+    second.state.addListener(() => phases.add(second.state.value.phase));
     rig.blackout();
     await untilPhase(second, LinkPhase.offline);
     await rig.hub.remove(code2.deviceId);
+    final before = rig.dials.length;
+    var dialsAtUnknown = 0;
+    second.state.addListener(() {
+      if (second.state.value.phase == LinkPhase.unknownDevice &&
+          dialsAtUnknown == 0) {
+        dialsAtUnknown = rig.dials.length;
+      }
+    });
+    final watch = Stopwatch()..start();
     rig.reachable = true;
     await untilPhase(second, LinkPhase.unknownDevice);
+    // Drei stille Schließen hintereinander, je retry auseinander (ein
+    // Versuch kann schon unterwegs gewesen sein).
+    expect(dialsAtUnknown - before, inInclusiveRange(3, 4));
+    expect(watch.elapsed, greaterThanOrEqualTo(rigRetry * 2));
+    expect(phases.where((p) => p == LinkPhase.unknownDevice), hasLength(1));
     final after = rig.dials.length;
-    await settle(500);
-    expect(rig.dials.length, after);
+    await settle(700);
+    expect(rig.dials.length - after, inInclusiveRange(1, 3));
     expect(second.state.value.phase, LinkPhase.unknownDevice);
+
+    await rig.hub.restore(code2.deviceId);
+    await untilPhase(second, LinkPhase.online);
+    expect(second.state.value.staff, isNull);
   });
 
-  test('andere Version: Phase versionMismatch mit der Version der Kassa, '
-      'kein neuer Versuch', () async {
+  test('die Kassa schließt einmal still (Zentrale gerade zu, Lauscher '
+      'offen): das Handgerät bleibt nicht hängen, der nächste Versuch '
+      'gelingt', () async {
     final (_, ids) = await rig.pair();
-    final client = rig.client(ids, appVersion: '1.16.9');
+    final client = await online(ids);
+    final phases = <LinkPhase>[];
+    client.state.addListener(() => phases.add(client.state.value.phase));
+    final dials = rig.dials.length;
+
+    // Die Zentrale schließt; die Adresse nimmt weiter an (der Lauscher ist
+    // noch offen), die Begrüßung endet ohne Antwort.
+    await rig.hub.close();
+    await rig.publisher.close();
+    await until(() => rig.dials.length >= dials + 1, what: 'ein Versuch');
+    await settle(30);
+    rig.startHub();
+
+    await untilPhase(client, LinkPhase.online);
+    expect(phases, isNot(contains(LinkPhase.unknownDevice)));
+    expect(content(client.state.value.mirror!), await rig.freshContent());
+  });
+
+  test('andere Version: Phase versionMismatch mit der Version der Kassa; hat '
+      'die Kassa später dieselbe Version, kommt das Gerät von selbst online',
+      () async {
+    final (_, ids) = await rig.pair();
+    final client = rig.client(ids, appVersion: '1.17.1');
     addTearDown(client.stop);
     client.start(lastAddress: rigAddress);
     await untilPhase(client, LinkPhase.versionMismatch);
     expect(client.state.value.requiredApp, rigApp);
     final dials = rig.dials.length;
-    await settle(500);
-    expect(rig.dials.length, dials);
+    await settle(700);
+    expect(rig.dials.length - dials, inInclusiveRange(1, 3));
     expect(client.state.value.phase, LinkPhase.versionMismatch);
+
+    // Die Kassa bekommt die neue Version.
+    rig.hubApp = '1.17.1';
+    await rig.restartHub();
+    await untilPhase(client, LinkPhase.online);
+    expect(content(client.state.value.mirror!), await rig.freshContent());
+  });
+
+  test('nach einem Abriss findet die Suche die Kassa nicht: Phase notFound, '
+      'der Stand bleibt; die Kassa ist wieder da: online', () async {
+    final (_, ids) = await rig.pair();
+    final client = await online(ids);
+    final before = client.state.value.mirror!;
+    rig
+      ..blackout()
+      ..hangDial = true; // ein Verbinden kommt nie zurück
+    await untilPhase(client, LinkPhase.offline);
+    await untilPhase(client, LinkPhase.notFound);
+    expect(client.state.value.mirror, same(before));
+    final dials = rig.dials.length;
+    await settle(700);
+    expect(rig.dials.length, greaterThan(dials), reason: 'sucht weiter');
+    expect(client.state.value.phase, LinkPhase.notFound);
+
+    rig
+      ..hangDial = false
+      ..reachable = true;
+    await untilPhase(client, LinkPhase.online);
+    expect(content(client.state.value.mirror!), await rig.freshContent());
+  });
+
+  test('eine Lücke in seq: das Handgerät trennt, verbindet neu und hat danach '
+      'den Stand der Kassa', () async {
+    final (_, ids) = await rig.pair();
+    final client = await online(ids);
+    final links = rig.links.length;
+    rig.publisher.dropNext = true;
+    await tableOrder(rig.r.orders, number: 3, staff: rig.r.anna);
+    await settle();
+    expect(client.state.value.mirror!.orders, isEmpty, reason: 'verschluckt');
+    await tableOrder(rig.r.orders, number: 7, staff: rig.r.anna);
+    await until(() => rig.links.length > links, what: 'neu verbunden');
+    await untilPhase(client, LinkPhase.online);
+    await until(
+      () => client.state.value.mirror!.orders.length == 2,
+      what: 'beide Bestellungen',
+    );
+    expect(content(client.state.value.mirror!), await rig.freshContent());
   });
 
   test('send: Antwort kommt; Verbindung weg oder 5 s still: null; es wird '

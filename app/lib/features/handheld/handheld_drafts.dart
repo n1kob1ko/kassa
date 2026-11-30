@@ -5,7 +5,10 @@
 // "Bestellen" ([HandheldDrafts.place]) merkt den Auftrag in der Datenbank,
 // bevor er gesendet wird. Kommt keine Antwort, ist der Platz "in Zweifel":
 // "Neu" lässt sich nicht ändern, bis [HandheldDrafts.resolveDoubts] mit der
-// Kassa klärt, ob der Auftrag angekommen ist. Der Auftrag selbst wird nie
+// Kassa klärt, ob der Auftrag angekommen ist. Das geschieht von selbst,
+// sobald es geht: gleich nach "Bestellen" ohne Antwort (auf derselben
+// Verbindung), nach `ask` ohne Antwort alle [draftsAskAgain] wieder, beim
+// Laden mit stehender Verbindung und nach jedem neuen Verbinden. Der Auftrag selbst wird nie
 // noch einmal gesendet; ein neuer Tipp auf "Bestellen" hat eine neue
 // Nummer.
 //
@@ -25,6 +28,10 @@ import '../../domain/order.dart';
 import '../../remote/client.dart';
 import '../../remote/command.dart';
 import '../../remote/mirror_wire.dart' show menuStampOf;
+
+/// Ein `ask` ohne Antwort, während die Verbindung steht: so bald wieder
+/// fragen.
+const draftsAskAgain = Duration(seconds: 2);
 
 /// "Neu" an einem Platz.
 class HandheldDraft {
@@ -96,6 +103,7 @@ class HandheldDrafts {
     required this._repo,
     required this._client,
     required this._uuid,
+    this._askAgain = draftsAskAgain,
   }) {
     _lastPhase = _client.state.value.phase;
     _client.state.addListener(_onClient);
@@ -104,6 +112,10 @@ class HandheldDrafts {
   final HandheldDraftRepository _repo;
   final HandheldClient _client;
   final Uuid _uuid;
+
+  /// Nach `ask` ohne Antwort bei stehender Verbindung: so bald wieder.
+  final Duration _askAgain;
+  Timer? _askTimer;
 
   final _drafts = ValueNotifier<Map<String, HandheldDraft>>(const {});
 
@@ -130,6 +142,10 @@ class HandheldDrafts {
     _unbound = rows;
     final mirror = _client.state.value.mirror;
     if (mirror != null) _bind(mirror.catalog, mirror.menuStamp);
+    // Steht die Verbindung schon, gleich klären.
+    if (_client.state.value.phase == LinkPhase.online) {
+      unawaited(resolveDoubts());
+    }
   }
 
   /// Tut nichts, solange der Platz in Zweifel ist oder noch keine
@@ -177,6 +193,7 @@ class HandheldDrafts {
     final commandId = _uuid.v4();
     final cart = d.cart;
     _inFlight.add(place);
+    var unanswered = false;
     try {
       await _write(() async {
         await _repo.save(place, cartJson: _encode(cart));
@@ -201,7 +218,10 @@ class HandheldDrafts {
           menuStamp: mirror.menuStamp,
         ),
       );
-      if (answer == null) return const NoAnswer();
+      if (answer == null) {
+        unanswered = true;
+        return const NoAnswer();
+      }
       if (answer.ok) {
         await _cleared(place);
         final data = answer.data;
@@ -215,6 +235,11 @@ class HandheldDrafts {
       return Refused(answer.refusal!, answer.data);
     } finally {
       _inFlight.remove(place);
+      // Keine Antwort: gleich auf derselben Verbindung nachfragen (die Kassa
+      // bearbeitet das ask erst nach dem Auftrag).
+      if (unanswered && _client.state.value.phase == LinkPhase.online) {
+        unawaited(resolveDoubts());
+      }
     }
   }
 
@@ -228,18 +253,38 @@ class HandheldDrafts {
   }
 
   Future<void> _resolve() async {
+    var again = false;
     for (final entry in [..._pending.entries]) {
       if (_disposed) return;
       final place = entry.key;
       if (_inFlight.contains(place) || _pending[place] != entry.value) continue;
       final result = await _client.ask(entry.value);
-      if (result == null) return; // keine Verbindung: beim nächsten Mal
+      if (_disposed) return;
+      if (result == null) {
+        // Keine Antwort: bei stehender Verbindung bald wieder, sonst nach
+        // dem nächsten Verbinden.
+        again = true;
+        break;
+      }
       if (_pending[place] != entry.value) continue;
-      if (result.known && result.answer?.ok == true) {
+      final answer = result.answer;
+      if (result.known && answer == null) {
+        // Bekannt, aber ohne Antwort: bleibt in Zweifel.
+        again = true;
+      } else if (result.known && answer!.ok) {
         await _cleared(place);
       } else {
         await _freed(place);
       }
+    }
+    if (again &&
+        !_disposed &&
+        _client.state.value.phase == LinkPhase.online &&
+        _askTimer == null) {
+      _askTimer = Timer(_askAgain, () {
+        _askTimer = null;
+        if (!_disposed) unawaited(resolveDoubts());
+      });
     }
   }
 
@@ -250,6 +295,8 @@ class HandheldDrafts {
   /// Hört auf, dem Client zuzuhören.
   void dispose() {
     _disposed = true;
+    _askTimer?.cancel();
+    _askTimer = null;
     _client.state.removeListener(_onClient);
   }
 
