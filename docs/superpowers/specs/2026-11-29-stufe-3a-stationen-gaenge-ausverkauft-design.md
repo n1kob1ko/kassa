@@ -284,3 +284,40 @@ Für Niko, ändert den Bau nicht:
 - Wie viele Drucker hat ein Lokal, das du im Blick hast, und wie hängen sie am Netz (Kabel, WLAN, Bluetooth)? Mehrere Stationen brauchen in der Praxis Netz-Drucker.
 - Soll die Küche wartende Gänge wirklich gleich sehen, oder lieber erst beim Abruf?
 - Die Fragen aus Abschnitt 9 des Entwurfs von Stufe 2 sind weiter offen.
+
+## 10. Nachträge aus dem Bau
+
+Stand: Version 1.14.0. Die Abschnitte 1 bis 9 bleiben, wie sie waren. Hier steht, was beim Bauen festgelegt wurde oder anders kam, als der Entwurf sagt. Namen im Code stehen in Klammern.
+
+### Festlegungen und Abweichungen
+
+1. **Taste "Weitere Station":** Sie steht oben rechts in der Überschrift der Karte "Küche" und nicht am Ende. Der Grund steht schon in 5.1 (Nachtrag beim Bau, 29.11.2026). Nach dem Anlegen rollt der Bildschirm zum neuen Block.
+2. **Kategorie und Station:** Ein Tipp auf eine Station bei einer Kategorie nimmt die Kategorie auch aus "Kein Zettel" heraus. Sonst wäre sie beides zugleich.
+3. **Entwurf nur mit Trennlinie:** Ein Entwurf, in dem nur eine Trennlinie "Nächster Gang" liegt und kein Artikel, gilt als leer. Eine Bestellung ohne Artikel besetzt keinen Tisch.
+4. **Wann eine Bestellung zu Ende ist:** wie in 1.13.0, und zusätzlich nie, solange ein Gang wartet (so auch in 5.2).
+5. **Zettel einer Station, die nicht mehr druckt** (Station entfernt oder Küche auf "Aus"): "Drucken" endet wie in 1.13.0 bei "Aus" mit "nicht eingerichtet". Beim Entfernen einer Station werden ihre offenen Hinweise "Küchenbon fehlt" ausgeblendet (wie in 5.1 gesagt).
+6. **Hinweis "Küchenbon fehlt: Bar":** Gibt es weitere Stationen, nennt der Satz unter dem Hinweis die Station statt "Bitte in der Küche nachsehen". Ohne weitere Station bleibt der Satz wie in 1.13.0.
+7. **Alte Aufrufe bleiben:** Die Stellen im Code, an denen Tests aus 1.13.0 hängen, sind unverändert. Die weiteren Stationen drucken über neue Wege. Darum ist ohne weitere Station jeder Ausdruck wie in 1.13.0.
+8. **Tipp nach dem Zahlen (Punkt 15 in 5.5):** Eine Bestellung, an der alles bezahlt ist und in der nur noch nicht bestellte Artikel (unter "Neu") liegen, endet weiter mit "Neu leeren", wie in Stufe 2.
+9. **Kartenzahlung offen (Punkt 17 in 5.5):** Es gibt keinen neuen Satz im Blatt "Mehr". Bei einer durch eine Kartenzahlung gesperrten Bestellung verlässt die Kassa die Bestellung, das Blatt ist dann nicht erreichbar. Der Test hält fest: gesperrt.
+10. **Prüfung in Arabisch:** Der Test verlangt einen Betrag nur auf den Bildschirmen, die einen Betrag zeigen (12 von 22).
+11. **Sprachwahl bei großer Schrift:** Die fünf Sprachtasten (Karte "Küche", Block einer Station, Sprache der Kassa) schrieben bei 1024 x 600 und großer Schrift Namen mitten im Wort um ("Deuts/ch"). Jetzt wird der Name kleiner, wenn er nicht passt. Passt er, ist nichts anders.
+12. **"Ausverkauft" ist immer erreichbar:** Der lange Tipp auf einen Artikel, der Schalter im Detail unter "Artikel" und der Schalter beim Storno-Grund "Ist aus" sind immer da, auch wenn sonst nichts eingestellt ist (wie in 5.3). Die Regel "nichts eingestellt, nichts anders" gilt für alles andere.
+13. **Imbiss mit offener Bestellung (Punkt 12 in 5.5):** Beim getrennten Zahlen im Imbiss bleibt der Bon an der Bestellung, bis sie ganz bezahlt ist. Der Hinweis "1 Bestellung ist offen" steht über dem Bon mit der Taste "Öffnen".
+14. **"Tisch wechseln" und Zwischenrechnung (Punkt 3 in 5.5):** Die Taste ist gesperrt, solange die Zwischenrechnung wirklich druckt, auch wenn man die Bestellung inzwischen verlassen und wieder geöffnet hat.
+15. **Probe-Datenbank:** Die Datei `app/test/data/fixtures/kassa_v10.sqlite` entsteht mit `cd app && ~/flutter/bin/flutter test tool/make_kassa_v10_fixture.dart`, nicht mit `dart run`, wie der Plan sagte.
+16. **Probedatei für den Server:** `shared/fixtures/sync/order_events_courses.json` entsteht mit `cd app && ~/flutter/bin/flutter test test/sync/order_event_course_sync_test.dart --dart-define=WRITE_ORDER_EVENTS_COURSES=true`.
+
+### Offen (bald beheben)
+
+Stand vor der Schlussprüfung; die Schlussprüfung kann Punkte streichen.
+
+- Storno-Blatt auf Geräten mit 1280 x 720: "Alles Offene stornieren" kann Scrollen brauchen (Schwelle 640 dp). Ein Test bei dieser Höhe und mit großer Schrift fehlt.
+- Die Suche nach Druckern startet schon, wenn man die Einstellungen nur öffnet.
+- In der Rückfrage "Station entfernen" ist "Entfernen" die gefüllte Haupttaste.
+- Der Grund im Hinweis über dem Bon kann bei mehreren fehlenden Zetteln zur falschen Station gehören.
+- "Küchenbon noch einmal" nimmt an einer Stelle die allgemeine Einstellung der Küche statt der der Bestellung.
+- Ein hastiger Doppeltipp auf "Nächster Gang" kann das x der neuen Trennlinie treffen.
+- Die gewählte Sprachtaste zeigt bei 1024 x 600 und großer Schrift den Namen recht klein.
+- Die Prüfung der Bildschirme in fünf Sprachen steht in zwei fast gleichen Dateien (alt für Stufe 2, neu für Stufe 3a). In Stufe 3b wird daraus eine.
+- Auf der Kachel eines Artikels kann die Stückzahl abgeschnitten sein ("3 Stü…"), schon seit 1.13.0.
