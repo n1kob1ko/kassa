@@ -505,9 +505,17 @@ const _screens = [
   'Einstellungen Tische',
 ];
 
-/// Die Bilder der Tour, auf denen ein Betrag steht. Ohne Betrag sind die
-/// Blätter "Mehr" und "Tisch wechseln", "Verkauf fertig" (bezahlt mit dem
-/// passenden Betrag: kein Rückgeld) und die Einstellungen.
+/// Die Bilder der Tour, auf denen ein Betrag steht (12 von 22). Die anderen
+/// 10 zeigen keinen:
+/// - "Stornieren", "Stornieren mit Grund", "Stornieren alles Offene": Menge,
+///   Grund und Rückfrage, keine Preise;
+/// - "Mehr" und "Tisch wechseln": nur Tasten und Tischnamen;
+/// - "Verkauf fertig, Nächste Rechnung" und "Verkauf fertig, Fertig": bezahlt
+///   mit dem passenden Betrag, also kein Rückgeld und keine Summe;
+/// - "Abschluss Satz": nur der Satz "bleibt offen und steht morgen wieder da";
+/// - "Einstellungen Art der Kassa" und "Einstellungen Tische": Schalter und
+///   Zahl der Tische, kein Geld.
+/// Jeden dieser 10 hat ein Lauf geprüft: kein Betrag gefunden.
 const _screensWithAmounts = [
   'Übersicht',
   'Bestellung',
@@ -585,7 +593,7 @@ void main() {
   // nirgends einen Betrag findet (etwa weil das Format sich ändert). Darum
   // muss hier in jedem Bild, das einen Betrag zeigt, mindestens einer gefunden
   // werden, in Arabisch, in allen Größen, hell und dunkel.
-  testWidgets('Arabisch: in jedem geprüften Bild wird mindestens ein Betrag '
+  testWidgets('Arabisch: in jedem Bild mit Betrag wird mindestens ein Betrag '
       'gefunden', (t) async {
     final handle = t.ensureSemantics();
     for (final size in _sizes) {
@@ -605,8 +613,7 @@ void main() {
           await _tour(t, tisch5, (screen, root) async {
             found[screen] = _amountsIn(t, root);
           });
-          expect(found.keys, _screens, reason: at);
-          for (final screen in _screensWithAmounts) {
+          expect(found.keys, _screens, reason: at);          for (final screen in _screensWithAmounts) {
             expect(
               found[screen],
               isNotEmpty,

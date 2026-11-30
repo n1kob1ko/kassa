@@ -332,7 +332,10 @@ void main() {
       'teigtaschen': (1, 0),
     });
     expect(_in(_key('table-tile-5'), 'Kartenzahlung offen'), findsOneWidget);
-    // Eine zweite Karte startet nicht, solange die erste unklar ist.
+    // Die Zahl-Ansicht ist weg, die Taste "Karte" gibt es nicht mehr: eine
+    // zweite Karte lässt sich nicht starten, das Terminal wurde nur einmal
+    // gefragt.
+    expect(_key('pay-card'), findsNothing);
     expect(terminalOf(t).payments, hasLength(1));
   });
 
@@ -524,8 +527,8 @@ void main() {
     expect((await _stored(t)).number, 8);
   });
 
-  testWidgets('"Tisch wechseln" bei gesperrter Bestellung: gesperrt, mit dem '
-      'Satz zur Kartenzahlung', (t) async {
+  testWidgets('gesperrt: Blatt schließt, Kachel "Kartenzahlung offen", '
+      'Tischwechsel wirft', (t) async {
     final kitchen = await _pump(t);
     final order = await _tisch5(t, kitchen);
     await _tap(t, 'table-tile-5');
