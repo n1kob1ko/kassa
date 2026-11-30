@@ -139,6 +139,7 @@ Future<FakeKitchenService> _pump(
   bool restaurant = true,
   Size size = const Size(1280, 800),
   FakeDiscovery? discovery,
+  String pin = '1234',
   List<Override> extra = const [],
 }) async {
   final kitchen = FakeKitchenService();
@@ -153,6 +154,7 @@ Future<FakeKitchenService> _pump(
       kitchenServiceProvider.overrideWithValue(kitchen),
       ...extra,
     ],
+    pin: pin,
   );
   await setUpPrinter(t);
   await setSettings(
@@ -248,6 +250,45 @@ void main() {
     expect(printerOf(t).log.where((e) => e == 'raster'), hasLength(1));
 
     await _tap(t, 'order-more');
+    await _tap(t, 'order-more-move');
+    expect(_key('move-table-sheet'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('3: Zwischenrechnung druckt, die Bestellung wird verlassen und '
+      'neu geöffnet: "Tisch wechseln" bleibt gesperrt, bis der Druck zu Ende '
+      'ist', (t) async {
+    await _pump(t);
+    await _tisch5(t);
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    await _tap(t, 'order-more');
+    final hold = printerOf(t).hold = Completer<void>();
+    await t.tap(_key('order-more-interim'));
+    await t.pump();
+    expect(
+      textOf(t, const Key('interim-print-state')),
+      'Zwischenrechnung wird gedruckt …',
+    );
+
+    // Zur Übersicht und wieder in die Bestellung: ein neuer Bildschirm.
+    await _tap(t, 'order-more-back');
+    await _tap(t, 'back-to-tables');
+    expect(_key('order-panel'), findsNothing);
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    await _tap(t, 'order-more');
+    await t.tap(_key('order-more-move'));
+    await t.pumpAndSettle();
+    expect(_key('move-table-sheet'), findsNothing);
+
+    hold.complete();
+    printerOf(t).hold = null;
+    await t.pumpAndSettle();
+    expect(printerOf(t).log.where((e) => e == 'raster'), hasLength(1));
+    if (_key('order-more-sheet').evaluate().isEmpty) {
+      await _tap(t, 'order-more');
+    }
     await _tap(t, 'order-more-move');
     expect(_key('move-table-sheet'), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -391,6 +432,53 @@ void main() {
     expect(discovery.accessRequests, ['usb:1155:22304']);
     expect(t.takeException(), isNull);
   });
+
+  for (final viaDeviceTest in [false, true]) {
+    testWidgets('13: nach einer Ablehnung ${viaDeviceTest ? 'öffnet "Geräte '
+        'testen"' : 'öffnen die Drucker-Einstellungen'}: der nächste '
+        'Kassenbildschirm fragt genau einmal wieder', (t) async {
+      final discovery = FakeDiscovery(access: false);
+      await _pump(t, discovery: discovery, pin: '4711');
+      await setSettings(
+        t,
+        (s) => s.copyWith(
+          printerKind: PrinterKind.usb,
+          printerAddress: '1155:22304',
+        ),
+      );
+      await t.tap(_key('table-tile-1'));
+      await t.pumpAndSettle();
+      expect(discovery.accessRequests, hasLength(1));
+      await _tap(t, 'back-to-tables');
+      await t.tap(_key('table-tile-1'));
+      await t.pumpAndSettle();
+      expect(discovery.accessRequests, hasLength(1));
+      await _tap(t, 'back-to-tables');
+
+      await _tap(t, 'settings');
+      // Die Karte "Geräte" ist gebaut (das Feld des Druckers steht darin).
+      await t.ensureVisible(_key('open-device-test'));
+      await t.pumpAndSettle();
+      if (viaDeviceTest) {
+        // Die Ablehnung gilt wieder, dann erst öffnet "Geräte testen".
+        containerOf(t).read(printerAskProvider).refusedAt = DateTime(2026);
+        await t.tap(_key('open-device-test'));
+        await t.pumpAndSettle();
+        expect(_key('device-test-back'), findsOneWidget);
+      }
+      await _tap(t, 'settings');
+      expect(_key('table-tile-1'), findsOneWidget);
+
+      await t.tap(_key('table-tile-1'));
+      await t.pumpAndSettle();
+      expect(discovery.accessRequests, hasLength(2));
+      await _tap(t, 'back-to-tables');
+      await t.tap(_key('table-tile-1'));
+      await t.pumpAndSettle();
+      expect(discovery.accessRequests, hasLength(2));
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('15: "Neu leeren", im selben Bild Tipp auf Cola: Cola steht in '
       '"Neu" und im gespeicherten Entwurf', (t) async {

@@ -16,6 +16,7 @@ import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
 import '../kassa/cash_sheet.dart' show PayColumnFrame;
 import '../kassa/more_sheet.dart' show SheetHeader;
+import 'interim_print.dart' show interimPrintProvider;
 
 /// Wie es um die Zwischenrechnung steht, solange das Blatt offen ist.
 sealed class InterimState {
@@ -113,16 +114,24 @@ class OrderMoreSheet extends ConsumerWidget {
                       ),
                     const SizedBox(height: KassaTokens.spaceXl),
                   ],
-                  _Entry(
-                    entryKey: const Key('order-more-move'),
-                    label: l.orderMoveTable,
-                    icon: LucideIcons.arrowRightLeft,
-                    reason: reason,
-                    // Solange die Zwischenrechnung druckt, bleibt der Platz:
-                    // der Zettel trüge sonst den alten Namen. Der Stand
-                    // darüber ("wird gedruckt") sagt, warum.
-                    locked: interim is InterimPrinting,
-                    onTap: onMove,
+                  // Solange die Zwischenrechnung druckt, bleibt der Platz: der
+                  // Zettel trüge sonst den alten Namen. Der Druck selbst
+                  // zählt ([InterimPrint.printingOrders]), nicht der Stand
+                  // dieses Bildschirms: ein neu geöffneter weiß davon nichts.
+                  ValueListenableBuilder<Set<String>>(
+                    valueListenable: ref
+                        .read(interimPrintProvider)
+                        .printingOrders,
+                    builder: (context, running, _) => _Entry(
+                      entryKey: const Key('order-more-move'),
+                      label: l.orderMoveTable,
+                      icon: LucideIcons.arrowRightLeft,
+                      reason: reason,
+                      locked:
+                          interim is InterimPrinting ||
+                          (order != null && running.contains(order.id)),
+                      onTap: onMove,
+                    ),
                   ),
                 ],
               ),

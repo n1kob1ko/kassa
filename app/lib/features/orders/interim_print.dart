@@ -1,6 +1,7 @@
 // "Zwischenrechnung" in der Bestellung (Spec 5.7): am Bondrucker drucken und
 // erst danach ins Protokoll eintragen.
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/providers.dart';
@@ -32,6 +33,17 @@ class InterimPrint {
   /// Die Drucke, die gerade laufen, je Bestellung.
   final Map<String, Future<PrintOutcome>> _running = {};
 
+  /// Die Bestellungen, für die gerade ein Druck läuft. Anders als der Stand
+  /// eines Bildschirms überlebt das dessen Wechsel: ein neuer Bildschirm für
+  /// dieselbe Bestellung sieht, dass noch gedruckt wird, und erfährt, wann es
+  /// zu Ende ist (gelungen, gescheitert oder nach der Frist des Druckers).
+  final ValueNotifier<Set<String>> printingOrders = ValueNotifier(const {});
+
+  /// Läuft gerade ein Druck für [orderId]?
+  bool printing(String orderId) => _running.containsKey(orderId);
+
+  void _publish() => printingOrders.value = {..._running.keys};
+
   /// Druckt die Zwischenrechnung der Bestellung [orderId], wie sie jetzt
   /// gespeichert ist, und trägt sie nur nach gelungenem Druck ins Protokoll
   /// ein (mit [staff] und der offenen Summe). Ohne Bondrucker:
@@ -47,7 +59,13 @@ class InterimPrint {
     if (running != null) return running;
     final job = _print(orderId, staff);
     _running[orderId] = job;
-    job.whenComplete(() => _running.remove(orderId)).ignore();
+    _publish();
+    job
+        .whenComplete(() {
+          _running.remove(orderId);
+          _publish();
+        })
+        .ignore();
     return job;
   }
 

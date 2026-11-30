@@ -114,7 +114,10 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
   void initState() {
     super.initState();
     // Wer die Drucker-Einstellungen öffnet, kümmert sich um den Drucker: die
-    // Kassa darf danach wieder nach der Erlaubnis fragen.
+    // Kassa darf danach wieder nach der Erlaubnis fragen. Das Feld steht
+    // inline in der Karte "Geräte": schon das Öffnen der Einstellungen setzt
+    // zurück, sobald die Karte gebaut ist (so gewollt, "die Drucker-
+    // Einstellungen öffnet").
     ref.read(printerAskProvider).forget();
     if (!_isStation) return;
     // Ein Drucker für die Station fehlt noch: die Auswahl steht gleich offen,

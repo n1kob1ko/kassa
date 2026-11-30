@@ -542,7 +542,10 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     // Solange die Zwischenrechnung druckt, bleibt der Platz, wie er ist: Der
     // Zettel trüge sonst den alten Namen und der Eintrag stünde an der
     // verschobenen Bestellung.
-    if (_interim is InterimPrinting) return;
+    if (_interim is InterimPrinting ||
+        ref.read(interimPrintProvider).printing(mode.orderId)) {
+      return;
+    }
     setState(() => _moving = true);
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final orders = ref.read(orderRepositoryProvider);
