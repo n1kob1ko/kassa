@@ -56,6 +56,7 @@ class Item {
     this.photoPath,
     this.photoColor,
     required this.position,
+    this.allergens,
   });
 
   final String id;
@@ -74,6 +75,10 @@ class Item {
   /// Mittlere Farbe des Fotos (`#rrggbb`), Hintergrund bis es gezeichnet ist.
   final String? photoColor;
   final int position;
+
+  /// Die Buchstaben der Allergene (`allergen.dart`): `null` heißt nicht
+  /// erfasst, die leere Menge heißt keine.
+  final Set<String>? allergens;
 
   /// Kopie mit geänderten Feldern. Ein Feld auf `null` zurückzusetzen geht
   /// damit nicht.
@@ -105,6 +110,7 @@ class Item {
     photoPath: photoPath ?? this.photoPath,
     photoColor: photoColor,
     position: position ?? this.position,
+    allergens: allergens,
   );
 }
 

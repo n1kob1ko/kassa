@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../core/app_language.dart';
 import '../core/enums.dart';
 import '../domain/feature_access.dart';
+import '../domain/room.dart';
 import 'database.dart';
 import 'kitchen_slip_repository.dart';
 import 'station_settings.dart';
@@ -52,6 +53,7 @@ class RegisterSettings {
     this.stations = const [],
     this.categoryStations = const {},
     this.coursesEnabled = false,
+    this.rooms = const [],
   });
 
   final bool cashDrawerEnabled;
@@ -107,6 +109,10 @@ class RegisterSettings {
   final Map<String, String> categoryStations;
   final bool coursesEnabled;
 
+  /// Stufe 3b: die Räume in der Reihenfolge, in der sie angelegt wurden;
+  /// leer heißt ohne Räume (die Tische 1 bis [tableCount]).
+  final List<Room> rooms;
+
   RegisterSettings copyWith({
     bool? cashDrawerEnabled,
     bool? showImages,
@@ -139,6 +145,7 @@ class RegisterSettings {
     List<Station>? stations,
     Map<String, String>? categoryStations,
     bool? coursesEnabled,
+    List<Room>? rooms,
   }) => RegisterSettings(
     cashDrawerEnabled: cashDrawerEnabled ?? this.cashDrawerEnabled,
     showImages: showImages ?? this.showImages,
@@ -171,6 +178,7 @@ class RegisterSettings {
     stations: stations ?? this.stations,
     categoryStations: categoryStations ?? this.categoryStations,
     coursesEnabled: coursesEnabled ?? this.coursesEnabled,
+    rooms: rooms ?? this.rooms,
   );
 
   /// Kein Drucker mehr: Art `none`, Adresse und Name leer (`copyWith` kann
@@ -204,6 +212,7 @@ class RegisterSettings {
     stations: stations,
     categoryStations: categoryStations,
     coursesEnabled: coursesEnabled,
+    rooms: rooms,
   );
 
   /// Kein Küchendrucker mehr: Art `none`, Adresse und Name leer.
@@ -236,6 +245,7 @@ class RegisterSettings {
     stations: stations,
     categoryStations: categoryStations,
     coursesEnabled: coursesEnabled,
+    rooms: rooms,
   );
 }
 
@@ -307,6 +317,7 @@ class SettingsRepository {
             ),
           ),
           courses: Value(s.coursesEnabled),
+          rooms: Value(encodeRooms(s.rooms)),
         ),
       );
 
@@ -435,6 +446,7 @@ class SettingsRepository {
           stations: decodeStations(r.stations),
           categoryStations: decodeCategoryStations(r.categoryStations),
           coursesEnabled: r.courses,
+          rooms: decodeRooms(r.rooms),
         );
 
   /// Kaputtes JSON oder etwas anderes als eine Liste: leere Menge.

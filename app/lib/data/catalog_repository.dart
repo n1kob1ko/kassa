@@ -3,6 +3,7 @@
 import 'package:drift/drift.dart';
 
 import '../core/clock.dart';
+import '../domain/allergen.dart';
 import '../domain/catalog.dart';
 import '../domain/wire_file.dart';
 import 'database.dart';
@@ -242,6 +243,7 @@ class CatalogRepository {
             photoPath: r.photoPath,
             photoColor: r.photoColor,
             position: r.position,
+            allergens: decodeAllergens(r.allergens),
           ),
       ],
       templates: [

@@ -6,6 +6,7 @@ import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/data/station_settings.dart';
 import 'package:kassa/domain/station.dart';
 import 'package:kassa/domain/feature_access.dart';
+import 'package:kassa/domain/room.dart';
 import 'package:kassa/domain/staff.dart';
 
 void main() {
@@ -587,6 +588,85 @@ void main() {
         expect(t.categoryStations, s.categoryStations);
         expect(t.coursesEnabled, isTrue);
       }
+    });
+  });
+
+  group('Räume (Stufe 3b)', () {
+    const lokal = Room(
+      key: 'lokal',
+      first: 1,
+      count: 12,
+      plan: {
+        1: TablePlace(x: 0, y: 0),
+        2: TablePlace(x: 2, y: 0, shape: TableShape.round),
+        3: TablePlace(x: 4, y: 0, shape: TableShape.wide),
+        4: TablePlace(x: 0, y: 2, shape: TableShape.tall),
+      },
+    );
+    const gastgarten = Room(key: 'gastgarten', first: 20, count: 8);
+
+    test('Räume: Vorgabe leer; Lokal mit Plan und Gastgarten speichern und '
+        'lesen', () async {
+      expect((await settings.current()).rooms, isEmpty);
+      expect(const RegisterSettings().rooms, isEmpty);
+      await settings.save(const RegisterSettings());
+      expect((await settings.current()).rooms, isEmpty);
+      expect(
+        (await db.customSelect('SELECT rooms FROM settings').getSingle())
+            .read<String>('rooms'),
+        '[]',
+      );
+      final s = await settings.current();
+      await settings.save(s.copyWith(rooms: const [lokal, gastgarten]));
+      expect((await settings.current()).rooms, const [lokal, gastgarten]);
+      // Gespeichert wird die Liste nach cleanRooms: ein doppelter Raum fällt
+      // weg.
+      await settings.save(
+        s.copyWith(
+          rooms: const [
+            gastgarten,
+            lokal,
+            Room(key: 'lokal', first: 40, count: 2),
+          ],
+        ),
+      );
+      expect((await settings.current()).rooms, const [gastgarten, lokal]);
+      // Die übrigen Felder bleiben.
+      expect((await settings.current()).tableCount, s.tableCount);
+    });
+
+    test('unlesbares JSON in rooms ergibt die Vorgabe und wirft '
+        'nicht', () async {
+      await settings.save(const RegisterSettings());
+      for (final bad in const [
+        '',
+        'kaputt',
+        '{',
+        '[1,2]',
+        '["lokal"]',
+        'null',
+      ]) {
+        await db.customStatement('UPDATE settings SET rooms = ?', [bad]);
+        expect((await settings.current()).rooms, isEmpty, reason: bad);
+      }
+      // Eine Liste mit Unlesbarem behält das Lesbare.
+      await db.customStatement('UPDATE settings SET rooms = ?', [
+        '[1, {"key":"bar","first":30,"count":2}, {"key":"dach","first":1,'
+            '"count":2}, "x"]',
+      ]);
+      expect((await settings.current()).rooms, const [
+        Room(key: 'bar', first: 30, count: 2),
+      ]);
+    });
+
+    test('withoutPrinter und withoutKitchenPrinter reichen die Räume '
+        'durch', () {
+      const s = RegisterSettings(rooms: [lokal, gastgarten]);
+      for (final t in [s.withoutPrinter(), s.withoutKitchenPrinter()]) {
+        expect(t.rooms, s.rooms);
+      }
+      expect(s.copyWith(tableCount: 4).rooms, s.rooms);
+      expect(s.copyWith(rooms: const []).rooms, isEmpty);
     });
   });
 }

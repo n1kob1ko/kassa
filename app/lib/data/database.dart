@@ -71,6 +71,10 @@ class ItemRows extends Table {
   IntColumn get position => integer()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
+  /// Stufe 3b: die Buchstaben der Allergene, sortiert mit Komma. Kein Wert
+  /// heißt nicht erfasst, `''` heißt keine.
+  TextColumn get allergens => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -213,6 +217,9 @@ class SettingsRows extends Table {
   TextColumn get stations => text().withDefault(const Constant('[]'))();
   TextColumn get categoryStations => text().withDefault(const Constant('{}'))();
   BoolColumn get courses => boolean().withDefault(const Constant(false))();
+
+  /// Stufe 3b: die Räume als JSON-Liste (`encodeRooms` in `domain/room.dart`).
+  TextColumn get rooms => text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -960,7 +967,7 @@ class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1151,6 +1158,14 @@ class KassaDatabase extends _$KassaDatabase {
         ).get();
         if (done.isEmpty) await _stepTo11(m);
       }
+      if (from < 12 && to >= 12) {
+        // Wie Schritt 8: ganz oder gar nicht, und wiederholbar. Erledigt ist
+        // er, wenn `settings` die Spalte `rooms` hat.
+        final columns = await customSelect('PRAGMA table_info(settings)').get();
+        if (!columns.any((c) => c.read<String>('name') == 'rooms')) {
+          await _stepTo12(m);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -1339,6 +1354,17 @@ class KassaDatabase extends _$KassaDatabase {
       );
       await m.createIndex(kitchenSlipsEventStation);
       await _createStep11Guards();
+    });
+  }
+
+  /// Schritt 12 in einer Transaktion: Räume in den Einstellungen (Vorgabe
+  /// `[]`) und Allergene am Artikel (kein Wert: nicht erfasst). Nur die zwei
+  /// Spalten; keine Zeile sonst ändert sich, kein Trigger und kein Index
+  /// kommt dazu oder fällt weg.
+  Future<void> _stepTo12(Migrator m) async {
+    await transaction(() async {
+      await m.addColumn(settingsRows, settingsRows.rooms);
+      await m.addColumn(itemRows, itemRows.allergens);
     });
   }
 

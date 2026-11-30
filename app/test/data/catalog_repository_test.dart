@@ -543,4 +543,35 @@ void main() {
       'Cola 0,33 l': {'en': 'Soda'},
     });
   });
+
+  test('Artikel aus 1.14.0 liest sich mit allergens == null; "" liest sich '
+      'als leere Menge; "A,G" als {A, G}', () async {
+    final before = (await repo.current())!;
+    expect([for (final i in before.items) i.allergens], everyElement(isNull));
+    // Die Spalte von Hand gesetzt: geschrieben wird sie erst in Task 7.
+    await db.customStatement(
+      "UPDATE items SET allergens = '' WHERE id = 'cola'",
+    );
+    await db.customStatement(
+      "UPDATE items SET allergens = 'A,G' WHERE id = 'huhn-bowl'",
+    );
+    await db.customStatement(
+      "UPDATE items SET allergens = 'X,g' WHERE id = 'teigtaschen'",
+    );
+    final c = (await repo.current())!;
+    expect(c.item('cola').allergens, isEmpty);
+    expect(c.item('cola').allergens, isNotNull);
+    expect(c.item('huhn-bowl').allergens, {'A', 'G'});
+    expect(c.item('teigtaschen').allergens, isEmpty);
+    expect(
+      [
+        for (final i in c.items)
+          if (!{'cola', 'huhn-bowl', 'teigtaschen'}.contains(i.id))
+            i.allergens,
+      ],
+      everyElement(isNull),
+    );
+    // copyWith reicht den Wert durch.
+    expect(c.item('huhn-bowl').copyWith(name: 'Bowl').allergens, {'A', 'G'});
+  });
 }
