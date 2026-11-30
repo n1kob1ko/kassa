@@ -51,6 +51,7 @@ import 'late_kitchen.dart';
 import 'modifier_panel.dart';
 import 'more_sheet.dart';
 import 'open_amount_sheet.dart';
+import 'open_orders_notice.dart';
 import 'outage_banner.dart';
 import 'sale_done.dart';
 import 'sale_service.dart';
@@ -102,10 +103,15 @@ sealed class KassaMode {
 
 /// Der Sofort-Bon. Mit [onTables] (Restaurant) steht im Kopf der Bon-Spalte
 /// die Taste "Tische" (`back-to-tables`); im Imbiss ist sie null.
+///
+/// Im Imbiss steht über dem Bon der Hinweis "1 Bestellung ist offen", wenn
+/// eine Bestellung offen ist ([OpenOrdersNotice]); [onOpenOrders] ist seine
+/// Taste "Öffnen". Ohne [onOpenOrders] steht kein Hinweis da.
 class InstantMode extends KassaMode {
-  const InstantMode({this.onTables});
+  const InstantMode({this.onTables, this.onOpenOrders});
 
   final VoidCallback? onTables;
+  final VoidCallback? onOpenOrders;
 }
 
 /// Die Bestellung [orderId] an [kind] [number] (Restaurant): links bonieren
@@ -1308,6 +1314,13 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                 children: [
                   const OutageBanner(),
                   const LateKitchenNotice(),
+                  // Im Imbiss mit einer offenen Bestellung: der Hinweis mit
+                  // "Öffnen".
+                  if (widget.mode case InstantMode(
+                    onTables: null,
+                    :final onOpenOrders?,
+                  ))
+                    OpenOrdersNotice(onOpen: onOpenOrders),
                   // Im Imbiss gibt es keine Übersicht: ein fehlender Zettel
                   // einer Bestellung (zu Ende, vom Restaurant) steht hier.
                   if (widget.mode case InstantMode(onTables: null))

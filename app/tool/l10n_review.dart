@@ -102,6 +102,10 @@ const _unsure = <String, Map<String, String>>{
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
     'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "Cancelled. The item is not blocked." (nicht in der Wortliste, abgeleitet). Passt das?',
+    'openOrdersNotice': 'Hinweis im Imbiss über dem Bon: "{count} order is open" / "{count} orders are open" (abgeleitet). Passt das?',
+    'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "Open" (abgeleitet). Passt das?',
+    'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Back to register" (abgeleitet; "Kassa" heißt in der Leiste "Register"). Passt das?',
+    'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Table 2 is done." (abgeleitet). Passt das?',
   },
   'zh': {
     'closeStillOpen':
@@ -163,6 +167,10 @@ const _unsure = <String, Map<String, String>>{
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
     'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "已取消，该商品未停售。" (nicht in der Wortliste, abgeleitet). Passt das?',
+    'openOrdersNotice': 'Hinweis im Imbiss über dem Bon: "{count} 个订单未结" (abgeleitet). Passt das?',
+    'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "打开" (abgeleitet). Passt das?',
+    'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "返回收银" (abgeleitet; "Kassa" heißt in der Leiste "收银"). Passt das?',
+    'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "桌台 2 已完成。" (abgeleitet). Passt das?',
   },
   'tr': {
     'outageRepin':
@@ -226,6 +234,10 @@ const _unsure = <String, Map<String, String>>{
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
     'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "İptal edildi. Ürün kapatılmadı." (nicht in der Wortliste, abgeleitet). Passt das?',
+    'openOrdersNotice': 'Hinweis im Imbiss über dem Bon: "{count} sipariş açık" (abgeleitet). Passt das?',
+    'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "Aç" (abgeleitet). Passt das?',
+    'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Kasaya dön" (abgeleitet; "Kassa" heißt in der Leiste "Kasa"). Passt das?',
+    'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Masa 2 tamamlandı." (abgeleitet). Passt das?',
   },
   'ar': {
     'bonsDeposit':
@@ -289,6 +301,10 @@ const _unsure = <String, Map<String, String>>{
     'soldOutLockToday': 'Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das?',
     'soldOutCloseHint': 'Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen.',
     'soldOutLockFailed': 'Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "تم الإلغاء. لم يتم إيقاف بيع الصنف." (nicht in der Wortliste, abgeleitet). Passt das?',
+    'openOrdersNotice': 'Hinweis im Imbiss über dem Bon: "طلب واحد مفتوح", "طلبان مفتوحان", "{count} طلبات مفتوحة" usw. (abgeleitet, alle sechs Formen). Passt das?',
+    'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "فتح" (abgeleitet). Passt das?',
+    'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "العودة إلى البيع" (abgeleitet; "Kassa" heißt in der Leiste "البيع"). Passt das?',
+    'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "تم إنهاء الطاولة 2." (abgeleitet; Passiv, damit das Verb nicht zum Geschlecht von "الطاولة" und "الكاونتر" passen muss). Passt das?',
   },
 };
 

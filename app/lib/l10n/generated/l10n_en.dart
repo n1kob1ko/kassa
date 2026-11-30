@@ -2549,4 +2549,26 @@ class L10nEn extends L10n {
 
   @override
   String get soldOutLockFailed => 'Cancelled. The item is not blocked.';
+
+  @override
+  String openOrdersNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orders are open',
+      one: '$count order is open',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openOrdersOpen => 'Open';
+
+  @override
+  String get openOrdersBack => 'Back to register';
+
+  @override
+  String orderDoneToast(String name) {
+    return '$name is done.';
+  }
 }

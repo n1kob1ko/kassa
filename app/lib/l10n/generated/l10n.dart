@@ -4423,6 +4423,30 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Storniert. Der Artikel ist nicht gesperrt.'**
   String get soldOutLockFailed;
+
+  /// Hinweis im Imbiss über dem Bon, wenn mindestens eine Bestellung offen ist (etwa nach dem Storno eines Bons aus einer Bestellung). count ist die Zahl der offenen Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}}'**
+  String openOrdersNotice(int count);
+
+  /// Taste im Hinweis über dem Bon im Imbiss: zeigt die offenen Bestellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get openOrdersOpen;
+
+  /// Taste oben in der Übersicht der offenen Bestellungen im Imbiss: zurück zum Bon des Imbiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zur Kassa'**
+  String get openOrdersBack;
+
+  /// Kurzer Satz unten, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt (Tipp auf die Kachel, an der nichts offen ist, oder ein Abruf, der sie beendet). name ist der Name der Bestellung in der Bediensprache, etwa Tisch 2.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist erledigt.'**
+  String orderDoneToast(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

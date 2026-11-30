@@ -80,6 +80,15 @@ const _newKeys = <String>[
   'sold-out-row-',
   'sold-out-clear',
   'close-sold-out-hint',
+  // Imbiss mit offener Bestellung (Task 12): Hinweis, "Öffnen", die Übersicht
+  // der offenen Bestellungen und "Zurück zur Kassa" stehen nur mit einer
+  // offenen Bestellung im Imbiss. Nicht hier steht `order-done-toast`: Der
+  // Satz "Tisch 2 ist erledigt." (Punkt 16) kommt im Restaurant auch ohne
+  // Stufe 3a, wenn die Kachel einer Bestellung ohne Offenes getippt wird.
+  'open-orders-notice',
+  'open-orders-open',
+  'open-orders-screen',
+  'open-orders-back',
 ];
 
 void _expectNoNewKey(String where) {

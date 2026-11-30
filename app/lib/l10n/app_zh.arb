@@ -719,5 +719,9 @@
   "soldOutLabel": "售罄",
   "soldOutLockToday": "今日停售",
   "soldOutCloseHint": "{count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}}",
-  "soldOutLockFailed": "已取消，该商品未停售。"
+  "soldOutLockFailed": "已取消，该商品未停售。",
+  "openOrdersNotice": "{count, plural, other{{count} 个订单未结}}",
+  "openOrdersOpen": "打开",
+  "openOrdersBack": "返回收银",
+  "orderDoneToast": "{name} 已完成。"
 }

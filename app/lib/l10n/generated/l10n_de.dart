@@ -2556,4 +2556,26 @@ class L10nDe extends L10n {
 
   @override
   String get soldOutLockFailed => 'Storniert. Der Artikel ist nicht gesperrt.';
+
+  @override
+  String openOrdersNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bestellungen sind offen',
+      one: '$count Bestellung ist offen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openOrdersOpen => 'Öffnen';
+
+  @override
+  String get openOrdersBack => 'Zurück zur Kassa';
+
+  @override
+  String orderDoneToast(String name) {
+    return '$name ist erledigt.';
+  }
 }

@@ -547,6 +547,11 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// Unter dieser Höhe (Imbiss mit dem Hinweis "Bestellung ist offen" auf dem
+/// kleinen Tablet) steht beim leeren Bon nur die Überschrift, ohne Hinweis
+/// und mit schmalem Rand: sonst ragt der Text unten heraus.
+const _emptyStateRoomyHeight = 120.0;
+
 /// Der leere Bon: "Noch nichts auf dem Bon" mit dem Hinweis darunter.
 class CartEmptyState extends StatelessWidget {
   const CartEmptyState({super.key});
@@ -556,24 +561,33 @@ class CartEmptyState extends StatelessWidget {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.kassaEmptyTitle, style: text.titleLarge),
-          const SizedBox(height: KassaTokens.spaceMd),
-          Text(
-            l.kassaEmptyHint,
-            style: text.bodyMedium!.copyWith(
-              fontWeight: FontWeight.w400,
-              height: 1.4,
-              color: c.ink2,
-            ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final roomy = box.maxHeight >= _emptyStateRoomyHeight;
+        return Padding(
+          padding: roomy
+              ? const EdgeInsets.all(32)
+              : const EdgeInsets.all(KassaTokens.spaceXl),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.kassaEmptyTitle, style: text.titleLarge),
+              if (roomy) ...[
+                const SizedBox(height: KassaTokens.spaceMd),
+                Text(
+                  l.kassaEmptyHint,
+                  style: text.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.w400,
+                    height: 1.4,
+                    color: c.ink2,
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -14,6 +14,7 @@ import '../../domain/order.dart';
 import '../kassa/cart_controller.dart';
 import '../kassa/kassa_screen.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/undo_toast.dart';
 import '../kassa/unclear_card_payment.dart' show unclearCardPaymentsProvider;
 import '../login/session.dart';
 import 'pay_choice_sheet.dart';
@@ -96,8 +97,16 @@ class _Pay extends _View {
 /// ihrem Entwurf da, die Übersicht nur mit dem Sofort-Bon (gesichert an
 /// einer Stelle, `_show`). Lässt sich die Bestellung dabei nicht lesen,
 /// geht es zur Übersicht.
+///
+/// Mit [onlyOpen] (der Imbiss mit offenen Bestellungen) beginnt sie mit der
+/// Übersicht der offenen Bestellungen ([TablesScreen.onlyOpen]): keine neue
+/// Bestellung, kein "Sofort kassieren". [onBackToKassa] führt zum Bon des
+/// Imbiss: nach "Zurück zur Kassa" und sobald keine Bestellung mehr offen ist.
 class RestaurantKassa extends ConsumerStatefulWidget {
-  const RestaurantKassa({super.key});
+  const RestaurantKassa({super.key, this.onlyOpen = false, this.onBackToKassa});
+
+  final bool onlyOpen;
+  final VoidCallback? onBackToKassa;
 
   /// Der Bon, den [state] (der Zustand einer [RestaurantKassa]) für die
   /// Zahl-Ansicht hält; null ohne.
@@ -184,7 +193,30 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
 
   /// Öffnet eine Bestellung: der Bon wird ihr Entwurf.
   void _edit(String orderId, OrderKind kind, int number, Cart draft) {
+    if (widget.onlyOpen) {
+      unawaited(_editExisting(orderId, kind, number, draft));
+      return;
+    }
     _cart.editOrder(orderId: orderId, kind: kind, number: number, draft: draft);
+    _show(_Order(orderId: orderId, kind: kind, number: number));
+  }
+
+  /// Im Imbiss: der Bon wird der Entwurf einer Bestellung, die es gibt und
+  /// die offen ist (der Imbiss beginnt keine neue); erst dann die Ansicht.
+  Future<void> _editExisting(
+    String orderId,
+    OrderKind kind,
+    int number,
+    Cart draft,
+  ) async {
+    final from = _view;
+    final opened = await _cart.editExistingOrder(
+      orderId: orderId,
+      kind: kind,
+      number: number,
+      draft: draft,
+    );
+    if (!mounted || !opened || !identical(_view, from)) return;
     _show(_Order(orderId: orderId, kind: kind, number: number));
   }
 
@@ -219,9 +251,25 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         draft: const Cart.empty(),
         staff: staff,
       );
+      if (mounted) _saidDone(order.kind, order.number);
       return;
     }
     _edit(order.id, order.kind, order.number, order.draft);
+  }
+
+  /// Die Bestellung ist zu Ende, ohne dass jemand zahlt: die Kassa sagt es
+  /// kurz ("Tisch 2 ist erledigt.", `order-done-toast`).
+  void _saidDone(OrderKind kind, int number) {
+    final l = L10n.of(context);
+    showUndoToast(
+      context,
+      message: l.orderDoneToast(switch (kind) {
+        OrderKind.table => l.tablesTable(number),
+        OrderKind.counter => l.tablesCounter(number),
+      }),
+      viewKey: const Key('order-done-toast'),
+      liveRegion: true,
+    );
   }
 
   /// Eine neue Bestellung an der Theke mit der nächsten freien Nummer.
@@ -362,8 +410,27 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     ),
   );
 
+  /// Im Imbiss: schon zurück zum Bon gerufen.
+  bool _backed = false;
+
+  /// Zurück zum Bon des Imbiss, genau einmal.
+  void _backToKassa() {
+    if (_backed || !mounted) return;
+    _backed = true;
+    widget.onBackToKassa?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Im Imbiss: Ist keine Bestellung mehr offen und steht die Übersicht da
+    // (nicht mitten in einer Bestellung oder beim Bezahlen), geht es zurück
+    // zum Bon.
+    if (widget.onlyOpen && _view is _Tables) {
+      final open = ref.watch(openOrdersProvider);
+      if (open.hasValue && open.requireValue.isEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _backToKassa());
+      }
+    }
     return switch (_view) {
       _Instant() => KassaScreen(
         key: const Key('restaurant-instant'),
@@ -412,7 +479,8 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         ),
       ),
       _Tables() => TablesScreen(
-        onInstant: _openInstant,
+        onlyOpen: widget.onlyOpen,
+        onInstant: widget.onlyOpen ? _backToKassa : _openInstant,
         onOpenTable: _openTable,
         onOpenOrder: _openOrder,
         onNewCounter: _newCounter,

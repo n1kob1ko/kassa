@@ -14,13 +14,14 @@ OverlayEntry? _current;
 /// Ohne [onUndo] zeigt der Hinweis nur den Text (z. B. das Ergebnis des
 /// Druckens). [stay] ersetzt die Standzeit, [viewKey] den Schlüssel des
 /// Hinweises (Standard `undo-toast`). Die Rückgabe schließt den Hinweis von außen (mehrfach
-/// aufrufbar).
+/// aufrufbar). Mit [liveRegion] sagt der Bildschirmleser den Satz an.
 VoidCallback showUndoToast(
   BuildContext context, {
   required String message,
   VoidCallback? onUndo,
   Duration stay = KassaTokens.snackStay,
   Key viewKey = const Key('undo-toast'),
+  bool liveRegion = false,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);
   _current?.remove();
@@ -37,6 +38,7 @@ VoidCallback showUndoToast(
       message: message,
       stay: stay,
       viewKey: viewKey,
+      liveRegion: liveRegion,
       onUndo: onUndo == null
           ? null
           : () {
@@ -62,6 +64,7 @@ class _ToastHost extends StatefulWidget {
     required this.message,
     required this.stay,
     required this.viewKey,
+    required this.liveRegion,
     required this.onUndo,
     required this.onTimeout,
   });
@@ -69,6 +72,7 @@ class _ToastHost extends StatefulWidget {
   final String message;
   final Duration stay;
   final Key viewKey;
+  final bool liveRegion;
   final VoidCallback? onUndo;
   final VoidCallback onTimeout;
 
@@ -114,10 +118,14 @@ class _ToastHostState extends State<_ToastHost> {
             ),
             child: Material(
               type: MaterialType.transparency,
-              child: UndoToastView(
-                key: widget.viewKey,
-                message: widget.message,
-                onUndo: widget.onUndo,
+              child: Semantics(
+                liveRegion: widget.liveRegion,
+                container: widget.liveRegion,
+                child: UndoToastView(
+                  key: widget.viewKey,
+                  message: widget.message,
+                  onUndo: widget.onUndo,
+                ),
               ),
             ),
           ),

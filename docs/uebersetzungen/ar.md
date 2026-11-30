@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 720 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 724 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -704,6 +704,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | يُرجى إدخال العنوان. | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | النص طويل جدًا. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | فتح | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | العودة إلى البيع | Sonstiges: `openOrdersBack` |
 
 ## Tische
 
@@ -779,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل. | Bestellung: `orderInterimNotRecorded` |
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Bestellung: `orderMoveNoFreeTable` |
+| {name} ist erledigt. | تم إنهاء {name}. | Bestellung: `orderDoneToast` |
 
 ## Stationen
 
@@ -871,3 +875,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | إيقاف البيع لهذا اليوم | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}} | Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | تم الإلغاء. لم يتم إيقاف بيع الصنف. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "تم الإلغاء. لم يتم إيقاف بيع الصنف." (nicht in der Wortliste, abgeleitet). Passt das? |
+| Sonstiges: `openOrdersNotice` | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}} | Hinweis im Imbiss über dem Bon: "طلب واحد مفتوح", "طلبان مفتوحان", "{count} طلبات مفتوحة" usw. (abgeleitet, alle sechs Formen). Passt das? |
+| Sonstiges: `openOrdersOpen` | Öffnen | فتح | Taste im Hinweis über dem Bon im Imbiss: "فتح" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersBack` | Zurück zur Kassa | العودة إلى البيع | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "العودة إلى البيع" (abgeleitet; "Kassa" heißt in der Leiste "البيع"). Passt das? |
+| Bestellung: `orderDoneToast` | {name} ist erledigt. | تم إنهاء {name}. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "تم إنهاء الطاولة 2." (abgeleitet; Passiv, damit das Verb nicht zum Geschlecht von "الطاولة" und "الكاونتر" passen muss). Passt das? |

@@ -2494,4 +2494,25 @@ class L10nZh extends L10n {
 
   @override
   String get soldOutLockFailed => '已取消，该商品未停售。';
+
+  @override
+  String openOrdersNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个订单未结',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openOrdersOpen => '打开';
+
+  @override
+  String get openOrdersBack => '返回收银';
+
+  @override
+  String orderDoneToast(String name) {
+    return '$name 已完成。';
+  }
 }

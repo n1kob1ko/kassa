@@ -14,6 +14,7 @@ import '../../data/settings_repository.dart';
 import '../../data/station_settings.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
@@ -89,20 +90,52 @@ const _noticeMargin = EdgeInsets.fromLTRB(
 /// [KitchenMissingNotice] mit [margin], in der Reihenfolge der Zettel; die
 /// Bestellungen in [except] (die eine Kachel haben) nicht. Ohne einen
 /// solchen Zettel steht hier nichts.
+///
+/// Mit [rows] (die Übersicht "Tische") steht je Zettel eine niedrige Zeile
+/// da (`kitchen-missing`, mit "Drucken" und "Ausblenden" nur für diesen
+/// Zettel), statt eines Hinweises je Bestellung.
 class KitchenMissingNotices extends ConsumerWidget {
   const KitchenMissingNotices({
     super.key,
     this.except = const {},
     required this.margin,
+    this.rows = false,
   });
 
   final Set<String> except;
   final EdgeInsetsGeometry margin;
+  final bool rows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final printing = ref.watch(printingSlipsProvider);
     final missing = ref.watch(missingKitchenSlipsProvider).value ?? const [];
+    if (rows) {
+      final shown = [
+        for (final s in missing)
+          if (!except.contains(s.orderId) &&
+              missingSlipsOf(s.orderId, [s], printing).isNotEmpty)
+            s,
+      ];
+      final still = MediaQuery.disableAnimationsOf(context);
+      return AnimatedSize(
+        duration: still ? Duration.zero : KassaTokens.motionFade,
+        curve: KassaTokens.motionCurve,
+        alignment: AlignmentDirectional.topCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final s in shown)
+              _SlipRow(
+                key: ValueKey('kitchen-missing-row-${s.id}'),
+                slip: s,
+                margin: margin,
+              ),
+          ],
+        ),
+      );
+    }
     final orderIds = <String>{
       for (final s in missing)
         if (!except.contains(s.orderId) &&
@@ -238,6 +271,144 @@ class _Notice extends ConsumerWidget {
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Eine Zeile für einen fehlenden Zettel in der Übersicht (`kitchen-missing`):
+/// der Satz mit dem Namen der Bestellung (mit weiteren Stationen: und der
+/// Station), rechts "Drucken" und "Ausblenden" für genau diesen Zettel. Je
+/// Taste mindestens [KassaTokens.minTap] hoch; die Zeile ist so niedrig wie
+/// die Tasten es zulassen, damit die Kacheln im Bild bleiben.
+class _SlipRow extends ConsumerWidget {
+  const _SlipRow({super.key, required this.slip, required this.margin});
+
+  final KitchenSlip slip;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final order = ref.watch(orderProvider(slip.orderId)).value;
+    if (order == null) return const SizedBox(width: double.infinity);
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    final kitchen = ref.read(orderKitchenProvider);
+    final extraStations =
+        (ref.watch(settingsStreamProvider).value ?? const RegisterSettings())
+            .hasExtraStations;
+    final name = switch (order.kind) {
+      OrderKind.table => l.tablesTable(order.number),
+      OrderKind.counter => l.tablesCounter(order.number),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const Key('kitchen-missing'),
+        margin: margin,
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          KassaTokens.spaceXl,
+          KassaTokens.spaceXs,
+          KassaTokens.spaceXs,
+          KassaTokens.spaceXs,
+        ),
+        decoration: BoxDecoration(
+          color: c.warnBg,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
+        ),
+        child: Row(
+          children: [
+            Icon(LucideIcons.triangleAlert, size: 20, color: c.warnInk),
+            const SizedBox(width: KassaTokens.spaceMd),
+            Expanded(
+              child: Text(
+                extraStations
+                    ? l.stationSlipMissingHint(
+                        name,
+                        stationName(l, slip.station),
+                      )
+                    : l.orderKitchenMissing(name),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodyLarge!.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: c.warnInk,
+                ),
+              ),
+            ),
+            const SizedBox(width: KassaTokens.spaceMd),
+            _RowButton(
+              key: const Key('kitchen-missing-print'),
+              label: l.orderKitchenPrint,
+              icon: LucideIcons.printer,
+              solid: true,
+              onTap: () => kitchen.printSlip(slip.id),
+            ),
+            const SizedBox(width: KassaTokens.spaceXs),
+            _RowButton(
+              key: const Key('kitchen-missing-hide'),
+              label: l.kassaKitchenDismiss,
+              onTap: () => kitchen.hide(slip.id),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Eine Taste in [_SlipRow]: [KassaTokens.minTap] hoch, so breit wie ihre
+/// Beschriftung braucht, nie unter [KassaTokens.minTap] breit.
+class _RowButton extends StatelessWidget {
+  const _RowButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.solid = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final bool solid;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final fg = solid ? c.solidInk : c.ink;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(
+          minWidth: KassaTokens.minTap,
+          minHeight: KassaTokens.minTap,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: KassaTokens.spaceXl),
+        decoration: BoxDecoration(
+          color: solid ? c.solid : c.card,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: fg),
+              const SizedBox(width: KassaTokens.spaceMd),
+            ],
+            Text(
+              label,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                fontWeight: FontWeight.w800,
+                color: fg,
+              ),
             ),
           ],
         ),

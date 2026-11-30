@@ -719,5 +719,9 @@
   "soldOutLabel": "نفد",
   "soldOutLockToday": "إيقاف البيع لهذا اليوم",
   "soldOutCloseHint": "{count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}}",
-  "soldOutLockFailed": "تم الإلغاء. لم يتم إيقاف بيع الصنف."
+  "soldOutLockFailed": "تم الإلغاء. لم يتم إيقاف بيع الصنف.",
+  "openOrdersNotice": "{count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}}",
+  "openOrdersOpen": "فتح",
+  "openOrdersBack": "العودة إلى البيع",
+  "orderDoneToast": "تم إنهاء {name}."
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 720 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 724 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -704,6 +704,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | Please enter the address. | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | Over 10,000 € the invoice needs the customer's VAT ID. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | The text is too long. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} order is open} other{{count} orders are open}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | Open | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | Back to register | Sonstiges: `openOrdersBack` |
 
 ## Tische
 
@@ -779,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | The interim bill is printed but not in the log. | Bestellung: `orderInterimNotRecorded` |
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | The interim bill did not work. Please try again. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | No table is free. | Bestellung: `orderMoveNoFreeTable` |
+| {name} ist erledigt. | {name} is done. | Bestellung: `orderDoneToast` |
 
 ## Stationen
 
@@ -866,5 +870,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Block for today | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}} | Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | Cancelled. The item is not blocked. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "Cancelled. The item is not blocked." (nicht in der Wortliste, abgeleitet). Passt das? |
+| Sonstiges: `openOrdersNotice` | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} order is open} other{{count} orders are open}} | Hinweis im Imbiss über dem Bon: "{count} order is open" / "{count} orders are open" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersOpen` | Öffnen | Open | Taste im Hinweis über dem Bon im Imbiss: "Open" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersBack` | Zurück zur Kassa | Back to register | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Back to register" (abgeleitet; "Kassa" heißt in der Leiste "Register"). Passt das? |
+| Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} is done. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Table 2 is done." (abgeleitet). Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station).

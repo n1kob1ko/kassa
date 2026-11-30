@@ -306,7 +306,7 @@ Widget _areaWidget(
     case AppArea.kassa:
       return restaurant
           ? const RestaurantKassa(key: Key('area-kassa-restaurant'))
-          : const KassaScreen(key: Key('area-kassa'));
+          : const _ImbissKassa();
     case AppArea.bons:
       return const _AboveBottomBar(child: BonsScreen(key: Key('area-bons')));
     case AppArea.overview:
@@ -319,6 +319,35 @@ Widget _areaWidget(
       return _AboveBottomBar(
         child: CloseScreen(key: const Key('area-close'), onToKassa: toKassa),
       );
+  }
+}
+
+/// Die Kassa im Imbiss: der Bon. Ist eine Bestellung offen, steht über dem
+/// Bon der Hinweis mit "Öffnen"; er führt zu den offenen Bestellungen (nur
+/// diese, keine neue), von dort zurück zum Bon.
+class _ImbissKassa extends StatefulWidget {
+  const _ImbissKassa();
+
+  @override
+  State<_ImbissKassa> createState() => _ImbissKassaState();
+}
+
+class _ImbissKassaState extends State<_ImbissKassa> {
+  bool _orders = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_orders) {
+      return RestaurantKassa(
+        key: const Key('area-kassa-open-orders'),
+        onlyOpen: true,
+        onBackToKassa: () => setState(() => _orders = false),
+      );
+    }
+    return KassaScreen(
+      key: const Key('area-kassa'),
+      mode: InstantMode(onOpenOrders: () => setState(() => _orders = true)),
+    );
   }
 }
 

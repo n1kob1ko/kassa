@@ -2535,4 +2535,26 @@ class L10nTr extends L10n {
 
   @override
   String get soldOutLockFailed => 'İptal edildi. Ürün kapatılmadı.';
+
+  @override
+  String openOrdersNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sipariş açık',
+      one: '$count sipariş açık',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openOrdersOpen => 'Aç';
+
+  @override
+  String get openOrdersBack => 'Kasaya dön';
+
+  @override
+  String orderDoneToast(String name) {
+    return '$name tamamlandı.';
+  }
 }

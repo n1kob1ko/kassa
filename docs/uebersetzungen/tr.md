@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 720 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 724 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -704,6 +704,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | Lütfen adresi girin. | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € üzerinde faturada müşterinin KDV numarası gerekir. | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | Metin çok uzun. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} sipariş açık} other{{count} sipariş açık}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | Aç | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | Kasaya dön | Sonstiges: `openOrdersBack` |
 
 ## Tische
 
@@ -779,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | Ara hesap yazdırıldı ama kayda geçmedi. | Bestellung: `orderInterimNotRecorded` |
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | Ara hesap yazdırılamadı. Lütfen tekrar deneyin. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | Boş masa yok. | Bestellung: `orderMoveNoFreeTable` |
+| {name} ist erledigt. | {name} tamamlandı. | Bestellung: `orderDoneToast` |
 
 ## Stationen
 
@@ -869,5 +873,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Bugün için kapat | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}} | Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | İptal edildi. Ürün kapatılmadı. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "İptal edildi. Ürün kapatılmadı." (nicht in der Wortliste, abgeleitet). Passt das? |
+| Sonstiges: `openOrdersNotice` | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} sipariş açık} other{{count} sipariş açık}} | Hinweis im Imbiss über dem Bon: "{count} sipariş açık" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersOpen` | Öffnen | Aç | Taste im Hinweis über dem Bon im Imbiss: "Aç" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersBack` | Zurück zur Kassa | Kasaya dön | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Kasaya dön" (abgeleitet; "Kassa" heißt in der Leiste "Kasa"). Passt das? |
+| Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} tamamlandı. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Masa 2 tamamlandı." (abgeleitet). Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).

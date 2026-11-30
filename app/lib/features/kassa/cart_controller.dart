@@ -124,8 +124,12 @@ class CartController extends Notifier<Cart> {
     // nach einem Wechsel in den Einstellungen, während der Bon für eine
     // Bestellung stand), ist das Ziel wieder "Sofort" und der Sofort-Bon wird
     // neu gelesen. Gleich, welcher Bildschirm gerade zu sehen ist.
-    ref.listen(settingsStreamProvider, (_, next) {
+    // Nur ein Wechsel zählt: Im Imbiss steht der Bon für eine offene
+    // Bestellung ([editExistingOrder]), auch wenn sich andere Einstellungen
+    // ändern.
+    ref.listen(settingsStreamProvider, (prev, next) {
       if (next.value?.registerKind != RegisterKind.imbiss) return;
+      if (prev?.value?.registerKind == RegisterKind.imbiss) return;
       if (_target is InstantTarget) return;
       backToInstant();
     });
@@ -307,14 +311,54 @@ class CartController extends Notifier<Cart> {
   /// Der Bon wird zum Entwurf der Bestellung [orderId] an [kind] [number],
   /// mit [draft] (dem Entwurf, wie er an der Bestellung steht). Ab jetzt
   /// schreibt jede Änderung an die Bestellung; der Sofort-Bon bleibt in der
-  /// Datenbank, wie er ist. Im Imbiss geschieht nichts.
+  /// Datenbank, wie er ist. Im Imbiss öffnet es nur eine Bestellung, die es
+  /// schon gibt und die offen ist ([editExistingOrder]); sonst geschieht
+  /// nichts. Im Imbiss beginnt es nie eine neue.
   void editOrder({
     required String orderId,
     required OrderKind kind,
     required int number,
     required Cart draft,
   }) {
-    if (_imbiss) return;
+    if (_imbiss) {
+      unawaited(
+        editExistingOrder(
+          orderId: orderId,
+          kind: kind,
+          number: number,
+          draft: draft,
+        ),
+      );
+      return;
+    }
+    _openDraft(orderId, kind, number, draft);
+  }
+
+  /// Wie [editOrder], aber nur für eine Bestellung, die es gibt und die offen
+  /// ist (die Datenbank sagt es); erst danach steht der Bon auf ihrem
+  /// Entwurf. Gibt es sie nicht (oder ist sie zu Ende), geschieht nichts und
+  /// die Antwort ist falsch. Das ist der Weg des Imbiss zu seinen offenen
+  /// Bestellungen: Er beginnt keine neue.
+  Future<bool> editExistingOrder({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required Cart draft,
+  }) async {
+    Order? order;
+    try {
+      order = await ref.read(orderRepositoryProvider).find(orderId);
+    } catch (_) {
+      order = null;
+    }
+    if (!ref.mounted || order == null || order.state != OrderState.open) {
+      return false;
+    }
+    _openDraft(orderId, kind, number, draft);
+    return true;
+  }
+
+  void _openDraft(String orderId, OrderKind kind, int number, Cart draft) {
     _generation++;
     _sealed.remove(orderId);
     // Ein Lesen des Sofort-Bons vom Start setzt danach nichts mehr; ihn liest
@@ -328,13 +372,15 @@ class CartController extends Notifier<Cart> {
 
   /// Der Bon wird zur Zahl-Ansicht mit [orderCart] (Zeilen aus einer
   /// Bestellung, [Cart.order] gesetzt; sonst [ArgumentError]). Nichts wird
-  /// gespeichert. Im Imbiss geschieht nichts.
+  /// gespeichert. Im Imbiss geschieht nichts, außer der Bon steht an einer
+  /// Bestellung, die der Imbiss geöffnet hat.
   void payOrder(Cart orderCart) {
     final order = orderCart.order;
     if (order == null) {
       throw ArgumentError.value(orderCart, 'orderCart', 'ohne Bestellung');
     }
-    if (_imbiss) return;
+    // Im Imbiss nur für eine Bestellung, die er geöffnet hat.
+    if (_imbiss && !_drafting) return;
     _generation++;
     _changed = true;
     ref

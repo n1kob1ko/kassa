@@ -2563,4 +2563,30 @@ class L10nAr extends L10n {
 
   @override
   String get soldOutLockFailed => 'تم الإلغاء. لم يتم إيقاف بيع الصنف.';
+
+  @override
+  String openOrdersNotice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب مفتوح',
+      many: '$count طلبًا مفتوحًا',
+      few: '$count طلبات مفتوحة',
+      two: 'طلبان مفتوحان',
+      one: 'طلب واحد مفتوح',
+      zero: 'لا طلبات مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openOrdersOpen => 'فتح';
+
+  @override
+  String get openOrdersBack => 'العودة إلى البيع';
+
+  @override
+  String orderDoneToast(String name) {
+    return 'تم إنهاء $name.';
+  }
 }

@@ -28,6 +28,11 @@ import 'order_kitchen.dart';
 /// eine offene Bestellung (Tisch oder Theke), [onNewCounter] eine neue
 /// Bestellung an der Theke. Eine Bestellung, die eine Kartenzahlung sperrt,
 /// zeigt "Kartenzahlung offen" und öffnet nicht.
+///
+/// Mit [onlyOpen] (der Imbiss mit offenen Bestellungen, `open-orders-screen`)
+/// stehen nur die Kacheln offener Bestellungen da: keine freien Tische, kein
+/// "Neue Bestellung Theke", kein "Sofort kassieren". Dafür steht oben "Zurück
+/// zur Kassa" (`open-orders-back`); es ruft [onInstant].
 class TablesScreen extends ConsumerWidget {
   const TablesScreen({
     super.key,
@@ -35,12 +40,14 @@ class TablesScreen extends ConsumerWidget {
     required this.onOpenTable,
     required this.onOpenOrder,
     required this.onNewCounter,
+    this.onlyOpen = false,
   });
 
   final VoidCallback onInstant;
   final ValueChanged<int> onOpenTable;
   final ValueChanged<String> onOpenOrder;
   final VoidCallback onNewCounter;
+  final bool onlyOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +55,8 @@ class TablesScreen extends ConsumerWidget {
     final l = L10n.of(context);
     final settings =
         ref.watch(settingsStreamProvider).value ?? const RegisterSettings();
-    final open = ref.watch(openOrdersProvider).value ?? const <OrderSummary>[];
+    final openAsync = ref.watch(openOrdersProvider);
+    final open = openAsync.value ?? const <OrderSummary>[];
     final missing =
         ref.watch(missingKitchenSlipsProvider).value ?? const <KitchenSlip>[];
     final printing = ref.watch(printingSlipsProvider);
@@ -97,21 +105,22 @@ class TablesScreen extends ConsumerWidget {
 
     final tiles = <Widget>[
       for (var n = 1; n <= tables; n++)
-        switch (atTable[n]) {
-          null => _FreeTile(
-            key: Key('table-tile-$n'),
-            name: l.tablesTable(n),
-            onTap: () => onOpenTable(n),
-          ),
-          final o => _OrderTile(
-            key: Key('table-tile-$n'),
-            name: l.tablesTable(n),
-            order: o,
-            kitchenMissing: kitchenMissing.contains(o.id),
-            missingLabel: missingLabel(o.id),
-            onTap: openOf(o),
-          ),
-        },
+        if (!onlyOpen || atTable[n] != null)
+          switch (atTable[n]) {
+            null => _FreeTile(
+              key: Key('table-tile-$n'),
+              name: l.tablesTable(n),
+              onTap: () => onOpenTable(n),
+            ),
+            final o => _OrderTile(
+              key: Key('table-tile-$n'),
+              name: l.tablesTable(n),
+              order: o,
+              kitchenMissing: kitchenMissing.contains(o.id),
+              missingLabel: missingLabel(o.id),
+              onTap: openOf(o),
+            ),
+          },
       for (final o in open)
         if (o.kind == OrderKind.counter)
           _OrderTile(
@@ -125,7 +134,7 @@ class TablesScreen extends ConsumerWidget {
     ];
 
     return ColoredBox(
-      key: const Key('tables-screen'),
+      key: Key(onlyOpen ? 'open-orders-screen' : 'tables-screen'),
       color: c.ground,
       child: SafeArea(
         top: false,
@@ -141,26 +150,39 @@ class TablesScreen extends ConsumerWidget {
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _TopAction(
-                      key: const Key('instant-sale'),
-                      icon: LucideIcons.receiptText,
-                      label: l.tablesInstantSale,
-                      count: instantLines,
-                      onTap: onInstant,
-                    ),
-                  ),
-                  const SizedBox(width: KassaTokens.gridGap),
-                  Expanded(
-                    child: _TopAction(
-                      key: const Key('new-counter-order'),
-                      icon: LucideIcons.plus,
-                      label: l.tablesNewCounterOrder,
-                      onTap: onNewCounter,
-                    ),
-                  ),
-                ],
+                children: onlyOpen
+                    ? [
+                        Expanded(
+                          child: _TopAction(
+                            key: const Key('open-orders-back'),
+                            icon: Directionality.of(context) == TextDirection.rtl
+                                ? LucideIcons.arrowRight
+                                : LucideIcons.arrowLeft,
+                            label: l.openOrdersBack,
+                            onTap: onInstant,
+                          ),
+                        ),
+                      ]
+                    : [
+                        Expanded(
+                          child: _TopAction(
+                            key: const Key('instant-sale'),
+                            icon: LucideIcons.receiptText,
+                            label: l.tablesInstantSale,
+                            count: instantLines,
+                            onTap: onInstant,
+                          ),
+                        ),
+                        const SizedBox(width: KassaTokens.gridGap),
+                        Expanded(
+                          child: _TopAction(
+                            key: const Key('new-counter-order'),
+                            icon: LucideIcons.plus,
+                            label: l.tablesNewCounterOrder,
+                            onTap: onNewCounter,
+                          ),
+                        ),
+                      ],
               ),
             ),
             Expanded(
@@ -172,16 +194,23 @@ class TablesScreen extends ConsumerWidget {
                   KassaTokens.spaceXxl,
                 ),
                 // Über den Kacheln: "Küchenbon fehlt" für Bestellungen ohne
-                // Kachel (zu Ende). Eine offene zeigt es an ihrer Kachel.
+                // Kachel (zu Ende), eine Zeile je Zettel. Eine offene zeigt es
+                // an ihrer Kachel. Solange die offenen Bestellungen laden, ist
+                // nicht klar, welche eine Kachel haben: dann steht oben nichts
+                // (sonst stünde der Hinweis einer offenen Bestellung für einen
+                // Moment oben und danach an der Kachel). Im Imbiss ("nur
+                // offene") steht der Hinweis über dem Bon.
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    KitchenMissingNotices(
-                      except: {for (final o in open) o.id},
-                      margin: const EdgeInsets.only(
-                        bottom: KassaTokens.gridGap,
+                    if (!onlyOpen && openAsync.hasValue)
+                      KitchenMissingNotices(
+                        rows: true,
+                        except: {for (final o in open) o.id},
+                        margin: const EdgeInsets.only(
+                          bottom: KassaTokens.gridGap,
+                        ),
                       ),
-                    ),
                     _TileGrid(tiles: tiles),
                   ],
                 ),

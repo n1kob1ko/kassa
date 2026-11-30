@@ -13,6 +13,7 @@ import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
+import '../../ui/undo_toast.dart';
 import '../kassa/cart_controller.dart';
 import '../login/session.dart';
 import 'order_kitchen.dart';
@@ -28,7 +29,8 @@ import 'order_kitchen.dart';
 /// einen Gang ab). Scheitert das Speichern, ist nichts abgerufen: die Taste
 /// zeigt wieder den Gang, und unter ihr steht `call-course-failed`. Eine
 /// gesperrte Bestellung nimmt keinen Tipp. Geht die Bestellung durch den
-/// Abruf zu Ende, verlässt die Kassa sie von selbst.
+/// Abruf zu Ende, sagt die Kassa kurz "Tisch 5 ist erledigt."
+/// (`order-done-toast`) und verlässt die Bestellung von selbst.
 class CourseCallButton extends ConsumerStatefulWidget {
   const CourseCallButton({super.key, required this.order});
 
@@ -77,7 +79,22 @@ class _CourseCallButtonState extends ConsumerState<CourseCallButton> {
       if (result.slip case final slip?) {
         unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
       }
-      if (mounted) setState(() => _busy = false);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      // Der Abruf hat die Bestellung beendet: die Kassa verlässt sie gleich
+      // von selbst; vorher sagt sie, dass der Tisch erledigt ist.
+      if (result.order.state == OrderState.closed) {
+        final l = L10n.of(context);
+        showUndoToast(
+          context,
+          message: l.orderDoneToast(switch (result.order.kind) {
+            OrderKind.table => l.tablesTable(result.order.number),
+            OrderKind.counter => l.tablesCounter(result.order.number),
+          }),
+          viewKey: const Key('order-done-toast'),
+          liveRegion: true,
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {

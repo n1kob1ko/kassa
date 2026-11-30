@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 720 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 724 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -704,6 +704,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bitte die Adresse eintragen. | 请输入地址。 | Sonstiges: `customerAddressMissing` |
 | Über 10.000 € braucht die Rechnung die UID des Kunden. | 超过 10,000 € 时，发票需要客户的增值税号。 | Sonstiges: `customerVatIdMissing` |
 | Der Text ist zu lang. | 文字太长。 | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, other{{count} 个订单未结}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | 打开 | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | 返回收银 | Sonstiges: `openOrdersBack` |
 
 ## Tische
 
@@ -779,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ist gedruckt, steht aber nicht im Protokoll. | 预结单已打印，但没有记入记录。 | Bestellung: `orderInterimNotRecorded` |
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | 预结单没有打印成功。请再试一次。 | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | 没有空桌。 | Bestellung: `orderMoveNoFreeTable` |
+| {name} ist erledigt. | {name} 已完成。 | Bestellung: `orderDoneToast` |
 
 ## Stationen
 
@@ -871,3 +875,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | 今日停售 | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "今日停售" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Satz im Abschluss vor "Jetzt abschließen": "今天有 2 件商品售罄，明天恢复供应。" (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | 已取消，该商品未停售。 | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "已取消，该商品未停售。" (nicht in der Wortliste, abgeleitet). Passt das? |
+| Sonstiges: `openOrdersNotice` | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, other{{count} 个订单未结}} | Hinweis im Imbiss über dem Bon: "{count} 个订单未结" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersOpen` | Öffnen | 打开 | Taste im Hinweis über dem Bon im Imbiss: "打开" (abgeleitet). Passt das? |
+| Sonstiges: `openOrdersBack` | Zurück zur Kassa | 返回收银 | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "返回收银" (abgeleitet; "Kassa" heißt in der Leiste "收银"). Passt das? |
+| Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} 已完成。 | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "桌台 2 已完成。" (abgeleitet). Passt das? |

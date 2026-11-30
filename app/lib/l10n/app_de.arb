@@ -3697,5 +3697,31 @@
   "soldOutLockFailed": "Storniert. Der Artikel ist nicht gesperrt.",
   "@soldOutLockFailed": {
     "description": "Hinweis nach einem Storno mit \"Für heute sperren\", wenn das Sperren nicht gespeichert werden konnte. Der Storno gilt."
+  },
+  "openOrdersNotice": "{count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}}",
+  "@openOrdersNotice": {
+    "description": "Hinweis im Imbiss über dem Bon, wenn mindestens eine Bestellung offen ist (etwa nach dem Storno eines Bons aus einer Bestellung). count ist die Zahl der offenen Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openOrdersOpen": "Öffnen",
+  "@openOrdersOpen": {
+    "description": "Taste im Hinweis über dem Bon im Imbiss: zeigt die offenen Bestellungen."
+  },
+  "openOrdersBack": "Zurück zur Kassa",
+  "@openOrdersBack": {
+    "description": "Taste oben in der Übersicht der offenen Bestellungen im Imbiss: zurück zum Bon des Imbiss."
+  },
+  "orderDoneToast": "{name} ist erledigt.",
+  "@orderDoneToast": {
+    "description": "Kurzer Satz unten, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt (Tipp auf die Kachel, an der nichts offen ist, oder ein Abruf, der sie beendet). name ist der Name der Bestellung in der Bediensprache, etwa Tisch 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }
