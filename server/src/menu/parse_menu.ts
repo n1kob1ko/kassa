@@ -3,6 +3,7 @@
 // der Prüfungen, gleiche Meldungen, gleiche Kennungen. Die gemeinsamen
 // Beispiele in shared/fixtures/menu/ halten beide Leser gleich.
 
+import { ALLERGEN_LETTERS, type AllergenLetter } from '../device/push_item_change.js';
 import { menuNames, parseTranslations, type Translations } from './translations.js';
 
 export class MenuImportError extends Error {
@@ -34,6 +35,8 @@ export type ParsedMenu = {
     info: string | null;
     templateId: string | null;
     position: number;
+    /** Sortiert wie ALLERGEN_LETTERS; `[]` heißt keine. Fehlt, wenn der Schlüssel `allergene` fehlt oder null ist. */
+    allergens?: AllergenLetter[];
   }[];
   templates: {
     id: string;
@@ -113,6 +116,35 @@ function optionalText(raw: unknown, name: string, problems: string[]): string | 
     return null;
   }
   return text(raw);
+}
+
+/**
+ * Der Wert des Schlüssels `allergene`, wie parseAllergenInput in app/lib/domain/allergen.dart: ein Text ("A, C, G"; Komma,
+ * Strichpunkt oder Leerzeichen trennen, klein geschrieben geht) oder eine Liste von Texten, je Eintrag ein Buchstabe.
+ * `""`, `"keine"` (ohne Rücksicht auf Groß und Klein) und `[]` ergeben die leere Liste. Sonst das erste Stück, das die
+ * Kassa nicht kennt; ein Wert, der weder Text noch Liste ist, und ein Eintrag der Liste, der kein Text ist, gelten selbst
+ * als Stück (als JSON). Wie am Tablet wird eine Liste zuerst ganz auf Texte geprüft, dann auf Buchstaben.
+ */
+function allergensOf(raw: unknown): { letters: AllergenLetter[] } | { unknown: string } {
+  let pieces: string[];
+  if (typeof raw === 'string') {
+    const t = raw.trim();
+    if (t.toLowerCase() === 'keine') return { letters: [] };
+    pieces = t.split(/[,;\s]+/).filter((p) => p !== '');
+  } else if (Array.isArray(raw)) {
+    const notText = raw.find((p) => typeof p !== 'string');
+    if (notText !== undefined) return { unknown: JSON.stringify(notText) };
+    pieces = (raw as string[]).map((p) => p.trim());
+  } else {
+    return { unknown: JSON.stringify(raw) };
+  }
+  const found = new Set<string>();
+  for (const p of pieces) {
+    const letter = p.toUpperCase();
+    if (!(ALLERGEN_LETTERS as readonly string[]).includes(letter)) return { unknown: p };
+    found.add(letter);
+  }
+  return { letters: ALLERGEN_LETTERS.filter((l) => found.has(l)) };
 }
 
 type Template = ParsedMenu['templates'][number];
@@ -346,6 +378,15 @@ export function parseMenuFile(jsonText: string): ParsedMenu {
       }
     }
 
+    // Fehlt der Schlüssel oder ist er null, bleibt beim Einspielen, was der Artikel hat (Spec 5.3).
+    let allergens: AllergenLetter[] | undefined;
+    const allergenRaw = a['allergene'];
+    if (allergenRaw !== undefined && allergenRaw !== null) {
+      const result = allergensOf(allergenRaw);
+      if ('unknown' in result) fail(`Allergen "${result.unknown}" kennt die Kassa nicht.`);
+      else allergens = result.letters;
+    }
+
     if (ok) {
       items.push({
         id,
@@ -358,6 +399,7 @@ export function parseMenuFile(jsonText: string): ParsedMenu {
         info: text(a['info']),
         templateId,
         position: items.length,
+        ...(allergens === undefined ? {} : { allergens }),
       });
     }
   }

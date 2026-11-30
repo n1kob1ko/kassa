@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { withBusiness } from '../db/tenant.js';
 import { ApiError } from '../errors.js';
 import { requireRegister } from './guard.js';
+import { decodeAllergens } from './push_item_change.js';
 
 const DEFAULT_LIMIT = 500;
 const MAX_LIMIT = 1000;
@@ -109,7 +110,7 @@ export function installPullRoutes(app: FastifyInstance): void {
         }
         const items = await c.query(
           `select i.id, i.name, i.price_cents, i.category_id, i.tax_percent, i.deposit_cents, i.tags, i.info,
-                  i.template_id, i.favorite, i.in_sale, i.position, i.archived, i.change_seq,
+                  i.template_id, i.favorite, i.in_sale, i.position, i.archived, i.allergens, i.change_seq,
                   f.id as photo_id, f.color as photo_color
              from items i left join files f on f.id = i.photo_file_id
             where i.change_seq > $1 order by i.change_seq limit $2`,
@@ -134,6 +135,8 @@ export function installPullRoutes(app: FastifyInstance): void {
               position: r.position,
               archived: r.archived,
               photo: r.photo_id === null ? null : { id: r.photo_id, color: r.photo_color },
+              // Immer dabei, auch ohne Wert: nur ein ausdrückliches null heißt am Tablet "nicht erfasst" (Spec 5.3).
+              allergens: decodeAllergens(r.allergens as string | null),
             },
           });
         }

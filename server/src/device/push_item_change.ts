@@ -4,7 +4,11 @@ import { nextChangeSeq } from '../db/tenant.js';
 import type { EntryContext, EntryResult } from './push.js';
 import { invalid } from './push_schema.js';
 
-export type ItemField = 'priceCents' | 'inSale' | 'favorite' | 'depositCents' | 'tags';
+/** Die 14 Buchstaben der Allergene in ihrer festen Reihenfolge (wie `allergenLetters` am Tablet). */
+export const ALLERGEN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'N', 'O', 'P', 'R'] as const;
+export type AllergenLetter = (typeof ALLERGEN_LETTERS)[number];
+
+export type ItemField = 'priceCents' | 'inSale' | 'favorite' | 'depositCents' | 'tags' | 'allergens';
 
 /** Spalte des Werts und Vorsilbe der Spalte des Zeitpunkts (`<Vorsilbe>_changed_at`) je Feld. */
 const COLUMNS: Record<ItemField, { value: string; changedAt: string }> = {
@@ -13,7 +17,30 @@ const COLUMNS: Record<ItemField, { value: string; changedAt: string }> = {
   favorite: { value: 'favorite', changedAt: 'favorite_changed_at' },
   depositCents: { value: 'deposit_cents', changedAt: 'deposit_changed_at' },
   tags: { value: 'tags', changedAt: 'tags_changed_at' },
+  allergens: { value: 'allergens', changedAt: 'allergens_changed_at' },
 };
+
+/**
+ * Die Allergene, wie sie in der Spalte stehen: `null` bleibt `null` (nicht erfasst), `[]` wird `''` (keine), sonst die
+ * Buchstaben ohne Doppelte in der Reihenfolge von ALLERGEN_LETTERS mit Komma (`['G', 'A']` wird `'A,G'`).
+ */
+export function encodeAllergens(letters: readonly string[] | null): string | null {
+  if (letters === null) return null;
+  return ALLERGEN_LETTERS.filter((l) => letters.includes(l)).join(',');
+}
+
+/** Der Wert der Spalte für den Abruf: `null` bleibt `null`, `''` wird `[]`, sonst die Liste der Buchstaben. */
+export function decodeAllergens(stored: string | null): string[] | null {
+  if (stored === null) return null;
+  return stored === '' ? [] : stored.split(',');
+}
+
+/** Der Wert, wie er in der Spalte des Feldes steht. */
+function storedValue(field: ItemField, value: unknown): unknown {
+  if (field === 'tags') return [...new Set(value as string[])].sort().join(',');
+  if (field === 'allergens') return encodeAllergens(value as string[] | null);
+  return value;
+}
 
 /**
  * Setzt ein Feld eines Artikels, wenn `changedAt` später ist als der Zeitpunkt, an dem das Feld zuletzt geändert wurde
@@ -21,7 +48,8 @@ const COLUMNS: Record<ItemField, { value: string; changedAt: string }> = {
  * Sekunde), derselbe Wert bleibt `older`, damit ein wiederholtes Paket nichts ändert. Gesetzt: der Artikel bekommt eine neue
  * Änderungs-Nummer. Älter mit anderem Wert: Wert und Zeitpunkt bleiben, aber die Änderungs-Nummer steigt, damit das Holen
  * den Wert des Servers zurück ans Tablet bringt. Nur innerhalb von withBusinessWrite aufrufen.
- * `value` muss zum Feld passen (Tags: Liste der Kennzeichen).
+ * `value` muss zum Feld passen (Tags: Liste der Kennzeichen; Allergene: Liste der Buchstaben oder `null`). Beim Vergleich
+ * "derselbe Wert" sind `null` (nicht erfasst) und `''` (keine) verschieden.
  */
 export async function applyItemField(
   c: pg.PoolClient,
@@ -38,7 +66,7 @@ export async function applyItemField(
   );
   const row = current.rows[0];
   if (!row) return 'unknown_item';
-  const stored = field === 'tags' ? [...new Set(value as string[])].sort().join(',') : value;
+  const stored = storedValue(field, value);
   const same = row.value === stored;
   const diff = changedAt.getTime() - row.changed_at.getTime();
   if (diff < 0 || (diff === 0 && same)) {
@@ -63,6 +91,7 @@ const itemChangeEntry = z.object({
     change.extend({ field: z.literal('inSale'), value: z.boolean() }),
     change.extend({ field: z.literal('favorite'), value: z.boolean() }),
     change.extend({ field: z.literal('tags'), value: z.array(z.enum(['vegan', 'spicy'])).max(2) }),
+    change.extend({ field: z.literal('allergens'), value: z.array(z.enum(ALLERGEN_LETTERS)).max(14).nullable() }),
   ]),
 });
 

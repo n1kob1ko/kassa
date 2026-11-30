@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import { nextChangeSeq } from '../db/tenant.js';
+import { encodeAllergens } from '../device/push_item_change.js';
 import type { ParsedMenu } from './parse_menu.js';
 import { applyTranslations } from './translations.js';
 
@@ -67,12 +68,14 @@ type ItemRow = {
   template_id: string | null;
   position: number;
   archived: boolean;
+  allergens: string | null;
 };
 type TemplateRow = { id: string; name: string; groups: unknown; archived: boolean };
 
 /**
  * Spielt eine geprüfte Speisekarte in einen Betrieb ein. Nur innerhalb von withBusinessWrite aufrufen.
- * Die Datei gewinnt bei allem, was in ihr steht. `favorite`, `in_sale` und `photo_file_id` bleiben.
+ * Die Datei gewinnt bei allem, was in ihr steht. `favorite`, `in_sale` und `photo_file_id` bleiben, `allergens` auch,
+ * wenn die Datei den Schlüssel `allergene` nicht hat.
  * Was fehlt, wird stillgelegt, was wieder auftaucht, wieder in Betrieb genommen.
  * Nur Zeilen, die sich wirklich ändern, bekommen eine neue Änderungs-Nummer.
  * Übersetzungen werden nie gelöscht, nur je Name und Sprache ersetzt.
@@ -149,19 +152,22 @@ export async function importMenu(
   const oldItems = new Map(
     (
       await c.query<ItemRow>(
-        `select id, name, price_cents, category_id, tax_percent, deposit_cents, tags, info, template_id, position, archived from items`,
+        `select id, name, price_cents, category_id, tax_percent, deposit_cents, tags, info, template_id, position, archived,
+                allergens from items`,
       )
     ).rows.map((r) => [r.id, r]),
   );
   for (const i of menu.items) {
     const tags = [...i.tags].sort().join(',');
     const old = oldItems.get(i.id);
+    // Ohne Schlüssel in der Datei: ein neuer Artikel ist nicht erfasst, ein vorhandener behält seinen Wert.
+    const allergens = i.allergens === undefined ? (old?.allergens ?? null) : encodeAllergens(i.allergens);
     if (!old) {
       await c.query(
         `insert into items (business_id, id, name, price_cents, category_id, tax_percent, deposit_cents, tags, info,
                             template_id, position, change_seq, price_changed_at, in_sale_changed_at,
-                            favorite_changed_at, deposit_changed_at, tags_changed_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $13, $13)`,
+                            favorite_changed_at, deposit_changed_at, tags_changed_at, allergens, allergens_changed_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $13, $13, $14, $13)`,
         [
           businessId,
           i.id,
@@ -176,6 +182,7 @@ export async function importMenu(
           i.position,
           await nextChangeSeq(c),
           now,
+          allergens,
         ],
       );
       summary.items.added++;
@@ -189,6 +196,7 @@ export async function importMenu(
       old.info !== i.info ||
       old.template_id !== i.templateId ||
       old.position !== i.position ||
+      old.allergens !== allergens ||
       old.archived
     ) {
       await c.query(
@@ -196,7 +204,9 @@ export async function importMenu(
                 tags = $8, info = $9, template_id = $10, position = $11, archived = false, change_seq = $12,
                 price_changed_at = case when price_cents <> $4 then $13 else price_changed_at end,
                 deposit_changed_at = case when deposit_cents <> $7 then $13 else deposit_changed_at end,
-                tags_changed_at = case when tags <> $8 then $13 else tags_changed_at end
+                tags_changed_at = case when tags <> $8 then $13 else tags_changed_at end,
+                allergens = $14,
+                allergens_changed_at = case when allergens is distinct from $14 then $13 else allergens_changed_at end
           where business_id = $1 and id = $2`,
         [
           businessId,
@@ -212,6 +222,7 @@ export async function importMenu(
           i.position,
           await nextChangeSeq(c),
           now,
+          allergens,
         ],
       );
       summary.items.changed++;
