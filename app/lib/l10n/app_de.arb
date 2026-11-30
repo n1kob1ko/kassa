@@ -3860,5 +3860,57 @@
         "type": "int"
       }
     }
+  },
+  "planArrange": "Anordnen",
+  "@planArrange": {
+    "description": "Taste rechts in der Reihe der Räume (nur für den Chef): öffnet das Anordnen der Tische im Plan des gewählten Raums."
+  },
+  "planArrangeDone": "Fertig",
+  "@planArrangeDone": {
+    "description": "Taste oben beim Anordnen: verlässt das Anordnen."
+  },
+  "planArrangeHint": "Tisch antippen, dann den Platz antippen.",
+  "@planArrangeHint": {
+    "description": "Satz oben beim Anordnen: wie man einen Tisch in den Plan setzt."
+  },
+  "planNoSpace": "Hier ist kein Platz.",
+  "@planNoSpace": {
+    "description": "Kurzer Satz beim Anordnen, wenn der Tisch an der getippten Stelle nicht passt (Rand des Plans oder ein anderer Tisch)."
+  },
+  "planShapeSquare": "Quadrat",
+  "@planShapeSquare": {
+    "description": "Taste beim Anordnen: Form des gewählten Tischs, ein Feld, eckig."
+  },
+  "planShapeRound": "Rund",
+  "@planShapeRound": {
+    "description": "Taste beim Anordnen: Form des gewählten Tischs, ein Feld, rund gezeichnet."
+  },
+  "planShapeWide": "Quer",
+  "@planShapeWide": {
+    "description": "Taste beim Anordnen: Form des gewählten Tischs, zwei Felder breit, eins hoch."
+  },
+  "planShapeTall": "Hoch",
+  "@planShapeTall": {
+    "description": "Taste beim Anordnen: Form des gewählten Tischs, ein Feld breit, zwei hoch."
+  },
+  "planTakeOut": "Aus dem Plan nehmen",
+  "@planTakeOut": {
+    "description": "Taste beim Anordnen: der gewählte Tisch hat keinen Platz mehr und steht wieder in der Reihe unter dem Plan."
+  },
+  "planSelected": "gewählt",
+  "@planSelected": {
+    "description": "Wort für Vorlese-Hilfen beim Anordnen, in eigener Zeile nach dem Namen des gewählten Tischs (\"Tisch 5\", \"gewählt\")."
+  },
+  "planCell": "Spalte {column}, Reihe {row}",
+  "@planCell": {
+    "description": "Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (ein Tipp setzt den gewählten Tisch dorthin). column und row zählen ab 1 von links oben.",
+    "placeholders": {
+      "column": {
+        "type": "int"
+      },
+      "row": {
+        "type": "int"
+      }
+    }
   }
 }

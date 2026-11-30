@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 748 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 759 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -869,6 +869,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nebenraum | Side room | Räume: `roomNameNebenraum` |
 | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 table occupied} other{{count} tables occupied}} | Räume: `roomTabBusy` |
 
+## Tischplan
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Anordnen | Arrange | Tischplan: `planArrange` |
+| Fertig | Done | Tischplan: `planArrangeDone` |
+| Tisch antippen, dann den Platz antippen. | Tap a table, then tap its place. | Tischplan: `planArrangeHint` |
+| Hier ist kein Platz. | There is no space here. | Tischplan: `planNoSpace` |
+| Quadrat | Square | Tischplan: `planShapeSquare` |
+| Rund | Round | Tischplan: `planShapeRound` |
+| Quer | Wide | Tischplan: `planShapeWide` |
+| Hoch | Tall | Tischplan: `planShapeTall` |
+| Aus dem Plan nehmen | Take off the plan | Tischplan: `planTakeOut` |
+| gewählt | selected | Tischplan: `planSelected` |
+| Spalte {column}, Reihe {row} | Column {column}, row {row} | Tischplan: `planCell` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -909,5 +925,13 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | This only works when no order is open in this room. Open: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
 | Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 table occupied} other{{count} tables occupied}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | The tables are set up in the rooms. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
+| Tischplan: `planArrangeHint` | Tisch antippen, dann den Platz antippen. | Tap a table, then tap its place. | Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das? |
+| Tischplan: `planNoSpace` | Hier ist kein Platz. | There is no space here. | Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das? |
+| Tischplan: `planShapeSquare` | Quadrat | Square | Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das? |
+| Tischplan: `planShapeRound` | Rund | Round | Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das? |
+| Tischplan: `planShapeWide` | Quer | Wide | Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das? |
+| Tischplan: `planShapeTall` | Hoch | Tall | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
+| Tischplan: `planSelected` | gewählt | selected | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
+| Tischplan: `planCell` | Spalte {column}, Reihe {row} | Column {column}, row {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

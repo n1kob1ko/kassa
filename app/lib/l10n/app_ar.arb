@@ -747,5 +747,16 @@
   "roomNameOben": "الطابق العلوي",
   "roomNameKeller": "القبو",
   "roomNameNebenraum": "الغرفة الجانبية",
-  "roomTabBusy": "{name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}}"
+  "roomTabBusy": "{name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}}",
+  "planArrange": "ترتيب",
+  "planArrangeDone": "تم",
+  "planArrangeHint": "اضغط على طاولة، ثم اضغط على مكانها.",
+  "planNoSpace": "لا يوجد مكان هنا.",
+  "planShapeSquare": "مربع",
+  "planShapeRound": "دائري",
+  "planShapeWide": "عرضي",
+  "planShapeTall": "طولي",
+  "planTakeOut": "إزالة من المخطط",
+  "planSelected": "محدد",
+  "planCell": "العمود {column}، الصف {row}"
 }

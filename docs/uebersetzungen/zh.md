@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 748 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 759 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -869,6 +869,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nebenraum | 侧厅 | Räume: `roomNameNebenraum` |
 | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}，{count, plural, other{{count} 张桌已占用}} | Räume: `roomTabBusy` |
 
+## Tischplan
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Anordnen | 摆放 | Tischplan: `planArrange` |
+| Fertig | 完成 | Tischplan: `planArrangeDone` |
+| Tisch antippen, dann den Platz antippen. | 先点桌子，再点位置。 | Tischplan: `planArrangeHint` |
+| Hier ist kein Platz. | 这里放不下。 | Tischplan: `planNoSpace` |
+| Quadrat | 方形 | Tischplan: `planShapeSquare` |
+| Rund | 圆形 | Tischplan: `planShapeRound` |
+| Quer | 横向 | Tischplan: `planShapeWide` |
+| Hoch | 纵向 | Tischplan: `planShapeTall` |
+| Aus dem Plan nehmen | 移出平面图 | Tischplan: `planTakeOut` |
+| gewählt | 已选 | Tischplan: `planSelected` |
+| Spalte {column}, Reihe {row} | 第 {column} 列，第 {row} 行 | Tischplan: `planCell` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -914,3 +930,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | 要等该区域没有未结订单后才能删除。未结：{count}。 | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
 | Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}，{count, plural, other{{count} 张桌已占用}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | 桌号在各区域中设置。 | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
+| Tischplan: `planArrangeHint` | Tisch antippen, dann den Platz antippen. | 先点桌子，再点位置。 | Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das? |
+| Tischplan: `planNoSpace` | Hier ist kein Platz. | 这里放不下。 | Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das? |
+| Tischplan: `planShapeSquare` | Quadrat | 方形 | Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das? |
+| Tischplan: `planShapeRound` | Rund | 圆形 | Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das? |
+| Tischplan: `planShapeWide` | Quer | 横向 | Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das? |
+| Tischplan: `planShapeTall` | Hoch | 纵向 | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
+| Tischplan: `planSelected` | gewählt | 已选 | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
+| Tischplan: `planCell` | Spalte {column}, Reihe {row} | 第 {column} 列，第 {row} 行 | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |

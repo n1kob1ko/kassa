@@ -2663,4 +2663,39 @@ class L10nEn extends L10n {
     );
     return '$name, $_temp0';
   }
+
+  @override
+  String get planArrange => 'Arrange';
+
+  @override
+  String get planArrangeDone => 'Done';
+
+  @override
+  String get planArrangeHint => 'Tap a table, then tap its place.';
+
+  @override
+  String get planNoSpace => 'There is no space here.';
+
+  @override
+  String get planShapeSquare => 'Square';
+
+  @override
+  String get planShapeRound => 'Round';
+
+  @override
+  String get planShapeWide => 'Wide';
+
+  @override
+  String get planShapeTall => 'Tall';
+
+  @override
+  String get planTakeOut => 'Take off the plan';
+
+  @override
+  String get planSelected => 'selected';
+
+  @override
+  String planCell(int column, int row) {
+    return 'Column $column, row $row';
+  }
 }

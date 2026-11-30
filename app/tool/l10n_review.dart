@@ -47,6 +47,7 @@ const _areas = {
   'sold': 'Ausverkauft',
   'order': 'Bestellung',
   'room': 'Räume',
+  'plan': 'Tischplan',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -117,6 +118,14 @@ const _unsure = <String, Map<String, String>>{
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
     'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
+    'planArrangeHint': 'Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das?',
+    'planNoSpace': 'Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das?',
+    'planShapeSquare': 'Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das?',
+    'planShapeRound': 'Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das?',
+    'planShapeWide': 'Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das?',
+    'planShapeTall': 'Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das?',
+    'planSelected': 'Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das?',
+    'planCell': 'Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -191,6 +200,14 @@ const _unsure = <String, Map<String, String>>{
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
     'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
+    'planArrangeHint': 'Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das?',
+    'planNoSpace': 'Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das?',
+    'planShapeSquare': 'Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das?',
+    'planShapeRound': 'Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das?',
+    'planShapeWide': 'Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das?',
+    'planShapeTall': 'Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das?',
+    'planSelected': 'Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das?',
+    'planCell': 'Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -268,6 +285,14 @@ const _unsure = <String, Map<String, String>>{
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
     'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
+    'planArrangeHint': 'Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das?',
+    'planNoSpace': 'Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das?',
+    'planShapeSquare': 'Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das?',
+    'planShapeRound': 'Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das?',
+    'planShapeWide': 'Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das?',
+    'planShapeTall': 'Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das?',
+    'planSelected': 'Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das?',
+    'planCell': 'Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -344,6 +369,14 @@ const _unsure = <String, Map<String, String>>{
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
     'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
+    'planArrangeHint': 'Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das?',
+    'planNoSpace': 'Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das?',
+    'planShapeSquare': 'Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das?',
+    'planShapeRound': 'Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das?',
+    'planShapeWide': 'Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das?',
+    'planShapeTall': 'Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das?',
+    'planSelected': 'Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das?',
+    'planCell': 'Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das?',
   },
 };
 

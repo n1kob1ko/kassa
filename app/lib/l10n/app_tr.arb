@@ -747,5 +747,16 @@
   "roomNameOben": "Üst kat",
   "roomNameKeller": "Bodrum katı",
   "roomNameNebenraum": "Yan oda",
-  "roomTabBusy": "{name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}}"
+  "roomTabBusy": "{name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}}",
+  "planArrange": "Yerleştir",
+  "planArrangeDone": "Bitti",
+  "planArrangeHint": "Masaya dokunun, sonra yerine dokunun.",
+  "planNoSpace": "Burada yer yok.",
+  "planShapeSquare": "Kare",
+  "planShapeRound": "Yuvarlak",
+  "planShapeWide": "Yatay",
+  "planShapeTall": "Dikey",
+  "planTakeOut": "Plandan çıkar",
+  "planSelected": "seçili",
+  "planCell": "Sütun {column}, satır {row}"
 }

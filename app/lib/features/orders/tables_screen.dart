@@ -1,7 +1,8 @@
 // Die Übersicht "Tische" im Restaurant (Spec 5.2): oben "Sofort kassieren"
 // und "Neue Bestellung Theke", darunter eine Kachel je Tisch und je offener
 // Bestellung an der Theke. Alles kommt aus der Datenbank; nach einem
-// Neustart steht sie da wie vorher.
+// Neustart steht sie da wie vorher. Mit Räumen öffnet der Chef hier das
+// Anordnen des Plans.
 
 import 'dart:math' as math;
 
@@ -23,7 +24,9 @@ import '../../ui/pressable.dart';
 import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
+import '../login/session.dart';
 import 'floor_plan.dart';
+import 'floor_plan_arrange.dart';
 import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
 import 'room_tabs.dart';
@@ -38,7 +41,11 @@ import 'room_tabs.dart';
 /// stehen nur die Kacheln offener Bestellungen da: keine freien Tische, kein
 /// "Neue Bestellung Theke", kein "Sofort kassieren". Dafür steht oben "Zurück
 /// zur Kassa" (`open-orders-back`); es ruft [onInstant].
-class TablesScreen extends ConsumerWidget {
+///
+/// Mit Räumen (nicht bei [onlyOpen]) steht für den Chef rechts in der Reihe
+/// der Räume "Anordnen" (`plan-arrange`); es zeigt statt der Übersicht
+/// [FloorPlanArrange] für den gewählten Raum, bis "Fertig".
+class TablesScreen extends ConsumerStatefulWidget {
   const TablesScreen({
     super.key,
     required this.onInstant,
@@ -55,7 +62,15 @@ class TablesScreen extends ConsumerWidget {
   final bool onlyOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TablesScreen> createState() => _TablesScreenState();
+}
+
+class _TablesScreenState extends ConsumerState<TablesScreen> {
+  /// Der Raum, den der Chef gerade anordnet.
+  String? _arranging;
+
+  @override
+  Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
     final settings =
@@ -99,13 +114,34 @@ class TablesScreen extends ConsumerWidget {
         if (o.kind == OrderKind.table) o.number: o,
     };
     VoidCallback? openOf(OrderSummary o) =>
-        o.locked ? null : () => onOpenOrder(o.id);
+        o.locked ? null : () => widget.onOpenOrder(o.id);
 
     // Ohne Räume (und im Imbiss mit offenen Bestellungen) alle Tische wie in
     // 1.14.0; mit Räumen die Tische des gewählten Raums.
     final layout = settings.tableLayout;
-    final withRooms = layout.hasRooms && !onlyOpen;
+    final withRooms = layout.hasRooms && !widget.onlyOpen;
     final current = currentRoomKey(layout, ref.watch(selectedRoomProvider));
+    final isChef = ref.watch(sessionProvider)?.isChef ?? false;
+    final arranging = _arranging;
+    if (arranging != null) {
+      if (withRooms && isChef && settings.room(arranging) != null) {
+        return ColoredBox(
+          key: const Key('tables-screen'),
+          color: c.ground,
+          child: SafeArea(
+            top: false,
+            child: FloorPlanArrange(
+              roomKey: arranging,
+              onDone: () => setState(() => _arranging = null),
+            ),
+          ),
+        );
+      }
+      // Den Raum gibt es nicht mehr (oder kein Chef): zurück zur Übersicht.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _arranging = null);
+      });
+    }
     final shown = withRooms
         ? layout.shownIn(current!, atTable.keys)
         : layout.shownWithoutRooms(atTable.keys);
@@ -114,7 +150,7 @@ class TablesScreen extends ConsumerWidget {
       null => _FreeTile(
         key: Key('table-tile-$n'),
         name: l.tablesTable(n),
-        onTap: () => onOpenTable(n),
+        onTap: () => widget.onOpenTable(n),
       ),
       final o => _OrderTile(
         key: Key('table-tile-$n'),
@@ -136,7 +172,7 @@ class TablesScreen extends ConsumerWidget {
       name: name,
       order: o,
       kitchenMissing: o != null && kitchenMissing.contains(o.id),
-      onTap: o == null ? () => onOpenTable(n) : openOf(o),
+      onTap: o == null ? () => widget.onOpenTable(n) : openOf(o),
       semantics: _tableSentence(
         context,
         name: name,
@@ -174,7 +210,7 @@ class TablesScreen extends ConsumerWidget {
 
     final tiles = <Widget>[
       for (final n in shown)
-        if (!onlyOpen || atTable[n] != null) tableTile(n),
+        if (!widget.onlyOpen || atTable[n] != null) tableTile(n),
       for (final o in open)
         if (o.kind == OrderKind.counter)
           _OrderTile(
@@ -215,7 +251,7 @@ class TablesScreen extends ConsumerWidget {
       KassaTokens.spaceXxl,
     );
     final above = <Widget>[
-      if (!onlyOpen && (openAsync.hasValue || openAsync.hasError))
+      if (!widget.onlyOpen && (openAsync.hasValue || openAsync.hasError))
         KitchenMissingNotices(
           rows: true,
           except: withTile,
@@ -227,11 +263,17 @@ class TablesScreen extends ConsumerWidget {
           current: current,
           occupiedByRoom: occupiedByRoom,
           onSelect: ref.read(selectedRoomProvider.notifier).select,
+          trailing: isChef
+              ? RoomArrangeButton(
+                  key: const Key('plan-arrange'),
+                  onTap: () => setState(() => _arranging = current),
+                )
+              : null,
         ),
     ];
 
     return ColoredBox(
-      key: Key(onlyOpen ? 'open-orders-screen' : 'tables-screen'),
+      key: Key(widget.onlyOpen ? 'open-orders-screen' : 'tables-screen'),
       color: c.ground,
       child: SafeArea(
         top: false,
@@ -247,7 +289,7 @@ class TablesScreen extends ConsumerWidget {
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: onlyOpen
+                children: widget.onlyOpen
                     ? [
                         Expanded(
                           child: _TopAction(
@@ -256,7 +298,7 @@ class TablesScreen extends ConsumerWidget {
                                 ? LucideIcons.arrowRight
                                 : LucideIcons.arrowLeft,
                             label: l.openOrdersBack,
-                            onTap: onInstant,
+                            onTap: widget.onInstant,
                           ),
                         ),
                       ]
@@ -267,7 +309,7 @@ class TablesScreen extends ConsumerWidget {
                             icon: LucideIcons.receiptText,
                             label: l.tablesInstantSale,
                             count: instantLines,
-                            onTap: onInstant,
+                            onTap: widget.onInstant,
                           ),
                         ),
                         const SizedBox(width: KassaTokens.gridGap),
@@ -276,7 +318,7 @@ class TablesScreen extends ConsumerWidget {
                             key: const Key('new-counter-order'),
                             icon: LucideIcons.plus,
                             label: l.tablesNewCounterOrder,
-                            onTap: onNewCounter,
+                            onTap: widget.onNewCounter,
                           ),
                         ),
                       ],

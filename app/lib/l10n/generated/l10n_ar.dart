@@ -2685,4 +2685,39 @@ class L10nAr extends L10n {
     );
     return '$name، $_temp0';
   }
+
+  @override
+  String get planArrange => 'ترتيب';
+
+  @override
+  String get planArrangeDone => 'تم';
+
+  @override
+  String get planArrangeHint => 'اضغط على طاولة، ثم اضغط على مكانها.';
+
+  @override
+  String get planNoSpace => 'لا يوجد مكان هنا.';
+
+  @override
+  String get planShapeSquare => 'مربع';
+
+  @override
+  String get planShapeRound => 'دائري';
+
+  @override
+  String get planShapeWide => 'عرضي';
+
+  @override
+  String get planShapeTall => 'طولي';
+
+  @override
+  String get planTakeOut => 'إزالة من المخطط';
+
+  @override
+  String get planSelected => 'محدد';
+
+  @override
+  String planCell(int column, int row) {
+    return 'العمود $column، الصف $row';
+  }
 }

@@ -2670,4 +2670,39 @@ class L10nDe extends L10n {
     );
     return '$name, $_temp0';
   }
+
+  @override
+  String get planArrange => 'Anordnen';
+
+  @override
+  String get planArrangeDone => 'Fertig';
+
+  @override
+  String get planArrangeHint => 'Tisch antippen, dann den Platz antippen.';
+
+  @override
+  String get planNoSpace => 'Hier ist kein Platz.';
+
+  @override
+  String get planShapeSquare => 'Quadrat';
+
+  @override
+  String get planShapeRound => 'Rund';
+
+  @override
+  String get planShapeWide => 'Quer';
+
+  @override
+  String get planShapeTall => 'Hoch';
+
+  @override
+  String get planTakeOut => 'Aus dem Plan nehmen';
+
+  @override
+  String get planSelected => 'gewählt';
+
+  @override
+  String planCell(int column, int row) {
+    return 'Spalte $column, Reihe $row';
+  }
 }

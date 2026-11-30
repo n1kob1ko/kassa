@@ -117,6 +117,9 @@ class KassaTokens {
   /// Auch die kleinen Kacheln unter dem Plan sind mindestens so hoch.
   static const planCellMin = 48.0;
 
+  /// Anordnen: so lange steht "Hier ist kein Platz." oben.
+  static const Duration planNoSpaceStay = Duration(milliseconds: 2500);
+
   /// Bestellung am Bildschirm: eine Zeile unter "Bestellt" (ohne Plus und
   /// Minus, ruhiger als die Bon-Zeile, aber eine ganze Tippfläche).
   static const double orderedLineMinHeight = 52.0;

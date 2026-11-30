@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 748 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 759 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -869,6 +869,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nebenraum | Yan oda | Räume: `roomNameNebenraum` |
 | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}} | Räume: `roomTabBusy` |
 
+## Tischplan
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Anordnen | Yerleştir | Tischplan: `planArrange` |
+| Fertig | Bitti | Tischplan: `planArrangeDone` |
+| Tisch antippen, dann den Platz antippen. | Masaya dokunun, sonra yerine dokunun. | Tischplan: `planArrangeHint` |
+| Hier ist kein Platz. | Burada yer yok. | Tischplan: `planNoSpace` |
+| Quadrat | Kare | Tischplan: `planShapeSquare` |
+| Rund | Yuvarlak | Tischplan: `planShapeRound` |
+| Quer | Yatay | Tischplan: `planShapeWide` |
+| Hoch | Dikey | Tischplan: `planShapeTall` |
+| Aus dem Plan nehmen | Plandan çıkar | Tischplan: `planTakeOut` |
+| gewählt | seçili | Tischplan: `planSelected` |
+| Spalte {column}, Reihe {row} | Sütun {column}, satır {row} | Tischplan: `planCell` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -912,5 +928,13 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | Bu, bu bölümde hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
 | Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | Masalar bölümlerde ayarlanır. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
+| Tischplan: `planArrangeHint` | Tisch antippen, dann den Platz antippen. | Masaya dokunun, sonra yerine dokunun. | Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das? |
+| Tischplan: `planNoSpace` | Hier ist kein Platz. | Burada yer yok. | Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das? |
+| Tischplan: `planShapeSquare` | Quadrat | Kare | Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das? |
+| Tischplan: `planShapeRound` | Rund | Yuvarlak | Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das? |
+| Tischplan: `planShapeWide` | Quer | Yatay | Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das? |
+| Tischplan: `planShapeTall` | Hoch | Dikey | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
+| Tischplan: `planSelected` | gewählt | seçili | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
+| Tischplan: `planCell` | Spalte {column}, Reihe {row} | Sütun {column}, satır {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

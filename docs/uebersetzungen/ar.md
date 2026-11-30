@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 748 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 759 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -869,6 +869,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nebenraum | الغرفة الجانبية | Räume: `roomNameNebenraum` |
 | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}} | Räume: `roomTabBusy` |
 
+## Tischplan
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Anordnen | ترتيب | Tischplan: `planArrange` |
+| Fertig | تم | Tischplan: `planArrangeDone` |
+| Tisch antippen, dann den Platz antippen. | اضغط على طاولة، ثم اضغط على مكانها. | Tischplan: `planArrangeHint` |
+| Hier ist kein Platz. | لا يوجد مكان هنا. | Tischplan: `planNoSpace` |
+| Quadrat | مربع | Tischplan: `planShapeSquare` |
+| Rund | دائري | Tischplan: `planShapeRound` |
+| Quer | عرضي | Tischplan: `planShapeWide` |
+| Hoch | طولي | Tischplan: `planShapeTall` |
+| Aus dem Plan nehmen | إزالة من المخطط | Tischplan: `planTakeOut` |
+| gewählt | محدد | Tischplan: `planSelected` |
+| Spalte {column}, Reihe {row} | العمود {column}، الصف {row} | Tischplan: `planCell` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -914,3 +930,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح في هذا القسم. المفتوح: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
 | Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | الطاولات تُضبط في الأقسام. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
+| Tischplan: `planArrangeHint` | Tisch antippen, dann den Platz antippen. | اضغط على طاولة، ثم اضغط على مكانها. | Satz oben beim Anordnen des Tischplans (nicht in der Wortliste, abgeleitet): "Tisch antippen, dann den Platz antippen." Passt das? |
+| Tischplan: `planNoSpace` | Hier ist kein Platz. | لا يوجد مكان هنا. | Kurzer Satz beim Anordnen, wenn der Tisch an der Stelle nicht passt (nicht in der Wortliste, abgeleitet): "Hier ist kein Platz." Passt das? |
+| Tischplan: `planShapeSquare` | Quadrat | مربع | Name der Form eines Tischs im Plan, ein Feld, eckig (nicht in der Wortliste): "Quadrat". Passt das? |
+| Tischplan: `planShapeRound` | Rund | دائري | Name der Form eines Tischs im Plan, ein Feld, rund (nicht in der Wortliste): "Rund". Passt das? |
+| Tischplan: `planShapeWide` | Quer | عرضي | Name der Form eines Tischs im Plan, zwei Felder breit (nicht in der Wortliste): "Quer". Passt das? |
+| Tischplan: `planShapeTall` | Hoch | طولي | Name der Form eines Tischs im Plan, zwei Felder hoch (nicht in der Wortliste): "Hoch". Passt das? |
+| Tischplan: `planSelected` | gewählt | محدد | Wort für Vorlese-Hilfen auf dem gewählten Tisch beim Anordnen (nicht in der Wortliste): "gewählt". Passt das? |
+| Tischplan: `planCell` | Spalte {column}, Reihe {row} | العمود {column}، الصف {row} | Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (nicht in der Wortliste, abgeleitet): "Spalte 4, Reihe 3". Passt das? |

@@ -4597,6 +4597,72 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}}'**
   String roomTabBusy(String name, int count);
+
+  /// Taste rechts in der Reihe der Räume (nur für den Chef): öffnet das Anordnen der Tische im Plan des gewählten Raums.
+  ///
+  /// In de, this message translates to:
+  /// **'Anordnen'**
+  String get planArrange;
+
+  /// Taste oben beim Anordnen: verlässt das Anordnen.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get planArrangeDone;
+
+  /// Satz oben beim Anordnen: wie man einen Tisch in den Plan setzt.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch antippen, dann den Platz antippen.'**
+  String get planArrangeHint;
+
+  /// Kurzer Satz beim Anordnen, wenn der Tisch an der getippten Stelle nicht passt (Rand des Plans oder ein anderer Tisch).
+  ///
+  /// In de, this message translates to:
+  /// **'Hier ist kein Platz.'**
+  String get planNoSpace;
+
+  /// Taste beim Anordnen: Form des gewählten Tischs, ein Feld, eckig.
+  ///
+  /// In de, this message translates to:
+  /// **'Quadrat'**
+  String get planShapeSquare;
+
+  /// Taste beim Anordnen: Form des gewählten Tischs, ein Feld, rund gezeichnet.
+  ///
+  /// In de, this message translates to:
+  /// **'Rund'**
+  String get planShapeRound;
+
+  /// Taste beim Anordnen: Form des gewählten Tischs, zwei Felder breit, eins hoch.
+  ///
+  /// In de, this message translates to:
+  /// **'Quer'**
+  String get planShapeWide;
+
+  /// Taste beim Anordnen: Form des gewählten Tischs, ein Feld breit, zwei hoch.
+  ///
+  /// In de, this message translates to:
+  /// **'Hoch'**
+  String get planShapeTall;
+
+  /// Taste beim Anordnen: der gewählte Tisch hat keinen Platz mehr und steht wieder in der Reihe unter dem Plan.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus dem Plan nehmen'**
+  String get planTakeOut;
+
+  /// Wort für Vorlese-Hilfen beim Anordnen, in eigener Zeile nach dem Namen des gewählten Tischs ("Tisch 5", "gewählt").
+  ///
+  /// In de, this message translates to:
+  /// **'gewählt'**
+  String get planSelected;
+
+  /// Text für Vorlese-Hilfen auf einem freien Feld beim Anordnen (ein Tipp setzt den gewählten Tisch dorthin). column und row zählen ab 1 von links oben.
+  ///
+  /// In de, this message translates to:
+  /// **'Spalte {column}, Reihe {row}'**
+  String planCell(int column, int row);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

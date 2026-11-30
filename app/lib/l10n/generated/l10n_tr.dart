@@ -2649,4 +2649,39 @@ class L10nTr extends L10n {
     );
     return '$name, $_temp0';
   }
+
+  @override
+  String get planArrange => 'Yerleştir';
+
+  @override
+  String get planArrangeDone => 'Bitti';
+
+  @override
+  String get planArrangeHint => 'Masaya dokunun, sonra yerine dokunun.';
+
+  @override
+  String get planNoSpace => 'Burada yer yok.';
+
+  @override
+  String get planShapeSquare => 'Kare';
+
+  @override
+  String get planShapeRound => 'Yuvarlak';
+
+  @override
+  String get planShapeWide => 'Yatay';
+
+  @override
+  String get planShapeTall => 'Dikey';
+
+  @override
+  String get planTakeOut => 'Plandan çıkar';
+
+  @override
+  String get planSelected => 'seçili';
+
+  @override
+  String planCell(int column, int row) {
+    return 'Sütun $column, satır $row';
+  }
 }

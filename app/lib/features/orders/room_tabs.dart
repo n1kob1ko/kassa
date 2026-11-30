@@ -1,6 +1,8 @@
 // Die Reihe der Räume in der Übersicht "Tische" (Spec 5.1): eine Taste je
 // Raum, die gewählte gefüllt. Bei nur einem Raum gibt es keine Tasten.
+// Rechts darin steht für den Chef "Anordnen" (Spec 5.2).
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/room.dart';
@@ -158,6 +160,51 @@ class _RoomTab extends StatelessWidget {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Anordnen" rechts in der Reihe der Räume: öffnet das
+/// Anordnen des gewählten Raums. So hoch wie die Tasten der Räume.
+class RoomArrangeButton extends StatelessWidget {
+  const RoomArrangeButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: KassaTokens.roomTabHeight),
+        padding: const EdgeInsets.symmetric(
+          horizontal: KassaTokens.spaceXxl,
+          vertical: KassaTokens.spaceMd,
+        ),
+        decoration: BoxDecoration(
+          color: c.card,
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
+          border: Border.all(color: c.line, width: KassaTokens.borderThin),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.layoutGrid, size: 20, color: c.ink),
+            const SizedBox(width: KassaTokens.spaceLg),
+            Text(
+              L10n.of(context).planArrange,
+              style: text.titleMedium!.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+                color: c.ink,
+              ),
+            ),
           ],
         ),
       ),

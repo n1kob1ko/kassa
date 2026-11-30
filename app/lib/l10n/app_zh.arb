@@ -747,5 +747,16 @@
   "roomNameOben": "楼上",
   "roomNameKeller": "地下室",
   "roomNameNebenraum": "侧厅",
-  "roomTabBusy": "{name}，{count, plural, other{{count} 张桌已占用}}"
+  "roomTabBusy": "{name}，{count, plural, other{{count} 张桌已占用}}",
+  "planArrange": "摆放",
+  "planArrangeDone": "完成",
+  "planArrangeHint": "先点桌子，再点位置。",
+  "planNoSpace": "这里放不下。",
+  "planShapeSquare": "方形",
+  "planShapeRound": "圆形",
+  "planShapeWide": "横向",
+  "planShapeTall": "纵向",
+  "planTakeOut": "移出平面图",
+  "planSelected": "已选",
+  "planCell": "第 {column} 列，第 {row} 行"
 }

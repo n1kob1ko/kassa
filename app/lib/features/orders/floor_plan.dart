@@ -1,7 +1,8 @@
 // Der Tischplan eines Raums in der Übersicht "Tische" (Spec 5.2): ein Raster
 // mit 12 x 6 Feldern, jeder Tisch auf seinen Feldern; darunter die kleinen
 // Kacheln für alles, was keinen Platz im Plan hat. Nur zum Ansehen und
-// Antippen; Anordnen kommt woanders.
+// Antippen; das Anordnen (floor_plan_arrange.dart) baut aus denselben
+// Stücken: [PlanLayout], [PlanBoard], [PlanTableView], [PlanRestTile].
 
 import 'dart:math' as math;
 
@@ -45,10 +46,8 @@ class PlanTable {
 
 /// Der Plan von [room] (`floor-plan`): die Tische aus [tables], die einen
 /// Platz haben, als `plan-table-N`; darunter [rest] in einer Reihe, die
-/// umbricht (`plan-rest`), wenn es etwas gibt. Das Raster füllt die Fläche:
-/// ein Feld ist so groß, wie Breite und Höhe es erlauben, nie unter
-/// [KassaTokens.planCellMin] (mit der Schrift größer); passt es dann nicht,
-/// rollt nur das Raster. Es läuft in jeder Sprache von links nach rechts.
+/// umbricht (`plan-rest`), wenn es etwas gibt ([PlanLayout]). Das Raster
+/// füllt die Fläche ([PlanBoard]).
 class FloorPlan extends StatelessWidget {
   const FloorPlan({
     super.key,
@@ -67,12 +66,47 @@ class FloorPlan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
+    final numbers = room.plan.keys.toList()..sort();
+    final language = Directionality.of(context);
+    return PlanLayout(
       key: const Key('floor-plan'),
+      board: PlanBoard(
+        pieces: (side) => [
+          for (final n in numbers)
+            if (tables[n] case final table?)
+              planPiece(
+                place: room.plan[n]!,
+                side: side,
+                language: language,
+                child: PlanTableView(
+                  key: Key('plan-table-$n'),
+                  table: table,
+                  round: room.plan[n]!.shape == TableShape.round,
+                ),
+              ),
+        ],
+      ),
+      rest: rest,
+    );
+  }
+}
+
+/// Das Raster ([board]) über der Fläche, darunter [rest] in einer Reihe, die
+/// umbricht (`plan-rest`), wenn es etwas gibt. Für den Plan in der Übersicht
+/// und beim Anordnen derselbe Aufbau.
+class PlanLayout extends StatelessWidget {
+  const PlanLayout({super.key, required this.board, required this.rest});
+
+  final Widget board;
+  final List<Widget> rest;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
       builder: (context, box) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: LayoutBuilder(builder: _grid)),
+          Expanded(child: board),
           if (rest.isNotEmpty) ...[
             const SizedBox(height: KassaTokens.gridGap),
             // Sehr viele Kacheln nehmen höchstens die halbe Fläche und rollen
@@ -93,75 +127,91 @@ class FloorPlan extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _grid(BuildContext context, BoxConstraints box) {
-    final c = KassaColors.of(context);
-    // Wächst mit der Schrift, wird mit kleiner Schrift nie kleiner.
-    final min = math.max(
-      KassaTokens.planCellMin,
-      MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin),
-    );
-    final side = math.max(
-      min,
-      math.min(box.maxWidth / planColumns, box.maxHeight / planRows),
-    );
-    final width = side * planColumns;
-    final height = side * planRows;
-    final numbers = room.plan.keys.toList()..sort();
-    final language = Directionality.of(context);
-    final grid = SizedBox(
-      width: width,
-      height: height,
-      child: Stack(
-        children: [
-          // Der Umriss des Raums: wo ein Tisch steht, ist nur im Verhältnis
-          // zum Raum etwas wert.
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
-                border: Border.all(
-                  color: c.line,
-                  width: KassaTokens.borderThin,
-                ),
-              ),
-            ),
-          ),
-          for (final n in numbers)
-            if (tables[n] case final table?)
-              Positioned(
-                left: room.plan[n]!.x * side,
-                top: room.plan[n]!.y * side,
-                width: room.plan[n]!.shape.width * side,
-                height: room.plan[n]!.shape.height * side,
-                // Nur das Raster steht fest von links nach rechts; Satz und
-                // Texte eines Tischs folgen der Sprache.
-                child: Directionality(
-                  textDirection: language,
-                  child: _PlanTableView(
-                    key: Key('plan-table-$n'),
-                    table: table,
-                    round: room.plan[n]!.shape == TableShape.round,
+/// Die Seite eines Felds in einer Fläche [box]: so groß, wie Breite und Höhe
+/// es erlauben, nie unter [KassaTokens.planCellMin]; wächst mit der Schrift,
+/// wird mit kleiner Schrift nie kleiner.
+double planCellSide(BuildContext context, BoxConstraints box) {
+  final min = math.max(
+    KassaTokens.planCellMin,
+    MediaQuery.textScalerOf(context).scale(KassaTokens.planCellMin),
+  );
+  return math.max(
+    min,
+    math.min(box.maxWidth / planColumns, box.maxHeight / planRows),
+  );
+}
+
+/// Das Raster mit 12 x 6 Feldern ([planCellSide]) und dem Umriss des Raums;
+/// darauf [pieces], gebaut für die Seite eines Felds (je ein [planPiece]).
+/// Passt es nicht, rollt es; ist es schmäler als die Fläche, steht es in der
+/// Mitte. Es läuft in jeder Sprache von links nach rechts.
+class PlanBoard extends StatelessWidget {
+  const PlanBoard({super.key, required this.pieces});
+
+  final List<Widget> Function(double side) pieces;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final c = KassaColors.of(context);
+        final side = planCellSide(context, box);
+        final grid = SizedBox(
+          width: side * planColumns,
+          height: side * planRows,
+          child: Stack(
+            children: [
+              // Der Umriss des Raums: wo ein Tisch steht, ist nur im
+              // Verhältnis zum Raum etwas wert.
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      KassaTokens.radiusXxl,
+                    ),
+                    border: Border.all(
+                      color: c.line,
+                      width: KassaTokens.borderThin,
+                    ),
                   ),
                 ),
               ),
-        ],
-      ),
-    );
-    // Ist das Raster schmäler als die Fläche, steht es in der Mitte.
-    return Ltr(
-      child: SingleChildScrollView(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: box.maxWidth),
-            child: Align(alignment: Alignment.topCenter, child: grid),
+              ...pieces(side),
+            ],
           ),
-        ),
-      ),
+        );
+        return Ltr(
+          child: SingleChildScrollView(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: Align(alignment: Alignment.topCenter, child: grid),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
+
+/// [child] auf den Feldern von [place] im [PlanBoard]. Nur das Raster steht
+/// fest von links nach rechts; Satz und Texte von [child] folgen [language].
+Widget planPiece({
+  required TablePlace place,
+  required double side,
+  required TextDirection language,
+  required Widget child,
+}) => Positioned(
+  left: place.x * side,
+  top: place.y * side,
+  width: place.shape.width * side,
+  height: place.shape.height * side,
+  child: Directionality(textDirection: language, child: child),
+);
 
 /// Höchstens zwei Zeichen eines besetzten Tischs, das Wichtigste zuerst:
 /// Kartenzahlung offen, Küchenbon fehlt, Gang wartet, noch nicht bestellt.
@@ -183,13 +233,20 @@ enum _PlanMark { locked, kitchen, waiting, draft }
 /// Betrag da, wie auf der Kachel.
 bool _onlyDraft(OrderSummary o) => o.hasDraft && o.openCents == 0;
 
-/// Ein Tisch auf seinen Feldern. Der Abstand zum Nachbarn liegt innen, so
-/// ist die ganze Fläche der Felder Tippfläche.
-class _PlanTableView extends StatelessWidget {
-  const _PlanTableView({super.key, required this.table, required this.round});
+/// Ein Tisch auf seinen Feldern (`plan-table-N`). Der Abstand zum Nachbarn
+/// liegt innen, so ist die ganze Fläche der Felder Tippfläche. [selected]
+/// (beim Anordnen, wo kein Tisch besetzt aussieht) zeigt ihn gefüllt.
+class PlanTableView extends StatelessWidget {
+  const PlanTableView({
+    super.key,
+    required this.table,
+    required this.round,
+    this.selected = false,
+  });
 
   final PlanTable table;
   final bool round;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -197,26 +254,27 @@ class _PlanTableView extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final o = table.order;
     final busy = o != null;
-    final ink = busy ? c.onAccent : c.ink2;
+    final ink = busy || selected ? c.onAccent : c.ink2;
     final marks = _marksOf(table);
     return Pressable(
       onTap: table.onTap,
       dimWhenDisabled: false,
       semanticLabel: table.semantics,
+      selected: selected ? true : null,
       child: Padding(
         padding: const EdgeInsets.all(KassaTokens.spaceXs),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: busy ? c.accent : null,
+            color: busy || selected ? c.accent : null,
             shape: round ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: round
                 ? null
                 : BorderRadius.circular(KassaTokens.radiusXxl),
             border: Border.all(
-              color: busy ? c.accent : c.line,
+              color: busy || selected ? c.accent : c.line,
               width: KassaTokens.borderButton,
             ),
-            boxShadow: busy ? c.cardShadow : null,
+            boxShadow: busy || selected ? c.cardShadow : null,
           ),
           child: LayoutBuilder(
             builder: (context, box) {
@@ -342,12 +400,18 @@ class _Marks extends StatelessWidget {
 /// Eine kleine Kachel unter dem Plan: [label] (die Nummer, bei der Theke der
 /// Name), bei einer offenen Bestellung der Betrag und die Zeichen wie im
 /// Plan. Mindestens [KassaTokens.planCellMin] hoch; frei umrandet, besetzt
-/// gefüllt.
+/// gefüllt, [selected] (beim Anordnen) wie [PlanTableView].
 class PlanRestTile extends StatelessWidget {
-  const PlanRestTile({super.key, required this.table, required this.label});
+  const PlanRestTile({
+    super.key,
+    required this.table,
+    required this.label,
+    this.selected = false,
+  });
 
   final PlanTable table;
   final String label;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -355,12 +419,13 @@ class PlanRestTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final o = table.order;
     final busy = o != null;
-    final ink = busy ? c.onAccent : c.ink2;
+    final ink = busy || selected ? c.onAccent : c.ink2;
     final marks = _marksOf(table);
     return Pressable(
       onTap: table.onTap,
       dimWhenDisabled: false,
       semanticLabel: table.semantics,
+      selected: selected ? true : null,
       child: Container(
         constraints: const BoxConstraints(
           minHeight: KassaTokens.planCellMin,
@@ -371,13 +436,13 @@ class PlanRestTile extends StatelessWidget {
           vertical: KassaTokens.spaceSm,
         ),
         decoration: BoxDecoration(
-          color: busy ? c.accent : null,
+          color: busy || selected ? c.accent : null,
           borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
           border: Border.all(
-            color: busy ? c.accent : c.line,
+            color: busy || selected ? c.accent : c.line,
             width: KassaTokens.borderButton,
           ),
-          boxShadow: busy ? c.cardShadow : null,
+          boxShadow: busy || selected ? c.cardShadow : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

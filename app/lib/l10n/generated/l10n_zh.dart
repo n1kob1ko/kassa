@@ -2606,4 +2606,39 @@ class L10nZh extends L10n {
     );
     return '$name，$_temp0';
   }
+
+  @override
+  String get planArrange => '摆放';
+
+  @override
+  String get planArrangeDone => '完成';
+
+  @override
+  String get planArrangeHint => '先点桌子，再点位置。';
+
+  @override
+  String get planNoSpace => '这里放不下。';
+
+  @override
+  String get planShapeSquare => '方形';
+
+  @override
+  String get planShapeRound => '圆形';
+
+  @override
+  String get planShapeWide => '横向';
+
+  @override
+  String get planShapeTall => '纵向';
+
+  @override
+  String get planTakeOut => '移出平面图';
+
+  @override
+  String get planSelected => '已选';
+
+  @override
+  String planCell(int column, int row) {
+    return '第 $column 列，第 $row 行';
+  }
 }

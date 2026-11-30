@@ -747,5 +747,16 @@
   "roomNameOben": "Upstairs",
   "roomNameKeller": "Cellar",
   "roomNameNebenraum": "Side room",
-  "roomTabBusy": "{name}, {count, plural, one{1 table occupied} other{{count} tables occupied}}"
+  "roomTabBusy": "{name}, {count, plural, one{1 table occupied} other{{count} tables occupied}}",
+  "planArrange": "Arrange",
+  "planArrangeDone": "Done",
+  "planArrangeHint": "Tap a table, then tap its place.",
+  "planNoSpace": "There is no space here.",
+  "planShapeSquare": "Square",
+  "planShapeRound": "Round",
+  "planShapeWide": "Wide",
+  "planShapeTall": "Tall",
+  "planTakeOut": "Take off the plan",
+  "planSelected": "selected",
+  "planCell": "Column {column}, row {row}"
 }
