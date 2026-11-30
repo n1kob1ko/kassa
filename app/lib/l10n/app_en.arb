@@ -802,5 +802,7 @@
   "staffCardLogoutHelp": "After ordering and after taking payment, the register asks for the PIN again.",
   "staffCardTipPayout": "Card tips are paid out in cash",
   "staffCardTipPayoutHelp": "The settlement then deducts them from “Cash to hand in”.",
-  "tablesNotYours": "{name} belongs to {owner}."
+  "tablesNotYours": "{name} belongs to {owner}.",
+  "tablesFilterAll": "All",
+  "tablesFilterMine": "Mine"
 }

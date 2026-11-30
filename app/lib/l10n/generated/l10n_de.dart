@@ -2847,4 +2847,10 @@ class L10nDe extends L10n {
   String tablesNotYours(String name, String owner) {
     return '$name gehört $owner.';
   }
+
+  @override
+  String get tablesFilterAll => 'Alle';
+
+  @override
+  String get tablesFilterMine => 'Meine';
 }

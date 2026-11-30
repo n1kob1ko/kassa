@@ -2862,4 +2862,10 @@ class L10nAr extends L10n {
   String tablesNotYours(String name, String owner) {
     return '$name من مسؤولية $owner.';
   }
+
+  @override
+  String get tablesFilterAll => 'الكل';
+
+  @override
+  String get tablesFilterMine => 'طاولاتي';
 }

@@ -33,6 +33,7 @@ import 'floor_plan_arrange.dart';
 import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
 import 'room_tabs.dart';
+import 'tables_filter.dart';
 
 /// Die Übersicht (`tables-screen`). [onInstant] öffnet "Sofort kassieren",
 /// [onOpenTable] eine neue Bestellung an einem freien Tisch, [onOpenOrder]
@@ -226,7 +227,15 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
     final layout = settings.tableLayout;
     final withRooms = layout.hasRooms && !widget.onlyOpen;
     final current = currentRoomKey(layout, ref.watch(selectedRoomProvider));
-    final isChef = ref.watch(sessionProvider)?.isChef ?? false;
+    final me = ref.watch(sessionProvider);
+    final isChef = me?.isChef ?? false;
+    // "Alle" / "Meine": nur bei offenen Bestellungen von zwei Personen (im
+    // Imbiss mit offenen Bestellungen nie); sonst ist nichts abgeblendet.
+    final hasFilter = !widget.onlyOpen && hasTablesFilter(open);
+    final filter = hasFilter
+        ? ref.watch(tablesFilterProvider)
+        : TablesFilter.all;
+    bool dimmed(OrderSummary? o) => dimmedByFilter(filter, me?.id, o);
     final arranging = _arranging;
     if (arranging != null) {
       if (withRooms && isChef && settings.room(arranging) != null) {
@@ -257,13 +266,16 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
         name: l.tablesTable(n),
         onTap: () => widget.onOpenTable(n),
       ),
-      final o => _OrderTile(
-        key: Key('table-tile-$n'),
-        name: l.tablesTable(n),
-        order: o,
-        kitchenMissing: kitchenMissing.contains(o.id),
-        missingLabel: missingLabel(o.id),
-        onTap: openOf(o),
+      final o => FilterDim(
+        dimmed: dimmed(o),
+        child: _OrderTile(
+          key: Key('table-tile-$n'),
+          name: l.tablesTable(n),
+          order: o,
+          kitchenMissing: kitchenMissing.contains(o.id),
+          missingLabel: missingLabel(o.id),
+          onTap: openOf(o),
+        ),
       ),
     };
 
@@ -278,6 +290,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
       order: o,
       kitchenMissing: o != null && kitchenMissing.contains(o.id),
       onTap: o == null ? () => widget.onOpenTable(n) : openOf(o),
+      dimmed: dimmed(o),
       semantics: _tableSentence(
         context,
         name: name,
@@ -318,13 +331,16 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
         if (!widget.onlyOpen || atTable[n] != null) tableTile(n),
       for (final o in open)
         if (o.kind == OrderKind.counter)
-          _OrderTile(
-            key: Key('counter-tile-${o.number}'),
-            name: l.tablesCounter(o.number),
-            order: o,
-            kitchenMissing: kitchenMissing.contains(o.id),
-            missingLabel: missingLabel(o.id),
-            onTap: openOf(o),
+          FilterDim(
+            dimmed: dimmed(o),
+            child: _OrderTile(
+              key: Key('counter-tile-${o.number}'),
+              name: l.tablesCounter(o.number),
+              order: o,
+              kitchenMissing: kitchenMissing.contains(o.id),
+              missingLabel: missingLabel(o.id),
+              onTap: openOf(o),
+            ),
           ),
     ];
 
@@ -345,7 +361,12 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
         for (final r in layout.rooms)
           r.key: layout
               .shownIn(r.key, atTable.keys)
-              .where(atTable.containsKey)
+              .where(
+                (n) =>
+                    atTable.containsKey(n) &&
+                    (filter == TablesFilter.all ||
+                        !dimmed(atTable[n])),
+              )
               .length,
     };
 
@@ -355,6 +376,13 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
       KassaTokens.spaceXxl,
       KassaTokens.spaceXxl,
     );
+    final filterButtons = hasFilter
+        ? TablesFilterButtons(
+            key: const Key('tables-filter'),
+            value: filter,
+            onSelect: ref.read(tablesFilterProvider.notifier).select,
+          )
+        : null;
     final above = <Widget>[
       if (!widget.onlyOpen && (openAsync.hasValue || openAsync.hasError))
         KitchenMissingNotices(
@@ -368,12 +396,21 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
           current: current,
           occupiedByRoom: occupiedByRoom,
           onSelect: ref.read(selectedRoomProvider.notifier).select,
+          filter: filterButtons,
           trailing: isChef
               ? RoomArrangeButton(
                   key: const Key('plan-arrange'),
                   onTap: () => setState(() => _arranging = current),
                 )
               : null,
+        )
+      else if (filterButtons != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: KassaTokens.gridGap),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: filterButtons,
+          ),
         ),
     ];
 

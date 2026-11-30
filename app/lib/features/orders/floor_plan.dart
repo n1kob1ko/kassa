@@ -15,6 +15,7 @@ import '../../domain/room.dart';
 import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
+import 'tables_filter.dart';
 
 /// Was ein Tisch im Plan zeigt. Dieselben Angaben, aus denen die Kachel heute
 /// gebaut wird.
@@ -25,6 +26,7 @@ class PlanTable {
     this.order,
     this.kitchenMissing = false,
     this.onTap,
+    this.dimmed = false,
     required this.semantics,
   });
 
@@ -39,6 +41,9 @@ class PlanTable {
 
   /// `null`: gesperrt (Kartenzahlung offen).
   final VoidCallback? onTap;
+
+  /// Abgeblendet durch den Filter "Meine"; die Tippfläche bleibt.
+  final bool dimmed;
 
   /// Derselbe Satz für Vorlese-Hilfen wie die Kachel.
   final String semantics;
@@ -256,7 +261,7 @@ class PlanTableView extends StatelessWidget {
     final busy = o != null;
     final ink = busy || selected ? c.onAccent : c.ink2;
     final marks = _marksOf(table);
-    return Pressable(
+    final tile = Pressable(
       onTap: table.onTap,
       dimWhenDisabled: false,
       semanticLabel: table.semantics,
@@ -344,6 +349,7 @@ class PlanTableView extends StatelessWidget {
         ),
       ),
     );
+    return FilterDim(dimmed: table.dimmed, child: tile);
   }
 }
 
@@ -421,7 +427,7 @@ class PlanRestTile extends StatelessWidget {
     final busy = o != null;
     final ink = busy || selected ? c.onAccent : c.ink2;
     final marks = _marksOf(table);
-    return Pressable(
+    final tile = Pressable(
       onTap: table.onTap,
       dimWhenDisabled: false,
       semanticLabel: table.semantics,
@@ -474,5 +480,6 @@ class PlanRestTile extends StatelessWidget {
         ),
       ),
     );
+    return FilterDim(dimmed: table.dimmed, child: tile);
   }
 }

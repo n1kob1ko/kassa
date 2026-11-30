@@ -2826,4 +2826,10 @@ class L10nTr extends L10n {
   String tablesNotYours(String name, String owner) {
     return '$name, $owner sorumluluğunda.';
   }
+
+  @override
+  String get tablesFilterAll => 'Tümü';
+
+  @override
+  String get tablesFilterMine => 'Benim';
 }

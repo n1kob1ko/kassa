@@ -26,8 +26,8 @@ String? currentRoomKey(TableLayout layout, String? selected) {
 /// (`room-tab-<key>`, mindestens 56 dp hoch). Jede zeigt den Namen und, wenn
 /// Tische besetzt sind ([occupiedByRoom]), deren Zahl; für Vorlese-Hilfen
 /// "Gastgarten, 2 Tische besetzt". Reichen die Tasten nicht in eine Zeile,
-/// brechen sie um. Mit nur einem Raum gibt es keine Tasten; ohne [trailing]
-/// steht dann nichts da. [trailing] ist der Platz für "Anordnen".
+/// brechen sie um. Mit nur einem Raum gibt es keine Tasten; ohne [filter] und
+/// [trailing] steht dann nichts da. [trailing] ist der Platz für "Anordnen".
 class RoomTabs extends StatelessWidget {
   const RoomTabs({
     super.key,
@@ -35,6 +35,7 @@ class RoomTabs extends StatelessWidget {
     required this.current,
     required this.occupiedByRoom,
     required this.onSelect,
+    this.filter,
     this.trailing,
   });
 
@@ -44,13 +45,16 @@ class RoomTabs extends StatelessWidget {
   final String? current;
   final Map<String, int> occupiedByRoom;
   final ValueChanged<String> onSelect;
+
+  /// "Alle" / "Meine" ([TablesFilterButtons]), am Ende der Tasten.
+  final Widget? filter;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final several = layout.rooms.length > 1;
-    if (!several && trailing == null) return const SizedBox.shrink();
+    if (!several && trailing == null && filter == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: KassaTokens.gridGap),
       child: Row(
@@ -74,6 +78,10 @@ class RoomTabs extends StatelessWidget {
               ],
             ),
           ),
+          if (filter != null) ...[
+            const SizedBox(width: KassaTokens.gridGap),
+            filter!,
+          ],
           if (trailing != null) ...[
             const SizedBox(width: KassaTokens.gridGap),
             trailing!,

@@ -802,5 +802,7 @@
   "staffCardLogoutHelp": "بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى.",
   "staffCardTipPayout": "يُدفع بقشيش البطاقة نقدًا",
   "staffCardTipPayoutHelp": "عندها تخصمه التسوية من «النقد الواجب تسليمه».",
-  "tablesNotYours": "{name} من مسؤولية {owner}."
+  "tablesNotYours": "{name} من مسؤولية {owner}.",
+  "tablesFilterAll": "الكل",
+  "tablesFilterMine": "طاولاتي"
 }

@@ -2840,4 +2840,10 @@ class L10nEn extends L10n {
   String tablesNotYours(String name, String owner) {
     return '$name belongs to $owner.';
   }
+
+  @override
+  String get tablesFilterAll => 'All';
+
+  @override
+  String get tablesFilterMine => 'Mine';
 }

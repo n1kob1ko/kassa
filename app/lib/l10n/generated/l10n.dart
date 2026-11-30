@@ -4927,6 +4927,18 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name} gehört {owner}.'**
   String tablesNotYours(String name, String owner);
+
+  /// Taste über den Tischen, wenn offene Bestellungen von mindestens zwei Personen da sind: zeigt alle Tische ungedämpft.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get tablesFilterAll;
+
+  /// Taste über den Tischen neben "Alle": dämpft die besetzten Tische und Bestellungen der anderen Personen.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine'**
+  String get tablesFilterMine;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

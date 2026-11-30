@@ -4112,5 +4112,13 @@
         "type": "String"
       }
     }
+  },
+  "tablesFilterAll": "Alle",
+  "@tablesFilterAll": {
+    "description": "Taste über den Tischen, wenn offene Bestellungen von mindestens zwei Personen da sind: zeigt alle Tische ungedämpft."
+  },
+  "tablesFilterMine": "Meine",
+  "@tablesFilterMine": {
+    "description": "Taste über den Tischen neben \"Alle\": dämpft die besetzten Tische und Bestellungen der anderen Personen."
   }
 }

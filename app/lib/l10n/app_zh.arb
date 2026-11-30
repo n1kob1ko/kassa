@@ -802,5 +802,7 @@
   "staffCardLogoutHelp": "下单后和收款后，收银机会再次要求输入 PIN。",
   "staffCardTipPayout": "刷卡小费以现金支付",
   "staffCardTipPayoutHelp": "结算会将其从“应上交现金”中扣除。",
-  "tablesNotYours": "{name}由 {owner} 负责。"
+  "tablesNotYours": "{name}由 {owner} 负责。",
+  "tablesFilterAll": "全部",
+  "tablesFilterMine": "我的"
 }

@@ -2779,4 +2779,10 @@ class L10nZh extends L10n {
   String tablesNotYours(String name, String owner) {
     return '$name由 $owner 负责。';
   }
+
+  @override
+  String get tablesFilterAll => '全部';
+
+  @override
+  String get tablesFilterMine => '我的';
 }
