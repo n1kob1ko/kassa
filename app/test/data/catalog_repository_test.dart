@@ -558,15 +558,22 @@ void main() {
     await db.customStatement(
       "UPDATE items SET allergens = 'X,g' WHERE id = 'teigtaschen'",
     );
+    await db.customStatement(
+      "UPDATE items SET allergens = 'X,A' WHERE id = 'limonade'",
+    );
     final c = (await repo.current())!;
     expect(c.item('cola').allergens, isEmpty);
     expect(c.item('cola').allergens, isNotNull);
     expect(c.item('huhn-bowl').allergens, {'A', 'G'});
-    expect(c.item('teigtaschen').allergens, isEmpty);
+    // "X,g" hat keinen bekannten Buchstaben: nicht erfasst. "keine" kommt nur
+    // aus dem leeren Text.
+    expect(c.item('teigtaschen').allergens, isNull);
+    // Unbekannte Buchstaben fallen neben bekannten weg.
+    expect(c.item('limonade').allergens, {'A'});
     expect(
       [
         for (final i in c.items)
-          if (!{'cola', 'huhn-bowl', 'teigtaschen'}.contains(i.id))
+          if (!{'cola', 'huhn-bowl', 'teigtaschen', 'limonade'}.contains(i.id))
             i.allergens,
       ],
       everyElement(isNull),
