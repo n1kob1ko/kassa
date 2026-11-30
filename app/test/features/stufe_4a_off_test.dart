@@ -27,6 +27,7 @@ import 'package:kassa/devices/device_providers.dart';
 import 'package:kassa/devices/printer.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/table_access.dart';
 import 'package:kassa/features/close/report_print.dart';
 import 'package:kassa/features/kassa/sale_service.dart';
 import 'package:kassa/features/orders/order_kitchen.dart';
@@ -109,6 +110,12 @@ Future<Map<String, Object?>> _evening(
       if (!ready) await Future<void>.delayed(const Duration(milliseconds: 5));
     }
     if (!ready) fail('Einstellungen kamen nicht an');
+    // Die Vorgaben von 4a, nichts eingestellt.
+    final s = await repo.current();
+    expect(
+      (s.tableAccess, s.logoutAfterOrder, s.tipPayoutCash),
+      (TableAccess.all, false, false),
+    );
 
     await run(shop, container);
 

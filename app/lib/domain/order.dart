@@ -64,7 +64,12 @@ enum OrderEventKind {
   paymentVoided('payment_voided'),
   reopened('reopened'),
   closed('closed'),
-  courseCalled('course_called');
+  courseCalled('course_called'),
+
+  /// Stufe 4a: die Bestellung geht an eine andere Person. Einzelheiten
+  /// `{fromId, fromName, toId, toName}`; die Person des Eintrags ist, wer
+  /// getippt hat. Ändert keine Zeile.
+  handedOver('handed_over');
 
   const OrderEventKind(this.wire);
 
@@ -205,7 +210,10 @@ class Order {
     this.interimCurrent = false,
     this.cancelReasons = const {},
     this.courseCalled = 1,
-  });
+    String? ownerId,
+    String? ownerName,
+  }) : ownerId = ownerId ?? openedById,
+       ownerName = ownerName ?? openedByName;
 
   final String id;
   final OrderKind kind;
@@ -214,6 +222,11 @@ class Order {
   final DateTime openedAt;
   final String openedById;
   final String openedByName;
+
+  /// Stufe 4a: die zuständige Person. Am Anfang, wer geöffnet hat; ohne
+  /// Wert im Konstruktor [openedById] und [openedByName].
+  final String ownerId;
+  final String ownerName;
   final DateTime? closedAt;
   final List<OrderLine> lines;
 

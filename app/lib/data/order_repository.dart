@@ -89,7 +89,9 @@ class OrderSummary {
     required this.interimCurrent,
     required this.locked,
     this.waitingCourse,
-  });
+    this.ownerId = '',
+    String? ownerName,
+  }) : ownerName = ownerName ?? openedByName;
 
   final String id;
   final OrderKind kind;
@@ -111,6 +113,11 @@ class OrderSummary {
   /// Der niedrigste Gang, der an der Bestellung wartet; `null`, wenn nichts
   /// wartet.
   final int? waitingCourse;
+
+  /// Stufe 4a: die zuständige Person. Ohne Wert im Konstruktor `''` und
+  /// [openedByName].
+  final String ownerId;
+  final String ownerName;
 }
 
 const _uuid = Uuid();
@@ -1072,6 +1079,8 @@ class OrderRepository {
             openedById: staff.id,
             openedByName: staff.name,
             draftJson: Value(draftJson),
+            ownerId: Value(staff.id),
+            ownerName: Value(staff.name),
           ),
         );
   }
@@ -1362,6 +1371,8 @@ class OrderRepository {
     interimCurrent: r.interimCurrent,
     locked: r.lockedByPaymentId != null,
     waitingCourse: waitingCourse,
+    ownerId: r.ownerId ?? r.openedById,
+    ownerName: r.ownerName ?? r.openedByName,
   );
 
   Future<List<Order>> _hydrate(List<OrderRow> rows) async {
@@ -1451,6 +1462,8 @@ class OrderRepository {
               key: List.unmodifiable(value),
           },
           courseCalled: r.courseCalled,
+          ownerId: r.ownerId ?? r.openedById,
+          ownerName: r.ownerName ?? r.openedByName,
         ),
     ];
   }

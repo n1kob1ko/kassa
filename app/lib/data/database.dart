@@ -221,6 +221,15 @@ class SettingsRows extends Table {
   /// Stufe 3b: die Räume als JSON-Liste (`encodeRooms` in `domain/room.dart`).
   TextColumn get rooms => text().withDefault(const Constant('[]'))();
 
+  /// Stufe 4a: wer einen besetzten Tisch öffnen darf (`all` oder `own`,
+  /// siehe `TableAccess`), ob die Kassa nach dem Bonieren abmeldet und ob
+  /// Trinkgeld über Karte bar ausgezahlt wird.
+  TextColumn get tableAccess => text().withDefault(const Constant('all'))();
+  BoolColumn get logoutAfterOrder =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get tipPayoutCash =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -794,6 +803,12 @@ class OrderRows extends Table {
   /// Er sinkt nie.
   IntColumn get courseCalled => integer().withDefault(const Constant(1))();
 
+  /// Stufe 4a: die zuständige Person. Am Anfang, wer öffnet; Schritt 13
+  /// füllt sie aus `opened_by_id` und `opened_by_name`. Kein Wert liest sich
+  /// als die Person, die geöffnet hat.
+  TextColumn get ownerId => text().nullable()();
+  TextColumn get ownerName => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -967,7 +982,7 @@ class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1165,6 +1180,11 @@ class KassaDatabase extends _$KassaDatabase {
         if (!columns.any((c) => c.read<String>('name') == 'rooms')) {
           await _stepTo12(m);
         }
+      }
+      if (from < 13 && to >= 13) {
+        // Ganz oder gar nicht, und wiederholbar: jede Spalte kommt nur dazu,
+        // wenn sie fehlt, und nur leere zuständige Personen werden gefüllt.
+        await _stepTo13(m);
       }
     },
     beforeOpen: (details) async {
@@ -1365,6 +1385,42 @@ class KassaDatabase extends _$KassaDatabase {
     await transaction(() async {
       await m.addColumn(settingsRows, settingsRows.rooms);
       await m.addColumn(itemRows, itemRows.allergens);
+    });
+  }
+
+  /// Schritt 13 in einer Transaktion: die zuständige Person an der
+  /// Bestellung (gefüllt aus der Person, die geöffnet hat, für offene und
+  /// geschlossene) und die drei Einstellungen von Stufe 4a (Vorgaben `all`,
+  /// aus, aus). Wie Schritt 12 prüft er jede Spalte, bevor er sie anlegt;
+  /// ein zweites Mal ändert er nichts. Kein Trigger und kein Index kommt
+  /// dazu oder fällt weg.
+  Future<void> _stepTo13(Migrator m) async {
+    await transaction(() async {
+      Future<Set<String>> columnsOf(String table) async => {
+        for (final c in await customSelect('PRAGMA table_info($table)').get())
+          c.read<String>('name'),
+      };
+      final orders = await columnsOf('orders');
+      if (!orders.contains('owner_id')) {
+        await m.addColumn(orderRows, orderRows.ownerId);
+      }
+      if (!orders.contains('owner_name')) {
+        await m.addColumn(orderRows, orderRows.ownerName);
+      }
+      await customStatement(
+        'UPDATE orders SET owner_id = opened_by_id, '
+        'owner_name = opened_by_name WHERE owner_id IS NULL',
+      );
+      final settings = await columnsOf('settings');
+      if (!settings.contains('table_access')) {
+        await m.addColumn(settingsRows, settingsRows.tableAccess);
+      }
+      if (!settings.contains('logout_after_order')) {
+        await m.addColumn(settingsRows, settingsRows.logoutAfterOrder);
+      }
+      if (!settings.contains('tip_payout_cash')) {
+        await m.addColumn(settingsRows, settingsRows.tipPayoutCash);
+      }
     });
   }
 

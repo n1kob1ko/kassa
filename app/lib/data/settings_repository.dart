@@ -8,6 +8,7 @@ import '../core/app_language.dart';
 import '../core/enums.dart';
 import '../domain/feature_access.dart';
 import '../domain/room.dart';
+import '../domain/table_access.dart';
 import 'database.dart';
 import 'kitchen_slip_repository.dart';
 import 'room_settings.dart';
@@ -55,6 +56,9 @@ class RegisterSettings {
     this.categoryStations = const {},
     this.coursesEnabled = false,
     this.rooms = const [],
+    this.tableAccess = TableAccess.all,
+    this.logoutAfterOrder = false,
+    this.tipPayoutCash = false,
   });
 
   final bool cashDrawerEnabled;
@@ -114,6 +118,13 @@ class RegisterSettings {
   /// leer heißt ohne Räume (die Tische 1 bis [tableCount]).
   final List<Room> rooms;
 
+  /// Stufe 4a: wer einen besetzten Tisch öffnen darf, ob die Kassa nach dem
+  /// Bonieren abmeldet und ob Trinkgeld über Karte bar ausgezahlt wird.
+  /// Die Vorgaben sind der Stand von 1.15.0.
+  final TableAccess tableAccess;
+  final bool logoutAfterOrder;
+  final bool tipPayoutCash;
+
   RegisterSettings copyWith({
     bool? cashDrawerEnabled,
     bool? showImages,
@@ -147,6 +158,9 @@ class RegisterSettings {
     Map<String, String>? categoryStations,
     bool? coursesEnabled,
     List<Room>? rooms,
+    TableAccess? tableAccess,
+    bool? logoutAfterOrder,
+    bool? tipPayoutCash,
   }) => RegisterSettings(
     cashDrawerEnabled: cashDrawerEnabled ?? this.cashDrawerEnabled,
     showImages: showImages ?? this.showImages,
@@ -180,6 +194,9 @@ class RegisterSettings {
     categoryStations: categoryStations ?? this.categoryStations,
     coursesEnabled: coursesEnabled ?? this.coursesEnabled,
     rooms: rooms ?? this.rooms,
+    tableAccess: tableAccess ?? this.tableAccess,
+    logoutAfterOrder: logoutAfterOrder ?? this.logoutAfterOrder,
+    tipPayoutCash: tipPayoutCash ?? this.tipPayoutCash,
   );
 
   /// Kein Drucker mehr: Art `none`, Adresse und Name leer (`copyWith` kann
@@ -214,6 +231,9 @@ class RegisterSettings {
     categoryStations: categoryStations,
     coursesEnabled: coursesEnabled,
     rooms: rooms,
+    tableAccess: tableAccess,
+    logoutAfterOrder: logoutAfterOrder,
+    tipPayoutCash: tipPayoutCash,
   );
 
   /// Kein Küchendrucker mehr: Art `none`, Adresse und Name leer.
@@ -247,6 +267,9 @@ class RegisterSettings {
     categoryStations: categoryStations,
     coursesEnabled: coursesEnabled,
     rooms: rooms,
+    tableAccess: tableAccess,
+    logoutAfterOrder: logoutAfterOrder,
+    tipPayoutCash: tipPayoutCash,
   );
 }
 
@@ -331,6 +354,9 @@ class SettingsRepository {
           ),
           courses: Value(s.coursesEnabled),
           rooms: Value(encodeRooms(s.rooms)),
+          tableAccess: Value(s.tableAccess.wire),
+          logoutAfterOrder: Value(s.logoutAfterOrder),
+          tipPayoutCash: Value(s.tipPayoutCash),
         ),
       );
 
@@ -567,6 +593,9 @@ class SettingsRepository {
           categoryStations: decodeCategoryStations(r.categoryStations),
           coursesEnabled: r.courses,
           rooms: decodeRooms(r.rooms),
+          tableAccess: TableAccess.fromWire(r.tableAccess),
+          logoutAfterOrder: r.logoutAfterOrder,
+          tipPayoutCash: r.tipPayoutCash,
         );
 
   /// Kaputtes JSON oder etwas anderes als eine Liste: leere Menge.

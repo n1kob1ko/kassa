@@ -172,6 +172,9 @@ ReplayedOrder replayOrder(List<OrderEvent> events) {
         addUnits(paid, d['units'], -1);
       case OrderEventKind.closed:
         state = OrderState.closed;
+      case OrderEventKind.handedOver:
+        // Wem die Bestellung gehört, ändert keine Zeile und keinen Stand.
+        break;
     }
   }
   if (kind == null || number == null) {
