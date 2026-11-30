@@ -129,15 +129,108 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
       }),
       onSelected: (t) => setState(() => _tab = t),
     );
-    if (tab == _BonsTab.orders) {
-      return _ordersTab(context, tabSwitch, subtitle, orders, newestFirst);
-    }
-    // Mit den Reitern ist die Reihe voller: der Filter wischt dann immer.
-    final scrollFilters = withVoucher || tabs;
+    // "Meine Abrechnung" (nur Restaurant, in beiden Reitern): am Ende der
+    // Zeile, wenn Reiter, Tag, Filter und Taste zusammen Platz haben, sonst in
+    // einer Zeile darüber (wie "Allergenliste drucken" unter "Artikel"). Die
+    // Entscheidung hängt in beiden Reitern an denselben Maßen, damit der Kopf
+    // beim Wechseln nicht springt.
     // "Meine Abrechnung": nur im Restaurant und für eine angemeldete Person.
     final mySettlement =
         settings.registerKind == RegisterKind.restaurant &&
         ref.watch(sessionProvider) != null;
+    Widget wrap(Widget Function(Widget? trailing) head) {
+      if (!mySettlement) return head(null);
+      return LayoutBuilder(
+        builder: (context, box) {
+          const button = _MySettlementButton();
+          final need =
+              _segmentedWidth(context, [l.bonsTabReceipts, l.bonsTabOrders]) +
+              _textWidth(
+                context,
+                subtitleText,
+                text.labelLarge!.copyWith(fontWeight: FontWeight.w600),
+              ) +
+              _segmentedWidth(context, [for (final f in filters) f.label(l)]) +
+              _mySettlementWidth(context) +
+              4 * KassaTokens.spaceLg +
+              8;
+          if (need <= box.maxWidth) return head(button);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: KassaTokens.receiptHeaderHeight,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: button,
+                ),
+              ),
+              head(null),
+            ],
+          );
+        },
+      );
+    }
+    if (tab == _BonsTab.orders) {
+      return _ordersTab(
+        context,
+        tabSwitch,
+        subtitle,
+        orders,
+        newestFirst,
+        wrap,
+      );
+    }
+    // Mit den Reitern ist die Reihe voller: der Filter wischt dann immer.
+    final scrollFilters = withVoucher || tabs;
+            Widget head(Widget? trailing) =>
+                SizedBox(
+                  height: KassaTokens.receiptHeaderHeight,
+                  child: Row(
+                    children: [
+                      if (tabs)
+                        tabSwitch
+                      else
+                        Text(l.bonsTitle, style: text.headlineMedium),
+                      const SizedBox(width: KassaTokens.spaceLg),
+                      if (!scrollFilters) ...[
+                        Expanded(child: subtitle),
+                        const SizedBox(width: KassaTokens.spaceLg),
+                        segmented,
+                      ] else
+                        // Mit dem fünften Filter (oder den Reitern) passt
+                        // der Umschalter bei schmaler Spalte und großer
+                        // Schrift nicht immer: dann wischt man ihn.
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) => Row(
+                              children: [
+                                Expanded(child: subtitle),
+                                const SizedBox(width: KassaTokens.spaceLg),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: math.max(
+                                      0,
+                                      box.maxWidth - KassaTokens.spaceLg,
+                                    ),
+                                  ),
+                                  child: SingleChildScrollView(
+                                    key: const Key('filter-scroll'),
+                                    scrollDirection: Axis.horizontal,
+                                    child: segmented,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (trailing != null) ...[
+                        const SizedBox(width: KassaTokens.spaceLg),
+                        trailing,
+                      ],
+                    ],
+                  ),
+                );
     return Row(
       children: [
         Expanded(
@@ -146,96 +239,7 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // "Meine Abrechnung" (nur Restaurant): am Ende der Zeile mit
-                // den Filtern, wenn alles Platz hat, sonst in einer Zeile
-                // darüber (wie "Allergenliste drucken" unter "Artikel").
-                LayoutBuilder(
-                  builder: (context, box) {
-                    Widget head(Widget? trailing) =>
-                        SizedBox(
-                          height: KassaTokens.receiptHeaderHeight,
-                          child: Row(
-                            children: [
-                              if (tabs)
-                                tabSwitch
-                              else
-                                Text(l.bonsTitle, style: text.headlineMedium),
-                              const SizedBox(width: KassaTokens.spaceLg),
-                              if (!scrollFilters) ...[
-                                Expanded(child: subtitle),
-                                const SizedBox(width: KassaTokens.spaceLg),
-                                segmented,
-                              ] else
-                                // Mit dem fünften Filter (oder den Reitern) passt
-                                // der Umschalter bei schmaler Spalte und großer
-                                // Schrift nicht immer: dann wischt man ihn.
-                                Expanded(
-                                  child: LayoutBuilder(
-                                    builder: (context, box) => Row(
-                                      children: [
-                                        Expanded(child: subtitle),
-                                        const SizedBox(width: KassaTokens.spaceLg),
-                                        ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                            maxWidth: math.max(
-                                              0,
-                                              box.maxWidth - KassaTokens.spaceLg,
-                                            ),
-                                          ),
-                                          child: SingleChildScrollView(
-                                            key: const Key('filter-scroll'),
-                                            scrollDirection: Axis.horizontal,
-                                            child: segmented,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              if (trailing != null) ...[
-                                const SizedBox(width: KassaTokens.spaceLg),
-                                trailing,
-                              ],
-                            ],
-                          ),
-                        );
-                    if (!mySettlement) return head(null);
-                    final button = const _MySettlementButton();
-                    // Der Tag muss ganz lesbar bleiben: die Taste steht nur
-                    // in der Zeile, wenn Reiter, Tag, Filter und Taste
-                    // zusammen Platz haben; sonst darüber.
-                    final need =
-                        _segmentedWidth(context, [
-                          l.bonsTabReceipts,
-                          l.bonsTabOrders,
-                        ]) +
-                        _textWidth(
-                          context,
-                          subtitleText,
-                          text.labelLarge!.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ) +
-                        _segmentedWidth(context, [
-                          for (final f in filters) f.label(l),
-                        ]) +
-                        _mySettlementWidth(context) +
-                        4 * KassaTokens.spaceLg +
-                        8;
-                    if (need <= box.maxWidth) return head(button);
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: button,
-                        ),
-                        const SizedBox(height: KassaTokens.spaceMd),
-                        head(null),
-                      ],
-                    );
-                  },
-                ),
+                wrap(head),
                 Expanded(
                   child: all == null
                       ? const SizedBox.shrink()
@@ -269,6 +273,7 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
     Widget subtitle,
     List<Order>? orders,
     List<Receipt> today,
+    Widget Function(Widget Function(Widget? trailing) head) wrap,
   ) {
     final l = L10n.of(context);
     final c = KassaColors.of(context);
@@ -385,14 +390,20 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: KassaTokens.receiptHeaderHeight,
-                  child: Row(
-                    children: [
-                      tabSwitch,
-                      const SizedBox(width: KassaTokens.spaceLg),
-                      Expanded(child: subtitle),
-                    ],
+                wrap(
+                  (trailing) => SizedBox(
+                    height: KassaTokens.receiptHeaderHeight,
+                    child: Row(
+                      children: [
+                        tabSwitch,
+                        const SizedBox(width: KassaTokens.spaceLg),
+                        Expanded(child: subtitle),
+                        if (trailing != null) ...[
+                          const SizedBox(width: KassaTokens.spaceLg),
+                          trailing,
+                        ],
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(

@@ -2,14 +2,18 @@
 // "Bons", "Alle übergeben" (Spec 5.2) und die Karte "Mitarbeiter heute" im
 // Abschluss.
 
+import 'dart:async';
+
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/money.dart';
+import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/staff.dart';
+import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/features/close/settlement_sheet.dart';
 import 'package:kassa/features/login/session.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,6 +98,25 @@ Future<void> _openMine(WidgetTester t) async {
 Future<void> _login(WidgetTester t, String pin) async {
   expect(await containerOf(t).read(sessionProvider.notifier).login(pin), true);
   await t.pumpAndSettle();
+}
+
+/// Der Chef ist schon angemeldet.
+class _ChefSession extends SessionController {
+  @override
+  Staff? build() =>
+      const Staff(id: 'x', name: 'Chef', role: StaffRole.chef);
+}
+
+/// Eine Ablage, bei der "Alle übergeben" scheitert.
+class _FailingOrders extends OrderRepository {
+  _FailingOrders(super.db, super.clock, super.days);
+
+  @override
+  Future<({List<String> handed, int skippedLocked})> handOverAll({
+    required String fromId,
+    required Staff to,
+    required Staff by,
+  }) => throw StateError('kaputt');
 }
 
 void main() {
@@ -491,4 +514,117 @@ void main() {
       });
     }
   }
+
+  testWidgets('"Alle übergeben" scheitert: der Hinweis steht da, die Tische '
+      'bleiben', (t) async {
+    await pumpRestaurant(
+      t,
+      extra: [
+        orderRepositoryProvider.overrideWith(
+          (ref) => _FailingOrders(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+            ref.watch(dayRepositoryProvider),
+          ),
+        ),
+      ],
+    );
+    final anna = await staffOf(t);
+    final chef = await staffOf(t, '4711');
+    await _table(t, anna, 4);
+    await _openMine(t);
+    await _tap(t, 'settlement-hand-over-all');
+    await _tap(t, 'hand-over-to-${chef.id}');
+
+    expect(_key('hand-over-all-failed'), findsOneWidget);
+    expect(find.text('Das ging nicht. Bitte noch einmal ansehen.'),
+        findsOneWidget);
+    expect(_in('settlement-open', '1 Tisch'), findsOneWidget);
+    expect((await ordersOf(t).find('bestellung-table-4'))!.ownerId, anna.id);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('solange die Einstellungen fehlen, steht der Platzhalter statt '
+      '"Bar abzugeben"', (t) async {
+    final never = StreamController<RegisterSettings>();
+    addTearDown(never.close);
+    await pumpApp(
+      t,
+      const SettlementSheet(staffId: 'x', staffName: 'Anna'),
+      overrides: [
+        ...await memoryOverrides(),
+        settingsStreamProvider.overrideWith((ref) => never.stream),
+        sessionProvider.overrideWith(_ChefSession.new),
+      ],
+    );
+    await t.pumpAndSettle();
+    expect(_key('settlement-cash-due-loading'), findsOneWidget);
+    expect(_key('settlement-cash-due-amount'), findsNothing);
+
+    never.add(const RegisterSettings());
+    await t.pumpAndSettle();
+    expect(_key('settlement-cash-due-loading'), findsNothing);
+    expect(_key('settlement-cash-due-amount'), findsOneWidget);
+  });
+
+  testWidgets('Karte "Mitarbeiter heute": "Zusammen" endet mit den Beträgen',
+      (t) async {
+    await pumpRestaurant(t);
+    final anna = await staffOf(t);
+    await _cash(t, 'a1', anna);
+    await _login(t, '4711');
+    await containerOf(t).read(dayRepositoryProvider).setOpeningFloat(15000);
+    await openClose(t);
+    await t.ensureVisible(_key('close-staff-card'));
+    await t.pumpAndSettle();
+    final head = t.getRect(
+      find.descendant(
+        of: _key('close-staff-card'),
+        matching: find.text('Zusammen'),
+      ),
+    );
+    final amount = t.getRect(_key('close-staff-total-${anna.id}'));
+    expect(head.right, closeTo(amount.right, 0.5));
+  });
+
+  for (final (size, scale) in [
+    (const Size(1280, 800), 1.0),
+    (const Size(1024, 600), 1.3),
+    (const Size(1600, 1000), 1.0),
+  ]) {
+    testWidgets('Bons: der Kopf springt beim Wechsel der Reiter nicht, die '
+        'Taste steht in beiden ($size, $scale)', (t) async {
+      await pumpRestaurant(t, size: size, textScale: scale);
+      await t.tap(_key('tab-Bons'));
+      await t.pumpAndSettle();
+      final tabs = t.getTopLeft(_key('bons-tab-receipts'));
+      final button = t.getRect(_key('bons-my-settlement'));
+      // Nicht an der Linie unter der Kopfleiste (60 dp).
+      expect(button.top, greaterThanOrEqualTo(60 + 4));
+
+      await _tap(t, 'bons-tab-orders');
+      expect(t.getTopLeft(_key('bons-tab-receipts')), tabs);
+      expect(t.getRect(_key('bons-my-settlement')), button);
+
+      await _tap(t, 'bons-tab-receipts');
+      expect(t.getTopLeft(_key('bons-tab-receipts')), tabs);
+      expect(t.getRect(_key('bons-my-settlement')), button);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Bons bei 1600 x 1000: die Taste steht in der Zeile, der Tag '
+      'ist nicht gekürzt', (t) async {
+    await pumpRestaurant(t, size: const Size(1600, 1000));
+    await t.tap(_key('tab-Bons'));
+    await t.pumpAndSettle();
+    final day = _key('bons-day');
+    expect(t.renderObject<RenderParagraph>(day).didExceedMaxLines, isFalse);
+    expect(
+      t.getRect(_key('bons-my-settlement')).center.dy,
+      closeTo(t.getRect(day).center.dy, 40),
+    );
+    expect(t.getRect(_key('bons-tab-receipts')).bottom,
+        lessThan(t.getRect(_key('bons-my-settlement')).bottom + 40));
+  });
 }

@@ -106,6 +106,14 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
     }
   }
 
+  /// Sagt, dass die Übergabe nicht ging (an den Tischen ist nichts geändert).
+  void _showFailed() => showUndoToast(
+    context,
+    message: L10n.of(context).handOverFailed,
+    viewKey: const Key('hand-over-all-failed'),
+    liveRegion: true,
+  );
+
   /// "Alle übergeben": die Namen als Blatt, ein Tipp übergibt alle offenen
   /// Bestellungen der Person; das Blatt rechnet neu, ein Hinweis mit
   /// "Rückgängig" sagt, wie viele.
@@ -117,6 +125,7 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
     try {
       persons = await ref.read(staffListProvider.future);
     } catch (_) {
+      if (mounted) _showFailed();
       return;
     }
     if (!mounted) return;
@@ -131,7 +140,9 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
     try {
       result = await repo.handOverAll(fromId: s.staffId, to: to, by: by);
     } catch (_) {
-      if (mounted) setState(() => _handing = false);
+      if (!mounted) return;
+      setState(() => _handing = false);
+      _showFailed();
       return;
     }
     if (!mounted) return;
@@ -286,7 +297,9 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
             ),
           ),
           _CashDue(
-            data: data,
+            // Solange die Einstellungen fehlen, wüsste das Blatt nicht, ob das
+            // Trinkgeld abgezogen wird: der Platzhalter bleibt.
+            data: settings == null ? null : data,
             tipPayoutCash: tipPayoutCash,
             own: own,
             bottom: bottom,

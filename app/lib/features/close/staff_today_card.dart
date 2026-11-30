@@ -30,6 +30,8 @@ final staffTodayProvider = FutureProvider.autoDispose<List<StaffSettlement>>((
   return ref.watch(settlementRepositoryProvider).today();
 });
 
+const double _chevronSize = 22;
+
 /// Die Karte (`close-staff-card`), mit Abstand nach oben. Ohne Grund für sie
 /// ist nichts da.
 class StaffTodayCard extends ConsumerWidget {
@@ -75,6 +77,8 @@ class StaffTodayCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: KassaTokens.spaceMd),
                   Text(l.settlementTotal, style: head),
+                  // Endet mit den Beträgen, nicht mit dem Pfeil dahinter.
+                  const SizedBox(width: KassaTokens.spaceSm + _chevronSize),
                 ],
               ),
             ),
@@ -143,7 +147,7 @@ class _StaffRow extends StatelessWidget {
                 ltr: LucideIcons.chevronRight,
                 rtl: LucideIcons.chevronLeft,
               ),
-              size: 22,
+              size: _chevronSize,
               color: c.ink2,
             ),
           ],
