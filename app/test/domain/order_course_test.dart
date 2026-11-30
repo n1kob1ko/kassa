@@ -113,8 +113,8 @@ void main() {
   });
 
   test('courseCalled ist die zehnte Art, im Protokoll course_called', () {
-    expect(OrderEventKind.values.last, OrderEventKind.courseCalled);
-    expect(OrderEventKind.values, hasLength(10));
+    expect(OrderEventKind.values.last, OrderEventKind.handedOver);
+    expect(OrderEventKind.values, hasLength(11));
     expect(
       OrderEventKind.fromWire('course_called'),
       OrderEventKind.courseCalled,

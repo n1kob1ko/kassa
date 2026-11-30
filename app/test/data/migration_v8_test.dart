@@ -100,7 +100,7 @@ void main() {
 
       final db = KassaDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
 
       final payments =
           await (db.select(db.paymentRows)..orderBy([
@@ -313,7 +313,7 @@ void main() {
       'auf Version 8 und ein gespeicherter Schalter bleibt an', () async {
     final file = await copyFixture('kassa_v7.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 12);
+    expect(await userVersion(first), 13);
     final repo = SettingsRepository(first);
     await repo.save((await repo.current()).copyWith(cardTipEnabled: true));
     final paymentsAfterFirst = await count(first, 'payments');
@@ -325,7 +325,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     expect(await count(db, 'payments'), paymentsAfterFirst);
     expect((await SettingsRepository(db).current()).cardTipEnabled, isTrue);
   });
@@ -333,7 +333,7 @@ void main() {
   test('neue Datenbank: Version 8, alle Schalter aus', () async {
     final db = KassaDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     final s = await SettingsRepository(db).current();
     expect(
       (

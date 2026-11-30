@@ -110,7 +110,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     expect(await rows(db, 'SELECT rooms FROM settings'), [
       {'rooms': '[]'},
     ]);
@@ -131,7 +131,7 @@ void main() {
     raw.close();
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     expect(await rows(db, guardsSql), before);
     // Darunter die Trigger für "noch zu senden".
     expect(
@@ -148,8 +148,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v11.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 12);
-    expect(await userVersion(migrated), 12);
+    expect(await userVersion(fresh), 13);
+    expect(await userVersion(migrated), 13);
     expect(await rows(migrated, guardsSql), await rows(fresh, guardsSql));
     for (final table in const ['settings', 'items']) {
       expect(
@@ -184,7 +184,7 @@ void main() {
       'auf Version 12, gesetzte Werte bleiben', () async {
     final file = await copyFixture('kassa_v11.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 12);
+    expect(await userVersion(first), 13);
     await first.customStatement(
       "UPDATE settings SET rooms = '[{\"key\":\"lokal\",\"first\":1,"
       "\"count\":12,\"plan\":{}}]'",
@@ -198,7 +198,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     expect(
       (await rows(db, 'SELECT rooms FROM settings')).single['rooms'],
       contains('lokal'),

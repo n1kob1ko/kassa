@@ -81,7 +81,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
 
     // Alte Werte bleiben, die neuen haben ihre Vorgaben.
     final s = await SettingsRepository(db).current();
@@ -151,7 +151,7 @@ void main() {
       'auf Version 7 und der Abgleich-Stand bleibt', () async {
     final file = await copyFixture('kassa_v6.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 12);
+    expect(await userVersion(first), 13);
     await SettingsRepository(first).save(
       const RegisterSettings(
         language: AppLanguage.tr,
@@ -168,7 +168,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 12);
+    expect(await userVersion(db), 13);
     final s = await SettingsRepository(db).current();
     expect(s.language, AppLanguage.tr);
     expect(s.kitchenMode, KitchenMode.receiptPrinter);
@@ -182,7 +182,7 @@ void main() {
     () async {
       final db = KassaDatabase(NativeDatabase.memory());
       addTearDown(db.close);
-      expect(await userVersion(db), 12);
+      expect(await userVersion(db), 13);
       expect(await count(db, 'translations'), 0);
       expect(
         await SettingsRepository(db).current(),
