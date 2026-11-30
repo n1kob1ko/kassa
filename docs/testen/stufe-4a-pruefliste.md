@@ -148,6 +148,8 @@ Vorher: Du bist als Chef angemeldet. Offen sind "Tisch 1" (Anna), "Tisch 2", "Ti
   Der Bildschirm mit dem Rückgeld steht da. Anna ist noch angemeldet.
 - [ ] Auf diesem Bildschirm "Fertig" tippen.
   Jetzt steht die PIN-Eingabe da. Erst das Schließen des Bildschirms meldet ab, wenn alles bezahlt ist. Melde dich als Chef an: Du siehst die Übersicht.
+- [ ] Nur wenn der Schalter an ist (Restaurant): In der Übersicht "Sofort kassieren" tippen, einen Artikel bonieren, bar bezahlen und "Abschließen" tippen.
+  Der Bildschirm mit dem Rückgeld steht da, du bist noch angemeldet. Tippe "Nächster Kunde": Jetzt steht die PIN-Eingabe da. Melde dich als Chef an. Bei "Imbiss" bleibt es nach "Nächster Kunde" ohne Abmelden (Teil H).
 - [ ] Nur wenn du es sicher kannst (zum Beispiel Kartenterminal aus): Eine Karte zahlen lassen, die nicht klappt.
   Bei einer abgelehnten oder unklaren Kartenzahlung steht keine PIN-Eingabe. Du bleibst angemeldet. Sonst lass diesen Punkt aus, er ist in den Tests geprüft.
 - [ ] Schalte den Schalter "Nach jeder Bestellung abmelden" wieder aus.
@@ -160,7 +162,7 @@ Offen nach Teil E: "Tisch 2", "Tisch 3", "Tisch 4" und "Theke 1" (du). "Tisch 1"
 Vorher: Du bist als Chef angemeldet. Die Einstellung "Trinkgeld über Karte wird bar ausbezahlt" ist aus.
 
 - [ ] "Tisch 2" bar bezahlen ("Zahlen", "Alles", "Abschließen", "Fertig"). Dann "Tisch 3" an Anna übergeben (Mehr, Tisch übergeben, "Anna").
-  Du hast einen Bon und zwei offene Tische ("Tisch 4" und "Theke 1"). Anna hat zwei Bons und einen offenen Tisch ("Tisch 3").
+  Du hast zwei Bons ("Tisch 1" aus Teil A und "Tisch 2") und zwei offene Tische ("Tisch 4" und "Theke 1"). Anna hat zwei Bons und einen offenen Tisch ("Tisch 3").
 - [ ] Als Anna anmelden, "Bons" öffnen und "Meine Abrechnung" tippen.
   Ein hohes Blatt "Abrechnung" kommt. Unter dem Titel stehen "Anna" und der Tag. Es gibt die Zeilen "Bons", "Bar", "Karte" und "Gutschein".
 - [ ] Im selben Blatt die übrigen Zeilen ansehen.
@@ -180,6 +182,8 @@ Vorher: Du bist als Chef angemeldet. Die Einstellung "Trinkgeld über Karte wird
   Der Storno zieht bei Anna ab, nicht bei dir. "Bons", "Bar" und "Zusammen" sind kleiner. Neu steht die Zeile "Storniert" mit der Zahl der Bons und der Summe, nur zur Auskunft (abgezogen ist es oben schon). "Noch offen" zählt den wieder geöffneten Tisch mit.
 - [ ] Hast du am Test eine Kartenzahlung mit Trinkgeld gemacht: Schalte als Chef in den Einstellungen "Trinkgeld über Karte wird bar ausbezahlt" ein und öffne die Abrechnung der Person noch einmal.
   "Bar abzugeben" ist Bar minus das Trinkgeld über Karte. Es steht nie unter 0,00 €. Ist das Trinkgeld höher als die Bar-Einnahmen, steht "Bar abzugeben 0,00 €". Darunter steht "Du bekommst noch" und der Betrag und "Trinkgeld." Schaust du als Chef in die Abrechnung von Anna, steht dort "Anna bekommt noch" und der Betrag und "Trinkgeld." Schalte den Schalter danach wieder aus.
+- [ ] Zahlst du Anna das Trinkgeld über Karte bar aus, buche das wie in 1.15.0 als Entnahme aus der Lade: "Abschluss" öffnen, "Bargeld entnehmen" tippen, den Betrag eingeben, als Grund "Trinkgeld" wählen und "Entnahme speichern" tippen.
+  Die Entnahme steht im Abschluss bei den Bewegungen der Lade. Der Schalter bucht selbst nichts; ohne die Entnahme stimmt der erwartete Betrag der Lade beim Abschluss nicht.
 - [ ] Als Chef "Abschluss" öffnen und ansehen.
   Über den offenen Bestellungen steht die Karte "Mitarbeiter heute". Je Person steht eine Zeile mit dem Namen und dem Betrag "Zusammen". Ein Tipp auf eine Zeile öffnet dasselbe Blatt "Abrechnung" für diese Person. Die Beträge für Bar und Karte von dir und Anna zusammen sind gleich den Beträgen im Abschluss. Schließ das Blatt.
 

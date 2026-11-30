@@ -7,6 +7,7 @@
 // ab.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/core/app_language.dart' show RegisterKind;
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/devices/card_terminal.dart';
 import 'package:kassa/domain/order.dart';
@@ -202,5 +203,53 @@ void main() {
     expect((await ordersOf(t).find(tisch5Id))!.ownerId, chef.id);
     await _tap(t, 'undo');
     _expectStillIn(t);
+  });
+
+  group('"Sofort kassieren": "Nächster Kunde"', () {
+    /// Sofort kassieren, eine Cola, bar passend; danach steht der
+    /// Fertig-Bildschirm da und die Person ist noch angemeldet.
+    Future<void> instantCash(WidgetTester t, {required bool tables}) async {
+      if (tables) await _tap(t, 'instant-sale');
+      await tapItem(t, 'cola');
+      await t.pumpAndSettle();
+      await _tap(t, 'pay-cash');
+      await _tap(t, 'finish-sale');
+      expect(_key('next-customer'), findsOneWidget);
+      _expectStillIn(t);
+    }
+
+    testWidgets('Restaurant, Schalter an: "Nächster Kunde" meldet ab', (
+      t,
+    ) async {
+      await _pump(t);
+      await instantCash(t, tables: true);
+      await _tap(t, 'next-customer');
+      _expectLoggedOut(t);
+    });
+
+    testWidgets('Restaurant, Schalter aus: "Nächster Kunde" bleibt '
+        'angemeldet', (t) async {
+      await _pump(t);
+      await setSettings(t, (s) => s.copyWith(logoutAfterOrder: false));
+      await instantCash(t, tables: true);
+      await _tap(t, 'next-customer');
+      _expectStillIn(t);
+    });
+
+    testWidgets('Imbiss, Schalter an: "Nächster Kunde" bleibt angemeldet', (
+      t,
+    ) async {
+      await pumpKassa(t);
+      await setSettings(
+        t,
+        (s) => s.copyWith(
+          registerKind: RegisterKind.imbiss,
+          logoutAfterOrder: true,
+        ),
+      );
+      await instantCash(t, tables: false);
+      await _tap(t, 'next-customer');
+      _expectStillIn(t);
+    });
   });
 }

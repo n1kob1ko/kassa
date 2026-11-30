@@ -273,6 +273,25 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('nach dem Tagesabschluss: "Noch offen" und "Alle übergeben" '
+      'stehen für den offenen Tisch da', (t) async {
+    await pumpRestaurant(t);
+    final anna = await staffOf(t);
+    final chef = await staffOf(t, '4711');
+    await _table(t, anna, 3);
+    await containerOf(t)
+        .read(dayRepositoryProvider)
+        .close(countedCents: 0, leftInDrawerCents: 0, staff: chef);
+    await t.pumpAndSettle();
+
+    await _openMine(t);
+    expect(_in('settlement-open', '1 Tisch'), findsOneWidget);
+    expect(find.text('Noch offen'), findsOneWidget);
+    expect(_key('settlement-hand-over-all'), findsOneWidget);
+    expect(find.text('Alle übergeben'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('"Alle übergeben" lässt einen gesperrten Tisch aus und sagt es',
       (t) async {
     await pumpRestaurant(t);

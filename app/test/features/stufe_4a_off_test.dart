@@ -12,6 +12,12 @@
 // Danach wird nie mehr aufgezeichnet. Kennungen, die der Zufall vergibt
 // (UUIDs von Personen, Zeilen, Tagen und Bons), werden in der Reihenfolge
 // ihres ersten Auftretens durch `<id1>`, `<id2>` … ersetzt.
+//
+// Der Test vergleicht Drucke und das Protokoll der Bestellungen, keine
+// Bildschirme. Dass bei "Imbiss" kein Bildschirm anders ist, tragen die
+// unveränderten alten Bilder und Tests (keine der genannten Stellen A bis I
+// betrifft den Imbiss) und die Tests "bei Imbiss nicht" in jedem Teil der
+// Stufe.
 
 import 'dart:convert';
 import 'dart:io';

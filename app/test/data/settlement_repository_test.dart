@@ -266,6 +266,28 @@ void main() {
     );
   });
 
+  test('nach dem Abschluss: of() hat die offenen Tische der Person, alles '
+      'Geld 0; today() bleibt leer', () async {
+    final orders = OrderRepository(shop.db, shop.clock, shop.days);
+    await shop.sell('a');
+    await tableOrder(orders, number: 7, staff: shop.anna);
+    await shop.days.close(
+      countedCents: 1820,
+      leftInDrawerCents: 0,
+      staff: shop.chef,
+    );
+
+    expect(await settlements.today(), isEmpty);
+    expect(
+      figures(await settlements.of(shop.anna.id, name: 'Anna')),
+      ('Anna', 0, 0, 0, 0, 0, 0, 0, 0, 1, 965),
+    );
+    expect(
+      figures(await settlements.of(ben.id, name: 'Ben')),
+      ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    );
+  });
+
   test('der Bon hinter einem Storno fehlt: der Storno zählt bei der Person, '
       'die storniert hat', () async {
     await shop.sell('a');

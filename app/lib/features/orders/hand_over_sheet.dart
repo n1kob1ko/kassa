@@ -48,7 +48,7 @@ class HandOverList extends StatelessWidget {
   }
 }
 
-/// Eine Person: Kreis mit dem ersten Buchstaben, Name, bei Chefs "Chef".
+/// Eine Person: Kreis mit dem ersten Buchstaben, Name, bei Chefs "Chef-Rechte".
 class _PersonTile extends StatelessWidget {
   const _PersonTile({required this.person, required this.onTap});
 

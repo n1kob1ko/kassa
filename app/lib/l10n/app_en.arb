@@ -818,5 +818,5 @@
   "settlementTipOwedFor": "{name} still gets {amount} in tips.",
   "settlementStaffToday": "Staff today",
   "handOverAllDone": "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.",
-  "handOverAllSkipped": "{n} not: card payment pending."
+  "handOverAllSkipped": "{n} not handed over: card payment pending."
 }

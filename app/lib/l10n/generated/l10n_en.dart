@@ -2908,6 +2908,6 @@ class L10nEn extends L10n {
 
   @override
   String handOverAllSkipped(int n) {
-    return '$n not: card payment pending.';
+    return '$n not handed over: card payment pending.';
   }
 }

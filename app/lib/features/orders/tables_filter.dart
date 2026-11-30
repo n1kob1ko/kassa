@@ -14,21 +14,30 @@ import '../login/session.dart';
 
 enum TablesFilter { all, mine }
 
-/// Die Wahl; sie gilt, bis sich jemand anderer anmeldet, dann steht wieder
-/// "Alle".
+/// Die Wahl; sie gilt, bis sich eine andere Person anmeldet, dann steht wieder
+/// "Alle". Ein Abmelden allein setzt nichts zurück.
 final tablesFilterProvider = NotifierProvider<TablesFilterController, TablesFilter>(
   TablesFilterController.new,
 );
 
 class TablesFilterController extends Notifier<TablesFilter> {
+  // Die Person, zu der die Wahl gehört, und die Wahl selbst; beide bleiben
+  // über ein Abmelden hinweg stehen.
+  String? _personId;
+  TablesFilter _choice = TablesFilter.all;
+
   @override
   TablesFilter build() {
-    // Eine andere Person (oder keine) setzt die Wahl zurück.
-    ref.watch(sessionProvider.select((s) => s?.id));
-    return TablesFilter.all;
+    final id = ref.watch(sessionProvider.select((s) => s?.id));
+    // Nur eine andere Person setzt die Wahl zurück, kein Abmelden.
+    if (id != null && id != _personId) {
+      _personId = id;
+      _choice = TablesFilter.all;
+    }
+    return _choice;
   }
 
-  void select(TablesFilter filter) => state = filter;
+  void select(TablesFilter filter) => state = _choice = filter;
 }
 
 /// Ob der Filter da ist: offene Bestellungen von mindestens zwei Personen.

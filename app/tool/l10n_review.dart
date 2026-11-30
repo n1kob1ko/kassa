@@ -161,7 +161,7 @@ const _unsure = <String, Map<String, String>>{
     'settlementStaffToday': 'Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "Staff today". Passt das?',
     'settlementPrinted': 'Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "Settlement printed.". Passt das?',
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das?',
-    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not: card payment pending.". Passt das?',
+    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not handed over: card payment pending.". Passt das?',
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
   },
   'zh': {

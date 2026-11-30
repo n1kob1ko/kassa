@@ -25,12 +25,46 @@ class SettlementRepository {
   }
 
   /// Die Abrechnung einer Person; ohne Bons eine mit lauter Nullen und
-  /// [name].
+  /// [name]. Ohne offenen Tag (nach dem Abschluss) stehen nur die offenen
+  /// Bestellungen der Person darin, alles Geld ist 0.
   Future<StaffSettlement> of(String staffId, {required String name}) async {
     for (final s in await today()) {
       if (s.staffId == staffId) return s;
     }
-    return StaffSettlement(staffId: staffId, staffName: name);
+    final hasOpenDay = await (_db.select(
+      _db.businessDayRows,
+    )..where((t) => t.closedAt.isNull())).getSingleOrNull();
+    final o = hasOpenDay == null ? (await _openByOwner())[staffId] : null;
+    return StaffSettlement(
+      staffId: staffId,
+      staffName: name,
+      openCount: o?.count ?? 0,
+      openCents: o?.cents ?? 0,
+    );
+  }
+
+  /// Die offenen Bestellungen nach der zuständigen Person.
+  Future<Map<String, ({int count, int cents, String name})>>
+  _openByOwner() async {
+    final open = <String, ({int count, int cents, String name})>{};
+    for (final row in await _db
+        .customSelect(
+          'SELECT COALESCE(o.owner_id, o.opened_by_id) AS owner_id, '
+          'COALESCE(o.owner_name, o.opened_by_name) AS owner_name, '
+          'COALESCE((${OrderTotals.openCentsSql}), 0) AS open_cents '
+          "FROM orders o WHERE o.state = 'open' ORDER BY o.opened_at, o.id",
+          readsFrom: {_db.orderRows, _db.orderLineRows},
+        )
+        .get()) {
+      final id = row.read<String>('owner_id');
+      final old = open[id];
+      open[id] = (
+        count: (old?.count ?? 0) + 1,
+        cents: (old?.cents ?? 0) + row.read<int>('open_cents'),
+        name: row.read<String>('owner_name'),
+      );
+    }
+    return open;
   }
 
   Future<List<StaffSettlement>> _settle(String dayId) async {
@@ -77,25 +111,7 @@ class SettlementRepository {
     }
     final tips = {for (final t in day.tipsByStaff) t.staffId: t};
 
-    // Die offenen Bestellungen nach der zuständigen Person.
-    final open = <String, ({int count, int cents, String name})>{};
-    for (final row in await _db
-        .customSelect(
-          'SELECT COALESCE(o.owner_id, o.opened_by_id) AS owner_id, '
-          'COALESCE(o.owner_name, o.opened_by_name) AS owner_name, '
-          'COALESCE((${OrderTotals.openCentsSql}), 0) AS open_cents '
-          "FROM orders o WHERE o.state = 'open' ORDER BY o.opened_at, o.id",
-          readsFrom: {_db.orderRows, _db.orderLineRows},
-        )
-        .get()) {
-      final id = row.read<String>('owner_id');
-      final old = open[id];
-      open[id] = (
-        count: (old?.count ?? 0) + 1,
-        cents: (old?.cents ?? 0) + row.read<int>('open_cents'),
-        name: row.read<String>('owner_name'),
-      );
-    }
+    final open = await _openByOwner();
 
     final ids = {...tallies.keys, ...tips.keys, ...open.keys};
     final result = [

@@ -129,12 +129,12 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
       }),
       onSelected: (t) => setState(() => _tab = t),
     );
-    // "Meine Abrechnung" (nur Restaurant, in beiden Reitern): am Ende der
-    // Zeile, wenn Reiter, Tag, Filter und Taste zusammen Platz haben, sonst in
-    // einer Zeile darüber (wie "Allergenliste drucken" unter "Artikel"). Die
-    // Entscheidung hängt in beiden Reitern an denselben Maßen, damit der Kopf
-    // beim Wechseln nicht springt.
-    // "Meine Abrechnung": nur im Restaurant und für eine angemeldete Person.
+    // "Meine Abrechnung" (nur Restaurant und eine angemeldete Person, in
+    // beiden Reitern): am Ende der Zeile, wenn Reiter, Tag, Filter und Taste
+    // zusammen Platz haben, sonst in einer Zeile darüber (wie
+    // "Allergenliste drucken" unter "Artikel"). Die Entscheidung hängt in
+    // beiden Reitern an denselben Maßen, damit der Kopf beim Wechseln nicht
+    // springt.
     final mySettlement =
         settings.registerKind == RegisterKind.restaurant &&
         ref.watch(sessionProvider) != null;

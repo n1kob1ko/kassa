@@ -160,7 +160,7 @@ Regeln:
 - Für den Chef: Im Bereich "Abschluss" steht die Karte "Mitarbeiter heute" (nur bei "Restaurant" und nur, wenn heute außer dem angemeldeten Chef noch jemand Bons, Trinkgeld oder offene Tische hat). Je Person eine Zeile mit Name und "Zusammen". Ein Tipp öffnet dasselbe Blatt für diese Person.
 - Das Blatt hat unten "Drucken". Der Ausdruck kommt am Bondrucker, mit Betrieb, "Abrechnung", Name, Geschäftstag, Uhrzeit des Drucks und den Zeilen von oben. Er ist kein Beleg, wird nicht signiert und steht nicht unter "Bons". Scheitert der Druck, steht der Hinweis wie bei der Allergenliste; gelingt er, sagt die Kassa kurz "Abrechnung gedruckt."
 - Das Blatt rechnet bei jedem Öffnen neu. Gespeichert wird nichts.
-- Nach dem Tagesabschluss zeigt "Meine Abrechnung" den neuen (leeren) Tag. Die Abrechnung eines abgeschlossenen Tages gibt es in 4a nicht mehr am Tablet (der Tagesbericht hat das Trinkgeld je Person wie bisher). Der Hinweis im Abschluss auf offene Bestellungen bleibt, wie er ist; die Karte "Mitarbeiter heute" steht darüber, damit der Chef vor dem Abschließen drucken kann.
+- Nach dem Tagesabschluss zeigt "Meine Abrechnung" lauter Nullen beim Geld; die offenen Tische der Person stehen weiter unter "Noch offen", mit "Alle übergeben" (siehe Abschnitt 10, Punkt 16). Die Abrechnung eines abgeschlossenen Tages gibt es in 4a nicht mehr am Tablet (der Tagesbericht hat das Trinkgeld je Person wie bisher). Der Hinweis im Abschluss auf offene Bestellungen bleibt, wie er ist; die Karte "Mitarbeiter heute" steht darüber, damit der Chef vor dem Abschließen drucken kann.
 
 ### 5.6 Was nach dem Update sichtbar ist, ohne etwas einzustellen
 
@@ -248,6 +248,10 @@ Stand: Version 1.16.0 (Build 18), Datenbank am Tablet 13, Server-Schritt 0009. D
 13. **Ein Storno eines Bons** öffnet die Bestellung wieder (das war schon so). Sie gehört dann weiter der zuständigen Person und zählt in "Noch offen".
 14. **Namen in Sätzen und Meldungen** sind für Arabisch isoliert. Der Betrag im Satz zum offenen Trinkgeld steht in Arabisch richtig herum.
 15. **"Alle" auf der Karte "Mitarbeiter"** nutzt den vorhandenen Text `settingsAccessAll` (Englisch "Everyone", Arabisch "الجميع") und steht dafür in der Liste "Unsicher" der Übersetzungen: Die Wortliste nennt "All" und "الكل". Soll die Taste so heißen, ändert sich der Schlüssel an allen Stellen der Einstellungen.
+16. **Nach dem Tagesabschluss** gibt es keinen offenen Tag, `today()` ist leer (die Karte "Mitarbeiter heute" steht in der Ansicht des abgeschlossenen Tages nicht, Nullen wären dort falsch). `of()` liefert dann die Abrechnung einer Person mit Nullen beim Geld und ihren echten offenen Bestellungen (Anzahl und Summe); so stehen "Noch offen" und "Alle übergeben" auch nach dem Abschluss da, wenn Tische offen geblieben sind.
+17. **"Sofort kassieren" und "Nach jeder Bestellung abmelden":** Im Restaurant meldet "Nächster Kunde" auf dem Fertig-Bildschirm nach "Sofort kassieren" ab, wenn der Schalter an ist. Abgemeldet wird erst mit dem Tipp auf "Nächster Kunde", nach dem Fertig-Bildschirm. Bei "Imbiss" bleibt es, wie es ist.
+18. **Trinkgeld über Karte bar ausbezahlt:** Der Schalter bucht nichts in die Lade. Zahlt der Chef einer Kellnerin das Trinkgeld bar aus, bucht er es wie in 1.15.0 als Entnahme mit dem Grund "Trinkgeld" ("Bargeld entnehmen", "Entnahme speichern" im Abschluss), damit der erwartete Betrag der Lade beim Abschluss stimmt.
+19. **Übergeben nach dem Abschluss öffnet einen neuen Geschäftstag** (`_setOwner` ruft `openOrCreateDay()`), wie jede Aktion an einer offenen Bestellung nach dem Abschluss schon seit 1.15.0 (Runde, Storno, Tisch wechseln). Die Verkäufe laufen dann unter dem neuen Tag. In 4a nicht geändert, weil der Eintrag eine `businessDayId` braucht, die der Server prüft. Frage an Niko: Soll eine Übergabe nach dem Abschluss keinen neuen Tag öffnen?
 
 ### Rot, wartet auf Nikos Ja
 

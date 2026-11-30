@@ -156,6 +156,30 @@ void main() {
     expect(_opacityOf(t, 'table-tile-3'), 1.0);
   });
 
+  testWidgets('dieselbe Person meldet sich nach dem Abmelden wieder an: '
+      '"Meine" bleibt; der Chef danach: "Alle"', (t) async {
+    await pumpRestaurant(t);
+    final anna = await staffOf(t);
+    final chef = await staffOf(t, '4711');
+    await _order(t, anna, number: 3);
+    await _order(t, chef, number: 5);
+    await _tap(t, 'tables-filter-mine');
+
+    containerOf(t).read(sessionProvider.notifier).logout();
+    await t.pumpAndSettle();
+    await _login(t, '1234');
+    expect(containerOf(t).read(tablesFilterProvider), TablesFilter.mine);
+    expect(_selected(t, 'tables-filter-mine'), isTrue);
+    expect(_opacityOf(t, 'table-tile-5'), 0.4);
+
+    containerOf(t).read(sessionProvider.notifier).logout();
+    await t.pumpAndSettle();
+    await _login(t, '4711');
+    expect(containerOf(t).read(tablesFilterProvider), TablesFilter.all);
+    expect(_opacityOf(t, 'table-tile-3'), 1.0);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('die Zahl an der Raumtaste zählt bei "Meine" nur die eigenen', (
     t,
   ) async {

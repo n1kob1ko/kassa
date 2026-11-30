@@ -1540,10 +1540,15 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
                   )
                 : SaleDone(
                     result: _paid!,
-                    onNext: () => setState(() {
-                      _paid = null;
-                      _side = _Side.cart;
-                    }),
+                    onNext: () {
+                      setState(() {
+                        _paid = null;
+                        _side = _Side.cart;
+                      });
+                      // Der Fertig-Bildschirm war da; erst jetzt abmelden
+                      // (Restaurant und Schalter prüft die Funktion selbst).
+                      logoutAfterOrderIfSet(ref);
+                    },
                   ),
           ),
         },
