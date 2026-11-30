@@ -33,7 +33,7 @@ Der Server ist beim Test schon neu.
   Unten steht "Kassa Version 1.14.0".
 - [ ] In den Einstellungen die Karte "Küche" ansehen.
   Sie sieht aus wie vorher: "Küchenbon" mit "Aus", "Am Bondrucker" und "Am Küchendrucker", dazu die Sprache und die Kategorien. Neu ist nur die Taste "Weitere Station" oben rechts in der Überschrift der Karte.
-- [ ] In der Karte "Tische" ansehen (nur sichtbar, wenn die Kassa auf "Restaurant" steht).
+- [ ] In der Karte "Tische" ansehen. Die Karte gibt es nur, wenn die Kassa auf "Restaurant" steht. Steht sie auf "Imbiss", lass diesen Punkt jetzt aus und sieh ihn nach dem ersten Punkt von Teil B an.
   Der neue Schalter "Gänge" steht da und ist aus.
 - [ ] Zur Kassa gehen. Einen Artikel bonieren und bar bezahlen.
   Alles wie immer: Die Lade springt auf, der Kundenbon kommt, der Küchenbon kommt wie bisher (wenn er an ist). Nirgends steht "Nächster Gang" oder "Ausverkauft".
@@ -42,7 +42,7 @@ Der Server ist beim Test schon neu.
 
 ## B. Station "Bar" einrichten und bestellen
 
-Vorher: Die Kassa steht auf "Restaurant". In der Karte "Küche" steht "Küchenbon" auf "Am Bondrucker" oder "Am Küchendrucker", und mindestens die Speisen kommen auf den Küchenbon.
+Vorher: Die Kassa steht auf "Restaurant". Steht sie noch auf "Imbiss", tippe in der Karte "Art der Kassa" auf "Restaurant". In der Karte "Küche" steht "Küchenbon" auf "Am Bondrucker" oder "Am Küchendrucker", und mindestens die Speisen kommen auf den Küchenbon.
 
 - [ ] In den Einstellungen in der Karte "Küche" oben rechts "Weitere Station" tippen.
   Ein Blatt "Station" kommt mit großen Tasten: Bar, Schank, Grill, Pizza, Sushi, Kalte Küche, Dessert, Küche 2.
@@ -78,7 +78,10 @@ Dieser Teil braucht einen zweiten Drucker. Hast du keinen, lass ihn aus.
   Oben steht der Hinweis "Ein Küchenbon für Tisch 2 ist nicht gedruckt. Bitte an der Station Bar nachsehen." mit "Drucken" und "Ausblenden".
 - [ ] Den zweiten Drucker wieder einschalten. Im Hinweis "Drucken" tippen.
   Nur der Zettel "BAR" kommt, genau einmal. Aus der Küche kommt nichts noch einmal. Der Hinweis ist weg, und an der Kachel steht nicht mehr "Küchenbon fehlt: Bar".
-- [ ] Wenn du magst: im Abschnitt "Bar" bei "Druckt" wieder "Am Bondrucker" wählen.
+- [ ] Im Abschnitt "Bar" bei "Druckt" wieder "Am Bondrucker" tippen.
+  Die Bar druckt wieder am Bondrucker.
+
+Offen nach Teil C: "Tisch 1" und "Tisch 2". Beide bezahlst du in Teil E.
 
 ## D. Gänge: bonieren, WARTEN, abrufen, vor dem Dessert zahlen
 
@@ -103,17 +106,23 @@ Dieser Teil braucht einen zweiten Drucker. Hast du keinen, lass ihn aus.
 - [ ] Vor dem Dessert zahlen: "Zahlen" tippen, "Alles" wählen, bar bezahlen, "Fertig" tippen.
   Alles ist bezahlt, auch das Dessert. Der Tisch bleibt trotzdem besetzt, weil das Dessert noch wartet. In der Übersicht zeigt die Kachel "Tisch 3" 0 € und "3. Gang wartet".
 - [ ] "Tisch 3" öffnen und "3. Gang abrufen" tippen.
-  Der Zettel "ABRUF" mit "3. Gang" und dem Dessert kommt. Der Tisch ist danach frei.
+  Der Zettel "ABRUF" mit "3. Gang" und dem Dessert kommt. Die Kassa verlässt die Bestellung von selbst und sagt kurz "Tisch 3 ist erledigt." Der Tisch ist danach frei.
 - [ ] "Bons" öffnen, den Reiter "Bestellungen" und dann "Tisch 3" tippen.
   Im Protokoll stehen "2. Gang abgerufen" und "3. Gang abgerufen" mit Zeit und Person.
 - [ ] Bestelle an "Tisch 4" eine Speise, tippe "Nächster Gang", bonier eine zweite Speise und tippe "Bestellen". Stell dann den Schalter "Gänge" in den Einstellungen aus.
-  Der Schalter bleibt an, und die Kassa sagt: "An 1 Bestellung wartet noch ein Gang. Zuerst abrufen." Ruf den Gang an "Tisch 4" ab und bezahl die Bestellung. Danach lässt sich "Gänge" ausschalten.
+  Der Schalter bleibt an, und die Kassa sagt: "An 1 Bestellung wartet noch ein Gang. Zuerst abrufen."
+- [ ] "Tisch 4" öffnen, "2. Gang abrufen" tippen, dann "Zahlen", "Alles", bar bezahlen und "Fertig" tippen.
+  Auch hier sagt die Kassa "Tisch 4 ist erledigt." und der Tisch ist frei.
+- [ ] In den Einstellungen den Schalter "Gänge" wieder ausschalten.
+  Jetzt geht es. In "Neu" gibt es die Taste "Nächster Gang" nicht mehr.
+
+Offen nach Teil D: weiter "Tisch 1" und "Tisch 2". Tisch 3 und Tisch 4 sind bezahlt.
 
 ## E. Ausverkauft: sperren, Storno "Ist aus", Tagesabschluss
 
 Teil E macht den Abschluss. Mach ihn am Ende des Testtags.
 
-- [ ] In der Kassa lange auf einen Artikel tippen (zum Beispiel ein Getränk).
+- [ ] "Tisch 5" öffnen und lange auf einen Artikel tippen (zum Beispiel ein Getränk, nennen wir es Artikel X).
   Ein kleines Blatt kommt mit dem Namen des Artikels und der großen Taste "Heute ausverkauft".
 - [ ] "Heute ausverkauft" tippen.
   Der Artikel ist grau, und statt des Preises steht "Ausverkauft". Ein kurzer Tipp auf ihn boniert nichts.
@@ -121,19 +130,23 @@ Teil E macht den Abschluss. Mach ihn am Ende des Testtags.
   Das Blatt zeigt jetzt die Taste "Wieder da". Tipp sie an. Der Artikel ist wieder normal. Dann den Artikel noch einmal sperren.
 - [ ] "Artikel" öffnen (oben in der Leiste).
   In der Zeile des gesperrten Artikels steht "Ausverkauft". Im Detail des Artikels steht der Schalter "Heute ausverkauft", er ist an.
-- [ ] Storno mit Grund "Ist aus": Bestelle an "Tisch 5" einen anderen Artikel. Tippe dann unter "Bestellt" auf diese Zeile, wähle den Grund "Ist aus".
+- [ ] Storno mit Grund "Ist aus": Bonier an "Tisch 5" zwei andere Artikel (nicht den gesperrten, nennen wir sie Artikel Y und Artikel Z) und tippe "Bestellen". Öffne "Tisch 5" wieder, tippe unter "Bestellt" auf die Zeile von Artikel Y und wähle den Grund "Ist aus".
   Darunter steht der Schalter "Für heute sperren", schon eingeschaltet.
 - [ ] "Stornieren" tippen.
-  Der Zettel "STORNO" kommt. Der Artikel steht danach in der Kassa grau mit "Ausverkauft".
+  Der Zettel "STORNO" kommt. Artikel Y steht danach in der Kassa grau mit "Ausverkauft". Artikel Z ist an "Tisch 5" noch bestellt und offen.
+- [ ] Bezahle jetzt alle offenen Tische bar: "Tisch 1", "Tisch 2" und "Tisch 5". Je Tisch öffnen, "Zahlen", "Alles", bar bezahlen, "Fertig" tippen. Sind noch andere Bestellungen offen (zum Beispiel von vor dem Test), bezahl oder storniere auch diese.
+  Danach ist in der Übersicht "Tische" kein Tisch mehr besetzt. Teil F und das Entfernen der Station am Ende brauchen das.
 - [ ] Zum Abschluss: "Abschluss" öffnen.
-  Vor dem Abschließen steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da."
+  Vor dem Abschließen steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y).
 - [ ] "Tag abschließen" tippen und den Tag wie immer abschließen.
-  Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft".
+  Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Die erste Bestellung oder der erste Verkauf danach beginnt den neuen Kassentag, die Kassa fragt wie immer nach dem Wechselgeld.
+
+Offen nach Teil E: nichts.
 
 ## F. Imbiss mit offener Bestellung
 
-- [ ] Die Kassa steht auf "Restaurant". Bestelle an "Tisch 6" zwei Artikel und zahle sie bar ("Zahlen", "Alles", "Fertig"). Stell dann in der Karte "Art der Kassa" auf "Imbiss". Ist noch eine andere Bestellung offen, zuerst diese bezahlen oder stornieren.
-  Der Haken springt auf "Imbiss". Die Kassa sieht aus wie im Imbiss.
+- [ ] Die Kassa steht auf "Restaurant", und nichts ist offen (siehe Ende von Teil E). Bestelle an "Tisch 6" zwei Artikel und zahle sie bar ("Zahlen", "Alles", "Fertig"). Stell dann in der Karte "Art der Kassa" auf "Imbiss".
+  Der Haken springt auf "Imbiss". Die Kassa sieht aus wie im Imbiss. Sagt die Kassa stattdessen, dass Bestellungen offen sind, bezahl oder storniere sie zuerst.
 - [ ] "Bons" öffnen, den Bon von "Tisch 6" tippen und "Stornieren" und "Ja, stornieren" tippen.
   Der Storno-Bon kommt. Die Zeilen stehen wieder offen an "Tisch 6".
 - [ ] Zur Kassa gehen.
@@ -143,16 +156,24 @@ Teil E macht den Abschluss. Mach ihn am Ende des Testtags.
 - [ ] "Tisch 6" öffnen, bezahlen und "Fertig" tippen.
   Die Kassa geht zurück. Der Hinweis "Bestellung ist offen" ist weg, und die Kassa ist wieder der Imbiss wie immer.
 
+Offen nach Teil F: nichts. Die Kassa steht auf "Imbiss".
+
 ## G. Die kleinen Punkte, die man sieht
 
-- [ ] Stornieren ohne Scrollen: In einer Bestellung mit mehreren Stück auf eine Zeile unter "Bestellt" tippen.
-  Im Blatt "Stornieren" ist die Taste "Alles Offene stornieren" ohne Scrollen zu sehen, auch auf dem kleinen Tablet.
-- [ ] Bestelle an einem Tisch etwas, bonier danach noch eine Zeile und tippe, ohne "Bestellen", auf eine Zeile unter "Bestellt" und dann "Alles Offene stornieren".
-  Die Frage nennt auch die Zeilen unter "Neu", die dabei wegfallen. Zum Beispiel: "Dazu fällt 1 Zeile unter Neu weg: …". "Zurück" tippen.
-- [ ] Schalte einen Drucker aus (den der Küche oder den der Bar), bestelle etwas und geh zur Übersicht "Tische".
-  Der Hinweis "Küchenbon fehlt" oben in der Übersicht ist niedrig, eine Zeile je Zettel. Es stehen weiter alle zwölf Tische im Bild, ohne Scrollen.
-- [ ] Tippe in der Übersicht auf einen Tisch, an dem nichts mehr offen ist (zum Beispiel gleich nach dem Bezahlen).
-  Die Kassa sagt kurz "Tisch 2 ist erledigt." (mit der Nummer dieses Tisches) und öffnet nichts.
+- [ ] Stell die Kassa in der Karte "Art der Kassa" auf "Restaurant". Nach Teil F steht sie auf "Imbiss".
+  Der Haken springt auf "Restaurant", die Übersicht "Tische" ist da.
+- [ ] "Tisch 7" öffnen, zwei Stück derselben Speise bonieren und "Bestellen" tippen. "Tisch 7" wieder öffnen, einen anderen Artikel bonieren (er bleibt unter "Neu") und unter "Bestellt" auf die Zeile der Speise tippen.
+  Das Blatt "Stornieren" kommt. Die Taste "Alles Offene stornieren" ist ohne Scrollen zu sehen, auch auf dem kleinen Tablet.
+- [ ] "Alles Offene stornieren" tippen.
+  Die Frage nennt auch die Zeile unter "Neu", die dabei wegfällt: "Dazu fällt 1 Zeile unter Neu weg: …". Tippe "Zurück". Es ist nichts storniert. Schließ das Blatt mit "Zurück".
+- [ ] Schalte den Drucker aus, an dem der Küchenbon kommt (der Bondrucker oder der Küchendrucker). Tippe in "Tisch 7" auf "Bestellen" und geh zur Übersicht "Tische".
+  Die Kachel "Tisch 7" zeigt "Küchenbon fehlt" mit dem Namen der Station. Der Hinweis oben in der Übersicht ist niedrig, eine Zeile je Zettel. Es stehen weiter alle zwölf Tische im Bild, ohne Scrollen.
+- [ ] Den Drucker wieder einschalten. "Tisch 7" öffnen und im Hinweis "Drucken" tippen.
+  Der Zettel kommt, der Hinweis ist weg.
+- [ ] "Tisch 7" bezahlen ("Zahlen", "Alles", bar, "Fertig").
+  Kein Tisch ist mehr besetzt.
+
+Offen nach Teil G: nichts. Den Satz "Tisch … ist erledigt." siehst du in Teil D.
 
 ## Am Ende
 
