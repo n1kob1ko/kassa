@@ -43,6 +43,21 @@ void main() {
     expect(settlementTipStillOwed(none, tipPayoutCash: true), 0);
   });
 
+  test('Bar unter 0 (nur Pfand bar ausbezahlt): nichts abzugeben, es steht '
+      'nie mehr zu als das Trinkgeld', () {
+    final noTip = anna(cash: -75, tip: 0);
+    expect(settlementCashDue(noTip, tipPayoutCash: false), 0);
+    expect(settlementTipStillOwed(noTip, tipPayoutCash: false), 0);
+    expect(settlementCashDue(noTip, tipPayoutCash: true), 0);
+    expect(settlementTipStillOwed(noTip, tipPayoutCash: true), 0);
+
+    final tip = anna(cash: -75, tip: 320);
+    expect(settlementCashDue(tip, tipPayoutCash: false), 0);
+    expect(settlementTipStillOwed(tip, tipPayoutCash: false), 0);
+    expect(settlementCashDue(tip, tipPayoutCash: true), 0);
+    expect(settlementTipStillOwed(tip, tipPayoutCash: true), 320);
+  });
+
   test('ohne Zahlen: lauter Nullen', () {
     const s = StaffSettlement(staffId: 'ben', staffName: 'Ben');
     expect(

@@ -2,11 +2,10 @@
 // Liest nur: Bons, Zahlungen und offene Bestellungen. Gerechnet wird mit
 // [ReceiptTally] wie im Tagesabschluss, je Person einmal.
 
-import 'package:drift/drift.dart';
-
 import '../domain/receipt.dart';
 import '../domain/staff_settlement.dart';
 import 'database.dart';
+import 'day_receipts.dart';
 import 'order_totals.dart';
 import 'receipt_tally.dart';
 
@@ -35,38 +34,11 @@ class SettlementRepository {
   }
 
   Future<List<StaffSettlement>> _settle(String dayId) async {
-    // Nur Verkäufe und Storno-Bons zählen, Sonderbelege nicht (wie im
-    // Tagesabschluss).
-    final receipts =
-        await (_db.select(_db.receiptRows)
-              ..where((t) => t.businessDayId.equals(dayId))
-              ..where(
-                (t) => t.kind.isIn([
-                  ReceiptKind.sale.name,
-                  ReceiptKind.voided.name,
-                ]),
-              ))
-            .get();
-    final payments = <String, List<PaymentRow>>{};
-    for (final j in await (_db.select(_db.paymentRows).join([
-      innerJoin(
-        _db.receiptRows,
-        _db.receiptRows.id.equalsExp(_db.paymentRows.receiptId),
-      ),
-    ])..where(_db.receiptRows.businessDayId.equals(dayId))).get()) {
-      final p = j.readTable(_db.paymentRows);
-      (payments[p.receiptId] ??= []).add(p);
-    }
-    final lines = <String, List<ReceiptLineRow>>{};
-    for (final j in await (_db.select(_db.receiptLineRows).join([
-      innerJoin(
-        _db.receiptRows,
-        _db.receiptRows.id.equalsExp(_db.receiptLineRows.receiptId),
-      ),
-    ])..where(_db.receiptRows.businessDayId.equals(dayId))).get()) {
-      final l = j.readTable(_db.receiptLineRows);
-      (lines[l.receiptId] ??= []).add(l);
-    }
+    // Dieselben Bons wie im Tagesabschluss.
+    final loaded = await loadDayReceipts(_db, dayId);
+    final receipts = loaded.receipts;
+    final payments = loaded.payments;
+    final lines = loaded.lines;
 
     // Die Bons, auf die ein Storno zeigt, auch von früheren Tagen.
     final originalIds = {

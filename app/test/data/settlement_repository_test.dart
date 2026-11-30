@@ -2,9 +2,12 @@
 // Zählwerk wie der Tagesabschluss; ein Storno zählt bei der Person des
 // alten Bons.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/data/database.dart';
 import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/settlement_repository.dart';
+import 'package:kassa/domain/receipt.dart';
 import 'package:kassa/domain/staff.dart';
 import 'package:kassa/domain/staff_settlement.dart';
 
@@ -261,6 +264,60 @@ void main() {
       figures(await settlements.of(ben.id, name: 'Ben')),
       ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
     );
+  });
+
+  test('der Bon hinter einem Storno fehlt: der Storno zählt bei der Person, '
+      'die storniert hat', () async {
+    await shop.sell('a');
+    final dayId = await shop.dayId();
+    // Zwei Storno-Bons über 5,00 € bar vom Chef: einer zeigt auf keinen Bon,
+    // einer auf einen Bon, den es in der Datenbank nicht gibt.
+    Future<void> insertVoid(String id, int number, String? voids) async {
+      await shop.db
+          .into(shop.db.receiptRows)
+          .insert(
+            ReceiptRowsCompanion.insert(
+              id: id,
+              number: number,
+              createdAt: shop.clock.now(),
+              staffId: shop.chef.id,
+              staffName: shop.chef.name,
+              businessDayId: Value(dayId),
+              kind: ReceiptKind.voided.name,
+              voidsReceiptId: Value(voids),
+              goodsCents: -500,
+              depositCents: 0,
+              totalCents: -500,
+            ),
+          );
+      await shop.db
+          .into(shop.db.paymentRows)
+          .insert(
+            PaymentRowsCompanion.insert(
+              receiptId: id,
+              kind: PaymentKind.cash.name,
+              amountCents: -500,
+              givenCents: 0,
+              changeCents: 0,
+            ),
+          );
+    }
+
+    await insertVoid('s1', 101, null);
+    await shop.db.customStatement('PRAGMA foreign_keys = OFF');
+    await insertVoid('s2', 102, 'gibt-es-nicht');
+    await shop.db.customStatement('PRAGMA foreign_keys = ON');
+
+    final s = await byId();
+    expect(
+      figures(s[shop.anna.id]!),
+      ('Anna', 1, 1820, 0, 0, 1820, 0, 0, 0, 0, 0),
+    );
+    expect(
+      figures(s[shop.chef.id]!),
+      ('Chef', -2, -1000, 0, 0, -1000, 0, 2, 1000, 0, 0),
+    );
+    await sumIsDayClose();
   });
 
   test('eine gelöschte Person mit Bons steht weiter mit ihrem Namen '

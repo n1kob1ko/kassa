@@ -49,15 +49,17 @@ class StaffSettlement {
 }
 
 /// Bar, oder Bar minus Trinkgeld über Karte (bei [tipPayoutCash]), nie unter 0.
+/// Wer nur Pfand bar ausbezahlt hat (Bar unter 0), gibt nichts ab.
 int settlementCashDue(StaffSettlement s, {required bool tipPayoutCash}) {
-  if (!tipPayoutCash) return s.cashCents;
-  final due = s.cashCents - s.cardTipCents;
+  final due = tipPayoutCash ? s.cashCents - s.cardTipCents : s.cashCents;
   return due < 0 ? 0 : due;
 }
 
 /// Was der Person noch zusteht, wenn das Trinkgeld höher ist als Bar; sonst 0.
+/// Bar unter 0 zählt als 0: es steht ihr nie mehr zu als das Trinkgeld.
 int settlementTipStillOwed(StaffSettlement s, {required bool tipPayoutCash}) {
   if (!tipPayoutCash) return 0;
-  final owed = s.cardTipCents - s.cashCents;
+  final cash = s.cashCents < 0 ? 0 : s.cashCents;
+  final owed = s.cardTipCents - cash;
   return owed > 0 ? owed : 0;
 }

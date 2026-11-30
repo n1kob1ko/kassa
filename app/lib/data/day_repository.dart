@@ -7,9 +7,9 @@ import '../core/clock.dart';
 import '../domain/catalog.dart';
 import '../domain/day.dart';
 import '../domain/pricing.dart';
-import '../domain/receipt.dart';
 import '../domain/staff.dart';
 import 'database.dart';
+import 'day_receipts.dart';
 import 'order_totals.dart';
 import 'receipt_tally.dart';
 
@@ -195,40 +195,10 @@ class DayRepository {
 
   Future<DaySummary> _summarize(BusinessDay day) async {
     // Nur Verkäufe und Storno-Bons zählen, Sonderbelege nicht.
-    final receipts =
-        await (_db.select(_db.receiptRows)
-              ..where((t) => t.businessDayId.equals(day.id))
-              ..where(
-                (t) => t.kind.isIn([
-                  ReceiptKind.sale.name,
-                  ReceiptKind.voided.name,
-                ]),
-              ))
-            .get();
-    // Die Zahlungen je Bon: ein gemischter Bon hat eine bar und eine mit
-    // Karte.
-    final payments = <String, List<PaymentRow>>{};
-    for (final j in await (_db.select(_db.paymentRows).join([
-      innerJoin(
-        _db.receiptRows,
-        _db.receiptRows.id.equalsExp(_db.paymentRows.receiptId),
-      ),
-    ])..where(_db.receiptRows.businessDayId.equals(day.id))).get()) {
-      final p = j.readTable(_db.paymentRows);
-      (payments[p.receiptId] ??= []).add(p);
-    }
-    final lines = await (_db.select(_db.receiptLineRows).join([
-      innerJoin(
-        _db.receiptRows,
-        _db.receiptRows.id.equalsExp(_db.receiptLineRows.receiptId),
-      ),
-    ])..where(_db.receiptRows.businessDayId.equals(day.id))).get();
-
-    final linesOf = <String, List<ReceiptLineRow>>{};
-    for (final j in lines) {
-      final l = j.readTable(_db.receiptLineRows);
-      (linesOf[l.receiptId] ??= []).add(l);
-    }
+    final loaded = await loadDayReceipts(_db, day.id);
+    final receipts = loaded.receipts;
+    final payments = loaded.payments;
+    final linesOf = loaded.lines;
 
     final tally = ReceiptTally();
     for (final r in receipts) {
@@ -239,17 +209,14 @@ class DayRepository {
       );
     }
     final gross = sumByRate([
-      for (final j in lines)
-        () {
-          final l = j.readTable(_db.receiptLineRows);
-          return {
-            TaxRate.normal: l.gross20Cents,
-            TaxRate.reduced1: l.gross10Cents,
-            TaxRate.reduced2: l.gross13Cents,
-            TaxRate.zero: l.gross0Cents,
-            TaxRate.special: l.gross19Cents,
-          };
-        }(),
+      for (final l in linesOf.values.expand((ls) => ls))
+        {
+          TaxRate.normal: l.gross20Cents,
+          TaxRate.reduced1: l.gross10Cents,
+          TaxRate.reduced2: l.gross13Cents,
+          TaxRate.zero: l.gross0Cents,
+          TaxRate.special: l.gross19Cents,
+        },
     ]);
 
     final movementRows =
