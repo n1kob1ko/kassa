@@ -142,8 +142,8 @@ class LoginNoLink extends LoginResult {
 /// Wie ein Versuch an einer Adresse ausging.
 enum _Try { connected, unreachable, silent, quiet }
 
-/// Höchstens so viele Teile hat ein Stand (je 32 KiB).
-const _maxStateParts = 4096;
+/// Höchstens so viele Teile hat ein Stand (je 16 KiB).
+const _maxStateParts = 8192;
 
 /// So viele stille Schließen hintereinander heißen `unknownDevice`.
 const _silentLimit = 3;

@@ -4,7 +4,10 @@
 // und gibt dazwischen den Ereignislauf frei. Gemessen wird mit einem
 // Zeitgeber, der alle 10 ms feuert: die längste Pause zwischen zwei
 // Feuern. Kassa und Handgerät laufen hier im selben Ereignislauf; die
-// Messung enthält deshalb auch die Arbeit des Handgeräts.
+// Leitung im Speicher stellt aber jede Nachricht in einem eigenen Ereignis
+// zu (wie zwischen zwei Geräten). Die längste Pause ist deshalb ein
+// einzelnes Stück Arbeit: ein Teil verschlüsseln an der Kassa oder einen
+// entschlüsseln am Handgerät, nicht beides zusammen.
 
 import 'dart:async';
 import 'dart:convert';

@@ -387,7 +387,8 @@ class RegisterUnderTest {
     if (!reachable || _down || hub == null || to != address) {
       throw SocketException('nicht erreichbar: $to');
     }
-    final (hand, reg) = MemoryFrameChannel.pair();
+    // Jede Nachricht in einem eigenen Ereignis, wie zwischen zwei Geräten.
+    final (hand, reg) = MemoryFrameChannel.pair(separateEvents: true);
     links.add((hand, reg));
     unawaited(hub.attach(reg));
     return (hand, reg);

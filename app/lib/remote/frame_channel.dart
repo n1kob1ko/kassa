@@ -165,18 +165,23 @@ class _FrameReader {
 /// Zwei verbundene Enden im Speicher, für Tests. [cut] trennt beide;
 /// [dropNext] lässt die nächsten n Nachrichten dieser Richtung verschwinden;
 /// [onSend] sieht jede Nachricht (zum Aufzeichnen und Verändern; null
-/// schluckt sie).
+/// schluckt sie). Mit [separateEvents] kommt jede Nachricht in einem
+/// eigenen Ereignis an (wie zwischen zwei Geräten), sonst im nächsten
+/// Microtask.
 class MemoryFrameChannel implements FrameChannel {
-  MemoryFrameChannel._();
+  MemoryFrameChannel._(this._separate);
 
-  static (MemoryFrameChannel, MemoryFrameChannel) pair() {
-    final a = MemoryFrameChannel._();
-    final b = MemoryFrameChannel._();
+  static (MemoryFrameChannel, MemoryFrameChannel) pair({
+    bool separateEvents = false,
+  }) {
+    final a = MemoryFrameChannel._(separateEvents);
+    final b = MemoryFrameChannel._(separateEvents);
     a._peer = b;
     b._peer = a;
     return (a, b);
   }
 
+  final bool _separate;
   late final MemoryFrameChannel _peer;
   final _frames = StreamController<Uint8List>();
   bool _closed = false;
@@ -203,7 +208,14 @@ class MemoryFrameChannel implements FrameChannel {
       return;
     }
     if (_peer._closed) return;
-    _peer._frames.add(Uint8List.fromList(out));
+    final copy = Uint8List.fromList(out);
+    if (!_separate) {
+      _peer._frames.add(copy);
+      return;
+    }
+    Timer.run(() {
+      if (!_peer._closed) _peer._frames.add(copy);
+    });
   }
 
   /// Die nächsten [n] Nachrichten von diesem Ende verschwinden.

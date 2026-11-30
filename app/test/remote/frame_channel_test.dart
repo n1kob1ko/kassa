@@ -177,6 +177,36 @@ void main() {
     await x.close();
     await yDone.future.timeout(const Duration(seconds: 1));
   });
+
+  test('MemoryFrameChannel mit separateEvents: jede Nachricht kommt in einem '
+      'eigenen Ereignis, der Reihe nach; was beim Trennen noch unterwegs ist, '
+      'kommt nicht an', () async {
+    final (left, right) = MemoryFrameChannel.pair(separateEvents: true);
+    final got = <int>[];
+    final turns = <int>[];
+    var turn = 0;
+    right.frames.listen((f) {
+      got.add(f.first);
+      turns.add(turn);
+      // Ein Microtask nach jeder Nachricht: kommt die nächste im selben
+      // Ereignis, sieht sie noch denselben Zähler.
+      scheduleMicrotask(() => turn++);
+    });
+    left.send(_bytes([1]));
+    left.send(_bytes([2]));
+    left.send(_bytes([3]));
+    // Noch nichts da: erst im nächsten Ereignis.
+    await Future<void>.value();
+    expect(got, isEmpty);
+    await _until(() => got.length == 3);
+    expect(got, [1, 2, 3]);
+    expect(turns.toSet(), hasLength(3), reason: 'je ein eigenes Ereignis');
+
+    left.send(_bytes([4]));
+    left.cut();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(got, [1, 2, 3]);
+  });
 }
 
 Future<void> _until(bool Function() ok,

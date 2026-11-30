@@ -985,7 +985,7 @@ void main() {
     expect(p.number, 1);
     expect(rig.publisher.openFeeds, 0);
   });
-  test('ein Stand über 32 KiB kommt in Teilen: jedes höchstens 32 KiB '
+  test('ein Stand über 16 KiB kommt in Teilen: jedes höchstens 16 KiB '
       'Klartext, der Reihe nach, zusammen der Stand der Datenbank; zwischen '
       'zwei Teilen antwortet die Kassa auf ping; eine Änderung kommt erst '
       'nach dem letzten Teil; ein kleiner Stand bleibt state {mirror}', () async {
@@ -1025,6 +1025,7 @@ void main() {
       for (final m in h.inbox)
         if (m['t'] == 'state') m,
     ];
+    expect(statePartBytes, 16 * 1024);
     expect(parts.length, greaterThan(2));
     for (var i = 0; i < parts.length; i++) {
       final m = parts[i];
@@ -1033,7 +1034,7 @@ void main() {
       expect(m.containsKey('mirror'), isFalse);
       expect(
         utf8.encode(jsonEncode(m)).length,
-        lessThanOrEqualTo(32 * 1024),
+        lessThanOrEqualTo(statePartBytes),
         reason: 'Teil $i',
       );
     }

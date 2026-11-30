@@ -52,14 +52,15 @@ const _tokenBytes = 16;
 const _maxCommandId = 128;
 
 /// Größte Nachricht `state` in Bytes Klartext. Ein größerer Stand geht in
-/// Teilen (die Verschlüsselung eines Teils hält den Ereignislauf der Kassa
-/// nur kurz an: im Test mit der langsamen Verschlüsselung etwa 30 bis 60 ms).
-const statePartBytes = 32 * 1024;
+/// Teilen; zwischen zwei Teilen ist der Ereignislauf der Kassa frei (die
+/// Verschlüsselung eines Teils hält ihn im Test mit der langsamen
+/// Verschlüsselung nur kurz an, siehe test/remote/large_menu_test.dart).
+const statePartBytes = 16 * 1024;
 
 /// So viele UTF-16-Einheiten des JSON je Teil: jede wird beim Einbetten in
 /// einen JSON-Text zu höchstens 3 Bytes (ASCII mit Escape 2, sonst 3, ein
 /// Paar zusammen 4), dazu der Umschlag.
-const _statePartUnits = 10000;
+const _statePartUnits = 5000;
 
 /// `{"v":1,"t":"state","mirror":` und `}`, aufgerundet.
 const _stateEnvelope = 64;
