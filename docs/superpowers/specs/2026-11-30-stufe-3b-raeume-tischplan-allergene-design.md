@@ -299,6 +299,7 @@ Stand: Version 1.15.0 (Build 17), Datenbank am Tablet 12, Server-Schritt 0008. D
 35. **Nach dem Druck der Allergenliste** steht kurz "Allergenliste gedruckt." (`allergen-printed-toast`). Scheitert der Druck, bleibt es beim Hinweis `allergen-print-failed`.
 36. **Ein gespeicherter Wert nur mit unbekannten Buchstaben ist "nicht erfasst".** `decodeAllergens` gibt dann `null`; "keine" kommt nur aus dem leeren Text (oder nur Leerzeichen). Ein Wert mit mindestens einem bekannten Buchstaben behält die bekannten.
 37. **"Tisch wechseln" im Imbiss** zeigt keine Raumüberschriften und die Tische wie in 1.14.0, auch wenn früher Räume gespeichert wurden. Räume zählen dort nur, wenn die Kassa auf "Restaurant" steht (wie in der Übersicht "Tische").
+38. **Der Test "Mitarbeiter (kein Chef)"** in `room_settings_test.dart` setzt die Räume in den Speicher und prüft nach den Tipps auf Zähler, "Raum hinzufügen" und "Raum entfernen", dass sie unverändert sind. Er scheitert, wenn die Sperre fehlt.
 
 ### Alte Tests und Bilder, die rot sind und auf Nikos Ja warten
 
@@ -322,7 +323,6 @@ Stand nach Task 14. Erledigt sind die zwei Punkte zum Kopf von "Artikel" und zur
 *Vor dem Ausliefern ansehen:*
 
 - Die Zähler, die Namen und "Raum entfernen" in der Karte "Räume" sind für Nicht-Chefs nur mit `IgnorePointer` und `Opacity` gesperrt. Besser: `onTap` auf `null`, wie beim Zähler der Tische, damit Vorlese-Hilfen sie als gesperrt melden.
-- Der Test `room_settings_test` "Mitarbeiter" prüft die Räume nur in den Props, `s.rooms isEmpty` ist immer wahr. Besser: Räume ins Repository setzen und prüfen, dass sie nach den Tipps gleich sind.
 - Das Ausrollen bleibt "zuerst der Server, dann das Tablet": Eine abgelehnte Änderung an `allergens` wartet nicht weiter. Käme das Tablet vor dem Server, könnten zwischendurch erfasste Buchstaben später wieder auf "nicht erfasst" fallen (nie auf "keine").
 
 *Später:*
@@ -336,7 +336,7 @@ Stand nach Task 14. Erledigt sind die zwei Punkte zum Kopf von "Artikel" und zur
 - Task 2: In `room_repository_test.dart` (um Zeile 501) schluckt `removeRoom(...).then((_) {}, onError: (_) {})` jeden Fehler; besser `expectLater(..., throwsA(isA<RoomInUse>()))`. Kein Test zeigt das Neu-Lesen in der Transaktion. Überlange Zeilen in `room_test.dart`.
 - Task 4: Es fehlt ein Test: Tisch ohne Raum (15) mit fehlendem Zettel, während der Gastgarten gewählt ist. Ungleich umbrochene Zeilen in `tables_rooms_test.dart`.
 - Task 5: Der Plan hat feste Maße für die Zeichen (22 und 14). `_planMinHeight` hat keinen eigenen Test.
-- Task 10: Der Test der Reihenfolge in der Kategorie gibt allen Artikeln Platz 0 (der Code verlässt sich auf die sortierte Speisekarte). Kein Test, dass "ä" richtig in den Druckbytes landet. Die Überschrift über zwei Zeilen bei 32 Spalten ist ungeprüft. Nach gelungenem Druck kommt keine Rückmeldung. Der Test bei 1280 x 800 druckt mit `print` und prüft nur `>= 5`. Ein Blatt ohne Katalogwert beim Öffnen und ein Artikel ohne Erfassung öffnen nicht hoch.
+- Task 10: Der Test der Reihenfolge in der Kategorie gibt allen Artikeln Platz 0 (der Code verlässt sich auf die sortierte Speisekarte). Kein Test, dass "ä" richtig in den Druckbytes landet. Die Überschrift über zwei Zeilen bei 32 Spalten ist ungeprüft. Der Test bei 1280 x 800 druckt mit `print` und prüft nur `>= 5`. Ein Blatt ohne Katalogwert beim Öffnen und ein Artikel ohne Erfassung öffnen nicht hoch.
 - Task 11: Punkt 11 hat keine Gegenproben (Port 9101, Bluetooth, USB, leer). Punkt 1: kein Test "Einstellungen melden sich neu, Zähler bleibt 1" und keiner für "Nochmal suchen" nach der Suche. Punkt 3: nur eine Reihenfolge getestet (Bar zuerst, dann Küche).
 - Task 12: Der Weg "Animationen aus" beim x hat einen Zeitgeber ohne Test, und `_ready` wird nie zurückgesetzt. Der Haken der Sprachtaste sitzt sehr nah an der runden Ecke, bei Schrift über 1,3 kann der Name in die Höhe des Hakens reichen. Auf der Kachel ist wenig Abstand zwischen der Zeile des Zusatzes und dem Preis. Liegt ein Blatt über dem Formular für Kundendaten, bleibt das Formular mit `_saving` offen.
 - Task 13: `room_random_test.dart` prüft am Ende nur, dass jede Art von Schritt vorkam, nicht Untergrenzen für angenommene Schritte. Die Tests in `room_crash_test` könnten einen Schreibweg in mehreren Schritten nicht entdecken (heute ist `placeTable` ein einziges Schreiben). Der Abend-Test sucht nur "lokal" und "gastgarten".
