@@ -1,0 +1,388 @@
+// Stufe 4b-1: "Neu" je Platz am Handgerät (Spec 5.3, 5.5 "Neu gehört dem
+// Gerät"). Im Speicher und in der Tabelle handheld_drafts, damit "Neu" ein
+// Beenden der App übersteht.
+//
+// "Bestellen" ([HandheldDrafts.place]) merkt den Auftrag in der Datenbank,
+// bevor er gesendet wird. Kommt keine Antwort, ist der Platz "in Zweifel":
+// "Neu" lässt sich nicht ändern, bis [HandheldDrafts.resolveDoubts] mit der
+// Kassa klärt, ob der Auftrag angekommen ist. Der Auftrag selbst wird nie
+// noch einmal gesendet; ein neuer Tipp auf "Bestellen" hat eine neue
+// Nummer.
+//
+// Orte (wie in HandheldDraftRepository): `table:5`, `order:<id>`,
+// `counter:new`.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:uuid/uuid.dart';
+
+import '../../data/handheld_draft_repository.dart';
+import '../../domain/cart.dart';
+import '../../domain/catalog.dart';
+import '../../domain/order.dart';
+import '../../remote/client.dart';
+import '../../remote/command.dart';
+import '../../remote/mirror_wire.dart' show menuStampOf;
+
+/// "Neu" an einem Platz.
+class HandheldDraft {
+  const HandheldDraft({
+    required this.place,
+    required this.cart,
+    this.inDoubt = false,
+    this.droppedNames = const [],
+  });
+
+  final String place;
+  final Cart cart;
+
+  /// Ein Auftrag ist gesendet, seine Antwort fehlt: "Neu" ist gesperrt.
+  final bool inDoubt;
+
+  /// Artikel, die mit der neuen Speisekarte aus "Neu" gefallen sind und
+  /// noch nicht gezeigt wurden.
+  final List<String> droppedNames;
+
+  HandheldDraft _with({Cart? cart, bool? inDoubt, List<String>? dropped}) =>
+      HandheldDraft(
+        place: place,
+        cart: cart ?? this.cart,
+        inDoubt: inDoubt ?? this.inDoubt,
+        droppedNames: dropped ?? droppedNames,
+      );
+}
+
+sealed class PlaceOutcome {
+  const PlaceOutcome();
+}
+
+/// Die Kassa hat die Runde gespeichert.
+class Placed extends PlaceOutcome {
+  const Placed(this.orderId, this.kind, this.number);
+
+  final String orderId;
+  final OrderKind kind;
+  final int number;
+}
+
+/// Die Kassa hat abgelehnt; "Neu" bleibt.
+class Refused extends PlaceOutcome {
+  const Refused(this.refusal, [this.data = const {}]);
+
+  final Refusal refusal;
+  final Map<String, dynamic> data;
+}
+
+/// Keine Verbindung (nichts gesendet) oder keine Antwort (der Platz ist in
+/// Zweifel).
+class NoAnswer extends PlaceOutcome {
+  const NoAnswer();
+}
+
+/// Nicht gesendet: ein Artikel ist ausverkauft, oder Artikel sind aus "Neu"
+/// gefallen, die noch nicht gezeigt wurden.
+class Blocked extends PlaceOutcome {
+  const Blocked(this.soldOutNames, this.droppedNames);
+
+  final List<String> soldOutNames;
+  final List<String> droppedNames;
+}
+
+/// "Neu" je Platz am Handgerät: im Speicher und in handheld_drafts.
+class HandheldDrafts {
+  HandheldDrafts({
+    required this._repo,
+    required this._client,
+    required this._uuid,
+  }) {
+    _lastPhase = _client.state.value.phase;
+    _client.state.addListener(_onClient);
+  }
+
+  final HandheldDraftRepository _repo;
+  final HandheldClient _client;
+  final Uuid _uuid;
+
+  final _drafts = ValueNotifier<Map<String, HandheldDraft>>(const {});
+
+  /// Gelesen, aber noch ohne Speisekarte (der Stand fehlt noch).
+  List<StoredDraft>? _unbound;
+
+  /// Der gemerkte Auftrag je Platz in Zweifel.
+  final _pending = <String, String>{};
+
+  /// Plätze, deren Auftrag gerade unterwegs ist.
+  final _inFlight = <String>{};
+  String? _stamp;
+  LinkPhase? _lastPhase;
+  Future<void> _writes = Future.value();
+  Future<void> _resolving = Future.value();
+  bool _disposed = false;
+
+  ValueListenable<Map<String, HandheldDraft>> get drafts => _drafts;
+
+  /// Beim Start (vor `client.start`): liest alle, mit der Speisekarte des
+  /// Stands, sobald er da ist.
+  Future<void> load() async {
+    final rows = await _repo.all();
+    _unbound = rows;
+    final mirror = _client.state.value.mirror;
+    if (mirror != null) _bind(mirror.catalog, mirror.menuStamp);
+  }
+
+  /// Tut nichts, solange der Platz in Zweifel ist oder noch keine
+  /// Speisekarte da ist.
+  Future<void> update(String place, Cart Function(Cart) change) async {
+    if (_stamp == null || _inFlight.contains(place)) return;
+    final d = _drafts.value[place];
+    if (d != null && d.inDoubt) return;
+    final next = change(d?.cart ?? const Cart.empty());
+    _put(
+      HandheldDraft(
+        place: place,
+        cart: next,
+        droppedNames: d?.droppedNames ?? const [],
+      ),
+    );
+    await _write(() => _repo.save(place, cartJson: _encode(next)));
+  }
+
+  /// "Bestellen": merkt den Auftrag (setPending), sendet ihn, und je nach
+  /// Antwort: ok leert "Neu"; eine Ablehnung lässt "Neu" stehen und löscht
+  /// den gemerkten Auftrag; keine Antwort lässt den Platz inDoubt.
+  Future<PlaceOutcome> place(String place, RemotePlace target) async {
+    if (_inFlight.contains(place)) return const NoAnswer();
+    final s = _client.state.value;
+    final mirror = s.mirror;
+    if (s.phase != LinkPhase.online || mirror == null) {
+      return const NoAnswer();
+    }
+    if (_stamp != mirror.menuStamp) _bind(mirror.catalog, mirror.menuStamp);
+    final d = _drafts.value[place];
+    if (d == null || d.inDoubt) return const NoAnswer();
+    final sold = <String>{
+      for (final l in d.cart.lines)
+        if (mirror.soldOut.contains(l.item.id)) l.item.name,
+    }.toList();
+    if (sold.isNotEmpty || d.droppedNames.isNotEmpty) {
+      final dropped = d.droppedNames;
+      if (dropped.isNotEmpty) _put(d._with(dropped: const []));
+      return Blocked(sold, dropped);
+    }
+    if (d.cart.isEmpty) return const Refused(Refusal.nothingToOrder);
+
+    // Die Nummer entsteht beim Tipp; gemerkt wird sie vor dem Senden.
+    final commandId = _uuid.v4();
+    final cart = d.cart;
+    _inFlight.add(place);
+    try {
+      await _write(() async {
+        await _repo.save(place, cartJson: _encode(cart));
+        await _repo.setPending(place, commandId: commandId);
+      });
+      _pending[place] = commandId;
+      _put(d._with(inDoubt: true));
+      final answer = await _client.send(
+        commandId,
+        PlaceRound(
+          place: target,
+          lines: [
+            for (final l in cart.lines)
+              RemoteLine(
+                lineId: l.lineId,
+                itemId: l.item.id,
+                quantity: l.quantity,
+                optionIds: [for (final o in l.options) o.id],
+                course: l.course,
+              ),
+          ],
+          menuStamp: mirror.menuStamp,
+        ),
+      );
+      if (answer == null) return const NoAnswer();
+      if (answer.ok) {
+        await _cleared(place);
+        final data = answer.data;
+        return Placed(
+          data['orderId'] as String,
+          OrderKind.fromWire(data['kind'] as String),
+          data['number'] as int,
+        );
+      }
+      await _freed(place);
+      return Refused(answer.refusal!, answer.data);
+    } finally {
+      _inFlight.remove(place);
+    }
+  }
+
+  /// Klärt jeden Platz, der inDoubt ist, mit client.ask: bekannt und ok
+  /// leert "Neu", bekannt und abgelehnt oder unbekannt gibt "Neu" wieder
+  /// frei. Sendet nie den Auftrag selbst noch einmal.
+  Future<void> resolveDoubts() {
+    final run = _resolving.then((_) => _resolve());
+    _resolving = run.catchError((Object _) {});
+    return run;
+  }
+
+  Future<void> _resolve() async {
+    for (final entry in [..._pending.entries]) {
+      if (_disposed) return;
+      final place = entry.key;
+      if (_inFlight.contains(place) || _pending[place] != entry.value) continue;
+      final result = await _client.ask(entry.value);
+      if (result == null) return; // keine Verbindung: beim nächsten Mal
+      if (_pending[place] != entry.value) continue;
+      if (result.known && result.answer?.ok == true) {
+        await _cleared(place);
+      } else {
+        await _freed(place);
+      }
+    }
+  }
+
+  /// Die Speisekarte hat sich geändert: jeden Entwurf neu binden;
+  /// weggefallene Artikel mit Namen merken.
+  void rebind(Catalog catalog) => _bind(catalog, menuStampOf(catalog));
+
+  /// Hört auf, dem Client zuzuhören.
+  void dispose() {
+    _disposed = true;
+    _client.state.removeListener(_onClient);
+  }
+
+  // --- intern ---
+
+  void _onClient() {
+    if (_disposed) return;
+    final s = _client.state.value;
+    final mirror = s.mirror;
+    if (mirror != null && (_stamp != mirror.menuStamp || _unbound != null)) {
+      _bind(mirror.catalog, mirror.menuStamp);
+    }
+    final was = _lastPhase;
+    _lastPhase = s.phase;
+    if (s.phase == LinkPhase.online && was != LinkPhase.online) {
+      unawaited(resolveDoubts());
+    }
+  }
+
+  void _bind(Catalog catalog, String stamp) {
+    final next = <String, HandheldDraft>{};
+    final changed = <String, Cart>{};
+    final raw = _unbound;
+    if (raw != null) {
+      _unbound = null;
+      for (final row in raw) {
+        final json = _decode(row.cartJson);
+        final cart = Cart.fromJson(json, catalog);
+        final names = json['names'];
+        final kept = {for (final l in cart.lines) l.lineId};
+        final dropped = <String>[
+          for (final l in (json['lines'] as List? ?? const []))
+            if (l is Map && l['lineId'] is String && !kept.contains(l['lineId']))
+              _nameOf(names, l['itemId']),
+        ];
+        if (row.pendingCommandId != null) {
+          _pending[row.place] = row.pendingCommandId!;
+        }
+        next[row.place] = HandheldDraft(
+          place: row.place,
+          cart: cart,
+          inDoubt: row.pendingCommandId != null,
+          droppedNames: dropped,
+        );
+        if (dropped.isNotEmpty) changed[row.place] = cart;
+      }
+    }
+    for (final d in _drafts.value.values) {
+      if (next.containsKey(d.place)) continue;
+      final cart = d.cart.rebind(catalog);
+      final kept = {for (final l in cart.lines) l.lineId};
+      final dropped = [
+        for (final l in d.cart.lines)
+          if (!kept.contains(l.lineId)) l.item.name,
+      ];
+      next[d.place] = d._with(
+        cart: cart,
+        dropped: dropped.isEmpty
+            ? null
+            : {...d.droppedNames, ...dropped}.toList(),
+      );
+      if (_encode(cart) != _encode(d.cart)) changed[d.place] = cart;
+    }
+    _stamp = stamp;
+    _drafts.value = Map.unmodifiable(next);
+    for (final e in changed.entries) {
+      unawaited(
+        _write(
+          () => _repo.save(e.key, cartJson: _encode(e.value)),
+        ).catchError((Object _) {}),
+      );
+    }
+  }
+
+  static String _nameOf(Object? names, Object? itemId) {
+    if (names is Map && names[itemId] is String) return names[itemId] as String;
+    return itemId is String ? itemId : '?';
+  }
+
+  /// Der Auftrag ist an der Kassa: "Neu" ist leer.
+  Future<void> _cleared(String place) async {
+    _pending.remove(place);
+    _remove(place);
+    await _write(() => _repo.delete(place));
+  }
+
+  /// Der Auftrag ist nicht ausgeführt: "Neu" ist wieder frei.
+  Future<void> _freed(String place) async {
+    _pending.remove(place);
+    final d = _drafts.value[place];
+    if (d != null) _put(d._with(inDoubt: false));
+    await _write(() async {
+      await _repo.clearPending(place);
+      // Ein leerer Bon ohne Auftrag braucht keine Zeile.
+      if (d != null && d.cart.isEmpty) await _repo.delete(place);
+    });
+  }
+
+  void _put(HandheldDraft d) {
+    final next = {..._drafts.value};
+    if (d.cart.isEmpty && !d.inDoubt && d.droppedNames.isEmpty) {
+      next.remove(d.place);
+    } else {
+      next[d.place] = d;
+    }
+    _drafts.value = Map.unmodifiable(next);
+  }
+
+  void _remove(String place) {
+    if (!_drafts.value.containsKey(place)) return;
+    _drafts.value = Map.unmodifiable({..._drafts.value}..remove(place));
+  }
+
+  /// Schreibt in der Reihenfolge der Aufrufe.
+  Future<void> _write(Future<void> Function() job) {
+    final run = _writes.then((_) => job());
+    _writes = run.catchError((Object _) {});
+    return run;
+  }
+
+  /// Der Bon als JSON, dazu die Namen der Artikel (damit ein Artikel, der
+  /// später wegfällt, mit Namen genannt werden kann).
+  static String _encode(Cart cart) => jsonEncode({
+    ...cart.toJson(),
+    'names': {for (final l in cart.lines) l.item.id: l.item.name},
+  });
+
+  static Map<String, dynamic> _decode(String json) {
+    try {
+      final v = jsonDecode(json);
+      return v is Map<String, dynamic> ? v : const {};
+    } on FormatException {
+      return const {};
+    }
+  }
+}
