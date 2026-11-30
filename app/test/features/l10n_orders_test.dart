@@ -505,6 +505,45 @@ const _screens = [
   'Einstellungen Tische',
 ];
 
+/// Die Bilder der Tour, auf denen ein Betrag steht. Ohne Betrag sind die
+/// Blätter "Mehr" und "Tisch wechseln", "Verkauf fertig" (bezahlt mit dem
+/// passenden Betrag: kein Rückgeld) und die Einstellungen.
+const _screensWithAmounts = [
+  'Übersicht',
+  'Bestellung',
+  'Wahl',
+  'Getrennt leer',
+  'Getrennt',
+  'Zahl-Ansicht getrennt',
+  'Zahl-Ansicht',
+  'Bons mit Bestellung',
+  'Reiter Bestellungen',
+  'Protokoll',
+  'Abschluss offene Bestellungen',
+  'Abschluss storniert',
+];
+
+/// Jeder Betrag wie "24,70 €" in den Texten von [root] (deren Mitte in
+/// [root] liegt, wie in `_check`).
+List<String> _amountsIn(WidgetTester t, Finder root) {
+  final area = t.getRect(root.first);
+  final found = <String>[];
+  for (final element in find.byType(RichText).evaluate()) {
+    final box = element.renderObject;
+    if (box is! RenderParagraph || !box.attached || !box.hasSize) continue;
+    if (box.size.isEmpty) continue;
+    final rect = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    if (!area.contains(rect.center)) continue;
+    for (final m in _amount.allMatches(box.text.toPlainText())) {
+      found.add(m[0]!);
+    }
+  }
+  return found;
+}
+
 void main() {
   test('build/l10n_untranslated.json ist leer', () {
     final file = File('build/l10n_untranslated.json');
@@ -541,4 +580,45 @@ void main() {
       }
     }
   }
+
+  // Die Prüfung der Richtung von Beträgen in `_check` schweigt, wenn sie
+  // nirgends einen Betrag findet (etwa weil das Format sich ändert). Darum
+  // muss hier in jedem Bild, das einen Betrag zeigt, mindestens einer gefunden
+  // werden, in Arabisch, in allen Größen, hell und dunkel.
+  testWidgets('Arabisch: in jedem geprüften Bild wird mindestens ein Betrag '
+      'gefunden', (t) async {
+    final handle = t.ensureSemantics();
+    for (final size in _sizes) {
+      for (final brightness in Brightness.values) {
+        for (final scale in _scales) {
+          final at =
+              'ar ${size.width.toInt()}×${size.height.toInt()} '
+              '${brightness.name} ${scale}x';
+          final tisch5 = await _evening(
+            t,
+            language: AppLanguage.ar,
+            size: size,
+            brightness: brightness,
+            textScale: scale,
+          );
+          final found = <String, List<String>>{};
+          await _tour(t, tisch5, (screen, root) async {
+            found[screen] = _amountsIn(t, root);
+          });
+          expect(found.keys, _screens, reason: at);
+          for (final screen in _screensWithAmounts) {
+            expect(
+              found[screen],
+              isNotEmpty,
+              reason: '$at, Bild "$screen": kein Betrag gefunden',
+            );
+          }
+          // Die Gegenprobe: die Suche findet nicht alles, was nach Betrag
+          // aussieht; ein Bild ohne Betrag bleibt leer.
+          expect(found['Tisch wechseln'], isEmpty, reason: at);
+        }
+      }
+    }
+    handle.dispose();
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }

@@ -72,6 +72,31 @@ Future<Map<String, List<Map<String, Object?>>>> _snapshot(
     ],
 };
 
+/// Der ganze Inhalt jeder Tabelle der Datenbank, Zeile für Zeile in der
+/// Reihenfolge, in der sie stehen (nicht nur die von [_tables]).
+Future<Map<String, List<Map<String, Object?>>>> _snapshotAll(
+  KassaDatabase db,
+) async {
+  final names = [
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'table' "
+              "AND name NOT LIKE 'sqlite_%' ORDER BY name",
+            )
+            .get())
+      r.read<String>('name'),
+  ];
+  return {
+    for (final t in names)
+      t: [
+        for (final r
+            in await db.customSelect('SELECT * FROM "$t" ORDER BY rowid').get())
+          r.data,
+      ],
+  };
+}
+
 /// Setzt den Absturz: vor [when] bricht die Datenbank ab.
 Future<void> _crashAt(KassaDatabase db, String when) => db.customStatement(
   'CREATE TEMP TRIGGER absturz $when BEGIN '
@@ -516,6 +541,61 @@ void main() {
         expect(terminal.payments.map((p) => p.paymentId), ['karte-1']);
       });
     }
+
+    testWidgets('Absturz bei Karte: alle Tabellen vor und nach dem Neustart '
+        'gleich, auch order_events und outbox Zeile für Zeile', (t) async {
+      final terminal = FakeCardTerminal();
+      final base = await _base(terminal: terminal);
+      final c = ProviderContainer(overrides: base);
+      final db = c.read(databaseProvider);
+      late Map<String, List<Map<String, Object?>>> before;
+      try {
+        final anna = (await c.read(staffRepositoryProvider).findByPin('1234'))!;
+        final o = await tisch5(c.read(orderRepositoryProvider), staff: anna);
+        terminal.hang = Completer<CardPaymentResult>();
+        unawaited(
+          c
+              .read(saleServiceProvider)
+              .payByCard(paymentId: 'karte-1', cart: billOf(o), staff: anna),
+        );
+        for (var i = 0; i < 100 && terminal.payments.isEmpty; i++) {
+          await t.pump();
+        }
+        expect(terminal.payments.single.amountCents, 2470);
+        before = await _snapshotAll(db);
+      } finally {
+        // Absturz: die Antwort des Terminals kommt nie an.
+        c.dispose();
+      }
+      terminal.hang = null;
+
+      // Der Vergleich ist nicht leer: Protokoll, offene Zahlung und die
+      // Sperre der Bestellung stehen in der Datenbank.
+      expect(before.keys, containsAll(['order_events', 'outbox']));
+      expect(before['order_events'], isNotEmpty);
+      expect(before['outbox'], isNotEmpty);
+      expect(before['pending_card_payments'], hasLength(1));
+      expect(
+        [for (final r in before['orders']!) r['locked_by_payment_id']],
+        ['karte-1'],
+      );
+
+      // Zwei Neustarts: die Kassa liest nur, sie schreibt nichts.
+      for (var start = 0; start < 2; start++) {
+        await pumpKassa(t, overrides: base);
+        await t.pumpAndSettle();
+        expect(find.byKey(const Key('unclear-card')), findsOneWidget);
+        final after = await _snapshotAll(db);
+        expect(after.keys, before.keys, reason: 'Neustart ${start + 1}');
+        for (final table in before.keys) {
+          expect(
+            after[table],
+            before[table],
+            reason: 'Neustart ${start + 1}: Tabelle $table',
+          );
+        }
+      }
+    });
   });
 }
 

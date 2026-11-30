@@ -518,10 +518,17 @@ void main() {
       printer: FakePrinter(),
     );
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-test')));
-    await t.pumpAndSettle();
+    // Die Karte ist länger als das Bild: jede Taste erst ins Bild rollen,
+    // sonst tippt der Test daneben und das Feld bleibt, wie es war.
+    Future<void> tapVisible(String key) async {
+      await t.ensureVisible(find.byKey(Key(key)));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key(key)));
+      await t.pumpAndSettle();
+    }
+
+    await tapVisible('printer-found-192.168.1.50:9100');
+    await tapVisible('printer-test');
 
     void checkAll() {
       final taps = find.descendant(
@@ -540,8 +547,7 @@ void main() {
     }
 
     checkAll();
-    await t.tap(find.byKey(const Key('printer-address-open')));
-    await t.pumpAndSettle();
+    await tapVisible('printer-address-open');
     checkAll();
   });
 }
