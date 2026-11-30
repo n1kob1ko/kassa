@@ -18,6 +18,7 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/station.dart';
 import 'package:kassa/features/kassa/late_kitchen.dart';
 import 'package:kassa/features/orders/order_kitchen.dart';
+import 'package:kassa/l10n/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/demo_fixtures.dart';
@@ -268,6 +269,49 @@ void main() {
     await _tap(t, 'ordered-round-1');
     await _tap(t, 'round-reprint');
     expect(_in(toast, _paperOut), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Punkt 4a: Küche aus, Bar mit eigenem Drucker scheitert: der '
+      'Satz nennt die Bar und ihren Grund, nicht "Kein Küchendrucker '
+      'eingerichtet"', (t) async {
+    final de = lookupL10n(const Locale('de'));
+    final rig = StationRig(mode: KitchenMode.off);
+    await pumpRestaurant(t, extra: rig.overrides);
+    await setSettings(t, rig.settings);
+    await ordersOf(t).placeRound(
+      orderId: tisch5Id,
+      kind: OrderKind.table,
+      number: 5,
+      roundId: 'r1',
+      lines: const Cart.empty().add(cola),
+      staff: await staffOf(t),
+      kitchenOn: false,
+      kitchenSkipCategories: const {},
+    );
+    await t.pumpAndSettle();
+    await t.tap(_key('table-tile-5'));
+    await t.pumpAndSettle();
+    rig.bar.next = const PrintOutcome.failed(PrintProblem.unreachable);
+    await _tap(t, 'ordered-round-1');
+    await _tap(t, 'round-reprint');
+    final toast = _key('round-reprint-result');
+    expect(toast, findsOneWidget);
+    expect(
+      _in(
+        toast,
+        '${de.stationNotPrinted(de.stationBar)}\n${de.printUnreachable}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: toast,
+        matching: find.textContaining(de.settingsKitchenNoPrinter),
+      ),
+      findsNothing,
+    );
+    expect(rig.kitchen.rasters, isEmpty);
     expect(t.takeException(), isNull);
   });
 }
