@@ -329,6 +329,53 @@ class OrderRepository {
     required Staff staff,
     required bool kitchenOn,
     required Set<String> kitchenSkipCategories,
+  }) => _placeRound(
+    orderId: orderId,
+    kind: kind,
+    number: number,
+    roundId: roundId,
+    lines: lines,
+    staff: staff,
+    kitchenOn: kitchenOn,
+    kitchenSkipCategories: kitchenSkipCategories,
+    keepDraft: false,
+  );
+
+  /// Wie [placeRound], für eine Runde vom Handgerät (Stufe 4b-1): der
+  /// Entwurf der Kassa an der Bestellung bleibt stehen.
+  Future<({Order order, int round, KitchenSlip? slip})> placeRemoteRound({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required String roundId,
+    required Cart lines,
+    required Staff staff,
+    required bool kitchenOn,
+    required Set<String> kitchenSkipCategories,
+  }) => _placeRound(
+    orderId: orderId,
+    kind: kind,
+    number: number,
+    roundId: roundId,
+    lines: lines,
+    staff: staff,
+    kitchenOn: kitchenOn,
+    kitchenSkipCategories: kitchenSkipCategories,
+    keepDraft: true,
+  );
+
+  /// [placeRound] und [placeRemoteRound]; mit [keepDraft] bleibt der Entwurf
+  /// der Bestellung stehen.
+  Future<({Order order, int round, KitchenSlip? slip})> _placeRound({
+    required String orderId,
+    required OrderKind kind,
+    required int number,
+    required String roundId,
+    required Cart lines,
+    required Staff staff,
+    required bool kitchenOn,
+    required Set<String> kitchenSkipCategories,
+    required bool keepDraft,
   }) => _db.transaction(() async {
     final extra = await _extraStations();
     final route = StationRouting(
@@ -447,9 +494,9 @@ class OrderRepository {
     final slip = await _addSlips(orderId, KitchenSlipKind.round, seq, stations);
     await _updateOrder(
       orderId,
-      const OrderRowsCompanion(
-        draftJson: Value(null),
-        interimCurrent: Value(false),
+      OrderRowsCompanion(
+        draftJson: keepDraft ? const Value.absent() : const Value(null),
+        interimCurrent: const Value(false),
       ),
     );
     return (order: (await find(orderId))!, round: roundNo, slip: slip);

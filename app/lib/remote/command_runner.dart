@@ -1,0 +1,465 @@
+// Stufe 4b-1: die Hauptkassa führt die Aufträge der Handgeräte aus, ohne
+// Bildschirm. Ein Auftrag nach dem anderen; jeder höchstens einmal: seine
+// Antwort steht in derselben Transaktion in `handheld_commands`, und dieselbe
+// Nummer bekommt danach dieselbe Antwort (Spec 5.5). Die Regeln aus 4a
+// (wer öffnen und übergeben darf, Stornieren nur Chef, Schloss der
+// Kartenzahlung) prüft die Kassa hier selbst. Gedruckt wird erst nach der
+// Transaktion, ohne auf den Drucker zu warten.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:uuid/uuid.dart';
+
+import '../core/app_language.dart' show KitchenMode, RegisterKind;
+import '../core/clock.dart';
+import '../data/catalog_repository.dart';
+import '../data/database.dart';
+import '../data/handheld_repository.dart';
+import '../data/kitchen_slip_repository.dart';
+import '../data/order_repository.dart';
+import '../data/settings_repository.dart';
+import '../data/sold_out_repository.dart';
+import '../data/staff_repository.dart';
+import '../domain/cart.dart';
+import '../domain/catalog.dart';
+import '../domain/order.dart';
+import '../domain/staff.dart';
+import '../domain/table_access.dart';
+import 'command.dart';
+
+const _uuid = Uuid();
+
+class CommandRunner {
+  /// [soldOut] und [clock] gehören zur Kassa, die der Runner bedient; die
+  /// Sperren "ausverkauft" liest er in seiner Transaktion direkt aus [db]
+  /// (der Strom von [SoldOutRepository] liefe außerhalb), die Zeit der
+  /// Antworten nimmt [HandheldRepository] von seiner Uhr.
+  CommandRunner({
+    required this._db,
+    required this._orders,
+    required this._settings,
+    required this._catalog,
+    required SoldOutRepository soldOut,
+    required this._staff,
+    required this._slips,
+    required this._handhelds,
+    required Clock clock,
+    required this._menuStamp,
+    required this._printKitchen,
+    required this._printSlip,
+    required this._printInterim,
+  });
+
+  final KassaDatabase _db;
+  final OrderRepository _orders;
+  final SettingsRepository _settings;
+  final CatalogRepository _catalog;
+  final StaffRepository _staff;
+  final KitchenSlipRepository _slips;
+  final HandheldRepository _handhelds;
+  final String Function(Catalog) _menuStamp;
+  final void Function(String orderId, int eventSeq) _printKitchen;
+  final void Function(String slipId) _printSlip;
+  final void Function(String orderId, Staff staff, String handheldId)
+  _printInterim;
+
+  /// Das Ende der Warteschlange: jeder Auftrag wartet auf den vorigen.
+  Future<void> _tail = Future.value();
+
+  /// Wer welche Bestellung zuletzt über ein Handgerät übergeben hat, für
+  /// Bestellungen ohne Einträge im Protokoll (dort steht keine Übergabe).
+  /// Nur im Speicher.
+  final Map<String, String> _handedBy = {};
+
+  Future<T> _queue<T>(Future<T> Function() job) {
+    final result = _tail.then((_) => job());
+    _tail = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// Führt [command] aus, einen Auftrag nach dem anderen. Gibt es zu
+  /// [commandId] schon eine Antwort, kommt sie unverändert zurück und nichts
+  /// wird ausgeführt. Ausführen und Antwort speichern sind eine Transaktion.
+  /// Ein unerwarteter Fehler: nichts ist geschrieben, Antwort `failed`, nicht
+  /// gespeichert.
+  Future<RemoteAnswer> run(
+    String commandId,
+    RemoteCommand command, {
+    required String handheldId,
+    required Staff staff,
+  }) => _queue(() async {
+    try {
+      final stored = await _stored(commandId);
+      if (stored != null) return stored;
+      // Was nach der Transaktion geschieht (Drucke, Merkliste); nur, wenn
+      // sie gelingt.
+      final after = <void Function()>[];
+      final answer = await _db.transaction(() async {
+        final answer = await _execute(
+          commandId,
+          command,
+          handheldId: handheldId,
+          staff: staff,
+          after: after,
+        );
+        await _handhelds.saveAnswer(
+          commandId: commandId,
+          handheldId: handheldId,
+          staffId: staff.id,
+          kind: command.kind,
+          answerJson: jsonEncode(answer.toJson()),
+        );
+        return answer;
+      });
+      for (final f in after) {
+        try {
+          f();
+        } catch (_) {
+          // Ein Druck, der nicht anläuft, zeigt sich als "Küchenbon fehlt".
+        }
+      }
+      return answer;
+    } catch (_) {
+      return const RemoteAnswer.refused(Refusal.failed);
+    }
+  });
+
+  /// Die gespeicherte Antwort, null wenn die Kassa den Auftrag nicht kennt.
+  /// Reiht sich hinter laufende Aufträge.
+  Future<RemoteAnswer?> known(String commandId) =>
+      _queue(() => _stored(commandId));
+
+  Future<RemoteAnswer?> _stored(String commandId) async {
+    final json = await _handhelds.answerOf(commandId);
+    if (json == null) return null;
+    return RemoteAnswer.fromJson(jsonDecode(json) as Map<String, dynamic>);
+  }
+
+  static const _notAllowed = RemoteAnswer.refused(Refusal.notAllowed);
+  static const _changed = RemoteAnswer.refused(Refusal.changed);
+  static const _locked = RemoteAnswer.refused(Refusal.locked);
+  static const _closed = RemoteAnswer.refused(Refusal.closed);
+  static const _menuChanged = RemoteAnswer.refused(Refusal.menuChanged);
+
+  /// Nur innerhalb der Transaktion von [run].
+  Future<RemoteAnswer> _execute(
+    String commandId,
+    RemoteCommand command, {
+    required String handheldId,
+    required Staff staff,
+    required List<void Function()> after,
+  }) async {
+    final settings = await _settings.current();
+    if (settings.registerKind != RegisterKind.restaurant) return _notAllowed;
+    // Die Person frisch von der Kassa: es gibt sie noch, mit ihrer Rolle von
+    // jetzt.
+    final people = await _staff.all();
+    final me = people.where((p) => p.id == staff.id).firstOrNull;
+    if (me == null) return _notAllowed;
+    final ctx = _Context(
+      settings: settings,
+      me: me,
+      people: people,
+      kitchenOn: settings.kitchenMode != KitchenMode.off,
+    );
+    void kitchen(KitchenSlip? slip) {
+      if (slip != null) {
+        after.add(() => _printKitchen(slip.orderId, slip.eventSeq));
+      }
+    }
+
+    try {
+      switch (command) {
+        case PlaceRound():
+          return await _placeRound(commandId, command, ctx, kitchen);
+        case CancelLine(:final orderId):
+          if (settings.orderCancelChefOnly && !me.isChef) return _notAllowed;
+          final (order, refused) = await _changeable(orderId, ctx);
+          if (order == null) return refused!;
+          final r = await _orders.cancel(
+            orderId,
+            lineId: command.lineId,
+            quantity: command.quantity,
+            reason: command.reason,
+            staff: me,
+            kitchenOn: ctx.kitchenOn,
+          );
+          kitchen(r.slip);
+          return const RemoteAnswer.ok();
+        case CallCourse(:final orderId):
+          final (order, refused) = await _changeable(orderId, ctx);
+          if (order == null) return refused!;
+          if (order.nextWaitingCourse == null) return _changed;
+          final r = await _orders.callCourse(
+            orderId,
+            staff: me,
+            kitchenOn: ctx.kitchenOn,
+          );
+          kitchen(r.slip);
+          return RemoteAnswer.ok({'course': r.course});
+        case MoveTable(:final orderId):
+          final (order, refused) = await _changeable(orderId, ctx);
+          if (order == null) return refused!;
+          final r = await _orders.moveToTable(
+            orderId,
+            command.table,
+            staff: me,
+            kitchenOn: ctx.kitchenOn,
+          );
+          kitchen(r.slip);
+          return const RemoteAnswer.ok();
+        case HandOverOrder(:final orderId):
+          final (order, refused) = await _changeable(orderId, ctx);
+          if (order == null) return refused!;
+          if (!canHandOver(
+            access: settings.tableAccess,
+            staff: me,
+            ownerId: order.ownerId,
+            staffIds: ctx.staffIds,
+            locked: order.isLocked,
+          )) {
+            return RemoteAnswer.refused(Refusal.notYours, {
+              'ownerName': order.ownerName,
+            });
+          }
+          final to = people
+              .where((p) => p.id == command.toStaffId)
+              .firstOrNull;
+          if (to == null) return _changed;
+          await _orders.handOver(orderId, to: to, by: me);
+          after.add(() => _handedBy[orderId] = me.id);
+          return RemoteAnswer.ok({
+            'fromId': order.ownerId,
+            'fromName': order.ownerName,
+          });
+        case HandBackOrder(:final orderId):
+          final order = await _orders.find(orderId);
+          if (order == null) return const RemoteAnswer.ok({'count': 0});
+          if (!me.isChef && await _handedOverBy(order) != me.id) {
+            return _notAllowed;
+          }
+          final count = await _orders.handBack(
+            [orderId],
+            ownerId: order.ownerId,
+            backId: command.backStaffId,
+            backName: command.backStaffName,
+            by: me,
+          );
+          return RemoteAnswer.ok({'count': count});
+        case PrintInterim(:final orderId):
+          final order = await _orders.find(orderId);
+          if (order == null || order.state != OrderState.open) {
+            return _changed;
+          }
+          if (order.isLocked) return _locked;
+          if (!ctx.mayOpen(order.ownerId)) return _notYours(order);
+          if (!order.hasOpen) return _changed;
+          if (settings.printerKind == PrinterKind.none) {
+            return const RemoteAnswer.refused(Refusal.noPrinter);
+          }
+          after.add(() => _printInterim(orderId, me, handheldId));
+          return const RemoteAnswer.ok();
+        case PrintSlip(:final slipId):
+          final slip = await _slips.find(slipId);
+          if (slip != null &&
+              (slip.state == KitchenSlipState.pending ||
+                  slip.state == KitchenSlipState.failed)) {
+            // Läuft sein Druck schon, druckt die Kassa ihn nicht zweimal
+            // (OrderKitchen.printSlip).
+            after.add(() => _printSlip(slipId));
+          }
+          return const RemoteAnswer.ok();
+      }
+    } on OrderLockedException {
+      return _locked;
+    } on OrderClosedException {
+      return _closed;
+    } on TableTakenException {
+      return const RemoteAnswer.refused(Refusal.tableTaken);
+    } on QuantityNotOpenException {
+      return _changed;
+    } on NothingToOrderException {
+      return const RemoteAnswer.refused(Refusal.nothingToOrder);
+    }
+  }
+
+  Future<RemoteAnswer> _placeRound(
+    String commandId,
+    PlaceRound command,
+    _Context ctx,
+    void Function(KitchenSlip?) kitchen,
+  ) async {
+    final catalog = await _catalog.current();
+    if (catalog == null || _menuStamp(catalog) != command.menuStamp) {
+      return _menuChanged;
+    }
+    if (command.lines.isEmpty) {
+      return const RemoteAnswer.refused(Refusal.nothingToOrder);
+    }
+    // Nur die erlaubten Felder: kein Preis, kein Rabatt, kein freier Betrag,
+    // kein Pfand zurück, kein Gutschein.
+    final cart = Cart.fromJson({
+      'lines': [
+        for (final l in command.lines)
+          {
+            'lineId': l.lineId,
+            'itemId': l.itemId,
+            'quantity': l.quantity,
+            'optionIds': [...l.optionIds],
+            if (l.course != 0) 'course': l.course,
+          },
+      ],
+    }, catalog);
+    if (!_matches(cart, command.lines, catalog)) return _menuChanged;
+    // Direkt gelesen (siehe Konstruktor).
+    final sold = {
+      for (final r in await _db.select(_db.soldOutItemRows).get()) r.itemId,
+    };
+    final soldIds = <String>{
+      for (final l in cart.lines)
+        if (sold.contains(l.item.id)) l.item.id,
+    }.toList();
+    if (soldIds.isNotEmpty) {
+      return RemoteAnswer.refused(Refusal.soldOut, {'itemIds': soldIds});
+    }
+
+    final String orderId;
+    final OrderKind kind;
+    final int number;
+    switch (command.place) {
+      case TablePlace(number: final n):
+        final open = await _openAtTable(n);
+        if (open != null) {
+          final (order, refused) = await _changeable(open, ctx);
+          if (order == null) return refused!;
+          orderId = order.id;
+        } else {
+          orderId = _uuid.v4();
+        }
+        kind = OrderKind.table;
+        number = n;
+      case CounterNewPlace():
+        orderId = _uuid.v4();
+        kind = OrderKind.counter;
+        number = await _orders.nextCounterNumber();
+      case OrderPlace(orderId: final id):
+        final (order, refused) = await _changeable(id, ctx);
+        if (order == null) return refused!;
+        orderId = order.id;
+        kind = order.kind;
+        number = order.number;
+    }
+    final placed = await _orders.placeRemoteRound(
+      orderId: orderId,
+      kind: kind,
+      number: number,
+      roundId: commandId,
+      lines: cart,
+      staff: ctx.me,
+      kitchenOn: ctx.kitchenOn,
+      kitchenSkipCategories: ctx.settings.kitchenSkipCategories,
+    );
+    kitchen(placed.slip);
+    return RemoteAnswer.ok({
+      'orderId': placed.order.id,
+      'kind': placed.order.kind.wire,
+      'number': placed.order.number,
+      'round': placed.round,
+    });
+  }
+
+  /// Ob [cart] genau die Zeilen [sent] hat: keine fiel weg, Menge, Extras und
+  /// Gang wie geschickt, und jede Gruppe der Extras ist nach der Speisekarte
+  /// erfüllt.
+  static bool _matches(Cart cart, List<RemoteLine> sent, Catalog catalog) {
+    if (cart.lines.length != sent.length) return false;
+    for (var i = 0; i < sent.length; i++) {
+      final l = cart.lines[i];
+      final s = sent[i];
+      if (l.item.id != s.itemId ||
+          l.quantity != s.quantity ||
+          l.course != s.course) {
+        return false;
+      }
+      final ids = [for (final o in l.options) o.id];
+      if (ids.length != s.optionIds.length) return false;
+      for (var j = 0; j < ids.length; j++) {
+        if (ids[j] != s.optionIds[j]) return false;
+      }
+      if (ids.toSet().length != ids.length) return false;
+      for (final g
+          in catalog.templateOf(l.item)?.groups ?? const <ModifierGroup>[]) {
+        final n = g.options.where((o) => ids.contains(o.id)).length;
+        if (n < g.min || (g.max != null && n > g.max!)) return false;
+      }
+    }
+    return true;
+  }
+
+  /// Die Kennung der offenen Bestellung am Tisch [number], null ohne.
+  Future<String?> _openAtTable(int number) async =>
+      (await (_db.select(_db.orderRows)
+                ..where(
+                  (t) =>
+                      t.kind.equals(OrderKind.table.wire) &
+                      t.state.equals(OrderState.open.wire) &
+                      t.number.equals(number),
+                )
+                ..limit(1))
+              .getSingleOrNull())
+          ?.id;
+
+  /// Die Bestellung [orderId], wenn [_Context.me] sie ändern darf; sonst die
+  /// Absage: zu Ende oder unbekannt `closed`, gesperrt `locked`, nicht die
+  /// eigene `notYours`.
+  Future<(Order?, RemoteAnswer?)> _changeable(
+    String orderId,
+    _Context ctx,
+  ) async {
+    final order = await _orders.find(orderId);
+    if (order == null || order.state != OrderState.open) return (null, _closed);
+    if (order.isLocked) return (null, _locked);
+    if (!ctx.mayOpen(order.ownerId)) return (null, _notYours(order));
+    return (order, null);
+  }
+
+  static RemoteAnswer _notYours(Order order) =>
+      RemoteAnswer.refused(Refusal.notYours, {'ownerName': order.ownerName});
+
+  /// Wer [order] an die jetzt zuständige Person übergeben hat: die Person des
+  /// letzten Eintrags `handed_over` an sie; ohne solchen Eintrag die
+  /// Merkliste.
+  Future<String?> _handedOverBy(Order order) async {
+    final events = await _orders.events(order.id);
+    for (final e in events.reversed) {
+      if (e.kind == OrderEventKind.handedOver) {
+        if (e.details['toId'] == order.ownerId) return e.staffId;
+        break;
+      }
+    }
+    return _handedBy[order.id];
+  }
+}
+
+class _Context {
+  _Context({
+    required this.settings,
+    required this.me,
+    required List<Staff> people,
+    required this.kitchenOn,
+  }) : staffIds = {for (final p in people) p.id};
+
+  final RegisterSettings settings;
+  final Staff me;
+  final Set<String> staffIds;
+  final bool kitchenOn;
+
+  bool mayOpen(String ownerId) => canOpenOrder(
+    access: settings.tableAccess,
+    staff: me,
+    ownerId: ownerId,
+    staffIds: staffIds,
+  );
+}

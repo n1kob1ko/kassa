@@ -162,6 +162,14 @@ class DayRepository {
       if (leftInDrawerCents > countedCents) {
         throw const LeftInDrawerTooHighException();
       }
+      // Stufe 4b-1: die Antworten an die Handgeräte von vor dem Beginn des
+      // vorigen Geschäftstags gehen weg (ohne vorigen Tag: nichts).
+      final previous = await lastClosedDay();
+      if (previous != null) {
+        await (_db.delete(_db.handheldCommandRows)
+              ..where((t) => t.at.isSmallerThanValue(previous.openedAt)))
+            .go();
+      }
       final expected = (await _summarize(day)).expectedCashCents;
       // Die offenen Bestellungen bleiben offen; der Tag hält fest, wie viele
       // es beim Abschließen waren, damit sein Ausdruck später gleich bleibt.
