@@ -57,7 +57,7 @@ void main() {
     test('Schema: Version $from wird zu Version 11', () async {
       final verifier = SchemaVerifier(GeneratedHelper());
       final db = KassaDatabase(await verifier.startAt(from));
-      await verifier.migrateAndValidate(db, 11);
+      await verifier.migrateAndValidate(db, 12);
       await db.close();
     });
   }
@@ -114,7 +114,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 11);
+    expect(await userVersion(db), 12);
 
     // Station und Gang der Zeilen: die Küche, wo for_kitchen wahr war.
     final lines = await rows(
@@ -403,7 +403,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 11);
+    expect(await userVersion(db), 12);
     expect(await rows(db, 'SELECT COUNT(*) AS c FROM kitchen_slips'), [
       {'c': total},
     ]);
@@ -528,8 +528,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v10.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 11);
-    expect(await userVersion(migrated), 11);
+    expect(await userVersion(fresh), 12);
+    expect(await userVersion(migrated), 12);
 
     final freshGuards = await guards(fresh);
     expect(await guards(migrated), freshGuards);
@@ -578,7 +578,7 @@ void main() {
       'auf Version 11, Stand des Abholens bleibt', () async {
     final file = await copyFixture('kassa_v10.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 11);
+    expect(await userVersion(first), 12);
     await first.customStatement('UPDATE sync_state SET pull_cursor = 12');
     await first.close();
 
@@ -588,7 +588,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 11);
+    expect(await userVersion(db), 12);
     expect((await db.select(db.syncStateRows).getSingle()).pullCursor, 12);
   });
 }
