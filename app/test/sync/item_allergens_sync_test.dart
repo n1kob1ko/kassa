@@ -143,7 +143,12 @@ void main() {
       'name': 'Wasser',
       'priceCents': 250,
     });
-    server.change('items', 'teigtaschen', {'priceCents': 700});
+    final teigtaschen = {
+      ...server.rowOf('items', 'teigtaschen'),
+      'priceCents': 700,
+    }..remove('allergens');
+    expect(teigtaschen.containsKey('allergens'), isFalse);
+    server.upsert('items', teigtaschen);
     await service.syncNow();
 
     final c = (await tablet.current())!;
