@@ -598,6 +598,93 @@ class OrderRepository {
     return (order: (await find(orderId))!, slip: slip);
   });
 
+  /// Übergibt die offene Bestellung an [to]. Schreibt owner und, wenn die
+  /// Bestellung schon Einträge hat (nextSeq > 1), den Eintrag `handed_over`
+  /// {fromId, fromName, toId, toName} mit [by] als Person. Ist [to] schon
+  /// zuständig: nichts. Wirft [OrderClosedException], [OrderLockedException]
+  /// wie [moveToTable]. Kein Küchenbon. Ob [by] übergeben darf, prüft der
+  /// Bildschirm (`canHandOver`).
+  Future<Order> handOver(
+    String orderId, {
+    required Staff to,
+    required Staff by,
+  }) => _db.transaction(() async {
+    final row = await _requireOrder(orderId);
+    _requireChangeable(row);
+    await _setOwner(row, to.id, to.name, by);
+    return (await find(orderId))!;
+  });
+
+  /// Übergibt alle offenen, nicht gesperrten Bestellungen von [fromId] an
+  /// [to], in einer Transaktion (je Bestellung ein Eintrag wie [handOver]).
+  /// Ergebnis: die Ids der übergebenen (Tische nach Nummer, dann Theke) und
+  /// die Zahl der ausgelassenen (gesperrten). Ist [fromId] schon [to]:
+  /// nichts.
+  Future<({List<String> handed, int skippedLocked})> handOverAll({
+    required String fromId,
+    required Staff to,
+    required Staff by,
+  }) => _db.transaction(() async {
+    if (fromId == to.id) return (handed: const <String>[], skippedLocked: 0);
+    final rows =
+        await (_db.select(_db.orderRows)
+              ..where(
+                (t) =>
+                    t.state.equals(OrderState.open.wire) &
+                    coalesce([t.ownerId, t.openedById]).equals(fromId),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(
+                  t.kind.equals(OrderKind.table.wire).not(),
+                ),
+                (t) => OrderingTerm.asc(t.number),
+                (t) => OrderingTerm.asc(t.openedAt),
+              ]))
+            .get();
+    final handed = <String>[];
+    var skipped = 0;
+    for (final row in rows) {
+      if (row.lockedByPaymentId != null) {
+        skipped++;
+        continue;
+      }
+      await _setOwner(row, to.id, to.name, by);
+      handed.add(row.id);
+    }
+    return (handed: handed, skippedLocked: skipped);
+  });
+
+  /// "Rückgängig": gibt jede Bestellung aus [orderIds], die noch offen und
+  /// nicht gesperrt ist und noch [ownerId] gehört (der Person, die sie
+  /// bekommen hat), an die vorige Person ([backId], [backName]) zurück.
+  /// Schreibt je Bestellung einen Eintrag `handed_over` in die andere
+  /// Richtung (ohne Einträge an der Bestellung keinen, wie [handOver]).
+  /// Ergebnis: wie viele zurückgegeben wurden. Wirft nie wegen einer
+  /// Bestellung, die das nicht mehr erfüllt; die Person [backId] muss es
+  /// nicht mehr geben.
+  Future<int> handBack(
+    List<String> orderIds, {
+    required String ownerId,
+    required String backId,
+    required String backName,
+    required Staff by,
+  }) => _db.transaction(() async {
+    var count = 0;
+    for (final id in orderIds) {
+      final row = await _orderRow(id);
+      if (row == null ||
+          row.state != OrderState.open.wire ||
+          row.lockedByPaymentId != null ||
+          (row.ownerId ?? row.openedById) != ownerId ||
+          ownerId == backId) {
+        continue;
+      }
+      await _setOwner(row, backId, backName, by);
+      count++;
+    }
+    return count;
+  });
+
   /// Ruft den niedrigsten wartenden Gang ab: Eintrag `course_called` mit den
   /// Mengen (bestellt minus storniert) der Zeilen dieses Gangs, der abgerufene
   /// Gang der Bestellung steigt, und je druckender Station mit solchen
@@ -1083,6 +1170,39 @@ class OrderRepository {
             ownerName: Value(staff.name),
           ),
         );
+  }
+
+  /// Macht [toId] ([toName]) zuständig für die offene Bestellung [row]. Mit
+  /// Einträgen (nextSeq > 1) dazu der Eintrag `handed_over` mit [by] als
+  /// Person. Ist [toId] schon zuständig: nichts. Nur innerhalb einer
+  /// Transaktion; die Regeln (offen, nicht gesperrt) prüft der Aufrufer.
+  Future<void> _setOwner(
+    OrderRow row,
+    String toId,
+    String toName,
+    Staff by,
+  ) async {
+    final fromId = row.ownerId ?? row.openedById;
+    final fromName = row.ownerName ?? row.openedByName;
+    if (fromId == toId) return;
+    if (row.nextSeq > 1) {
+      await _log(
+        row.id,
+        OrderEventKind.handedOver,
+        {
+          'fromId': fromId,
+          'fromName': fromName,
+          'toId': toId,
+          'toName': toName,
+        },
+        by,
+        await _days.openOrCreateDay(),
+      );
+    }
+    await _updateOrder(
+      row.id,
+      OrderRowsCompanion(ownerId: Value(toId), ownerName: Value(toName)),
+    );
   }
 
   Future<void> _updateOrder(String orderId, OrderRowsCompanion changes) =>
