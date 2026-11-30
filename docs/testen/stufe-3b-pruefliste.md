@@ -60,21 +60,21 @@ Der Server ist beim Test schon neu.
 Vorher: Du bist als Chef angemeldet, die Kassa steht auf "Restaurant", und nichts ist offen.
 
 - [ ] In den Einstellungen in der Karte "Räume" die Taste "Raum hinzufügen" tippen.
-  Ein Blatt "Raum" kommt mit großen Tasten: Lokal, Gastgarten, Terrasse, Bar, Saal, Stüberl, Wintergarten, Oben, Keller, Nebenraum.
+  Ein Blatt "Raum" kommt mit großen Tasten: Lokal, Gastgarten, Terrasse, Bar, Saal, Stüberl, Wintergarten, Oben, Keller, Nebenraum. Die Taste "Raum hinzufügen" bleibt auch später in der Karte stehen.
 - [ ] "Lokal" tippen.
-  Das Blatt geht zu. In der Karte steht ein Block "Lokal" mit den Zählern "Erster Tisch" und "Anzahl". Der erste Raum übernimmt deine Tische von heute: "Erster Tisch" ist 1, "Anzahl" ist wie vorher bei "Anzahl der Tische". Darunter steht klein zum Beispiel "Tisch 1 bis 12" und die Taste "Raum entfernen".
+  Das Blatt geht zu. (Öffnest du es später noch einmal, ist "Lokal" abgeblendet und trägt einen Haken, denn jeder Name geht nur einmal.) In der Karte steht ein Block "Lokal" mit den Zählern "Erster Tisch" und "Anzahl". Der erste Raum übernimmt deine Tische von heute: "Erster Tisch" ist 1, "Anzahl" ist wie vorher bei "Anzahl der Tische". Darunter steht klein zum Beispiel "Tisch 1 bis 12" und die Taste "Raum entfernen".
 - [ ] Die Karte "Tische" ansehen.
   Der Zähler "Anzahl der Tische" ist weg. Dort steht: "Die Tische stehen bei den Räumen."
 - [ ] "Raum hinzufügen" tippen und "Gastgarten" wählen.
   Ein zweiter Block "Gastgarten" steht da. Er beginnt eine Nummer nach dem letzten Tisch des Lokals und hat 8 Tische, zum Beispiel "Tisch 13 bis 20".
 - [ ] Im Block "Gastgarten" beim Zähler "Anzahl" die Taste plus tippen, dann die Taste minus.
-  Der Satz "Tisch 13 bis 21" wird zu "Tisch 13 bis 20" und wieder zurück. Jede Taste ist groß genug, das Tippen geht ohne Tastatur.
+  Der Satz unter den Zählern wird zu "Tisch 13 bis 21" und wieder zu "Tisch 13 bis 20". Jede Taste ist groß genug, das Tippen geht ohne Tastatur.
 - [ ] Im Block "Gastgarten" beim Zähler "Erster Tisch" die Taste minus tippen.
-  Es passiert nichts. Die Taste ist grau, denn der Gastgarten darf nicht in das Lokal hineinragen. Ebenso gehen die Zähler nie unter 1 oder über 99.
+  Es passiert nichts. Die Taste ist abgeblendet, denn der Gastgarten darf nicht in das Lokal hineinragen. Ebenso gehen die Zähler nie unter 1 oder über 99.
 - [ ] Noch einen Raum hinzufügen ("Terrasse") und beim Block "Terrasse" ansehen, wie der Bereich weitergezählt wird.
   Er beginnt wieder eine Nummer nach dem letzten Tisch.
-- [ ] Den Block "Terrasse" mit "Raum entfernen" wieder wegnehmen. Es kommt eine Frage "Raum Terrasse entfernen?" mit "Entfernen" und "Zurück".
-  Die Taste "Entfernen" ist umrandet in der Warnfarbe und nicht gefüllt. Tippe "Entfernen". Der Block ist weg, "Lokal" und "Gastgarten" bleiben.
+- [ ] Beim Block "Terrasse" "Raum entfernen" tippen.
+  Unter dem Block kommt die Frage "Raum Terrasse entfernen?" mit "Zurück" und "Entfernen". Die Taste "Entfernen" ist umrandet in der Warnfarbe und nicht gefüllt. Tippe "Entfernen". Der Block ist weg, "Lokal" und "Gastgarten" bleiben.
 
 Offen nach Teil B: nichts. Du hast die Räume "Lokal" und "Gastgarten".
 
@@ -85,21 +85,21 @@ Offen nach Teil B: nichts. Du hast die Räume "Lokal" und "Gastgarten".
 - [ ] "Gastgarten" tippen.
   Es stehen nur die Tische des Gastgartens da (13 bis 20), und am Ende die Kacheln "Theke 1" und so weiter, falls eine Bestellung an der Theke offen ist.
 - [ ] "Tisch 14" öffnen, einen Artikel bonieren und "Bestellen" tippen. Zur Übersicht zurück.
-  An der Taste "Gastgarten" steht jetzt, dass ein Tisch besetzt ist. Die Kachel "Tisch 14" zeigt die offene Summe.
+  An der Taste "Gastgarten" steht jetzt eine kleine Zahl 1 (ein besetzter Tisch). Die Kachel "Tisch 14" zeigt die offene Summe.
 - [ ] "Lokal" tippen.
-  "Tisch 14" ist hier nicht zu sehen. Die Taste "Gastgarten" zeigt weiter die besetzten Tische.
+  "Tisch 14" ist hier nicht zu sehen. Die Taste "Gastgarten" trägt weiter die kleine Zahl 1.
 - [ ] "Gastgarten" tippen, "Tisch 14" öffnen, "Mehr", "Tisch wechseln".
   Die freien Tische stehen nach Räumen geordnet, über jedem Raum steht sein Name.
-- [ ] Einen freien Tisch im Lokal wählen (zum Beispiel "Tisch 5") und bestätigen.
-  Die Bestellung liegt jetzt an "Tisch 5". In der Übersicht ist "Tisch 14" im Gastgarten wieder frei, "Tisch 5" im Lokal besetzt.
+- [ ] Einen freien Tisch im Lokal antippen (zum Beispiel "Tisch 5"). Eine Bestätigung gibt es nicht.
+  Die Bestellung liegt sofort an "Tisch 5". In der Übersicht ist "Tisch 14" im Gastgarten wieder frei, "Tisch 5" im Lokal besetzt.
 - [ ] Schalte den Drucker aus, an dem der Küchenbon kommt. Öffne "Tisch 6" im Lokal, bonier einen Artikel und tippe "Bestellen". Geh zur Übersicht zurück.
-  Die Kachel "Tisch 6" zeigt "Küchenbon fehlt". Wählst du jetzt "Gastgarten", steht oben über der Reihe der Räume eine Zeile "Küchenbon fehlt" für "Tisch 6", denn seine Kachel liegt nicht im gezeigten Raum. Im Lokal steht die Zeile nicht, dort trägt die Kachel das Zeichen.
-- [ ] Den Drucker wieder einschalten, "Tisch 6" öffnen und im Hinweis "Drucken" tippen.
-  Der Zettel kommt, der Hinweis ist weg.
-- [ ] In den Einstellungen die Karte "Räume": Beim Block "Lokal" den Zähler "Anzahl" so weit zurückdrehen, bis die Taste minus grau wird.
-  Sie wird grau, bevor "Tisch 6" oder "Tisch 5" aus dem Raum fallen würde. Ein Tisch mit offener Bestellung bleibt immer im Raum. Stell die Zahl danach wieder auf den alten Wert.
-- [ ] Beim Block "Lokal" "Raum entfernen" tippen.
-  Die Kassa sagt: "Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: 2." (oder die Zahl der offenen Bestellungen im Lokal). Es wird nichts entfernt.
+  Die Kachel "Tisch 6" zeigt "Küchenbon fehlt". Wählst du jetzt "Gastgarten", steht oben über der Reihe der Räume eine niedrige Zeile: "Ein Küchenbon für Tisch 6 ist nicht gedruckt. Bitte in der Küche nachsehen." mit "Drucken" und "Ausblenden". Sie steht dort, denn die Kachel von "Tisch 6" liegt nicht im gezeigten Raum. Im Lokal steht die Zeile nicht, dort trägt die Kachel das Zeichen.
+- [ ] Den Drucker wieder einschalten und in der Zeile "Drucken" tippen.
+  Der Zettel kommt, die Zeile ist weg, und die Kachel von "Tisch 6" zeigt das Zeichen nicht mehr.
+- [ ] In den Einstellungen in der Karte "Räume" beim Block "Lokal" beim Zähler "Anzahl" die Taste minus mehrmals tippen.
+  Die Zahl sinkt nur bis 6 und die Taste ist dann abgeblendet, denn sonst fiele "Tisch 6" mit seiner offenen Bestellung aus dem Raum. Ein Tisch mit offener Bestellung bleibt immer im Raum. Stell die Zahl danach mit plus wieder auf den alten Wert.
+- [ ] Beim Block "Lokal" "Raum entfernen" tippen, dann in der Frage "Raum Lokal entfernen?" "Entfernen" tippen.
+  Die Kassa sagt: "Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: 2." (oder die Zahl der offenen Bestellungen im Lokal). Dazu steht nur die Taste "Zurück". Tippe sie. Es wird nichts entfernt.
 
 Offen nach Teil C: "Tisch 5" und "Tisch 6" im Lokal. Beide bezahlst du in Teil E.
 
@@ -108,23 +108,27 @@ Offen nach Teil C: "Tisch 5" und "Tisch 6" im Lokal. Beide bezahlst du in Teil E
 Vorher: Du bist als Chef angemeldet.
 
 - [ ] In der Übersicht "Tische" den Raum "Lokal" wählen. Rechts in der Reihe der Räume steht die Taste "Anordnen". Tippe sie.
-  Die ganze Übersicht wird durch das Anordnen ersetzt. Oben steht: "Tisch antippen, dann den Platz antippen." und die Taste "Fertig". Das leere Raster ist zu sehen, die Tische des Raums stehen in einer Reihe darunter. Die Tasten "Sofort kassieren" und die Räume sind jetzt weg, den Raum wechselst du erst nach "Fertig".
+  Die ganze Übersicht wird durch das Anordnen ersetzt. Oben steht: "Tisch antippen, dann den Platz antippen." und die Taste "Fertig". Das leere Raster ist zu sehen, die Tische des Raums stehen in einer Reihe darunter, als kleine Kacheln nur mit der Nummer. Die Tasten "Sofort kassieren" und die Räume sind jetzt weg, den Raum wechselst du erst nach "Fertig".
 - [ ] Unten die Tasten "Quadrat", "Rund", "Quer", "Hoch" und "Aus dem Plan nehmen" ansehen.
-  Sie sind da, aber grau, solange kein Tisch gewählt ist, der schon im Plan steht.
-- [ ] "Tisch 1" antippen, dann ein freies Feld im Raster antippen.
-  "Tisch 1" steht auf dem Feld. Jede Änderung ist sofort gespeichert.
-- [ ] "Tisch 1" im Raster antippen und die Taste "Rund" tippen. Dann "Quer" und "Hoch".
-  Die Form ändert sich. "Quer" ist zwei Felder breit, "Hoch" zwei Felder hoch. Eine Form, die an der Stelle nicht passt, ist grau.
-- [ ] Zwei weitere Tische ("Tisch 2", "Tisch 3") auf freie Felder setzen. Dann "Tisch 3" antippen und ein Feld wählen, auf dem der Tisch nicht ganz Platz hat (am Rand oder neben einem anderen Tisch).
-  Die Kassa sagt kurz: "Hier ist kein Platz." Der Tisch bleibt, wo er war.
-- [ ] "Tisch 2" im Raster wählen und "Aus dem Plan nehmen" tippen.
-  Er steht wieder in der Reihe darunter.
+  Sie sind da, aber abgeblendet, solange kein Tisch gewählt ist, der schon im Plan steht.
+- [ ] Die kleine Kachel mit der Nummer 1 antippen.
+  Sie ist gewählt, und auf den freien Feldern des Rasters erscheint je ein Plus.
+- [ ] Ein freies Feld im Raster antippen.
+  "Tisch 1" steht als Quadrat auf dem Feld, die kleine Kachel ist aus der Reihe darunter verschwunden. Jede Änderung ist sofort gespeichert.
+- [ ] "Tisch 1" im Raster antippen und die Taste "Rund" tippen. Dann "Quer" und "Hoch" (wenn Platz ist).
+  Die Form ändert sich. "Quer" ist zwei Felder breit, "Hoch" zwei Felder hoch. Eine Form, die an der Stelle nicht passt, ist abgeblendet.
+- [ ] Zwei weitere Tische (die Nummern 2 und 3) auf freie Felder setzen.
+  Sie stehen als Quadrate im Raster.
+- [ ] "Tisch 3" im Raster antippen und "Quer" tippen. Dann ein Feld ganz rechts in der letzten Spalte antippen.
+  Dort passt ein Tisch, der zwei Felder breit ist, nicht mehr hin. Die Kassa sagt kurz: "Hier ist kein Platz." Der Tisch bleibt, wo er war. Dasselbe gilt für ein Feld neben einem anderen Tisch, wenn dort nur ein Feld frei ist. Ein Quadrat dagegen passt auf jedes freie Feld.
+- [ ] "Tisch 2" im Raster antippen und "Aus dem Plan nehmen" tippen.
+  Er steht wieder als kleine Kachel in der Reihe darunter.
 - [ ] "Fertig" tippen.
   Die Übersicht ist wieder da. Die Tische mit Platz liegen im Plan, "Tisch 2" und alle anderen ohne Platz stehen in der Reihe darunter. Es fehlt kein Tisch, und keiner steht doppelt.
 - [ ] Die Taste "Anordnen" noch einmal tippen und den Zurück-Knopf von Android drücken.
   Das Anordnen geht zu, wie bei "Fertig".
-- [ ] Beim Anordnen in einem Raum mit offenen Bestellungen einen Tisch antippen.
-  Es öffnet sich keine Bestellung. Das Anordnen ändert nur das Bild und geht auch, während Bestellungen offen sind.
+- [ ] Beim Anordnen in einem Raum mit offenen Bestellungen einen besetzten Tisch antippen.
+  Es öffnet sich keine Bestellung, der Tisch ist nur gewählt. Das Anordnen ändert nur das Bild und geht auch, während Bestellungen offen sind.
 - [ ] Wähle den Raum "Gastgarten" und tippe "Anordnen". Ein Raum ohne Plan zeigt hier das leere Raster. Setz einen oder zwei Tische und tippe "Fertig".
   Auch der Gastgarten zeigt jetzt einen Plan.
 
@@ -135,11 +139,11 @@ Vorher: Du bist als Chef angemeldet.
 - [ ] "Tisch 5" und "Tisch 6" (aus Teil C) im Plan ansehen. Liegen sie nicht im Plan, stehen sie in der Reihe darunter.
   Sie sind in jedem Fall zu sehen und tippbar. Jeder Tisch steht entweder im Plan oder in der Reihe darunter, nie in beiden.
 - [ ] Einen Tisch im Plan antippen, der im Plan liegt und frei ist ("Tisch 2" oder "Tisch 3" mit Platz). Bonier einen Artikel, tippe aber nicht "Bestellen". Geh zur Übersicht zurück.
-  Der Tisch zeigt ein Zeichen (einen Punkt) für "noch nicht bestellt".
+  Der Tisch ist besetzt (gefüllt), zeigt aber noch keinen Betrag, und trägt ein Zeichen (einen Punkt) für "noch nicht bestellt".
 - [ ] Bei einem Tisch im Plan "Bestellen" tippen, während der Küchenbon-Drucker aus ist.
   Der Tisch zeigt ein Warnzeichen. Schalte den Drucker wieder ein, öffne den Tisch und tippe im Hinweis "Drucken".
-- [ ] Mit den Gängen (Karte "Tische", Schalter "Gänge") bei einem Tisch im Plan "Nächster Gang" tippen, ein zweites Gericht bonieren und "Bestellen" tippen.
-  Der Tisch zeigt eine Uhr für "Gang wartet". Stell den Schalter "Gänge" danach wieder so, wie du ihn willst. Er geht nur aus, wenn kein Gang mehr wartet.
+- [ ] Schalte in der Karte "Tische" den Schalter "Gänge" ein. Öffne einen Tisch im Plan, bonier ein Gericht, tippe "Nächster Gang", bonier ein zweites Gericht und tippe "Bestellen".
+  Der Tisch zeigt eine Uhr für "Gang wartet". Öffne ihn und tippe "2. Gang abrufen", denn bezahlt ist er erst nach dem Abruf ganz erledigt. Stell den Schalter "Gänge" danach wieder so, wie du ihn willst. Er geht nur aus, wenn kein Gang mehr wartet.
 - [ ] Einen besetzten Tisch im Plan antippen.
   Die Bestellung geht auf, so wie bei der Kachel vorher. Hat ein Tisch ein Schloss (Kartenzahlung offen), lässt er sich nicht öffnen.
 - [ ] Bezahle "Tisch 5", "Tisch 6" und jeden Tisch, den du in diesem Teil bonniert hast. Je Tisch: öffnen, "Zahlen", "Alles", bar bezahlen, "Fertig" tippen.
@@ -181,11 +185,11 @@ Hinweis: Bei kleinem Bildschirm (1024 x 600) und großer Schrift siehst du in de
 Dein erster echter Ausdruck der Liste. Sieh genau hin, die Prüfung vorher war nur am Bildschirm und an den gesendeten Daten, nicht am echten Drucker.
 
 - [ ] "Artikel" öffnen und oben im Kopf die Taste "Allergenliste drucken" suchen.
-  Sie steht da, weil jetzt bei mindestens einem Artikel etwas erfasst ist.
+  Sie steht da, weil jetzt bei mindestens einem Artikel etwas erfasst ist. Ist der Kopf zu eng (kleiner Bildschirm, große Schrift), steht sie rechts in einer eigenen Zeile unter dem Titel.
 - [ ] "Allergenliste drucken" tippen.
   Am Bondrucker kommt ein Zettel. Er ist immer Deutsch, auch wenn die Bedienung eine andere Sprache hat.
 - [ ] Den Zettel von oben nach unten ansehen.
-  Oben stehen der Name des Betriebs und das Datum, dann die Überschrift "Allergeninformation gemäß Codex-Empfehlung", dann die Legende mit allen 14 Buchstaben und ihren Namen (A, B, C, D, E, F, G, H, L, M, N, O, P, R). Danach stehen je Kategorie die Artikel im Verkauf mit ihren Buchstaben, mit "keine" oder mit "nicht erfasst".
+  Oben stehen der Name des Betriebs und "Stand:" mit dem Datum, dann die Überschrift "Allergeninformation gemäß Codex-Empfehlung", dann die Legende mit allen 14 Buchstaben und ihren Namen (A, B, C, D, E, F, G, H, L, M, N, O, P, R). Danach stehen je Kategorie die Artikel im Verkauf (nicht die, die aus dem Verkauf sind) mit ihren Buchstaben, mit "keine" oder mit "nicht erfasst".
 - [ ] Sieh dir besonders an: Artikel mit langem Namen, Artikel X mit allen 14 Buchstaben, Umlaute (ä, ö, ü, ß).
   Nichts ist abgeschnitten, die Umlaute sind richtig, lange Zeilen brechen ordentlich um, die Buchstaben stehen beim richtigen Artikel. Mach ein Foto des Zettels, wenn etwas schief aussieht.
 - [ ] "Bons" öffnen und ansehen.
@@ -208,8 +212,10 @@ Das machst du am Computer im Browser, in der Verwaltung. Die Datei gewinnt bei a
 
 ## I. Die kleinen Punkte
 
-- [ ] **Drucker suchen:** In den Einstellungen die Karte "Küche" öffnen. Es ist eine weitere Station da (oder lege "Bar" mit "Weitere Station" an).
-  Beim Öffnen der Einstellungen sucht die Kassa nicht nach Druckern. Tippe bei der Station auf "Eigener Drucker": Jetzt gibt es die Taste "Drucker suchen", und die Suche läuft erst nach deinem Tipp.
+- [ ] **Suche startet erst auf Tipp (a):** In der Karte "Küche" gibt es eine weitere Station (oder lege "Bar" mit "Weitere Station" an). Stell sie bei "Druckt" von "Am Bondrucker" auf "Eigener Drucker".
+  Die Suche nach Druckern beginnt von selbst. Wähle keinen Drucker.
+- [ ] **Suche startet erst auf Tipp (b):** Verlass die Einstellungen und öffne sie wieder.
+  Bei dieser Station steht die Taste "Drucker suchen". Beim Öffnen der Einstellungen läuft keine Suche. Erst nach deinem Tipp auf "Drucker suchen" beginnt sie. Stell die Station danach wieder auf "Am Bondrucker".
 - [ ] **"Entfernen" bei Station und Raum:** Beim Block der Station "Station entfernen" tippen (geht nur ohne offene Bestellung).
   In der Frage ist "Entfernen" umrandet in der Warnfarbe, nicht gefüllt, genauso wie bei "Raum entfernen" in Teil B. Tippe "Zurück", wenn du die Station behalten willst.
 - [ ] **Kachel zeigt die Stückzahl ganz:** In der Kassa einen Artikel mit Stückzahl beim Preis ansehen (zum Beispiel "3 Stück").
