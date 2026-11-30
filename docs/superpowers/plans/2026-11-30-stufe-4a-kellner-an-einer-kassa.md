@@ -42,7 +42,7 @@
 1. **Die Person gibt es nicht mehr.** Die Verwaltung löscht Anna, während sie drei Tische offen hat und "Nur wer zuständig ist" gilt. Jede angemeldete Person kann die Tische öffnen und übergeben; die Abrechnung zeigt Annas Bons weiter unter ihrem Namen (Tests in Task 3 und 8).
 2. **Storno über Personen und Tage.** Chef storniert heute Annas Bon von gestern: Es zieht heute bei Anna ab, nicht beim Chef, und die Summe aller Personen ist weiter gleich dem Tagesabschluss (Tests in Task 8).
 3. **"Rückgängig" nach einer Übergabe, wenn sich inzwischen etwas geändert hat.** Der Tisch ist bezahlt, weitergegeben oder gesperrt: "Rückgängig" lässt ihn, wie er ist, und wirft nicht (Tests in Task 3 und 4).
-4. **Abmelden im falschen Moment.** Küchenbon scheitert, Kartenzahlung unklar, Bestellung nur zum Teil bezahlt, Absturz zwischen Zahlung und Abmelden: nie ohne PIN in einer fremden Bestellung, nie abgemeldet mit offener Zahlung (Tests in Task 7 und 11).
+4. **Abmelden im falschen Moment.** Die Runde lässt sich nicht speichern, Kartenzahlung unklar, Bestellung nur zum Teil bezahlt, Absturz zwischen Zahlung und Abmelden: nie ohne PIN in einer fremden Bestellung, nie abgemeldet mit offener Zahlung (Tests in Task 7 und 11).
 5. **Altes Tablet, neuer Server und umgekehrt.** Ein Eintrag `handed_over` an einem Server ohne 0009 wird abgelehnt und gilt als erledigt; die Bestellung am Tablet ist unberührt (Tests in Task 2 und 3).
 
 ---
@@ -67,7 +67,7 @@ Neu am Tablet (`app/lib/`):
 | `features/close/settlement_print.dart` | Taste "Drucken" und ihr Ablauf |
 | `tool/make_kassa_v12_fixture.dart` (unter `app/`) | Erzeugt die Datenbank aus 1.15.0 für den Test des Schritts |
 
-Geändert am Tablet: `data/database.dart` (Version 13), `data/{order,settings}_repository.dart`, `data/providers.dart`, `domain/{order,order_replay}.dart`, `features/orders/{order_more_sheet,restaurant_kassa,tables_screen,floor_plan}.dart`, `features/bons/bons_screen.dart`, `features/close/close_screen.dart`, `features/settings/settings_screen.dart`, `l10n/app_*.arb`, `pubspec.yaml`, `core/app_info.dart`.
+Geändert am Tablet: `data/database.dart` (Version 13), `data/{order,settings}_repository.dart`, `data/providers.dart`, `domain/{order,order_replay}.dart`, `features/orders/{order_more_sheet,restaurant_kassa,tables_screen,floor_plan,room_tabs}.dart`, `features/kassa/kassa_screen.dart`, `features/bons/bons_screen.dart`, `features/close/close_screen.dart`, `features/settings/settings_screen.dart`, `l10n/app_*.arb`, `pubspec.yaml`, `core/app_info.dart`.
 
 Server: neu `server/migrations/0009_order_handed_over.sql`; geändert `server/src/device/push_order_event.ts`.
 
@@ -298,7 +298,7 @@ Spec 5.4.
 
 **Files:**
 - Create: `app/lib/features/login/auto_logout.dart`, `app/test/features/auto_logout_test.dart`
-- Modify: `restaurant_kassa.dart` (an genau zwei Stellen: nach gelungenem "Bestellen" in `_saidDone`, und in `_payNext`, wenn die Kassa nach dem Kassieren zur Übersicht geht)
+- Modify: `features/kassa/kassa_screen.dart` (an genau einer Stelle: im Weg "Bestellen" einer Bestellung, nach gelungenem `placeRound` und nach `_leaveOrder()`; nicht im Weg "Sofort kassieren" und nicht beim Zurückgehen), `features/orders/restaurant_kassa.dart` (an genau einer Stelle: in `_payNext`, wenn die Kassa nach dem Kassieren zur Übersicht geht)
 
 **Interfaces (Produces):**
 
@@ -307,14 +307,16 @@ Spec 5.4.
 void logoutAfterOrderIfSet(WidgetRef ref);
 ```
 
-Regeln: Abmelden heißt `sessionProvider.notifier.logout()`; die Kassa zeigt die PIN-Eingabe, nach der Anmeldung die Tischübersicht. Nicht abgemeldet wird nach einem gescheiterten Küchenbon (die Meldung mit "Noch einmal" steht), bei unklarer oder abgelehnter Kartenzahlung, solange an der Bestellung noch etwas offen ist und die Kassa in der Bestellung bleibt, bei "Zwischenrechnung", "Tisch wechseln", Übergeben, Zurückgehen. Der Hinweis `orderDoneToast` bleibt über der PIN-Eingabe stehen (er liegt im obersten Overlay).
+Regeln: Abmelden heißt `sessionProvider.notifier.logout()`; die Kassa zeigt die PIN-Eingabe, nach der Anmeldung die Tischübersicht. Der Küchenbon druckt wie in 1.15.0 im Hintergrund (`unawaited`), auch wenn inzwischen die PIN-Eingabe steht; scheitert er, zeigt die Übersicht nach der Anmeldung "Küchenbon fehlt". Nicht abgemeldet wird, wenn `placeRound` wirft ("Neu" bleibt, die Meldung steht), bei unklarer oder abgelehnter Kartenzahlung, solange an der Bestellung noch etwas offen ist und die Kassa in der Bestellung bleibt, bei "Zwischenrechnung", "Tisch wechseln", Übergeben, Zurückgehen. Nach "Bestellen" gibt es wie in 1.15.0 keine Meldung.
 
 - [ ] **Step 1: Tests schreiben, die scheitern**
 
 ```dart
 testWidgets('Schalter aus: nach "Bestellen" bleibt Anna angemeldet (wie 1.15.0)', ...);
 testWidgets('Schalter an: nach "Bestellen" steht die PIN-Eingabe; die Runde ist gespeichert, der Küchenbon gedruckt', ...);
-testWidgets('an: Küchenbon scheitert: keine PIN-Eingabe, die Meldung steht', ...);
+testWidgets('an: Küchenbon scheitert: die PIN-Eingabe steht trotzdem; nach der Anmeldung zeigt die Übersicht "Küchenbon fehlt"', ...);
+testWidgets('an: placeRound wirft: keine PIN-Eingabe, "Neu" ist noch da', ...);
+testWidgets('an: zurück ohne "Bestellen": keine PIN-Eingabe', ...);
 testWidgets('an: ganz bezahlt: nach dem Schließen des Rückgelds steht die PIN-Eingabe', ...);
 testWidgets('an: zum Teil bezahlt und zurück in die Bestellung: keine PIN-Eingabe', ...);
 testWidgets('an: Kartenzahlung unklar: keine PIN-Eingabe', ...);

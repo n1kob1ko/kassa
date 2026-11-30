@@ -120,12 +120,12 @@ Bei "Nur wer zuständig ist":
 Zweite Einstellung in der Karte "Mitarbeiter": **"Nach jeder Bestellung abmelden"** (Schalter, Vorgabe aus).
 
 Ist der Schalter an, zeigt die Kassa die PIN-Eingabe:
-- nach "Bestellen" (die Runde ist gespeichert, der Küchenbon ist gedruckt oder der Versuch ist gemeldet),
+- nach "Bestellen", sobald die Runde gespeichert ist. Der Küchenbon druckt wie in 1.15.0 im Hintergrund weiter; scheitert er, steht "Küchenbon fehlt" in der Übersicht wie immer,
 - nach dem Kassieren, sobald der Bildschirm mit dem Rückgeld oder dem Beleg geschlossen wird und die Bestellung ganz bezahlt ist oder die Kassa zur Übersicht zurückgeht.
 
-Nicht abgemeldet wird: beim Zurückgehen ohne Bestellen, bei "Zwischenrechnung", bei "Tisch wechseln", beim Übergeben, nach einem Fehler (der Küchenbon ist nicht gedruckt, die Karte ist unklar oder abgelehnt), und nie in den Einstellungen und im Abschluss.
+Nicht abgemeldet wird: beim Zurückgehen ohne Bestellen, bei "Zwischenrechnung", bei "Tisch wechseln", beim Übergeben, nach einem Fehler (die Runde ließ sich nicht speichern, die Karte ist unklar oder abgelehnt), und nie in den Einstellungen und im Abschluss.
 
-Die Kassa wartet auf nichts: Die PIN-Eingabe kommt sofort. Der kurze Hinweis nach dem Bestellen ("Bestellung … ist in der Küche", ohne "Rückgängig") liegt über allem und bleibt über der PIN-Eingabe stehen, bis er von selbst geht. An diesen zwei Stellen gibt es keine Meldung mit "Rückgängig".
+Die Kassa wartet auf nichts: Die PIN-Eingabe kommt sofort. Nach dem Bestellen zeigt die Kassa wie in 1.15.0 keine Meldung; an diesen zwei Stellen gibt es auch keine Meldung mit "Rückgängig", die unter der PIN-Eingabe verloren ginge.
 
 Nach der Anmeldung steht die Kassa auf der Tischübersicht.
 
