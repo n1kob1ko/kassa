@@ -394,5 +394,9 @@ void main() {
     expect(_key('to-kassa'), findsOneWidget);
     expect(await _ownerOf(t, 3), 'Anna');
     expect(await _ownerOf(t, 4), 'Anna');
+    for (final n in [3, 4]) {
+      final o = await ordersOf(t).find(await _idOfTable(t, n));
+      expect(o!.state, OrderState.open, reason: 'Tisch $n');
+    }
   });
 }

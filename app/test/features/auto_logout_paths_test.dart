@@ -146,6 +146,16 @@ void main() {
     await _tap(t, 'order-more');
     await _tap(t, 'order-more-interim');
     expect(printerOf(t).log, isNotEmpty);
+    // Gedruckt ist die Zwischenrechnung: die Bestellung vermerkt es.
+    expect(
+      await queryRows(
+        t,
+        "SELECT interim_current FROM orders WHERE id = '$tisch5Id'",
+      ),
+      [
+        {'interim_current': 1},
+      ],
+    );
     _expectStillIn(t);
     await _tap(t, 'back-to-tables');
     expect(_key('tables-screen'), findsOneWidget);
@@ -159,9 +169,23 @@ void main() {
     await _tap(t, 'order-more-move');
     await _tap(t, 'move-table-8');
     _expectStillIn(t);
+    expect((await ordersOf(t).find(tisch5Id))!.number, 8);
     await _tap(t, 'back-to-tables');
     expect(_key('tables-screen'), findsOneWidget);
-    expect(_key('table-tile-8'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _key('table-tile-8'),
+        matching: find.textContaining('€'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _key('table-tile-5'),
+        matching: find.textContaining('€'),
+      ),
+      findsNothing,
+    );
     _expectStillIn(t);
   });
 

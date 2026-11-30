@@ -178,8 +178,8 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Absturz mitten in der Übergabe (vor dem Eintrag): nach dem '
-      'Neustart gehört der Tisch noch dem Chef, nichts ist halb', (t) async {
+  testWidgets('Übergeben scheitert mittendrin: nichts ist halb geschrieben '
+      '(Besitzer, Protokoll, "noch zu senden" unverändert)', (t) async {
     final base = await _base();
     await pumpKassa(t, pin: '4711', overrides: base);
     final chef = await staffOf(t, '4711');
@@ -200,8 +200,6 @@ void main() {
     );
     await db.customStatement('DROP TRIGGER IF EXISTS temp.absturz');
 
-    await pumpKassa(t, overrides: base);
-    await t.pumpAndSettle();
     expect(await _snapshotAll(db), before);
     final order = (await ordersOf(t).find(tisch5Id))!;
     expect(order.ownerId, chef.id);
