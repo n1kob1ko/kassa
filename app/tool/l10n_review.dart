@@ -115,6 +115,7 @@ const _unsure = <String, Map<String, String>>{
     'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
     'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'zh': {
@@ -188,6 +189,7 @@ const _unsure = <String, Map<String, String>>{
     'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
     'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'tr': {
@@ -264,6 +266,7 @@ const _unsure = <String, Map<String, String>>{
     'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
     'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'ar': {
@@ -339,6 +342,7 @@ const _unsure = <String, Map<String, String>>{
     'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
     'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
     'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTabBusy': 'Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl?',
     'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
 };

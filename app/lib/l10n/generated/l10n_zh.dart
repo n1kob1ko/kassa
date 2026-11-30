@@ -2596,4 +2596,14 @@ class L10nZh extends L10n {
 
   @override
   String get roomNameNebenraum => '侧厅';
+
+  @override
+  String roomTabBusy(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张桌已占用',
+    );
+    return '$name，$_temp0';
+  }
 }

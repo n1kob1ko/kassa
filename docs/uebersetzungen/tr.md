@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 747 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 748 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -867,6 +867,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Oben | Üst kat | Räume: `roomNameOben` |
 | Keller | Bodrum katı | Räume: `roomNameKeller` |
 | Nebenraum | Yan oda | Räume: `roomNameNebenraum` |
+| {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}} | Räume: `roomTabBusy` |
 
 ## Unsicher
 
@@ -909,6 +910,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | Birden fazla bölüm mü var? İlkini ekleyin. | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
 | Räume: `roomRemoveQuestion` | Raum {name} entfernen? | {name} bölümü kaldırılsın mı? | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | Bu, bu bölümde hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | Masalar bölümlerde ayarlanır. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

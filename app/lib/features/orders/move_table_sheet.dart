@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/order_repository.dart' show OrderSummary;
 import '../../data/providers.dart';
+import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
+import '../../ui/room_texts.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cash_sheet.dart' show PayColumnFrame;
 import '../kassa/more_sheet.dart' show SheetHeader;
@@ -47,10 +49,13 @@ class MoveTableSheet extends ConsumerWidget {
       for (final o in open)
         if (o.kind == OrderKind.table) o.number,
     };
-    final free = [
-      for (var n = 1; n <= settings.tableCount; n++)
-        if (!taken.contains(n)) n,
+    // Je Raum die freien Tische; ohne Räume ein Eintrag ohne Namen. Ein Raum
+    // ohne freien Tisch fällt weg.
+    final groups = [
+      for (final g in settings.tableLayout.freeByRoom(taken))
+        if (g.tables.isNotEmpty) g,
     ];
+    final withRooms = settings.tableLayout.hasRooms;
     return PayColumnFrame(
       child: Column(
         key: const Key('move-table-sheet'),
@@ -65,7 +70,7 @@ class MoveTableSheet extends ConsumerWidget {
               absorbing: busy,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-                child: free.isEmpty
+                child: groups.isEmpty
                     ? Text(
                         l.orderMoveNoFreeTable,
                         key: const Key('move-table-none'),
@@ -74,14 +79,38 @@ class MoveTableSheet extends ConsumerWidget {
                           color: c.ink2,
                         ),
                       )
-                    : _Grid(
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final n in free)
-                            _TableTile(
-                              key: Key('move-table-$n'),
-                              name: l.tablesTable(n),
-                              onTap: () => onChoose(n),
+                          for (final (i, g) in groups.indexed) ...[
+                            if (i > 0)
+                              const SizedBox(height: KassaTokens.spaceXxl),
+                            if (withRooms) ...[
+                              Padding(
+                                key: Key('move-room-${g.key}'),
+                                padding: const EdgeInsets.only(
+                                  bottom: KassaTokens.spaceMd,
+                                ),
+                                child: Text(
+                                  roomName(l, g.key),
+                                  style: text.titleSmall!.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: c.ink2,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            _Grid(
+                              children: [
+                                for (final n in g.tables)
+                                  _TableTile(
+                                    key: Key('move-table-$n'),
+                                    name: l.tablesTable(n),
+                                    onTap: () => onChoose(n),
+                                  ),
+                              ],
                             ),
+                          ],
                         ],
                       ),
               ),

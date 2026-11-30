@@ -746,5 +746,6 @@
   "roomNameWintergarten": "阳光房",
   "roomNameOben": "楼上",
   "roomNameKeller": "地下室",
-  "roomNameNebenraum": "侧厅"
+  "roomNameNebenraum": "侧厅",
+  "roomTabBusy": "{name}，{count, plural, other{{count} 张桌已占用}}"
 }

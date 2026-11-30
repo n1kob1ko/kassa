@@ -746,5 +746,6 @@
   "roomNameWintergarten": "Kış bahçesi",
   "roomNameOben": "Üst kat",
   "roomNameKeller": "Bodrum katı",
-  "roomNameNebenraum": "Yan oda"
+  "roomNameNebenraum": "Yan oda",
+  "roomTabBusy": "{name}, {count, plural, one{1 masa dolu} other{{count} masa dolu}}"
 }

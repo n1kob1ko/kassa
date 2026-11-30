@@ -2652,4 +2652,15 @@ class L10nEn extends L10n {
 
   @override
   String get roomNameNebenraum => 'Side room';
+
+  @override
+  String roomTabBusy(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tables occupied',
+      one: '1 table occupied',
+    );
+    return '$name, $_temp0';
+  }
 }

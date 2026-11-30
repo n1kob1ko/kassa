@@ -3848,5 +3848,17 @@
   "roomNameNebenraum": "Nebenraum",
   "@roomNameNebenraum": {
     "description": "Name des Raums Nebenraum an der Kassa (Tasten, Hinweise)."
+  },
+  "roomTabBusy": "{name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}}",
+  "@roomTabBusy": {
+    "description": "Satz für Vorlese-Hilfen auf der Taste eines Raums in der Übersicht Tische, wenn Tische besetzt sind: Name des Raums und Zahl der besetzten Tische.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

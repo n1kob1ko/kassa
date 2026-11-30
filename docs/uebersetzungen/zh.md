@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 747 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 748 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -867,6 +867,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Oben | 楼上 | Räume: `roomNameOben` |
 | Keller | 地下室 | Räume: `roomNameKeller` |
 | Nebenraum | 侧厅 | Räume: `roomNameNebenraum` |
+| {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}，{count, plural, other{{count} 张桌已占用}} | Räume: `roomTabBusy` |
 
 ## Unsicher
 
@@ -911,4 +912,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | 有多个区域？先添加第一个。 | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
 | Räume: `roomRemoveQuestion` | Raum {name} entfernen? | 删除区域{name}？ | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | 要等该区域没有未结订单后才能删除。未结：{count}。 | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}，{count, plural, other{{count} 张桌已占用}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | 桌号在各区域中设置。 | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |

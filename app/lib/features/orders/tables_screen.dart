@@ -11,6 +11,7 @@ import '../../core/money.dart';
 import '../../data/kitchen_slip_repository.dart';
 import '../../data/order_repository.dart';
 import '../../data/providers.dart';
+import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
 import '../../data/station_settings.dart';
 import '../../domain/order.dart';
@@ -22,6 +23,7 @@ import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
 import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
+import 'room_tabs.dart';
 
 /// Die Übersicht (`tables-screen`). [onInstant] öffnet "Sofort kassieren",
 /// [onOpenTable] eine neue Bestellung an einem freien Tisch, [onOpenOrder]
@@ -93,34 +95,37 @@ class TablesScreen extends ConsumerWidget {
       for (final o in open)
         if (o.kind == OrderKind.table) o.number: o,
     };
-    // Ein besetzter Tisch über der Anzahl (sollte es nicht geben) bleibt
-    // sichtbar.
-    var tables = settings.tableCount;
-    for (final n in atTable.keys) {
-      if (n > tables) tables = n;
-    }
-
     VoidCallback? openOf(OrderSummary o) =>
         o.locked ? null : () => onOpenOrder(o.id);
 
+    // Ohne Räume (und im Imbiss mit offenen Bestellungen) alle Tische wie in
+    // 1.14.0; mit Räumen die Tische des gewählten Raums.
+    final layout = settings.tableLayout;
+    final withRooms = layout.hasRooms && !onlyOpen;
+    final current = currentRoomKey(layout, ref.watch(selectedRoomProvider));
+    final shown = withRooms
+        ? layout.shownIn(current!, atTable.keys)
+        : layout.shownWithoutRooms(atTable.keys);
+
+    Widget tableTile(int n) => switch (atTable[n]) {
+      null => _FreeTile(
+        key: Key('table-tile-$n'),
+        name: l.tablesTable(n),
+        onTap: () => onOpenTable(n),
+      ),
+      final o => _OrderTile(
+        key: Key('table-tile-$n'),
+        name: l.tablesTable(n),
+        order: o,
+        kitchenMissing: kitchenMissing.contains(o.id),
+        missingLabel: missingLabel(o.id),
+        onTap: openOf(o),
+      ),
+    };
+
     final tiles = <Widget>[
-      for (var n = 1; n <= tables; n++)
-        if (!onlyOpen || atTable[n] != null)
-          switch (atTable[n]) {
-            null => _FreeTile(
-              key: Key('table-tile-$n'),
-              name: l.tablesTable(n),
-              onTap: () => onOpenTable(n),
-            ),
-            final o => _OrderTile(
-              key: Key('table-tile-$n'),
-              name: l.tablesTable(n),
-              order: o,
-              kitchenMissing: kitchenMissing.contains(o.id),
-              missingLabel: missingLabel(o.id),
-              onTap: openOf(o),
-            ),
-          },
+      for (final n in shown)
+        if (!onlyOpen || atTable[n] != null) tableTile(n),
       for (final o in open)
         if (o.kind == OrderKind.counter)
           _OrderTile(
@@ -132,6 +137,27 @@ class TablesScreen extends ConsumerWidget {
             onTap: openOf(o),
           ),
     ];
+
+    // Bestellungen mit einer Kachel auf diesem Bild; für alle anderen steht
+    // oben "Küchenbon fehlt" (mit Räumen auch für die Tische der anderen
+    // Räume).
+    final withTile = <String>{
+      for (final o in open)
+        if (!withRooms ||
+            o.kind == OrderKind.counter ||
+            shown.contains(o.number))
+          o.id,
+    };
+
+    // Besetzte Tische je Raum, so wie die Kacheln des Raums sie zeigen.
+    final occupiedByRoom = <String, int>{
+      if (withRooms)
+        for (final r in layout.rooms)
+          r.key: layout
+              .shownIn(r.key, atTable.keys)
+              .where(atTable.containsKey)
+              .length,
+    };
 
     return ColoredBox(
       key: Key(onlyOpen ? 'open-orders-screen' : 'tables-screen'),
@@ -206,10 +232,19 @@ class TablesScreen extends ConsumerWidget {
                     if (!onlyOpen && (openAsync.hasValue || openAsync.hasError))
                       KitchenMissingNotices(
                         rows: true,
-                        except: {for (final o in open) o.id},
+                        except: withTile,
                         margin: const EdgeInsets.only(
                           bottom: KassaTokens.gridGap,
                         ),
+                      ),
+                    if (withRooms)
+                      RoomTabs(
+                        layout: layout,
+                        current: current,
+                        occupiedByRoom: occupiedByRoom,
+                        onSelect: ref
+                            .read(selectedRoomProvider.notifier)
+                            .select,
                       ),
                     _TileGrid(tiles: tiles),
                   ],

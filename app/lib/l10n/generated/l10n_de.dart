@@ -2659,4 +2659,15 @@ class L10nDe extends L10n {
 
   @override
   String get roomNameNebenraum => 'Nebenraum';
+
+  @override
+  String roomTabBusy(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tische besetzt',
+      one: '1 Tisch besetzt',
+    );
+    return '$name, $_temp0';
+  }
 }

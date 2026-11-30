@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 747 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 748 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -867,6 +867,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Oben | الطابق العلوي | Räume: `roomNameOben` |
 | Keller | القبو | Räume: `roomNameKeller` |
 | Nebenraum | الغرفة الجانبية | Räume: `roomNameNebenraum` |
+| {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}} | Räume: `roomTabBusy` |
 
 ## Unsicher
 
@@ -911,4 +912,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | عدة أقسام؟ أضف القسم الأول. | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
 | Räume: `roomRemoveQuestion` | Raum {name} entfernen? | هل تريد إزالة القسم {name}؟ | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
 | Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح في هذا القسم. المفتوح: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTabBusy` | {name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}} | {name}، {count, plural, zero{لا طاولات مشغولة} one{طاولة واحدة مشغولة} two{طاولتان مشغولتان} few{{count} طاولات مشغولة} many{{count} طاولة مشغولة} other{{count} طاولة مشغولة}} | Satz für Vorlese-Hilfen auf der Taste eines Raums (nicht in der Wortliste, abgeleitet): "Gastgarten, 2 Tische besetzt". Passt "besetzt" und die Mehrzahl? |
 | Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | الطاولات تُضبط في الأقسام. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |

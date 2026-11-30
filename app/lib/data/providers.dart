@@ -429,3 +429,17 @@ class PrinterAsk {
 }
 
 final printerAskProvider = Provider<PrinterAsk>((ref) => PrinterAsk());
+
+/// Der Raum, den die Übersicht "Tische" gerade zeigt (Schlüssel aus
+/// `roomKeys`), nur im Speicher: nach einem Neustart ist es der erste.
+/// `null` heißt: der erste Raum.
+final selectedRoomProvider = NotifierProvider<SelectedRoom, String?>(
+  SelectedRoom.new,
+);
+
+class SelectedRoom extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String key) => state = key;
+}

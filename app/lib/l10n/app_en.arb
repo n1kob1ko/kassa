@@ -746,5 +746,6 @@
   "roomNameWintergarten": "Conservatory",
   "roomNameOben": "Upstairs",
   "roomNameKeller": "Cellar",
-  "roomNameNebenraum": "Side room"
+  "roomNameNebenraum": "Side room",
+  "roomTabBusy": "{name}, {count, plural, one{1 table occupied} other{{count} tables occupied}}"
 }

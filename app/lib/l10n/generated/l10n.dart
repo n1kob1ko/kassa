@@ -4591,6 +4591,12 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Nebenraum'**
   String get roomNameNebenraum;
+
+  /// Satz für Vorlese-Hilfen auf der Taste eines Raums in der Übersicht Tische, wenn Tische besetzt sind: Name des Raums und Zahl der besetzten Tische.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}, {count, plural, one{1 Tisch besetzt} other{{count} Tische besetzt}}'**
+  String roomTabBusy(String name, int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

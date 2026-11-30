@@ -110,6 +110,9 @@ class KassaTokens {
   /// Bestellung Theke").
   static const double tablesActionHeight = 64.0;
 
+  /// Übersicht "Tische": Höhe einer Taste der Räume.
+  static const double roomTabHeight = 56.0;
+
   /// Bestellung am Bildschirm: eine Zeile unter "Bestellt" (ohne Plus und
   /// Minus, ruhiger als die Bon-Zeile, aber eine ganze Tippfläche).
   static const double orderedLineMinHeight = 52.0;
