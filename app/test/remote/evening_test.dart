@@ -4,6 +4,7 @@
 // Leitungen im Speicher. Die Tests warten echt, mit kurzen Fristen.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
@@ -339,8 +340,28 @@ void main() {
 
   test('ohne Handgerät: nach einem Abend an der Kassa allein gibt es keine '
       'Zentrale, keinen Lauscher und keine Zeile in handhelds', () async {
-    final r = await RegisterUnderTest.start();
+    // Geprüft wird hier die Datenbank: am Ende des Abends und nach einem
+    // Neustart an derselben Datei. Den Teil "keine Zentrale, kein Lauscher"
+    // kann dieser Test noch nicht ehrlich prüfen, weil die Zentrale in lib/
+    // erst in Aufgabe 11 verdrahtet wird; dort wird er am Provider der
+    // Zentrale geprüft.
+    final dir = await Directory.systemTemp.createTemp('kassa-ohne-handgeraet');
+    addTearDown(() => dir.delete(recursive: true));
+    final r = await RegisterUnderTest.start(file: File('${dir.path}/kassa.db'));
     addTearDown(r.stop);
+    Future<void> noHandheldRows(String when) async {
+      for (final table in const [
+        'handhelds',
+        'handheld_commands',
+        'handheld_drafts',
+      ]) {
+        final rows = await r.db
+            .customSelect('SELECT COUNT(*) AS c FROM "$table"')
+            .getSingle();
+        expect(rows.read<int>('c'), 0, reason: '$table $when');
+      }
+    }
+
     final t5 = await r.placeAtRegister(
       orderId: 'kassa-tisch-5',
       kind: OrderKind.table,
@@ -399,21 +420,15 @@ void main() {
           staff: r.chef,
         );
 
-    // Wie an der Kassa beim nächsten Start: ohne Zeile keine Zentrale.
+    // An der Datenbank des Abends, bevor sie geschlossen wird.
+    await noHandheldRows('am Abend');
+
+    // Neustart an derselben Datei: der Abend ist noch da, die drei Tabellen
+    // sind weiter leer.
     await r.stop();
     await r.restart();
-    expect(r.hubStarted, isFalse, reason: 'keine Zentrale');
-    expect(r.dials, 0, reason: 'kein Lauscher: niemand konnte anklopfen');
-    for (final table in const [
-      'handhelds',
-      'handheld_commands',
-      'handheld_drafts',
-    ]) {
-      final rows = await r.db
-          .customSelect('SELECT COUNT(*) AS c FROM "$table"')
-          .getSingle();
-      expect(rows.read<int>('c'), 0, reason: table);
-    }
+    expect(await r.orders.find(t5.id), isNotNull, reason: 'dieselbe Datei');
+    await noHandheldRows('nach dem Neustart');
   });
 
   test('eine Änderung, die größer wäre als die größte erlaubte Nachricht, '
