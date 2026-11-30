@@ -529,8 +529,17 @@ class _Connection {
     return !_ended;
   }
 
-  void _sendChange(MirrorChange c) =>
+  /// Ein Fehler beim Senden einer Änderung (etwa größer als
+  /// [maxFrameBytes]) beendet die Verbindung: das Gerät verbindet neu und
+  /// bekommt den Stand, wenn nötig in Teilen.
+  void _sendChange(MirrorChange c) {
+    if (_ended) return;
+    try {
       link.send({'t': 'change', 'change': c.toJson()});
+    } on Object {
+      end();
+    }
+  }
 
   /// Zu Ende oder ersetzt: nichts mehr lesen, nichts mehr ausführen.
   bool get _dead => _ended;
