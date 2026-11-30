@@ -3729,5 +3729,124 @@
         "type": "String"
       }
     }
+  },
+  "roomSectionTitle": "Räume",
+  "@roomSectionTitle": {
+    "description": "Titel der Karte Räume in den Einstellungen."
+  },
+  "roomEmptyHint": "Mehrere Räume? Lege den ersten an.",
+  "@roomEmptyHint": {
+    "description": "Satz in der Karte Räume, solange es keinen Raum gibt."
+  },
+  "roomAdd": "Raum hinzufügen",
+  "@roomAdd": {
+    "description": "Taste in der Karte Räume: legt einen Raum an."
+  },
+  "roomSheetTitle": "Raum",
+  "@roomSheetTitle": {
+    "description": "Überschrift des Blattes mit den Namen der Räume."
+  },
+  "roomFirstTable": "Erster Tisch",
+  "@roomFirstTable": {
+    "description": "Name des Zählers im Block eines Raums: die Nummer des ersten Tischs."
+  },
+  "roomCount": "Anzahl",
+  "@roomCount": {
+    "description": "Name des Zählers im Block eines Raums: wie viele Tische der Raum hat."
+  },
+  "roomRange": "Tisch {first} bis {last}",
+  "@roomRange": {
+    "description": "Zeile im Block eines Raums mit mehreren Tischen. first und last sind die Nummern des ersten und letzten Tischs.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRangeOne": "Tisch {number}",
+  "@roomRangeOne": {
+    "description": "Zeile im Block eines Raums mit einem Tisch. number ist die Nummer des Tischs.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRemove": "Raum entfernen",
+  "@roomRemove": {
+    "description": "Taste im Block eines Raums."
+  },
+  "roomRemoveQuestion": "Raum {name} entfernen?",
+  "@roomRemoveQuestion": {
+    "description": "Rückfrage vor dem Entfernen eines Raums. name ist der Name des Raums.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomRemoveConfirm": "Entfernen",
+  "@roomRemoveConfirm": {
+    "description": "Taste in der Rückfrage: der Raum wird entfernt."
+  },
+  "roomRemoveBack": "Zurück",
+  "@roomRemoveBack": {
+    "description": "Taste in der Rückfrage: der Raum bleibt."
+  },
+  "roomRemoveBlocked": "Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}.",
+  "@roomRemoveBlocked": {
+    "description": "Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist. count ist die Zahl der offenen Bestellungen im Raum.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomTablesHint": "Die Tische stehen bei den Räumen.",
+  "@roomTablesHint": {
+    "description": "Satz in der Karte Tische statt der Zahl der Tische, solange es Räume gibt."
+  },
+  "roomNameLokal": "Lokal",
+  "@roomNameLokal": {
+    "description": "Name des Raums Lokal an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameGastgarten": "Gastgarten",
+  "@roomNameGastgarten": {
+    "description": "Name des Raums Gastgarten an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameTerrasse": "Terrasse",
+  "@roomNameTerrasse": {
+    "description": "Name des Raums Terrasse an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameBar": "Bar",
+  "@roomNameBar": {
+    "description": "Name des Raums Bar an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameSaal": "Saal",
+  "@roomNameSaal": {
+    "description": "Name des Raums Saal an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameStueberl": "Stüberl",
+  "@roomNameStueberl": {
+    "description": "Name des Raums Stüberl an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameWintergarten": "Wintergarten",
+  "@roomNameWintergarten": {
+    "description": "Name des Raums Wintergarten an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameOben": "Oben",
+  "@roomNameOben": {
+    "description": "Name des Raums Oben an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameKeller": "Keller",
+  "@roomNameKeller": {
+    "description": "Name des Raums Keller an der Kassa (Tasten, Hinweise)."
+  },
+  "roomNameNebenraum": "Nebenraum",
+  "@roomNameNebenraum": {
+    "description": "Name des Raums Nebenraum an der Kassa (Tasten, Hinweise)."
   }
 }

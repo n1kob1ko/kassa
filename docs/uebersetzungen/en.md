@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 723 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 747 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -839,6 +839,35 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}} | Ausverkauft: `soldOutCloseHint` |
 | Storniert. Der Artikel ist nicht gesperrt. | Cancelled. The item is not blocked. | Ausverkauft: `soldOutLockFailed` |
 
+## Räume
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Räume | Rooms | Räume: `roomSectionTitle` |
+| Mehrere Räume? Lege den ersten an. | Several rooms? Add the first one. | Räume: `roomEmptyHint` |
+| Raum hinzufügen | Add room | Räume: `roomAdd` |
+| Raum | Room | Räume: `roomSheetTitle` |
+| Erster Tisch | First table | Räume: `roomFirstTable` |
+| Anzahl | Count | Räume: `roomCount` |
+| Tisch {first} bis {last} | Tables {first} to {last} | Räume: `roomRange` |
+| Tisch {number} | Table {number} | Räume: `roomRangeOne` |
+| Raum entfernen | Remove room | Räume: `roomRemove` |
+| Raum {name} entfernen? | Remove room {name}? | Räume: `roomRemoveQuestion` |
+| Entfernen | Remove | Räume: `roomRemoveConfirm` |
+| Zurück | Back | Räume: `roomRemoveBack` |
+| Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | This only works when no order is open in this room. Open: {count}. | Räume: `roomRemoveBlocked` |
+| Die Tische stehen bei den Räumen. | The tables are set up in the rooms. | Räume: `roomTablesHint` |
+| Lokal | Dining room | Räume: `roomNameLokal` |
+| Gastgarten | Garden | Räume: `roomNameGastgarten` |
+| Terrasse | Terrace | Räume: `roomNameTerrasse` |
+| Bar | Bar | Räume: `roomNameBar` |
+| Saal | Hall | Räume: `roomNameSaal` |
+| Stüberl | Parlour | Räume: `roomNameStueberl` |
+| Wintergarten | Conservatory | Räume: `roomNameWintergarten` |
+| Oben | Upstairs | Räume: `roomNameOben` |
+| Keller | Cellar | Räume: `roomNameKeller` |
+| Nebenraum | Side room | Räume: `roomNameNebenraum` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -874,5 +903,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sonstiges: `openOrdersOpen` | Öffnen | Open | Taste im Hinweis über dem Bon im Imbiss: "Open" (abgeleitet). Passt das? |
 | Sonstiges: `openOrdersBack` | Zurück zur Kassa | Back to register | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Back to register" (abgeleitet; "Kassa" heißt in der Leiste "Register"). Passt das? |
 | Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} is done. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Table 2 is done." (abgeleitet). Passt das? |
+| Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | Several rooms? Add the first one. | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
+| Räume: `roomRemoveQuestion` | Raum {name} entfernen? | Remove room {name}? | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
+| Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | This only works when no order is open in this room. Open: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | The tables are set up in the rooms. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

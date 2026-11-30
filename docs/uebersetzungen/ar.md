@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 723 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 747 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -839,6 +839,35 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}} | Ausverkauft: `soldOutCloseHint` |
 | Storniert. Der Artikel ist nicht gesperrt. | تم الإلغاء. لم يتم إيقاف بيع الصنف. | Ausverkauft: `soldOutLockFailed` |
 
+## Räume
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Räume | الأقسام | Räume: `roomSectionTitle` |
+| Mehrere Räume? Lege den ersten an. | عدة أقسام؟ أضف القسم الأول. | Räume: `roomEmptyHint` |
+| Raum hinzufügen | إضافة قسم | Räume: `roomAdd` |
+| Raum | قسم | Räume: `roomSheetTitle` |
+| Erster Tisch | أول طاولة | Räume: `roomFirstTable` |
+| Anzahl | العدد | Räume: `roomCount` |
+| Tisch {first} bis {last} | الطاولات {first} إلى {last} | Räume: `roomRange` |
+| Tisch {number} | الطاولة {number} | Räume: `roomRangeOne` |
+| Raum entfernen | إزالة القسم | Räume: `roomRemove` |
+| Raum {name} entfernen? | هل تريد إزالة القسم {name}؟ | Räume: `roomRemoveQuestion` |
+| Entfernen | إزالة | Räume: `roomRemoveConfirm` |
+| Zurück | رجوع | Räume: `roomRemoveBack` |
+| Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح في هذا القسم. المفتوح: {count}. | Räume: `roomRemoveBlocked` |
+| Die Tische stehen bei den Räumen. | الطاولات تُضبط في الأقسام. | Räume: `roomTablesHint` |
+| Lokal | الصالة | Räume: `roomNameLokal` |
+| Gastgarten | الحديقة | Räume: `roomNameGastgarten` |
+| Terrasse | التراس | Räume: `roomNameTerrasse` |
+| Bar | البار | Räume: `roomNameBar` |
+| Saal | القاعة | Räume: `roomNameSaal` |
+| Stüberl | الغرفة الصغيرة | Räume: `roomNameStueberl` |
+| Wintergarten | الحديقة الشتوية | Räume: `roomNameWintergarten` |
+| Oben | الطابق العلوي | Räume: `roomNameOben` |
+| Keller | القبو | Räume: `roomNameKeller` |
+| Nebenraum | الغرفة الجانبية | Räume: `roomNameNebenraum` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -879,3 +908,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sonstiges: `openOrdersOpen` | Öffnen | فتح | Taste im Hinweis über dem Bon im Imbiss: "فتح" (abgeleitet). Passt das? |
 | Sonstiges: `openOrdersBack` | Zurück zur Kassa | العودة إلى البيع | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "العودة إلى البيع" (abgeleitet; "Kassa" heißt in der Leiste "البيع"). Passt das? |
 | Bestellung: `orderDoneToast` | {name} ist erledigt. | تم إنهاء {name}. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "تم إنهاء الطاولة 2." (abgeleitet; Passiv, damit das Verb nicht zum Geschlecht von "الطاولة" und "الكاونتر" passen muss). Passt das? |
+| Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | عدة أقسام؟ أضف القسم الأول. | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
+| Räume: `roomRemoveQuestion` | Raum {name} entfernen? | هل تريد إزالة القسم {name}؟ | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
+| Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح في هذا القسم. المفتوح: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | الطاولات تُضبط في الأقسام. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |

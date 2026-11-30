@@ -2558,4 +2558,84 @@ class L10nTr extends L10n {
   String orderDoneToast(String name) {
     return '$name tamamlandı.';
   }
+
+  @override
+  String get roomSectionTitle => 'Bölümler';
+
+  @override
+  String get roomEmptyHint => 'Birden fazla bölüm mü var? İlkini ekleyin.';
+
+  @override
+  String get roomAdd => 'Bölüm ekle';
+
+  @override
+  String get roomSheetTitle => 'Bölüm';
+
+  @override
+  String get roomFirstTable => 'İlk masa';
+
+  @override
+  String get roomCount => 'Adet';
+
+  @override
+  String roomRange(int first, int last) {
+    return 'Masa $first - $last';
+  }
+
+  @override
+  String roomRangeOne(int number) {
+    return 'Masa $number';
+  }
+
+  @override
+  String get roomRemove => 'Bölümü kaldır';
+
+  @override
+  String roomRemoveQuestion(String name) {
+    return '$name bölümü kaldırılsın mı?';
+  }
+
+  @override
+  String get roomRemoveConfirm => 'Kaldır';
+
+  @override
+  String get roomRemoveBack => 'Geri';
+
+  @override
+  String roomRemoveBlocked(int count) {
+    return 'Bu, bu bölümde hiçbir sipariş açık kalmayınca yapılabilir. Açık: $count.';
+  }
+
+  @override
+  String get roomTablesHint => 'Masalar bölümlerde ayarlanır.';
+
+  @override
+  String get roomNameLokal => 'Salon';
+
+  @override
+  String get roomNameGastgarten => 'Bahçe';
+
+  @override
+  String get roomNameTerrasse => 'Teras';
+
+  @override
+  String get roomNameBar => 'Bar';
+
+  @override
+  String get roomNameSaal => 'Büyük salon';
+
+  @override
+  String get roomNameStueberl => 'Küçük oda';
+
+  @override
+  String get roomNameWintergarten => 'Kış bahçesi';
+
+  @override
+  String get roomNameOben => 'Üst kat';
+
+  @override
+  String get roomNameKeller => 'Bodrum katı';
+
+  @override
+  String get roomNameNebenraum => 'Yan oda';
 }

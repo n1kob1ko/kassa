@@ -2579,4 +2579,84 @@ class L10nDe extends L10n {
   String orderDoneToast(String name) {
     return '$name ist erledigt.';
   }
+
+  @override
+  String get roomSectionTitle => 'Räume';
+
+  @override
+  String get roomEmptyHint => 'Mehrere Räume? Lege den ersten an.';
+
+  @override
+  String get roomAdd => 'Raum hinzufügen';
+
+  @override
+  String get roomSheetTitle => 'Raum';
+
+  @override
+  String get roomFirstTable => 'Erster Tisch';
+
+  @override
+  String get roomCount => 'Anzahl';
+
+  @override
+  String roomRange(int first, int last) {
+    return 'Tisch $first bis $last';
+  }
+
+  @override
+  String roomRangeOne(int number) {
+    return 'Tisch $number';
+  }
+
+  @override
+  String get roomRemove => 'Raum entfernen';
+
+  @override
+  String roomRemoveQuestion(String name) {
+    return 'Raum $name entfernen?';
+  }
+
+  @override
+  String get roomRemoveConfirm => 'Entfernen';
+
+  @override
+  String get roomRemoveBack => 'Zurück';
+
+  @override
+  String roomRemoveBlocked(int count) {
+    return 'Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: $count.';
+  }
+
+  @override
+  String get roomTablesHint => 'Die Tische stehen bei den Räumen.';
+
+  @override
+  String get roomNameLokal => 'Lokal';
+
+  @override
+  String get roomNameGastgarten => 'Gastgarten';
+
+  @override
+  String get roomNameTerrasse => 'Terrasse';
+
+  @override
+  String get roomNameBar => 'Bar';
+
+  @override
+  String get roomNameSaal => 'Saal';
+
+  @override
+  String get roomNameStueberl => 'Stüberl';
+
+  @override
+  String get roomNameWintergarten => 'Wintergarten';
+
+  @override
+  String get roomNameOben => 'Oben';
+
+  @override
+  String get roomNameKeller => 'Keller';
+
+  @override
+  String get roomNameNebenraum => 'Nebenraum';
 }

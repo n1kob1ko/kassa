@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 723 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 747 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -839,6 +839,35 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, other{今天有 {count} 件商品售罄，明天恢复供应。}} | Ausverkauft: `soldOutCloseHint` |
 | Storniert. Der Artikel ist nicht gesperrt. | 已取消，该商品未停售。 | Ausverkauft: `soldOutLockFailed` |
 
+## Räume
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Räume | 区域 | Räume: `roomSectionTitle` |
+| Mehrere Räume? Lege den ersten an. | 有多个区域？先添加第一个。 | Räume: `roomEmptyHint` |
+| Raum hinzufügen | 添加区域 | Räume: `roomAdd` |
+| Raum | 区域 | Räume: `roomSheetTitle` |
+| Erster Tisch | 起始桌号 | Räume: `roomFirstTable` |
+| Anzahl | 数量 | Räume: `roomCount` |
+| Tisch {first} bis {last} | {first} 至 {last} 号桌 | Räume: `roomRange` |
+| Tisch {number} | {number} 号桌 | Räume: `roomRangeOne` |
+| Raum entfernen | 删除区域 | Räume: `roomRemove` |
+| Raum {name} entfernen? | 删除区域{name}？ | Räume: `roomRemoveQuestion` |
+| Entfernen | 移除 | Räume: `roomRemoveConfirm` |
+| Zurück | 返回 | Räume: `roomRemoveBack` |
+| Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | 要等该区域没有未结订单后才能删除。未结：{count}。 | Räume: `roomRemoveBlocked` |
+| Die Tische stehen bei den Räumen. | 桌号在各区域中设置。 | Räume: `roomTablesHint` |
+| Lokal | 店内 | Räume: `roomNameLokal` |
+| Gastgarten | 花园 | Räume: `roomNameGastgarten` |
+| Terrasse | 露台 | Räume: `roomNameTerrasse` |
+| Bar | 吧台 | Räume: `roomNameBar` |
+| Saal | 大厅 | Räume: `roomNameSaal` |
+| Stüberl | 小厅 | Räume: `roomNameStueberl` |
+| Wintergarten | 阳光房 | Räume: `roomNameWintergarten` |
+| Oben | 楼上 | Räume: `roomNameOben` |
+| Keller | 地下室 | Räume: `roomNameKeller` |
+| Nebenraum | 侧厅 | Räume: `roomNameNebenraum` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -879,3 +908,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sonstiges: `openOrdersOpen` | Öffnen | 打开 | Taste im Hinweis über dem Bon im Imbiss: "打开" (abgeleitet). Passt das? |
 | Sonstiges: `openOrdersBack` | Zurück zur Kassa | 返回收银 | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "返回收银" (abgeleitet; "Kassa" heißt in der Leiste "收银"). Passt das? |
 | Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} 已完成。 | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "桌台 2 已完成。" (abgeleitet). Passt das? |
+| Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | 有多个区域？先添加第一个。 | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
+| Räume: `roomRemoveQuestion` | Raum {name} entfernen? | 删除区域{name}？ | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
+| Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | 要等该区域没有未结订单后才能删除。未结：{count}。 | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | 桌号在各区域中设置。 | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |

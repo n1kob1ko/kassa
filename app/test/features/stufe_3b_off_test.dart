@@ -454,6 +454,8 @@ void main() {
     // Der Bildschirm ist da.
     expect(find.byKey(const Key('kitchen-card')), findsOneWidget);
     _expectNoNewKey('Einstellungen Imbiss');
+    expect(find.byKey(const Key('room-section')), findsNothing);
+    expect(find.byKey(const Key('room-add')), findsNothing);
   });
 
   testWidgets('Restaurant, Einstellungen (Chef): kein neuer Schlüssel außer '
@@ -472,6 +474,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('kitchen-card')), findsOneWidget);
     _expectNoNewKey('Einstellungen Restaurant', except: _settingsOnly);
+    // Neu sichtbar sind genau die Karte "Räume" und "Raum hinzufügen".
+    expect(find.byKey(const Key('room-section')), findsOneWidget);
+    expect(find.byKey(const Key('room-add')), findsOneWidget);
     // Die Zahl der Tische steht wie in 1.14.0 in den Einstellungen.
     expect(
       (await containerOf(t).read(settingsRepositoryProvider).current())

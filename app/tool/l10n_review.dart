@@ -46,6 +46,7 @@ const _areas = {
   'course': 'Gänge',
   'sold': 'Ausverkauft',
   'order': 'Bestellung',
+  'room': 'Räume',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -111,6 +112,10 @@ const _unsure = <String, Map<String, String>>{
     'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "Open" (abgeleitet). Passt das?',
     'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Back to register" (abgeleitet; "Kassa" heißt in der Leiste "Register"). Passt das?',
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Table 2 is done." (abgeleitet). Passt das?',
+    'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
+    'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
+    'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -180,6 +185,10 @@ const _unsure = <String, Map<String, String>>{
     'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "打开" (abgeleitet). Passt das?',
     'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "返回收银" (abgeleitet; "Kassa" heißt in der Leiste "收银"). Passt das?',
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "桌台 2 已完成。" (abgeleitet). Passt das?',
+    'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
+    'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
+    'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -252,6 +261,10 @@ const _unsure = <String, Map<String, String>>{
     'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "Aç" (abgeleitet). Passt das?',
     'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Kasaya dön" (abgeleitet; "Kassa" heißt in der Leiste "Kasa"). Passt das?',
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Masa 2 tamamlandı." (abgeleitet). Passt das?',
+    'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
+    'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
+    'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -323,6 +336,10 @@ const _unsure = <String, Map<String, String>>{
     'openOrdersOpen': 'Taste im Hinweis über dem Bon im Imbiss: "فتح" (abgeleitet). Passt das?',
     'openOrdersBack': 'Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "العودة إلى البيع" (abgeleitet; "Kassa" heißt in der Leiste "البيع"). Passt das?',
     'orderDoneToast': 'Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "تم إنهاء الطاولة 2." (abgeleitet; Passiv, damit das Verb nicht zum Geschlecht von "الطاولة" und "الكاونتر" passen muss). Passt das?',
+    'roomEmptyHint': 'Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das?',
+    'roomRemoveQuestion': 'Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das?',
+    'roomRemoveBlocked': 'Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das?',
+    'roomTablesHint': 'Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das?',
   },
 };
 

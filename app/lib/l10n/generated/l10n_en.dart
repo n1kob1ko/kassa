@@ -2572,4 +2572,84 @@ class L10nEn extends L10n {
   String orderDoneToast(String name) {
     return '$name is done.';
   }
+
+  @override
+  String get roomSectionTitle => 'Rooms';
+
+  @override
+  String get roomEmptyHint => 'Several rooms? Add the first one.';
+
+  @override
+  String get roomAdd => 'Add room';
+
+  @override
+  String get roomSheetTitle => 'Room';
+
+  @override
+  String get roomFirstTable => 'First table';
+
+  @override
+  String get roomCount => 'Count';
+
+  @override
+  String roomRange(int first, int last) {
+    return 'Tables $first to $last';
+  }
+
+  @override
+  String roomRangeOne(int number) {
+    return 'Table $number';
+  }
+
+  @override
+  String get roomRemove => 'Remove room';
+
+  @override
+  String roomRemoveQuestion(String name) {
+    return 'Remove room $name?';
+  }
+
+  @override
+  String get roomRemoveConfirm => 'Remove';
+
+  @override
+  String get roomRemoveBack => 'Back';
+
+  @override
+  String roomRemoveBlocked(int count) {
+    return 'This only works when no order is open in this room. Open: $count.';
+  }
+
+  @override
+  String get roomTablesHint => 'The tables are set up in the rooms.';
+
+  @override
+  String get roomNameLokal => 'Dining room';
+
+  @override
+  String get roomNameGastgarten => 'Garden';
+
+  @override
+  String get roomNameTerrasse => 'Terrace';
+
+  @override
+  String get roomNameBar => 'Bar';
+
+  @override
+  String get roomNameSaal => 'Hall';
+
+  @override
+  String get roomNameStueberl => 'Parlour';
+
+  @override
+  String get roomNameWintergarten => 'Conservatory';
+
+  @override
+  String get roomNameOben => 'Upstairs';
+
+  @override
+  String get roomNameKeller => 'Cellar';
+
+  @override
+  String get roomNameNebenraum => 'Side room';
 }

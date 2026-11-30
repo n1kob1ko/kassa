@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 723 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 747 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -839,6 +839,35 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}} | Ausverkauft: `soldOutCloseHint` |
 | Storniert. Der Artikel ist nicht gesperrt. | İptal edildi. Ürün kapatılmadı. | Ausverkauft: `soldOutLockFailed` |
 
+## Räume
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Räume | Bölümler | Räume: `roomSectionTitle` |
+| Mehrere Räume? Lege den ersten an. | Birden fazla bölüm mü var? İlkini ekleyin. | Räume: `roomEmptyHint` |
+| Raum hinzufügen | Bölüm ekle | Räume: `roomAdd` |
+| Raum | Bölüm | Räume: `roomSheetTitle` |
+| Erster Tisch | İlk masa | Räume: `roomFirstTable` |
+| Anzahl | Adet | Räume: `roomCount` |
+| Tisch {first} bis {last} | Masa {first} - {last} | Räume: `roomRange` |
+| Tisch {number} | Masa {number} | Räume: `roomRangeOne` |
+| Raum entfernen | Bölümü kaldır | Räume: `roomRemove` |
+| Raum {name} entfernen? | {name} bölümü kaldırılsın mı? | Räume: `roomRemoveQuestion` |
+| Entfernen | Kaldır | Räume: `roomRemoveConfirm` |
+| Zurück | Geri | Räume: `roomRemoveBack` |
+| Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | Bu, bu bölümde hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}. | Räume: `roomRemoveBlocked` |
+| Die Tische stehen bei den Räumen. | Masalar bölümlerde ayarlanır. | Räume: `roomTablesHint` |
+| Lokal | Salon | Räume: `roomNameLokal` |
+| Gastgarten | Bahçe | Räume: `roomNameGastgarten` |
+| Terrasse | Teras | Räume: `roomNameTerrasse` |
+| Bar | Bar | Räume: `roomNameBar` |
+| Saal | Büyük salon | Räume: `roomNameSaal` |
+| Stüberl | Küçük oda | Räume: `roomNameStueberl` |
+| Wintergarten | Kış bahçesi | Räume: `roomNameWintergarten` |
+| Oben | Üst kat | Räume: `roomNameOben` |
+| Keller | Bodrum katı | Räume: `roomNameKeller` |
+| Nebenraum | Yan oda | Räume: `roomNameNebenraum` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -877,5 +906,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sonstiges: `openOrdersOpen` | Öffnen | Aç | Taste im Hinweis über dem Bon im Imbiss: "Aç" (abgeleitet). Passt das? |
 | Sonstiges: `openOrdersBack` | Zurück zur Kassa | Kasaya dön | Taste oben in der Übersicht der offenen Bestellungen im Imbiss: "Kasaya dön" (abgeleitet; "Kassa" heißt in der Leiste "Kasa"). Passt das? |
 | Bestellung: `orderDoneToast` | {name} ist erledigt. | {name} tamamlandı. | Satz, wenn eine Bestellung zu Ende ist, ohne dass jemand zahlt: "Masa 2 tamamlandı." (abgeleitet). Passt das? |
+| Räume: `roomEmptyHint` | Mehrere Räume? Lege den ersten an. | Birden fazla bölüm mü var? İlkini ekleyin. | Satz in der Karte "Räume", solange es keinen Raum gibt (nicht in der Wortliste, abgeleitet). Passt das? |
+| Räume: `roomRemoveQuestion` | Raum {name} entfernen? | {name} bölümü kaldırılsın mı? | Rückfrage vor "Raum entfernen" (nicht in der Wortliste, abgeleitet): Name des Raums in der Bediensprache, Passt das? |
+| Räume: `roomRemoveBlocked` | Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}. | Bu, bu bölümde hiçbir sipariş açık kalmayınca yapılabilir. Açık: {count}. | Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist (nicht in der Wortliste, nach "stationRemoveBlocked" abgeleitet). Passt das? |
+| Räume: `roomTablesHint` | Die Tische stehen bei den Räumen. | Masalar bölümlerde ayarlanır. | Satz in der Karte "Tische", solange es Räume gibt, statt der Zahl der Tische (nicht in der Wortliste, abgeleitet). Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

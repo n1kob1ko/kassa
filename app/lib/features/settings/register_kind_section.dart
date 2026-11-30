@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_language.dart';
 import '../../data/providers.dart';
+import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
@@ -12,6 +13,7 @@ import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
 import '../../ui/ltr.dart';
 import '../login/session.dart';
+import 'room_section.dart';
 import 'settings_rows.dart';
 
 /// Die Karte "Art der Kassa" (Imbiss oder Restaurant) ganz oben in den
@@ -177,6 +179,40 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
     );
     if (!restaurant) return kind;
 
+    final countRow = SettingsRow(
+      title: l.settingsTableCount,
+      control: Ltr(
+        // Minus links, Plus rechts, auch auf Arabisch (wie Zahlen).
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            StepButton(
+              key: const Key('table-count-minus'),
+              icon: LucideIcons.minus,
+              label: '−',
+              onTap: minusOn ? () => _step(-1) : null,
+            ),
+            SizedBox(
+              width: 56,
+              child: Text(
+                '${s.tableCount}',
+                key: const Key('table-count-value'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium!
+                    .copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+            StepButton(
+              key: const Key('table-count-plus'),
+              icon: LucideIcons.plus,
+              label: '+',
+              onTap: plusOn ? () => _step(1) : null,
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -186,39 +222,15 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
           key: const Key('tables-section'),
           title: l.settingsTables,
           rows: [
-            SettingsRow(
-              title: l.settingsTableCount,
-              control: Ltr(
-                // Minus links, Plus rechts, auch auf Arabisch (wie Zahlen).
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _StepButton(
-                      key: const Key('table-count-minus'),
-                      icon: LucideIcons.minus,
-                      label: '−',
-                      onTap: minusOn ? () => _step(-1) : null,
-                    ),
-                    SizedBox(
-                      width: 56,
-                      child: Text(
-                        '${s.tableCount}',
-                        key: const Key('table-count-value'),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium!
-                            .copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    _StepButton(
-                      key: const Key('table-count-plus'),
-                      icon: LucideIcons.plus,
-                      label: '+',
-                      onTap: plusOn ? () => _step(1) : null,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            if (s.tableLayout.hasRooms)
+              // Mit Räumen gehören die Tische zu den Räumen; `tableCount`
+              // bleibt gespeichert (ohne Raum gilt er wieder).
+              SettingsRow(
+                key: const Key('room-tables-hint'),
+                title: l.roomTablesHint,
+              )
+            else
+              countRow,
             SettingsRow(
               title: l.settingsOrderCancel,
               below: IgnorePointer(
@@ -267,6 +279,8 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
             ),
           ],
         ),
+        const SizedBox(height: KassaTokens.spaceXxl),
+        RoomSection(settings: s),
       ],
     );
   }
@@ -396,10 +410,10 @@ class _KindTile extends StatelessWidget {
   }
 }
 
-/// Minus oder Plus der Zahl der Tische: 56 dp, ausgeschaltet mit Deckkraft
-/// 0,4 (wie jede Taste ohne Antwort).
-class _StepButton extends StatelessWidget {
-  const _StepButton({
+/// Minus oder Plus eines Zählers (Zahl der Tische, Bereich eines Raums): 56 dp,
+/// ausgeschaltet mit Deckkraft 0,4 (wie jede Taste ohne Antwort).
+class StepButton extends StatelessWidget {
+  const StepButton({
     super.key,
     required this.icon,
     required this.label,

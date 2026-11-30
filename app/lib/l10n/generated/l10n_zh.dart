@@ -2516,4 +2516,84 @@ class L10nZh extends L10n {
   String orderDoneToast(String name) {
     return '$name 已完成。';
   }
+
+  @override
+  String get roomSectionTitle => '区域';
+
+  @override
+  String get roomEmptyHint => '有多个区域？先添加第一个。';
+
+  @override
+  String get roomAdd => '添加区域';
+
+  @override
+  String get roomSheetTitle => '区域';
+
+  @override
+  String get roomFirstTable => '起始桌号';
+
+  @override
+  String get roomCount => '数量';
+
+  @override
+  String roomRange(int first, int last) {
+    return '$first 至 $last 号桌';
+  }
+
+  @override
+  String roomRangeOne(int number) {
+    return '$number 号桌';
+  }
+
+  @override
+  String get roomRemove => '删除区域';
+
+  @override
+  String roomRemoveQuestion(String name) {
+    return '删除区域$name？';
+  }
+
+  @override
+  String get roomRemoveConfirm => '移除';
+
+  @override
+  String get roomRemoveBack => '返回';
+
+  @override
+  String roomRemoveBlocked(int count) {
+    return '要等该区域没有未结订单后才能删除。未结：$count。';
+  }
+
+  @override
+  String get roomTablesHint => '桌号在各区域中设置。';
+
+  @override
+  String get roomNameLokal => '店内';
+
+  @override
+  String get roomNameGastgarten => '花园';
+
+  @override
+  String get roomNameTerrasse => '露台';
+
+  @override
+  String get roomNameBar => '吧台';
+
+  @override
+  String get roomNameSaal => '大厅';
+
+  @override
+  String get roomNameStueberl => '小厅';
+
+  @override
+  String get roomNameWintergarten => '阳光房';
+
+  @override
+  String get roomNameOben => '楼上';
+
+  @override
+  String get roomNameKeller => '地下室';
+
+  @override
+  String get roomNameNebenraum => '侧厅';
 }

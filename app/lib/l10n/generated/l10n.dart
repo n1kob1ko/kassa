@@ -4447,6 +4447,150 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name} ist erledigt.'**
   String orderDoneToast(String name);
+
+  /// Titel der Karte Räume in den Einstellungen.
+  ///
+  /// In de, this message translates to:
+  /// **'Räume'**
+  String get roomSectionTitle;
+
+  /// Satz in der Karte Räume, solange es keinen Raum gibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere Räume? Lege den ersten an.'**
+  String get roomEmptyHint;
+
+  /// Taste in der Karte Räume: legt einen Raum an.
+  ///
+  /// In de, this message translates to:
+  /// **'Raum hinzufügen'**
+  String get roomAdd;
+
+  /// Überschrift des Blattes mit den Namen der Räume.
+  ///
+  /// In de, this message translates to:
+  /// **'Raum'**
+  String get roomSheetTitle;
+
+  /// Name des Zählers im Block eines Raums: die Nummer des ersten Tischs.
+  ///
+  /// In de, this message translates to:
+  /// **'Erster Tisch'**
+  String get roomFirstTable;
+
+  /// Name des Zählers im Block eines Raums: wie viele Tische der Raum hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzahl'**
+  String get roomCount;
+
+  /// Zeile im Block eines Raums mit mehreren Tischen. first und last sind die Nummern des ersten und letzten Tischs.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch {first} bis {last}'**
+  String roomRange(int first, int last);
+
+  /// Zeile im Block eines Raums mit einem Tisch. number ist die Nummer des Tischs.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch {number}'**
+  String roomRangeOne(int number);
+
+  /// Taste im Block eines Raums.
+  ///
+  /// In de, this message translates to:
+  /// **'Raum entfernen'**
+  String get roomRemove;
+
+  /// Rückfrage vor dem Entfernen eines Raums. name ist der Name des Raums.
+  ///
+  /// In de, this message translates to:
+  /// **'Raum {name} entfernen?'**
+  String roomRemoveQuestion(String name);
+
+  /// Taste in der Rückfrage: der Raum wird entfernt.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get roomRemoveConfirm;
+
+  /// Taste in der Rückfrage: der Raum bleibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get roomRemoveBack;
+
+  /// Satz statt der Rückfrage, wenn im Raum eine Bestellung offen ist. count ist die Zahl der offenen Bestellungen im Raum.
+  ///
+  /// In de, this message translates to:
+  /// **'Das geht erst, wenn in diesem Raum keine Bestellung mehr offen ist. Offen: {count}.'**
+  String roomRemoveBlocked(int count);
+
+  /// Satz in der Karte Tische statt der Zahl der Tische, solange es Räume gibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Tische stehen bei den Räumen.'**
+  String get roomTablesHint;
+
+  /// Name des Raums Lokal an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Lokal'**
+  String get roomNameLokal;
+
+  /// Name des Raums Gastgarten an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Gastgarten'**
+  String get roomNameGastgarten;
+
+  /// Name des Raums Terrasse an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Terrasse'**
+  String get roomNameTerrasse;
+
+  /// Name des Raums Bar an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Bar'**
+  String get roomNameBar;
+
+  /// Name des Raums Saal an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Saal'**
+  String get roomNameSaal;
+
+  /// Name des Raums Stüberl an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Stüberl'**
+  String get roomNameStueberl;
+
+  /// Name des Raums Wintergarten an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Wintergarten'**
+  String get roomNameWintergarten;
+
+  /// Name des Raums Oben an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Oben'**
+  String get roomNameOben;
+
+  /// Name des Raums Keller an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Keller'**
+  String get roomNameKeller;
+
+  /// Name des Raums Nebenraum an der Kassa (Tasten, Hinweise).
+  ///
+  /// In de, this message translates to:
+  /// **'Nebenraum'**
+  String get roomNameNebenraum;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

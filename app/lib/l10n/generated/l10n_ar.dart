@@ -2590,4 +2590,84 @@ class L10nAr extends L10n {
   String orderDoneToast(String name) {
     return 'تم إنهاء $name.';
   }
+
+  @override
+  String get roomSectionTitle => 'الأقسام';
+
+  @override
+  String get roomEmptyHint => 'عدة أقسام؟ أضف القسم الأول.';
+
+  @override
+  String get roomAdd => 'إضافة قسم';
+
+  @override
+  String get roomSheetTitle => 'قسم';
+
+  @override
+  String get roomFirstTable => 'أول طاولة';
+
+  @override
+  String get roomCount => 'العدد';
+
+  @override
+  String roomRange(int first, int last) {
+    return 'الطاولات $first إلى $last';
+  }
+
+  @override
+  String roomRangeOne(int number) {
+    return 'الطاولة $number';
+  }
+
+  @override
+  String get roomRemove => 'إزالة القسم';
+
+  @override
+  String roomRemoveQuestion(String name) {
+    return 'هل تريد إزالة القسم $name؟';
+  }
+
+  @override
+  String get roomRemoveConfirm => 'إزالة';
+
+  @override
+  String get roomRemoveBack => 'رجوع';
+
+  @override
+  String roomRemoveBlocked(int count) {
+    return 'هذا ممكن فقط عندما لا يبقى أي طلب مفتوح في هذا القسم. المفتوح: $count.';
+  }
+
+  @override
+  String get roomTablesHint => 'الطاولات تُضبط في الأقسام.';
+
+  @override
+  String get roomNameLokal => 'الصالة';
+
+  @override
+  String get roomNameGastgarten => 'الحديقة';
+
+  @override
+  String get roomNameTerrasse => 'التراس';
+
+  @override
+  String get roomNameBar => 'البار';
+
+  @override
+  String get roomNameSaal => 'القاعة';
+
+  @override
+  String get roomNameStueberl => 'الغرفة الصغيرة';
+
+  @override
+  String get roomNameWintergarten => 'الحديقة الشتوية';
+
+  @override
+  String get roomNameOben => 'الطابق العلوي';
+
+  @override
+  String get roomNameKeller => 'القبو';
+
+  @override
+  String get roomNameNebenraum => 'الغرفة الجانبية';
 }
