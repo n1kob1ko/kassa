@@ -8,8 +8,9 @@ import 'package:kassa/domain/kitchen_ticket.dart';
 import 'package:kassa/domain/order_replay.dart';
 
 /// Der Stand von [orderId]: links, wie die Datenbank ihn hält, rechts, wie das
-/// Protokoll allein ihn ergibt (Art, Nummer, Zustand, abgerufener Gang, je
-/// Zeile Menge bestellt, storniert, bezahlt, Station und Gang). Sind beide
+/// Protokoll allein ihn ergibt (Art, Nummer, Zustand, abgerufener Gang, Zahl
+/// und Kennungen der Zeilen, je Zeile Menge bestellt, storniert, bezahlt,
+/// Station und Gang). Sind beide
 /// gleich, ist das Protokoll vollständig.
 Future<(List<Object>, List<Object>)> courseStatesOf(
   OrderRepository orders,
@@ -25,6 +26,8 @@ Future<(List<Object>, List<Object>)> courseStatesOf(
       o.state,
       o.courseCalled,
       o.hasWaiting,
+      o.lines.length,
+      [for (final l in o.lines) l.id]..sort(),
       for (final l in o.lines)
         (
           l.id,
@@ -41,6 +44,8 @@ Future<(List<Object>, List<Object>)> courseStatesOf(
       r.state,
       r.courseCalled,
       r.hasWaiting,
+      r.lines.length,
+      [for (final l in r.lines) l.lineId]..sort(),
       for (final l in o.lines)
         if (byId[l.id] case final x?)
           (x.lineId, x.ordered, x.cancelled, x.paid, x.station, x.course)

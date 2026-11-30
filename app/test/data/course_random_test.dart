@@ -7,6 +7,7 @@
 
 import 'dart:math';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart' show KitchenMode;
 import 'package:kassa/data/kitchen_slip_repository.dart';
@@ -37,7 +38,8 @@ void main() {
   test('zufällige Folgen aus Bonieren mit Trennlinien, Bestellen, Abrufen, '
       'Stornieren, Zahlen, Tischwechsel, Storno eines Bons: nie ist eine '
       'Bestellung zu Ende, solange etwas wartet; jede wartende Zeile lässt '
-      'sich abrufen; abgerufen sinkt nie; ordered = paid + cancelled + open; '
+      'sich abrufen; abgerufen sinkt nie; bezahlt = Zahlungen gültiger Bons, '
+      'Summe der Bons = bezahlte Stück mal Preis; '
       'replayOrder gleich der Datenbank; je Eintrag und Station höchstens '
       'ein Zettel', () async {
     final shop = await TestShop.open();
@@ -107,12 +109,47 @@ void main() {
           reason: '$why: abgerufener Gang gesunken',
         );
         calledBefore = o.courseCalled;
+        // Bezahlt je Zeile: genau die Zahlungen der gültigen Bons; und das
+        // Geld der gültigen Bons ist bezahlte Stück mal Stückpreis.
+        final pays = await shop.db
+            .customSelect(
+              'SELECT receipt_id, order_line_id, quantity FROM order_payments '
+              'WHERE order_id = ?',
+              variables: [Variable.withString(orderId)],
+            )
+            .get();
+        final paidBy = <String, int>{};
+        for (final p in pays) {
+          if (!valid.containsKey(p.read<String>('receipt_id'))) continue;
+          final id = p.read<String>('order_line_id');
+          paidBy[id] = (paidBy[id] ?? 0) + p.read<int>('quantity');
+        }
+        var paidCents = 0;
         for (final l in o.lines) {
           expect(
-            l.orderedQuantity,
-            l.paidQuantity + l.cancelledQuantity + l.openQuantity,
-            reason: '$why: ordered = paid + cancelled + open',
+            l.paidQuantity,
+            paidBy[l.id] ?? 0,
+            reason: '$why: bezahlt != Zahlungen der gültigen Bons',
           );
+          paidCents += l.paidQuantity * l.unitTotalCents;
+        }
+        var receiptCents = 0;
+        for (final id in valid.keys) {
+          final r = await shop.db
+              .customSelect(
+                'SELECT total_cents, kind FROM receipts WHERE id = ?',
+                variables: [Variable.withString(id)],
+              )
+              .getSingle();
+          expect(r.read<String>('kind'), 'sale', reason: why);
+          receiptCents += r.read<int>('total_cents');
+        }
+        expect(
+          receiptCents,
+          paidCents,
+          reason: '$why: Summe der gültigen Bons != bezahlte Stück mal Preis',
+        );
+        for (final l in o.lines) {
           expect(l.openQuantity, greaterThanOrEqualTo(0), reason: why);
           expect(l.course, inInclusiveRange(1, maxCourse), reason: why);
           // Station und Gang einer bestellten Zeile ändern sich nie.
