@@ -1,0 +1,22 @@
+{
+  "deviceId": "0b8f6a52-3c1d-4e7a-9f21-5d6c8a1e4b90",
+  "entries": [
+    {
+      "seq": 301,
+      "kind": "order_event",
+      "orderId": "9d4c7a21-5e8b-4f36-a1c2-6b0e3d7f9a58",
+      "eventSeq": 3,
+      "at": "2026-11-30T19:30:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-chef",
+      "staffName": "Chef",
+      "event": "handed_over",
+      "details": {
+        "fromId": "staff-anna",
+        "fromName": "Anna",
+        "toId": "staff-ben",
+        "toName": "Ben"
+      }
+    }
+  ]
+}

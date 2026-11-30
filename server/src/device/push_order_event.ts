@@ -21,6 +21,7 @@ export const ORDER_EVENT_KINDS = [
   'reopened',
   'closed',
   'course_called',
+  'handed_over',
 ] as const;
 
 /** Höchstens so groß dürfen die Einzelheiten eines Eintrags sein: Länge des JSON-Texts in Byte (UTF-8). */
