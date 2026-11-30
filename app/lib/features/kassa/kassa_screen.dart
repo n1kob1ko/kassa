@@ -694,7 +694,8 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   /// nur noch die Rückkehr in die App ([resumed]), und das erst nach
   /// [_askAgainAfter]; ein neuer Kassenbildschirm (im Restaurant einer je
   /// Bestellung) fragt nicht mehr, bis jemand "Geräte testen" oder die
-  /// Drucker-Einstellungen öffnet ([PrinterAsk.forget]).
+  /// Drucker-Einstellungen öffnet oder in den Bereich "Kassa" wechselt
+  /// ([PrinterAsk.forget]).
   Future<void> _preparePrinter({required bool resumed}) async {
     final ask = ref.read(printerAskProvider);
     if (ask.asking) return;

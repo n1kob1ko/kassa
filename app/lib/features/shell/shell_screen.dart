@@ -88,6 +88,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   /// ohne.
   CardFacts? _cardFacts;
 
+  /// Beim letzten Aufbau stand der Bereich "Kassa" da.
+  bool _showedKassa = false;
+
   /// Eine Seite der Einstellungen darf öffnen: nur für den Chef, nicht
   /// während einer Kartenzahlung und nicht während eines Schritts, der sich
   /// nicht zurücknehmen lässt.
@@ -185,6 +188,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final paying =
         ref.watch(activeCardPaymentProvider) != null ||
         ref.watch(irreversibleStepProvider);
+    // Wer in den Bereich "Kassa" wechselt (oder sich anmeldet), bekommt wie
+    // in 1.13.0 eine Kassa, die wieder nach dem Drucker fragen darf (R26).
+    final showsKassa = !(_settingsOpen && staff.isChef) &&
+        _area == AppArea.kassa;
+    if (showsKassa && !_showedKassa) ref.read(printerAskProvider).forget();
+    _showedKassa = showsKassa;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onBack,

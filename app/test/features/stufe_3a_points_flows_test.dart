@@ -480,6 +480,64 @@ void main() {
     });
   }
 
+  // R26: wie in 1.13.0 fragt jede neue Kassa nach einem Wechsel in den
+  // Bereich "Kassa" wieder; innerhalb des Bereichs bleibt die Ablehnung.
+  testWidgets('13 (R26): Imbiss: abgelehnt, zu "Bons" und zurück zur Kassa: '
+      'die Frage kommt wieder, wie in 1.13.0', (t) async {
+    final discovery = FakeDiscovery(access: false);
+    await _pump(t, restaurant: false, discovery: discovery, pin: '4711');
+    await setSettings(
+      t,
+      (s) => s.copyWith(
+        printerKind: PrinterKind.usb,
+        printerAddress: '1155:22304',
+      ),
+    );
+    await _tap(t, 'tab-Bons');
+    await _tap(t, 'tab-Kassa');
+    expect(_key('area-kassa'), findsOneWidget);
+    expect(discovery.accessRequests, ['usb:1155:22304']);
+    await _tap(t, 'tab-Bons');
+    await _tap(t, 'tab-Kassa');
+    expect(discovery.accessRequests, hasLength(2));
+    await _tap(t, 'tab-Abschluss');
+    await _tap(t, 'tab-Kassa');
+    expect(discovery.accessRequests, hasLength(3));
+    // Einstellungen auf und zu: wieder eine neue Kassa.
+    await _tap(t, 'settings');
+    await _tap(t, 'settings');
+    expect(_key('area-kassa'), findsOneWidget);
+    expect(discovery.accessRequests, hasLength(4));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('13 (R26): Restaurant: abgelehnt, Bestellung zahlen, zurück, '
+      'andere Bestellung öffnen: keine zweite Frage', (t) async {
+    final discovery = FakeDiscovery(access: false);
+    await _pump(t, discovery: discovery);
+    await _tisch5(t);
+    await tableOrder(ordersOf(t), number: 6);
+    await setSettings(
+      t,
+      (s) => s.copyWith(
+        printerKind: PrinterKind.usb,
+        printerAddress: '1155:22304',
+      ),
+    );
+    await _tap(t, 'table-tile-5');
+    expect(discovery.accessRequests, hasLength(1));
+    await _tap(t, 'pay-order');
+    await _tap(t, 'pay-all');
+    await _tap(t, 'pay-cash');
+    await _tap(t, 'finish-sale');
+    expect(discovery.accessRequests, hasLength(1));
+    await _tap(t, 'order-done');
+    await _tap(t, 'table-tile-6');
+    expect(_key('order-panel'), findsOneWidget);
+    expect(discovery.accessRequests, hasLength(1));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('15: "Neu leeren", im selben Bild Tipp auf Cola: Cola steht in '
       '"Neu" und im gespeicherten Entwurf', (t) async {
     await _pump(t);

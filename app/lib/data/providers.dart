@@ -408,9 +408,11 @@ final forgottenCloseProvider = Provider.autoDispose<bool>((ref) {
 });
 
 /// Wie es um die Frage nach der Erlaubnis für den Drucker (USB, Bluetooth)
-/// steht. Es gilt für die ganze App, nicht für einen Bildschirm: Im
-/// Restaurant entsteht der Kassenbildschirm bei jeder Bestellung neu, und
-/// jeder neue hätte nach einer Ablehnung wieder gefragt.
+/// steht. Es gilt für den ganzen Bereich "Kassa", nicht für einen
+/// Bildschirm: Im Restaurant entsteht der Kassenbildschirm bei jeder
+/// Bestellung neu, und jeder neue hätte nach einer Ablehnung wieder gefragt.
+/// Wer in den Bereich "Kassa" wechselt, löscht die Ablehnung (R26, wie in
+/// 1.13.0 im Imbiss).
 class PrinterAsk {
   /// Eine Frage läuft gerade.
   bool asking = false;
@@ -421,7 +423,8 @@ class PrinterAsk {
   DateTime? refusedAt;
 
   /// Die Ablehnung gilt nicht mehr: Wer die Drucker-Einstellungen oder
-  /// "Geräte testen" öffnet, kümmert sich um den Drucker.
+  /// "Geräte testen" öffnet, kümmert sich um den Drucker; wer in den Bereich
+  /// "Kassa" wechselt, bekommt eine neue Kassa wie in 1.13.0.
   void forget() => refusedAt = null;
 }
 
