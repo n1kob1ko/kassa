@@ -671,7 +671,7 @@ class _OrderTile extends StatelessWidget {
                 const SizedBox(width: KassaTokens.spaceMd),
                 Flexible(
                   child: Text(
-                    order.openedByName,
+                    order.ownerName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: meta,
@@ -760,7 +760,7 @@ String _tableSentence(
       // LEFT-TO-RIGHT EMBEDDING … POP DIRECTIONAL FORMATTING
       rtl ? '\u202A$amount\u202C' : amount,
     l.tablesSince(ltrIsolate(context, _since(order))),
-    order.openedByName,
+    order.ownerName,
     for (final m in _tileMarks(
       context,
       order,

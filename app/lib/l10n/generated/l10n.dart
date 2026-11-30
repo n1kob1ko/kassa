@@ -4837,6 +4837,48 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Drucker suchen'**
   String get stationPrinterSearch;
+
+  /// Zeile im Blatt "Mehr" einer Tischbestellung und Überschrift des Blatts mit den Personen: der Tisch geht an eine andere Person.
+  ///
+  /// In de, this message translates to:
+  /// **'Tisch übergeben'**
+  String get handOverTable;
+
+  /// Wie "Tisch übergeben", aber für eine Bestellung an der Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellung übergeben'**
+  String get handOverCounter;
+
+  /// Kurzer Satz unter der abgeblendeten Zeile "Tisch übergeben", solange an der Bestellung eine Kartenzahlung offen ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenzahlung offen.'**
+  String get handOverLocked;
+
+  /// Kleiner Zusatz hinter dem Namen einer Person im Blatt "Tisch übergeben", wenn sie Chef ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Chef'**
+  String get handOverChef;
+
+  /// Hinweis unten nach dem Übergeben, mit der Taste "Rückgängig". {name} ist der Tisch oder die Theke ("Tisch 5"), {to} die Person, die sie jetzt hat.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gehört jetzt {to}.'**
+  String handOverDone(String name, String to);
+
+  /// Hinweis im Blatt "Tisch übergeben", wenn die Bestellung inzwischen gesperrt oder zu Ende ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ging nicht. Bitte noch einmal ansehen.'**
+  String get handOverFailed;
+
+  /// Protokoll: Tisch übergeben, zum Beispiel "Übergeben von Chef an Anna".
+  ///
+  /// In de, this message translates to:
+  /// **'Übergeben von {from} an {to}'**
+  String orderLogHandedOver(String from, String to);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

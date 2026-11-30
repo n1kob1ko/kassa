@@ -4028,5 +4028,49 @@
   "stationPrinterSearch": "Drucker suchen",
   "@stationPrinterSearch": {
     "description": "Taste in der Drucker-Auswahl einer Station mit \"Eigener Drucker\" ohne gewählten Drucker: startet die Suche nach Druckern. Sie steht dort, wo sonst die Liste der gefundenen Drucker steht."
+  },
+  "handOverTable": "Tisch übergeben",
+  "@handOverTable": {
+    "description": "Zeile im Blatt \"Mehr\" einer Tischbestellung und Überschrift des Blatts mit den Personen: der Tisch geht an eine andere Person."
+  },
+  "handOverCounter": "Bestellung übergeben",
+  "@handOverCounter": {
+    "description": "Wie \"Tisch übergeben\", aber für eine Bestellung an der Theke."
+  },
+  "handOverLocked": "Kartenzahlung offen.",
+  "@handOverLocked": {
+    "description": "Kurzer Satz unter der abgeblendeten Zeile \"Tisch übergeben\", solange an der Bestellung eine Kartenzahlung offen ist."
+  },
+  "handOverChef": "Chef",
+  "@handOverChef": {
+    "description": "Kleiner Zusatz hinter dem Namen einer Person im Blatt \"Tisch übergeben\", wenn sie Chef ist."
+  },
+  "handOverDone": "{name} gehört jetzt {to}.",
+  "@handOverDone": {
+    "description": "Hinweis unten nach dem Übergeben, mit der Taste \"Rückgängig\". {name} ist der Tisch oder die Theke (\"Tisch 5\"), {to} die Person, die sie jetzt hat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverFailed": "Das ging nicht. Bitte noch einmal ansehen.",
+  "@handOverFailed": {
+    "description": "Hinweis im Blatt \"Tisch übergeben\", wenn die Bestellung inzwischen gesperrt oder zu Ende ist."
+  },
+  "orderLogHandedOver": "Übergeben von {from} an {to}",
+  "@orderLogHandedOver": {
+    "description": "Protokoll: Tisch übergeben, zum Beispiel \"Übergeben von Chef an Anna\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   }
 }

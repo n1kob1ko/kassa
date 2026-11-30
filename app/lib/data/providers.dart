@@ -12,6 +12,7 @@ import '../domain/day.dart';
 import '../domain/menu_dictionary.dart';
 import '../domain/order.dart';
 import '../domain/receipt.dart';
+import '../domain/staff.dart';
 import '../domain/stats.dart';
 import '../rksv/rksv_providers.dart';
 import '../rksv/rksv_state.dart';
@@ -67,6 +68,12 @@ final catalogRepositoryProvider = Provider(
 
 final staffRepositoryProvider = Provider(
   (ref) => StaffRepository(ref.watch(databaseProvider)),
+);
+
+/// Die Personen, die es am Tablet gibt, frisch gelesen, wenn jemand sie
+/// braucht (das Blatt "Tisch übergeben").
+final staffListProvider = FutureProvider.autoDispose<List<Staff>>(
+  (ref) => ref.watch(staffRepositoryProvider).all(),
 );
 
 final settingsRepositoryProvider = Provider(

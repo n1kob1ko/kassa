@@ -2773,4 +2773,29 @@ class L10nTr extends L10n {
 
   @override
   String get stationPrinterSearch => 'Yazıcı ara';
+
+  @override
+  String get handOverTable => 'Masayı devret';
+
+  @override
+  String get handOverCounter => 'Siparişi devret';
+
+  @override
+  String get handOverLocked => 'Kartla ödeme açık.';
+
+  @override
+  String get handOverChef => 'Yönetici';
+
+  @override
+  String handOverDone(String name, String to) {
+    return '$name artık $to sorumluluğunda.';
+  }
+
+  @override
+  String get handOverFailed => 'Olmadı. Lütfen tekrar bakın.';
+
+  @override
+  String orderLogHandedOver(String from, String to) {
+    return '$from kişisinden $to kişisine devredildi';
+  }
 }

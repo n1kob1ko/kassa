@@ -2787,4 +2787,29 @@ class L10nEn extends L10n {
 
   @override
   String get stationPrinterSearch => 'Search for printers';
+
+  @override
+  String get handOverTable => 'Hand over table';
+
+  @override
+  String get handOverCounter => 'Hand over order';
+
+  @override
+  String get handOverLocked => 'Card payment pending.';
+
+  @override
+  String get handOverChef => 'Manager';
+
+  @override
+  String handOverDone(String name, String to) {
+    return '$name now belongs to $to.';
+  }
+
+  @override
+  String get handOverFailed => 'That did not work. Please take another look.';
+
+  @override
+  String orderLogHandedOver(String from, String to) {
+    return 'Handed over from $from to $to';
+  }
 }

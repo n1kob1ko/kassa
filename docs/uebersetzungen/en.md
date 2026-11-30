@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 788 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 795 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -782,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | The interim bill did not work. Please try again. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | No table is free. | Bestellung: `orderMoveNoFreeTable` |
 | {name} ist erledigt. | {name} is done. | Bestellung: `orderDoneToast` |
+| Übergeben von {from} an {to} | Handed over from {from} to {to} | Bestellung: `orderLogHandedOver` |
 
 ## Stationen
 
@@ -918,6 +919,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergenliste gedruckt. | Allergen list printed. | Allergene: `allergenPrinted` |
 | Keine der 14 Hauptallergene (laut Speisekarte) | None of the 14 main allergens (according to the menu) | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | Allergens not recorded | Allergene: `allergenSoldOutUnknown` |
+
+## Tisch übergeben
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Tisch übergeben | Hand over table | Tisch übergeben: `handOverTable` |
+| Bestellung übergeben | Hand over order | Tisch übergeben: `handOverCounter` |
+| Kartenzahlung offen. | Card payment pending. | Tisch übergeben: `handOverLocked` |
+| Chef | Manager | Tisch übergeben: `handOverChef` |
+| {name} gehört jetzt {to}. | {name} now belongs to {to}. | Tisch übergeben: `handOverDone` |
+| Das ging nicht. Bitte noch einmal ansehen. | That did not work. Please take another look. | Tisch übergeben: `handOverFailed` |
 
 ## Unsicher
 

@@ -37,6 +37,8 @@ import '../login/session.dart';
 import '../orders/cancel_sheet.dart';
 import '../orders/interim_print.dart';
 import '../orders/kitchen_missing_notice.dart';
+import '../orders/hand_over.dart';
+import '../orders/hand_over_sheet.dart';
 import '../orders/move_table_sheet.dart';
 import '../orders/order_more_sheet.dart';
 import '../orders/order_kitchen.dart';
@@ -234,6 +236,7 @@ enum _Side {
   cancelLine,
   orderMore,
   moveTable,
+  handOver,
   waitingForCard,
   done,
 }
@@ -496,6 +499,56 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
 
   /// "Tisch wechseln" verschiebt gerade; ein zweiter Tipp tut nichts.
   bool _moving = false;
+
+  /// "Tisch übergeben" übergibt gerade; ein zweiter Tipp tut nichts.
+  bool _handingOver = false;
+
+  /// Die letzte Übergabe ging nicht (gesperrt oder zu Ende): das Blatt zeigt
+  /// den Hinweis.
+  bool _handOverFailed = false;
+
+  /// "Tisch übergeben" an [to]: speichert, was unter "Neu" liegt, übergibt,
+  /// geht zur Übersicht und zeigt "Tisch 5 gehört jetzt Anna." mit
+  /// "Rückgängig". Geht es nicht, bleibt das Blatt mit einem Hinweis.
+  Future<void> _handOverTo(Staff to) async {
+    final mode = widget.mode;
+    final staff = ref.read(sessionProvider);
+    if (mode is! OrderMode || staff == null || _handingOver) return;
+    setState(() {
+      _handingOver = true;
+      _handOverFailed = false;
+    });
+    final done = await handOverOrder(
+      orders: ref.read(orderRepositoryProvider),
+      cart: ref.read(cartProvider.notifier),
+      orderId: mode.orderId,
+      to: to,
+      by: staff,
+    );
+    if (!mounted) return;
+    if (done == null) {
+      setState(() {
+        _handingOver = false;
+        _handOverFailed = true;
+      });
+      return;
+    }
+    final l = L10n.of(context);
+    final name = switch (done.order.kind) {
+      OrderKind.table => l.tablesTable(done.order.number),
+      OrderKind.counter => l.tablesCounter(done.order.number),
+    };
+    // Erst der Hinweis, dann zur Übersicht: "Rückgängig" hängt nicht an
+    // diesem Bildschirm.
+    showUndoToast(
+      context,
+      message: l.handOverDone(name, to.name),
+      onUndo: () => unawaited(done.undo()),
+      viewKey: const Key('hand-over-toast'),
+      liveRegion: true,
+    );
+    _leaveOrder();
+  }
 
   /// "Mehr" in der Bestellung.
   void _openOrderMore() => setState(() {
@@ -1098,6 +1151,11 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     final order = orderMode == null
         ? null
         : ref.watch(orderProvider(orderMode.orderId)).value;
+    // Die Personen für "Mehr" und "Tisch übergeben": lebt weiter, während
+    // eines der beiden Blätter da ist.
+    final persons = _side == _Side.orderMore || _side == _Side.handOver
+        ? ref.watch(staffListProvider).value ?? const <Staff>[]
+        : const <Staff>[];
     final cancelLine = order?.lines
         .where((x) => x.id == _cancelLineId)
         .firstOrNull;
@@ -1434,7 +1492,26 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
               interim: _interim,
               onInterim: _printInterim,
               onMove: () => setState(() => _side = _Side.moveTable),
+              onHandOver: stored.registerKind == RegisterKind.restaurant
+                  ? () => setState(() {
+                      _handOverFailed = false;
+                      _side = _Side.handOver;
+                    })
+                  : null,
               onBack: () => setState(() => _side = _Side.cart),
+            ),
+          ),
+          _Side.handOver => _AboveBottomBar(
+            child: HandOverSheet(
+              title: order?.kind == OrderKind.counter
+                  ? L10n.of(context).handOverCounter
+                  : L10n.of(context).handOverTable,
+              persons: persons,
+              leaveOut: order?.ownerId ?? '',
+              failed: _handOverFailed,
+              busy: _handingOver,
+              onChoose: _handOverTo,
+              onBack: () => setState(() => _side = _Side.orderMore),
             ),
           ),
           _Side.moveTable => _AboveBottomBar(

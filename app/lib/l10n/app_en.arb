@@ -787,5 +787,12 @@
   "allergenPrinted": "Allergen list printed.",
   "allergenSoldOutNone": "None of the 14 main allergens (according to the menu)",
   "allergenSoldOutUnknown": "Allergens not recorded",
-  "stationPrinterSearch": "Search for printers"
+  "stationPrinterSearch": "Search for printers",
+  "handOverTable": "Hand over table",
+  "handOverCounter": "Hand over order",
+  "handOverLocked": "Card payment pending.",
+  "handOverChef": "Manager",
+  "handOverDone": "{name} now belongs to {to}.",
+  "handOverFailed": "That did not work. Please take another look.",
+  "orderLogHandedOver": "Handed over from {from} to {to}"
 }

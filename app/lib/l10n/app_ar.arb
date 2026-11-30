@@ -787,5 +787,12 @@
   "allergenPrinted": "تمت طباعة قائمة مسببات الحساسية.",
   "allergenSoldOutNone": "لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام)",
   "allergenSoldOutUnknown": "مسببات الحساسية غير مسجّلة",
-  "stationPrinterSearch": "البحث عن طابعة"
+  "stationPrinterSearch": "البحث عن طابعة",
+  "handOverTable": "تسليم الطاولة",
+  "handOverCounter": "تسليم الطلب",
+  "handOverLocked": "دفع البطاقة مفتوح.",
+  "handOverChef": "المدير",
+  "handOverDone": "{name} أصبحت الآن مع {to}.",
+  "handOverFailed": "لم ينجح ذلك. يرجى المراجعة مرة أخرى.",
+  "orderLogHandedOver": "تم التسليم من {from} إلى {to}"
 }

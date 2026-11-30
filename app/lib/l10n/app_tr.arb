@@ -787,5 +787,12 @@
   "allergenPrinted": "Alerjen listesi yazdırıldı.",
   "allergenSoldOutNone": "14 ana alerjenden hiçbiri yok (menüye göre)",
   "allergenSoldOutUnknown": "Alerjenler girilmedi",
-  "stationPrinterSearch": "Yazıcı ara"
+  "stationPrinterSearch": "Yazıcı ara",
+  "handOverTable": "Masayı devret",
+  "handOverCounter": "Siparişi devret",
+  "handOverLocked": "Kartla ödeme açık.",
+  "handOverChef": "Yönetici",
+  "handOverDone": "{name} artık {to} sorumluluğunda.",
+  "handOverFailed": "Olmadı. Lütfen tekrar bakın.",
+  "orderLogHandedOver": "{from} kişisinden {to} kişisine devredildi"
 }

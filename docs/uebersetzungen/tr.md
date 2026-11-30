@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 788 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 795 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -782,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | Ara hesap yazdırılamadı. Lütfen tekrar deneyin. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | Boş masa yok. | Bestellung: `orderMoveNoFreeTable` |
 | {name} ist erledigt. | {name} tamamlandı. | Bestellung: `orderDoneToast` |
+| Übergeben von {from} an {to} | {from} kişisinden {to} kişisine devredildi | Bestellung: `orderLogHandedOver` |
 
 ## Stationen
 
@@ -919,6 +920,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Keine der 14 Hauptallergene (laut Speisekarte) | 14 ana alerjenden hiçbiri yok (menüye göre) | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | Alerjenler girilmedi | Allergene: `allergenSoldOutUnknown` |
 
+## Tisch übergeben
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Tisch übergeben | Masayı devret | Tisch übergeben: `handOverTable` |
+| Bestellung übergeben | Siparişi devret | Tisch übergeben: `handOverCounter` |
+| Kartenzahlung offen. | Kartla ödeme açık. | Tisch übergeben: `handOverLocked` |
+| Chef | Yönetici | Tisch übergeben: `handOverChef` |
+| {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Tisch übergeben: `handOverDone` |
+| Das ging nicht. Bitte noch einmal ansehen. | Olmadı. Lütfen tekrar bakın. | Tisch übergeben: `handOverFailed` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -991,6 +1003,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameR` | Weichtiere | Yumuşakçalar | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | 14 ana alerjenden hiçbiri yok (menüye göre) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | Alerjenler girilmedi | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
+| Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} artık {to} sorumluluğunda." (der Name steht ohne Endung). Passt das? |
+| Bestellung: `orderLogHandedOver` | Übergeben von {from} an {to} | {from} kişisinden {to} kişisine devredildi | Protokoll: "{from} kişisinden {to} kişisine devredildi" (Übergeben von A an B). Passt das? |
+| Tisch übergeben: `handOverChef` | Chef | Yönetici | Kleiner Zusatz "Chef" hinter dem Namen: "Yönetici", wie bei "Yalnızca yönetici". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | Yazıcı ara | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

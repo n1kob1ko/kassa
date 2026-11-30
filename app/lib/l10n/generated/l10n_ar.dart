@@ -2809,4 +2809,29 @@ class L10nAr extends L10n {
 
   @override
   String get stationPrinterSearch => 'البحث عن طابعة';
+
+  @override
+  String get handOverTable => 'تسليم الطاولة';
+
+  @override
+  String get handOverCounter => 'تسليم الطلب';
+
+  @override
+  String get handOverLocked => 'دفع البطاقة مفتوح.';
+
+  @override
+  String get handOverChef => 'المدير';
+
+  @override
+  String handOverDone(String name, String to) {
+    return '$name أصبحت الآن مع $to.';
+  }
+
+  @override
+  String get handOverFailed => 'لم ينجح ذلك. يرجى المراجعة مرة أخرى.';
+
+  @override
+  String orderLogHandedOver(String from, String to) {
+    return 'تم التسليم من $from إلى $to';
+  }
 }

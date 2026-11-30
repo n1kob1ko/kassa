@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 788 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 795 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -782,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى. | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | لا توجد طاولة فارغة. | Bestellung: `orderMoveNoFreeTable` |
 | {name} ist erledigt. | تم إنهاء {name}. | Bestellung: `orderDoneToast` |
+| Übergeben von {from} an {to} | تم التسليم من {from} إلى {to} | Bestellung: `orderLogHandedOver` |
 
 ## Stationen
 
@@ -919,6 +920,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Keine der 14 Hauptallergene (laut Speisekarte) | لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام) | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | مسببات الحساسية غير مسجّلة | Allergene: `allergenSoldOutUnknown` |
 
+## Tisch übergeben
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Tisch übergeben | تسليم الطاولة | Tisch übergeben: `handOverTable` |
+| Bestellung übergeben | تسليم الطلب | Tisch übergeben: `handOverCounter` |
+| Kartenzahlung offen. | دفع البطاقة مفتوح. | Tisch übergeben: `handOverLocked` |
+| Chef | المدير | Tisch übergeben: `handOverChef` |
+| {name} gehört jetzt {to}. | {name} أصبحت الآن مع {to}. | Tisch übergeben: `handOverDone` |
+| Das ging nicht. Bitte noch einmal ansehen. | لم ينجح ذلك. يرجى المراجعة مرة أخرى. | Tisch übergeben: `handOverFailed` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -993,4 +1005,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameR` | Weichtiere | الرخويات | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | مسببات الحساسية غير مسجّلة | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
+| Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name} أصبحت الآن مع {to}. | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} أصبحت الآن مع {to}." Bitte lesen, auch ob "طاولة" und "الكاونتر" in dieser Form passen. |
+| Bestellung: `orderLogHandedOver` | Übergeben von {from} an {to} | تم التسليم من {from} إلى {to} | Protokoll "Übergeben von A an B": "تم التسليم من {from} إلى {to}". Bitte lesen, auch mit Namen in lateinischer Schrift. |
 | Stationen: `stationPrinterSearch` | Drucker suchen | البحث عن طابعة | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das? |

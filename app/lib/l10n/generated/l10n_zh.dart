@@ -2728,4 +2728,29 @@ class L10nZh extends L10n {
 
   @override
   String get stationPrinterSearch => '搜索打印机';
+
+  @override
+  String get handOverTable => '转交餐桌';
+
+  @override
+  String get handOverCounter => '转交订单';
+
+  @override
+  String get handOverLocked => '刷卡付款未完成。';
+
+  @override
+  String get handOverChef => '店长';
+
+  @override
+  String handOverDone(String name, String to) {
+    return '$name现在归 $to 负责。';
+  }
+
+  @override
+  String get handOverFailed => '没有成功。请再看一下。';
+
+  @override
+  String orderLogHandedOver(String from, String to) {
+    return '由 $from 转交给 $to';
+  }
 }

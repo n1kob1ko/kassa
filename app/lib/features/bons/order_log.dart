@@ -88,9 +88,14 @@ String? orderLogSentence(
       final course = d['course'];
       return course is int ? l.courseCalledLog(course) : null;
     case OrderEventKind.handedOver:
-      // Den Text bringt eine spätere Aufgabe; bis dahin wie ein Eintrag,
-      // den diese Version nicht lesen kann.
-      return null;
+      final from = d['fromName'];
+      final to = d['toName'];
+      return from is String && to is String
+          ? l.orderLogHandedOver(
+              nameIsolateIn(context, from),
+              nameIsolateIn(context, to),
+            )
+          : null;
   }
 }
 

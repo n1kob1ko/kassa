@@ -2794,4 +2794,29 @@ class L10nDe extends L10n {
 
   @override
   String get stationPrinterSearch => 'Drucker suchen';
+
+  @override
+  String get handOverTable => 'Tisch übergeben';
+
+  @override
+  String get handOverCounter => 'Bestellung übergeben';
+
+  @override
+  String get handOverLocked => 'Kartenzahlung offen.';
+
+  @override
+  String get handOverChef => 'Chef';
+
+  @override
+  String handOverDone(String name, String to) {
+    return '$name gehört jetzt $to.';
+  }
+
+  @override
+  String get handOverFailed => 'Das ging nicht. Bitte noch einmal ansehen.';
+
+  @override
+  String orderLogHandedOver(String from, String to) {
+    return 'Übergeben von $from an $to';
+  }
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 788 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 795 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -782,6 +782,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Zwischenrechnung ging nicht. Bitte noch einmal. | 预结单没有打印成功。请再试一次。 | Bestellung: `orderInterimFailed` |
 | Kein Tisch ist frei. | 没有空桌。 | Bestellung: `orderMoveNoFreeTable` |
 | {name} ist erledigt. | {name} 已完成。 | Bestellung: `orderDoneToast` |
+| Übergeben von {from} an {to} | 由 {from} 转交给 {to} | Bestellung: `orderLogHandedOver` |
 
 ## Stationen
 
@@ -919,6 +920,17 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Keine der 14 Hauptallergene (laut Speisekarte) | 14 种主要过敏原均无（以菜单为准） | Allergene: `allergenSoldOutNone` |
 | Allergene nicht erfasst | 过敏原未登记 | Allergene: `allergenSoldOutUnknown` |
 
+## Tisch übergeben
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Tisch übergeben | 转交餐桌 | Tisch übergeben: `handOverTable` |
+| Bestellung übergeben | 转交订单 | Tisch übergeben: `handOverCounter` |
+| Kartenzahlung offen. | 刷卡付款未完成。 | Tisch übergeben: `handOverLocked` |
+| Chef | 店长 | Tisch übergeben: `handOverChef` |
+| {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Tisch übergeben: `handOverDone` |
+| Das ging nicht. Bitte noch einmal ansehen. | 没有成功。请再看一下。 | Tisch übergeben: `handOverFailed` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -993,4 +1005,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameR` | Weichtiere | 软体动物 | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | 14 种主要过敏原均无（以菜单为准） | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | 过敏原未登记 | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
+| Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name}现在归 {to} 负责。". Passt das? |
+| Tisch übergeben: `handOverCounter` | Bestellung übergeben | 转交订单 | Taste "Bestellung übergeben" an der Theke (aus der Wortliste): "转交订单". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | 搜索打印机 | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das? |

@@ -9,11 +9,13 @@ import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../devices/printer.dart';
 import '../../domain/order.dart';
+import '../../domain/table_access.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/print_problem_text.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cart_controller.dart';
+import '../login/session.dart';
 import '../kassa/cash_sheet.dart' show PayColumnFrame;
 import '../kassa/more_sheet.dart' show SheetHeader;
 import 'interim_print.dart' show interimPrintProvider;
@@ -47,6 +49,12 @@ class InterimNotRecorded extends InterimState {
 /// - "Zwischenrechnung" (`order-more-interim`, [onInterim]), nur mit
 ///   Bondrucker. Darunter der Stand [interim] (`interim-print-state`).
 /// - "Tisch wechseln" (`order-more-move`, [onMove]).
+/// - "Tisch übergeben" (`order-more-hand-over`, [onHandOver]), nur mit
+///   [onHandOver], gespeicherter Bestellung und mindestens einer Person
+///   außer der zuständigen, und nur, wenn die Person übergeben darf
+///   ([canHandOver]). Mit "Neu" nicht leer geht sie trotzdem; ist die
+///   Bestellung gesperrt (Kartenzahlung offen), ist sie abgeblendet, mit dem
+///   Grund darunter.
 ///
 /// Beide gehen nur, wenn "Neu" leer und etwas offen ist; sonst sind sie
 /// gesperrt, mit dem Grund darunter ("Zuerst bestellen.", "Nichts offen.").
@@ -60,6 +68,7 @@ class OrderMoreSheet extends ConsumerWidget {
     required this.onInterim,
     required this.onMove,
     required this.onBack,
+    this.onHandOver,
   });
 
   final Order? order;
@@ -67,6 +76,9 @@ class OrderMoreSheet extends ConsumerWidget {
   final VoidCallback onInterim;
   final VoidCallback onMove;
   final VoidCallback onBack;
+
+  /// "Tisch übergeben" ([onHandOver] ist null: die Zeile fehlt).
+  final VoidCallback? onHandOver;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -82,6 +94,20 @@ class OrderMoreSheet extends ConsumerWidget {
         ? l.orderNothingOpen
         : null;
     final printer = settings.printerKind != PrinterKind.none;
+    final me = ref.watch(sessionProvider);
+    final staff = ref.watch(staffListProvider).value ?? const [];
+    final handOver =
+        onHandOver != null &&
+        order != null &&
+        me != null &&
+        staff.any((p) => p.id != order.ownerId) &&
+        canHandOver(
+          access: settings.tableAccess,
+          staff: me,
+          ownerId: order.ownerId,
+          staffIds: {for (final p in staff) p.id},
+          locked: false,
+        );
     return PayColumnFrame(
       child: Column(
         key: const Key('order-more-sheet'),
@@ -133,6 +159,18 @@ class OrderMoreSheet extends ConsumerWidget {
                       onTap: onMove,
                     ),
                   ),
+                  if (handOver) ...[
+                    const SizedBox(height: KassaTokens.spaceXl),
+                    _Entry(
+                      entryKey: const Key('order-more-hand-over'),
+                      label: order.kind == OrderKind.table
+                          ? l.handOverTable
+                          : l.handOverCounter,
+                      icon: LucideIcons.userRoundPlus,
+                      reason: order.isLocked ? l.handOverLocked : null,
+                      onTap: onHandOver!,
+                    ),
+                  ],
                 ],
               ),
             ),
