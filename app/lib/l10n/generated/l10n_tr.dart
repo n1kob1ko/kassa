@@ -2863,6 +2863,9 @@ class L10nTr extends L10n {
   String get settlementHandOverAll => 'Hepsini devret';
 
   @override
+  String get settlementPrinted => 'Hesap özeti yazdırıldı.';
+
+  @override
   String get settlementCashDue => 'Teslim edilecek nakit';
 
   @override

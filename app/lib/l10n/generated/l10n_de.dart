@@ -2884,6 +2884,9 @@ class L10nDe extends L10n {
   String get settlementHandOverAll => 'Alle übergeben';
 
   @override
+  String get settlementPrinted => 'Abrechnung gedruckt.';
+
+  @override
   String get settlementCashDue => 'Bar abzugeben';
 
   @override

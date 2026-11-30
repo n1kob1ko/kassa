@@ -812,6 +812,7 @@
   "settlementOpen": "未结",
   "settlementOpenTables": "{count, plural, other{{count} 张桌}}",
   "settlementHandOverAll": "全部转交",
+  "settlementPrinted": "结算已打印。",
   "settlementCashDue": "应上交现金",
   "settlementTipOwed": "你还可拿到 {amount} 小费。",
   "settlementTipOwedFor": "{name}还可拿到 {amount} 小费。",

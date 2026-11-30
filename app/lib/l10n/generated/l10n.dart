@@ -4982,6 +4982,12 @@ abstract class L10n {
   /// **'Alle übergeben'**
   String get settlementHandOverAll;
 
+  /// Kurzer Hinweis unten, nachdem die Abrechnung einer Person am Bondrucker gedruckt wurde.
+  ///
+  /// In de, this message translates to:
+  /// **'Abrechnung gedruckt.'**
+  String get settlementPrinted;
+
   /// Große Zeile im Blatt "Abrechnung": der Betrag, den die Person an der Lade abgibt.
   ///
   /// In de, this message translates to:

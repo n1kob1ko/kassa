@@ -812,6 +812,7 @@
   "settlementOpen": "Hâlâ açık",
   "settlementOpenTables": "{count, plural, one{1 masa} other{{count} masa}}",
   "settlementHandOverAll": "Hepsini devret",
+  "settlementPrinted": "Hesap özeti yazdırıldı.",
   "settlementCashDue": "Teslim edilecek nakit",
   "settlementTipOwed": "Hâlâ {amount} bahşiş alacaksınız.",
   "settlementTipOwedFor": "{name} hâlâ {amount} bahşiş alacak.",

@@ -2877,6 +2877,9 @@ class L10nEn extends L10n {
   String get settlementHandOverAll => 'Hand over all';
 
   @override
+  String get settlementPrinted => 'Settlement printed.';
+
+  @override
   String get settlementCashDue => 'Cash to hand in';
 
   @override

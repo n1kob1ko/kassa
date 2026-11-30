@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 818 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 819 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -959,6 +959,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch offen | ما زال مفتوحًا | Abrechnung: `settlementOpen` |
 | {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}} | Abrechnung: `settlementOpenTables` |
 | Alle übergeben | تسليم الكل | Abrechnung: `settlementHandOverAll` |
+| Abrechnung gedruckt. | تمت طباعة التسوية. | Abrechnung: `settlementPrinted` |
 | Bar abzugeben | النقد الواجب تسليمه | Abrechnung: `settlementCashDue` |
 | Du bekommst noch {amount} Trinkgeld. | ما زال لك {amount} من البقشيش. | Abrechnung: `settlementTipOwed` |
 | {name} bekommt noch {amount} Trinkgeld. | ما زال لـ{name} مبلغ {amount} من البقشيش. | Abrechnung: `settlementTipOwedFor` |
@@ -1048,5 +1049,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abrechnung: `settlementTipOwed` | Du bekommst noch {amount} Trinkgeld. | ما زال لك {amount} من البقشيش. | Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "ما زال لك {amount} من البقشيش.". Passt das? |
 | Abrechnung: `settlementTipOwedFor` | {name} bekommt noch {amount} Trinkgeld. | ما زال لـ{name} مبلغ {amount} من البقشيش. | Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "ما زال لـ{name} مبلغ {amount} من البقشيش.". Passt das? |
 | Abrechnung: `settlementStaffToday` | Mitarbeiter heute | الموظفون اليوم | Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "الموظفون اليوم". Passt das? |
+| Abrechnung: `settlementPrinted` | Abrechnung gedruckt. | تمت طباعة التسوية. | Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "تمت طباعة التسوية.". Passt das? |
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}} | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} لم تُسلَّم: دفع البطاقة مفتوح. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das? |

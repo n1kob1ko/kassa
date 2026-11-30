@@ -812,6 +812,7 @@
   "settlementOpen": "ما زال مفتوحًا",
   "settlementOpenTables": "{count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}}",
   "settlementHandOverAll": "تسليم الكل",
+  "settlementPrinted": "تمت طباعة التسوية.",
   "settlementCashDue": "النقد الواجب تسليمه",
   "settlementTipOwed": "ما زال لك {amount} من البقشيش.",
   "settlementTipOwedFor": "ما زال لـ{name} مبلغ {amount} من البقشيش.",

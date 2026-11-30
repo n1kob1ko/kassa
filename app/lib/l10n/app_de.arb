@@ -4154,6 +4154,10 @@
   "@settlementHandOverAll": {
     "description": "Taste in der Zeile \"Noch offen\" und Kopf des Blatts mit den Namen: übergibt alle offenen Tische der Person."
   },
+  "settlementPrinted": "Abrechnung gedruckt.",
+  "@settlementPrinted": {
+    "description": "Kurzer Hinweis unten, nachdem die Abrechnung einer Person am Bondrucker gedruckt wurde."
+  },
   "settlementCashDue": "Bar abzugeben",
   "@settlementCashDue": {
     "description": "Große Zeile im Blatt \"Abrechnung\": der Betrag, den die Person an der Lade abgibt."

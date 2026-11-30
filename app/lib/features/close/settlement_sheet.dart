@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
 import '../../data/providers.dart';
+import '../../data/settings_repository.dart' show PrinterKind;
+import '../../devices/printer.dart' show PrintProblem;
 import '../../domain/staff.dart';
 import '../../domain/staff_settlement.dart';
 import '../../l10n/generated/l10n.dart';
@@ -19,6 +21,7 @@ import '../../ui/close_if_current.dart';
 import '../../ui/dates_text.dart';
 import '../../ui/language_picker.dart' show showKassaSheet;
 import '../../ui/ltr.dart';
+import '../../ui/print_problem_text.dart';
 import '../../ui/pressable.dart';
 import '../../ui/theme.dart' show KassaText;
 import '../../ui/tokens.dart';
@@ -26,6 +29,7 @@ import '../../ui/undo_toast.dart';
 import '../login/session.dart';
 import '../orders/hand_over_sheet.dart' show HandOverList;
 import 'close_format.dart';
+import 'settlement_print.dart';
 import 'summary_rows.dart';
 
 /// Ob [viewer] die Abrechnung der Person [staffId] sehen darf: der Chef jede,
@@ -78,6 +82,9 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
 
   /// "Alle übergeben" läuft: ein zweiter Tipp tut nichts.
   bool _handing = false;
+
+  /// Warum der Druck der Abrechnung scheiterte (der Satz steht unten).
+  PrintProblem? _printProblem;
 
   /// Die Nummer des letzten Ladens: eine ältere Antwort wird verworfen.
   int _loadId = 0;
@@ -303,6 +310,19 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
             tipPayoutCash: tipPayoutCash,
             own: own,
             bottom: bottom,
+            // Ohne eingerichteten Bondrucker gibt es die Taste nicht.
+            printButton: settings == null ||
+                    settings.printerKind == PrinterKind.none
+                ? null
+                : SettlementPrintButton(
+                    data: data,
+                    openedAt: opened,
+                    tipPayoutCash: tipPayoutCash,
+                    onProblem: (p) {
+                      if (mounted) setState(() => _printProblem = p);
+                    },
+                  ),
+            printProblem: _printProblem,
           ),
         ],
       ),
@@ -449,12 +469,18 @@ class _CashDue extends StatelessWidget {
     required this.tipPayoutCash,
     required this.own,
     required this.bottom,
+    required this.printButton,
+    required this.printProblem,
   });
 
   final StaffSettlement? data;
   final bool tipPayoutCash;
   final bool own;
   final double bottom;
+
+  /// "Drucken", oder `null`, wenn es keinen Bondrucker gibt.
+  final Widget? printButton;
+  final PrintProblem? printProblem;
 
   @override
   Widget build(BuildContext context) {
@@ -527,6 +553,34 @@ class _CashDue extends StatelessWidget {
                     color: c.ink2,
                   ),
                 ),
+              ),
+            ),
+          if (printButton != null)
+            Padding(
+              padding: const EdgeInsets.only(top: KassaTokens.spaceLg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: printProblem == null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: KassaTokens.spaceMd,
+                            ),
+                            child: Text(
+                              printProblemText(l, printProblem!),
+                              key: const Key('settlement-print-failed'),
+                              style: text.bodySmall!.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: c.red,
+                              ),
+                            ),
+                          ),
+                  ),
+                  printButton!,
+                ],
               ),
             ),
         ],

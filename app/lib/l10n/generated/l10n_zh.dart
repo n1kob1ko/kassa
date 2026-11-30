@@ -2815,6 +2815,9 @@ class L10nZh extends L10n {
   String get settlementHandOverAll => '全部转交';
 
   @override
+  String get settlementPrinted => '结算已打印。';
+
+  @override
   String get settlementCashDue => '应上交现金';
 
   @override

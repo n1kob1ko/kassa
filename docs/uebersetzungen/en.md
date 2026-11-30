@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 818 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 819 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -959,6 +959,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch offen | Still open | Abrechnung: `settlementOpen` |
 | {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, one{1 table} other{{count} tables}} | Abrechnung: `settlementOpenTables` |
 | Alle übergeben | Hand over all | Abrechnung: `settlementHandOverAll` |
+| Abrechnung gedruckt. | Settlement printed. | Abrechnung: `settlementPrinted` |
 | Bar abzugeben | Cash to hand in | Abrechnung: `settlementCashDue` |
 | Du bekommst noch {amount} Trinkgeld. | You still get {amount} in tips. | Abrechnung: `settlementTipOwed` |
 | {name} bekommt noch {amount} Trinkgeld. | {name} still gets {amount} in tips. | Abrechnung: `settlementTipOwedFor` |
@@ -1041,6 +1042,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abrechnung: `settlementTipOwed` | Du bekommst noch {amount} Trinkgeld. | You still get {amount} in tips. | Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "You still get {amount} in tips.". Passt das? |
 | Abrechnung: `settlementTipOwedFor` | {name} bekommt noch {amount} Trinkgeld. | {name} still gets {amount} in tips. | Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name} still gets {amount} in tips.". Passt das? |
 | Abrechnung: `settlementStaffToday` | Mitarbeiter heute | Staff today | Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "Staff today". Passt das? |
+| Abrechnung: `settlementPrinted` | Abrechnung gedruckt. | Settlement printed. | Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "Settlement printed.". Passt das? |
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}. | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} not: card payment pending. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not: card payment pending.". Passt das? |
 

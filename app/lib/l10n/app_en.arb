@@ -812,6 +812,7 @@
   "settlementOpen": "Still open",
   "settlementOpenTables": "{count, plural, one{1 table} other{{count} tables}}",
   "settlementHandOverAll": "Hand over all",
+  "settlementPrinted": "Settlement printed.",
   "settlementCashDue": "Cash to hand in",
   "settlementTipOwed": "You still get {amount} in tips.",
   "settlementTipOwedFor": "{name} still gets {amount} in tips.",

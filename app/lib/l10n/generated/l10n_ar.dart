@@ -2903,6 +2903,9 @@ class L10nAr extends L10n {
   String get settlementHandOverAll => 'تسليم الكل';
 
   @override
+  String get settlementPrinted => 'تمت طباعة التسوية.';
+
+  @override
   String get settlementCashDue => 'النقد الواجب تسليمه';
 
   @override
