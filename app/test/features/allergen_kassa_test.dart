@@ -184,4 +184,77 @@ void main() {
     await t.pumpAndSettle();
     expect(_key('sold-out-sheet'), findsNothing);
   });
+
+  /// Das Blatt zeigt auf einen Blick alle Buchstaben, ganz im sichtbaren
+  /// Teil, von links nach rechts, und die Taste bleibt sichtbar.
+  void expectLettersVisible(WidgetTester t, Set<String> letters) {
+    final screen = t.view.physicalSize / t.view.devicePixelRatio;
+    final line = _key('sold-out-allergens-letters');
+    expect(line, findsOneWidget);
+    final r = t.getRect(line);
+    expect(r.top, greaterThanOrEqualTo(0));
+    expect(r.bottom, lessThanOrEqualTo(screen.height));
+    expect(r.left, greaterThanOrEqualTo(0));
+    expect(r.right, lessThanOrEqualTo(screen.width));
+    expect(_text(t, 'sold-out-allergens-letters'), allergenLettersText(letters));
+    final mark = t.getRect(_key('sold-out-mark'));
+    expect(mark.bottom, lessThanOrEqualTo(screen.height));
+    expect(r.bottom, lessThanOrEqualTo(mark.top));
+  }
+
+  testWidgets('1024 x 600, Schrift 1,3, alle 14: Buchstabenzeile ganz da, '
+      'Rollbalken sichtbar', (t) async {
+    await pumpKassa(t, size: const Size(1024, 600), textScale: 1.3);
+    await _record(t, {'huhn-bowl': {...allergenLetters}});
+    await _longPress(t, 'huhn-bowl');
+    expectLettersVisible(t, {...allergenLetters});
+    final bar = find.descendant(
+      of: _key('sold-out-sheet'),
+      matching: find.byType(Scrollbar),
+    );
+    expect(bar, findsOneWidget);
+    expect(t.widget<Scrollbar>(bar).thumbVisibility, isTrue);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('1280 x 800, alle 14: Buchstabenzeile ganz da, Rollbalken da',
+      (t) async {
+    await pumpKassa(t);
+    await _record(t, {'huhn-bowl': {...allergenLetters}});
+    await _longPress(t, 'huhn-bowl');
+    expectLettersVisible(t, {...allergenLetters});
+    final scroll = t.getRect(_key('sold-out-allergens'));
+    var visible = 0;
+    for (final l in allergenLetters) {
+      final r = t.getRect(_key('sold-out-allergens-$l'));
+      if (r.top >= scroll.top - 0.5 && r.bottom <= scroll.bottom + 0.5) {
+        visible++;
+      }
+    }
+    // ignore: avoid_print
+    print('1280 x 800: $visible von 14 Zeilen ohne Rollen sichtbar');
+    final bar = find.descendant(
+      of: _key('sold-out-sheet'),
+      matching: find.byType(Scrollbar),
+    );
+    expect(bar, findsOneWidget);
+    expect(t.widget<Scrollbar>(bar).thumbVisibility, isTrue);
+    expect(visible, greaterThanOrEqualTo(5));
+  });
+
+  testWidgets('drei Allergene: alle Zeilen sichtbar, Buchstabenzeile "A, F, N"',
+      (t) async {
+    await pumpKassa(t);
+    await _record(t, {
+      'huhn-bowl': {'A', 'F', 'N'},
+    });
+    await _longPress(t, 'huhn-bowl');
+    expectLettersVisible(t, {'A', 'F', 'N'});
+    final scroll = t.getRect(_key('sold-out-allergens'));
+    for (final l in ['A', 'F', 'N']) {
+      final r = t.getRect(_key('sold-out-allergens-$l'));
+      expect(r.top, greaterThanOrEqualTo(scroll.top - 0.5), reason: l);
+      expect(r.bottom, lessThanOrEqualTo(scroll.bottom + 0.5), reason: l);
+    }
+  });
 }

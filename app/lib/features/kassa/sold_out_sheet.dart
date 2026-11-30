@@ -26,11 +26,21 @@ import '../login/session.dart';
 /// Öffnet das Blatt für [item] (`sold-out-sheet`). Es schließt sich, sobald
 /// die Sperre geschrieben ist; mit einem Wisch nach unten oder einem Tipp
 /// daneben schließt es, ohne etwas zu ändern.
-Future<void> showSoldOutSheet(BuildContext context, Item item) =>
-    showKassaSheet<void>(
-      context,
-      builder: (context) => SoldOutSheet(item: item),
-    );
+Future<void> showSoldOutSheet(BuildContext context, Item item) {
+  // Mit dem Block der Allergene darf das Blatt so hoch werden, wie der
+  // Bildschirm es zulässt: nichts soll unter dem Rand versteckt sein.
+  final catalog = ProviderScope.containerOf(
+    context,
+  ).read(catalogStreamProvider).value;
+  final tall = catalog == null
+      ? item.allergens != null
+      : anyAllergensRecorded(catalog.items);
+  return showKassaSheet<void>(
+    context,
+    tall: tall,
+    builder: (context) => SoldOutSheet(item: item),
+  );
+}
 
 /// Der Inhalt des Blatts. Ob der Artikel gesperrt ist, folgt dem Strom der
 /// Sperren: ist er es, steht "Wieder da" da (`sold-out-clear`), sonst
@@ -170,59 +180,101 @@ class _SoldOutSheetState extends ConsumerState<SoldOutSheet> {
   }
 }
 
-/// Der Block "Allergene" unter dem Namen (`sold-out-allergens`): je Buchstabe
-/// eine Zeile mit Buchstabe und Name in der Bediensprache, oder der Satz für
-/// "keine", oder der Satz für "nicht erfasst". Rollt, wenn der Platz fehlt.
-class _AllergenBlock extends StatelessWidget {
+/// Der Block "Allergene" unter dem Namen (`sold-out-allergens`): oben fest
+/// alle Buchstaben in einer Zeile (`sold-out-allergens-letters`), darunter je
+/// Buchstabe eine Zeile mit Namen in der Bediensprache; die Zeilen rollen,
+/// wenn der Platz fehlt, mit einem Rollbalken, der immer zu sehen ist. Oder
+/// der Satz für "keine", oder der Satz für "nicht erfasst".
+class _AllergenBlock extends StatefulWidget {
   const _AllergenBlock({required this.allergens});
 
   final Set<String>? allergens;
+
+  @override
+  State<_AllergenBlock> createState() => _AllergenBlockState();
+}
+
+class _AllergenBlockState extends State<_AllergenBlock> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
     final text = Theme.of(context).textTheme;
-    final set = allergens;
-    final Widget content;
-    if (set == null) {
-      content = _Sentence(
-        key: const Key('sold-out-allergens-unknown'),
-        text: l.allergenSoldOutUnknown,
-        color: c.ink2,
-      );
-    } else if (set.isEmpty) {
-      content = _Sentence(
-        key: const Key('sold-out-allergens-none'),
-        text: l.allergenSoldOutNone,
-        color: c.ink,
-      );
-    } else {
-      content = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: KassaTokens.spaceXs),
-            child: Text(
-              l.allergenRowLabel,
-              style: text.labelLarge!.copyWith(
-                fontWeight: FontWeight.w700,
+    final set = widget.allergens;
+    if (set == null || set.isEmpty) {
+      return SingleChildScrollView(
+        key: const Key('sold-out-allergens'),
+        child: set == null
+            ? _Sentence(
+                key: const Key('sold-out-allergens-unknown'),
+                text: l.allergenSoldOutUnknown,
                 color: c.ink2,
+              )
+            : _Sentence(
+                key: const Key('sold-out-allergens-none'),
+                text: l.allergenSoldOutNone,
+                color: c.ink,
+              ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.allergenRowLabel,
+          style: text.labelLarge!.copyWith(
+            fontWeight: FontWeight.w700,
+            color: c.ink2,
+          ),
+        ),
+        Padding(
+          key: const Key('sold-out-allergens-letters'),
+          padding: const EdgeInsets.symmetric(vertical: KassaTokens.spaceXs),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Ltr(
+              child: Text(
+                allergenLettersText(set),
+                style: text.titleLarge!.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: c.accentInk,
+                ),
               ),
             ),
           ),
-          for (final letter in sortedAllergens(set))
-            _LetterRow(
-              key: Key('sold-out-allergens-$letter'),
-              letter: letter,
-              name: allergenName(l, letter),
+        ),
+        Flexible(
+          child: Scrollbar(
+            controller: _scroll,
+            thumbVisibility: true,
+            child: SingleChildScrollView(
+              key: const Key('sold-out-allergens'),
+              controller: _scroll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final letter in sortedAllergens(set))
+                    _LetterRow(
+                      key: Key('sold-out-allergens-$letter'),
+                      letter: letter,
+                      name: allergenName(l, letter),
+                    ),
+                ],
+              ),
             ),
-        ],
-      );
-    }
-    return SingleChildScrollView(
-      key: const Key('sold-out-allergens'),
-      child: content,
+          ),
+        ),
+      ],
     );
   }
 }

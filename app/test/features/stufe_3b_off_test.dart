@@ -87,6 +87,7 @@ const _newKeys = <String>[
   'allergen-print-failed',
   'sold-out-allergens',
   'sold-out-allergens-',
+  'sold-out-allergens-letters',
   // Punkte aus Stufe 3a: Drucker der Station suchen.
   'station-printer-search-',
 ];
