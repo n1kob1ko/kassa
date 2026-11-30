@@ -4939,6 +4939,84 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Meine'**
   String get tablesFilterMine;
+
+  /// Kopf des Blatts mit den Zahlen einer Person für den Geschäftstag.
+  ///
+  /// In de, this message translates to:
+  /// **'Abrechnung'**
+  String get settlementTitle;
+
+  /// Taste oben im Bereich "Bons" (nur Restaurant): öffnet das Blatt "Abrechnung" der angemeldeten Person.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Abrechnung'**
+  String get settlementMine;
+
+  /// Zeile im Blatt "Abrechnung" und in der Karte "Mitarbeiter heute": Bar plus Karte plus Gutschein.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammen'**
+  String get settlementTotal;
+
+  /// Zeile im Blatt "Abrechnung": das Trinkgeld der Kartenzahlungen dieser Person.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkgeld über Karte'**
+  String get settlementCardTip;
+
+  /// Zeile im Blatt "Abrechnung": offene Tische dieser Person mit Anzahl und Betrag.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch offen'**
+  String get settlementOpen;
+
+  /// Zahl der offenen Tische und Bestellungen einer Person in der Zeile "Noch offen".
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Tisch} other{{count} Tische}}'**
+  String settlementOpenTables(int count);
+
+  /// Taste in der Zeile "Noch offen" und Kopf des Blatts mit den Namen: übergibt alle offenen Tische der Person.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle übergeben'**
+  String get settlementHandOverAll;
+
+  /// Große Zeile im Blatt "Abrechnung": der Betrag, den die Person an der Lade abgibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Bar abzugeben'**
+  String get settlementCashDue;
+
+  /// Satz unter "Bar abzugeben" im eigenen Blatt, wenn das Trinkgeld über Karte höher ist als Bar. {amount} ist der Betrag mit Euro-Zeichen.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bekommst noch {amount} Trinkgeld.'**
+  String settlementTipOwed(String amount);
+
+  /// Wie "Du bekommst noch ...", wenn der Chef das Blatt einer anderen Person ansieht. {name} ist diese Person.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} bekommt noch {amount} Trinkgeld.'**
+  String settlementTipOwedFor(String name, String amount);
+
+  /// Titel der Karte im Abschluss (Restaurant, nur Chef): je Person eine Zeile mit "Zusammen".
+  ///
+  /// In de, this message translates to:
+  /// **'Mitarbeiter heute'**
+  String get settlementStaffToday;
+
+  /// Hinweis unten nach "Alle übergeben", mit der Taste "Rückgängig". {count} ist die Zahl der übergebenen Tische, {to} die Person, die sie jetzt hat.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}.'**
+  String handOverAllDone(int count, String to);
+
+  /// Zusatz hinter dem Hinweis nach "Alle übergeben", wenn Tische wegen einer offenen Kartenzahlung nicht übergeben wurden. {n} ist ihre Zahl.
+  ///
+  /// In de, this message translates to:
+  /// **'{n} nicht: Kartenzahlung offen.'**
+  String handOverAllSkipped(int n);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

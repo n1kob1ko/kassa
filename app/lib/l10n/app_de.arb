@@ -4120,5 +4120,88 @@
   "tablesFilterMine": "Meine",
   "@tablesFilterMine": {
     "description": "Taste über den Tischen neben \"Alle\": dämpft die besetzten Tische und Bestellungen der anderen Personen."
+  },
+  "settlementTitle": "Abrechnung",
+  "@settlementTitle": {
+    "description": "Kopf des Blatts mit den Zahlen einer Person für den Geschäftstag."
+  },
+  "settlementMine": "Meine Abrechnung",
+  "@settlementMine": {
+    "description": "Taste oben im Bereich \"Bons\" (nur Restaurant): öffnet das Blatt \"Abrechnung\" der angemeldeten Person."
+  },
+  "settlementTotal": "Zusammen",
+  "@settlementTotal": {
+    "description": "Zeile im Blatt \"Abrechnung\" und in der Karte \"Mitarbeiter heute\": Bar plus Karte plus Gutschein."
+  },
+  "settlementCardTip": "Trinkgeld über Karte",
+  "@settlementCardTip": {
+    "description": "Zeile im Blatt \"Abrechnung\": das Trinkgeld der Kartenzahlungen dieser Person."
+  },
+  "settlementOpen": "Noch offen",
+  "@settlementOpen": {
+    "description": "Zeile im Blatt \"Abrechnung\": offene Tische dieser Person mit Anzahl und Betrag."
+  },
+  "settlementOpenTables": "{count, plural, one{1 Tisch} other{{count} Tische}}",
+  "@settlementOpenTables": {
+    "description": "Zahl der offenen Tische und Bestellungen einer Person in der Zeile \"Noch offen\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settlementHandOverAll": "Alle übergeben",
+  "@settlementHandOverAll": {
+    "description": "Taste in der Zeile \"Noch offen\" und Kopf des Blatts mit den Namen: übergibt alle offenen Tische der Person."
+  },
+  "settlementCashDue": "Bar abzugeben",
+  "@settlementCashDue": {
+    "description": "Große Zeile im Blatt \"Abrechnung\": der Betrag, den die Person an der Lade abgibt."
+  },
+  "settlementTipOwed": "Du bekommst noch {amount} Trinkgeld.",
+  "@settlementTipOwed": {
+    "description": "Satz unter \"Bar abzugeben\" im eigenen Blatt, wenn das Trinkgeld über Karte höher ist als Bar. {amount} ist der Betrag mit Euro-Zeichen.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementTipOwedFor": "{name} bekommt noch {amount} Trinkgeld.",
+  "@settlementTipOwedFor": {
+    "description": "Wie \"Du bekommst noch ...\", wenn der Chef das Blatt einer anderen Person ansieht. {name} ist diese Person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settlementStaffToday": "Mitarbeiter heute",
+  "@settlementStaffToday": {
+    "description": "Titel der Karte im Abschluss (Restaurant, nur Chef): je Person eine Zeile mit \"Zusammen\"."
+  },
+  "handOverAllDone": "{count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}.",
+  "@handOverAllDone": {
+    "description": "Hinweis unten nach \"Alle übergeben\", mit der Taste \"Rückgängig\". {count} ist die Zahl der übergebenen Tische, {to} die Person, die sie jetzt hat.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverAllSkipped": "{n} nicht: Kartenzahlung offen.",
+  "@handOverAllSkipped": {
+    "description": "Zusatz hinter dem Hinweis nach \"Alle übergeben\", wenn Tische wegen einer offenen Kartenzahlung nicht übergeben wurden. {n} ist ihre Zahl.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

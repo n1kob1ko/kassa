@@ -2785,4 +2785,63 @@ class L10nZh extends L10n {
 
   @override
   String get tablesFilterMine => '我的';
+
+  @override
+  String get settlementTitle => '结算';
+
+  @override
+  String get settlementMine => '我的结算';
+
+  @override
+  String get settlementTotal => '合计';
+
+  @override
+  String get settlementCardTip => '刷卡小费';
+
+  @override
+  String get settlementOpen => '未结';
+
+  @override
+  String settlementOpenTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张桌',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settlementHandOverAll => '全部转交';
+
+  @override
+  String get settlementCashDue => '应上交现金';
+
+  @override
+  String settlementTipOwed(String amount) {
+    return '你还可拿到 $amount 小费。';
+  }
+
+  @override
+  String settlementTipOwedFor(String name, String amount) {
+    return '$name还可拿到 $amount 小费。';
+  }
+
+  @override
+  String get settlementStaffToday => '今日员工';
+
+  @override
+  String handOverAllDone(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张桌现在归 $to 负责。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handOverAllSkipped(int n) {
+    return '$n 张未转交：刷卡付款未完成。';
+  }
 }

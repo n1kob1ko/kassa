@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 805 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 818 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -933,6 +933,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Chef-Rechte | Manager rights | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name} now belongs to {to}. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | That did not work. Please take another look. | Tisch übergeben: `handOverFailed` |
+| {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}. | Tisch übergeben: `handOverAllDone` |
+| {n} nicht: Kartenzahlung offen. | {n} not: card payment pending. | Tisch übergeben: `handOverAllSkipped` |
 
 ## Mitarbeiter
 
@@ -945,6 +947,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | After ordering and after taking payment, the register asks for the PIN again. | Mitarbeiter: `staffCardLogoutHelp` |
 | Trinkgeld über Karte wird bar ausbezahlt | Card tips are paid out in cash | Mitarbeiter: `staffCardTipPayout` |
 | Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | The settlement then deducts them from “Cash to hand in”. | Mitarbeiter: `staffCardTipPayoutHelp` |
+
+## Abrechnung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Abrechnung | Settlement | Abrechnung: `settlementTitle` |
+| Meine Abrechnung | My settlement | Abrechnung: `settlementMine` |
+| Zusammen | Total | Abrechnung: `settlementTotal` |
+| Trinkgeld über Karte | Card tips | Abrechnung: `settlementCardTip` |
+| Noch offen | Still open | Abrechnung: `settlementOpen` |
+| {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, one{1 table} other{{count} tables}} | Abrechnung: `settlementOpenTables` |
+| Alle übergeben | Hand over all | Abrechnung: `settlementHandOverAll` |
+| Bar abzugeben | Cash to hand in | Abrechnung: `settlementCashDue` |
+| Du bekommst noch {amount} Trinkgeld. | You still get {amount} in tips. | Abrechnung: `settlementTipOwed` |
+| {name} bekommt noch {amount} Trinkgeld. | {name} still gets {amount} in tips. | Abrechnung: `settlementTipOwedFor` |
+| Mitarbeiter heute | Staff today | Abrechnung: `settlementStaffToday` |
 
 ## Unsicher
 
@@ -1018,5 +1036,12 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Mitarbeiter: `staffCardAccessOwn` | Nur wer zuständig ist | Only the person in charge | Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "Only the person in charge". Passt das? |
 | Mitarbeiter: `staffCardTipPayout` | Trinkgeld über Karte wird bar ausbezahlt | Card tips are paid out in cash | Schalter in der Karte "Mitarbeiter" (aus "Trinkgeld über Karte" der Wortliste abgeleitet): "Card tips are paid out in cash". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | Search for printers | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Search for printers". Passt das? |
+| Abrechnung: `settlementTotal` | Zusammen | Total | Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "Total". Passt das? |
+| Abrechnung: `settlementOpenTables` | {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, one{1 table} other{{count} tables}} | Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, one{1 table} other{{count} tables}}". Passt das? |
+| Abrechnung: `settlementTipOwed` | Du bekommst noch {amount} Trinkgeld. | You still get {amount} in tips. | Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "You still get {amount} in tips.". Passt das? |
+| Abrechnung: `settlementTipOwedFor` | {name} bekommt noch {amount} Trinkgeld. | {name} still gets {amount} in tips. | Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name} still gets {amount} in tips.". Passt das? |
+| Abrechnung: `settlementStaffToday` | Mitarbeiter heute | Staff today | Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "Staff today". Passt das? |
+| Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}. | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das? |
+| Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} not: card payment pending. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not: card payment pending.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

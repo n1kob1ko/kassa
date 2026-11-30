@@ -804,5 +804,18 @@
   "staffCardTipPayoutHelp": "Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer.",
   "tablesNotYours": "{name}, {owner} sorumluluğunda.",
   "tablesFilterAll": "Tümü",
-  "tablesFilterMine": "Benim"
+  "tablesFilterMine": "Benim",
+  "settlementTitle": "Hesap özeti",
+  "settlementMine": "Hesabım",
+  "settlementTotal": "Toplam",
+  "settlementCardTip": "Kartla bahşiş",
+  "settlementOpen": "Hâlâ açık",
+  "settlementOpenTables": "{count, plural, one{1 masa} other{{count} masa}}",
+  "settlementHandOverAll": "Hepsini devret",
+  "settlementCashDue": "Teslim edilecek nakit",
+  "settlementTipOwed": "Hâlâ {amount} bahşiş alacaksınız.",
+  "settlementTipOwedFor": "{name} hâlâ {amount} bahşiş alacak.",
+  "settlementStaffToday": "Bugün personel",
+  "handOverAllDone": "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.",
+  "handOverAllSkipped": "{n} tane değil: Kartla ödeme açık."
 }

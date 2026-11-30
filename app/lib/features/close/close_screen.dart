@@ -24,6 +24,7 @@ import 'income_card.dart' show OrdersCard;
 import 'month_view.dart';
 import 'report_print.dart';
 import 'opening_float_sheet.dart';
+import 'staff_today_card.dart';
 
 const _entry = KeypadInput(maxIntDigits: 6);
 
@@ -330,6 +331,9 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
                             onCashOut: () =>
                                 _toggleMove(CashMovementKind.withdrawal),
                           ),
+                          // Über den offenen Bestellungen, damit der Chef vor
+                          // dem Abschließen die Abrechnungen sieht.
+                          const StaffTodayCard(),
                           _OrdersBelow(summary),
                           const _RksvTasksCard(),
                         ],

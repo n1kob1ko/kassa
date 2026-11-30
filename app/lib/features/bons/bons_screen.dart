@@ -15,6 +15,8 @@ import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
+import '../close/settlement_sheet.dart';
+import '../login/session.dart';
 import 'order_list.dart';
 import 'order_log.dart';
 import 'receipt_detail.dart';
@@ -130,6 +132,10 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
     }
     // Mit den Reitern ist die Reihe voller: der Filter wischt dann immer.
     final scrollFilters = withVoucher || tabs;
+    // "Meine Abrechnung": nur im Restaurant und für eine angemeldete Person.
+    final mySettlement =
+        settings.registerKind == RegisterKind.restaurant &&
+        ref.watch(sessionProvider) != null;
     return Row(
       children: [
         Expanded(
@@ -138,48 +144,84 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: KassaTokens.receiptHeaderHeight,
-                  child: Row(
-                    children: [
-                      if (tabs)
-                        tabSwitch
-                      else
-                        Text(l.bonsTitle, style: text.headlineMedium),
-                      const SizedBox(width: KassaTokens.spaceLg),
-                      if (!scrollFilters) ...[
-                        Expanded(child: subtitle),
-                        const SizedBox(width: KassaTokens.spaceLg),
-                        segmented,
-                      ] else
-                        // Mit dem fünften Filter (oder den Reitern) passt
-                        // der Umschalter bei schmaler Spalte und großer
-                        // Schrift nicht immer: dann wischt man ihn.
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, box) => Row(
-                              children: [
+                // "Meine Abrechnung" (nur Restaurant): am Ende der Zeile mit
+                // den Filtern, wenn alles Platz hat, sonst in einer Zeile
+                // darüber (wie "Allergenliste drucken" unter "Artikel").
+                LayoutBuilder(
+                  builder: (context, box) {
+                    Widget head(Widget? trailing) =>
+                        SizedBox(
+                          height: KassaTokens.receiptHeaderHeight,
+                          child: Row(
+                            children: [
+                              if (tabs)
+                                tabSwitch
+                              else
+                                Text(l.bonsTitle, style: text.headlineMedium),
+                              const SizedBox(width: KassaTokens.spaceLg),
+                              if (!scrollFilters) ...[
                                 Expanded(child: subtitle),
                                 const SizedBox(width: KassaTokens.spaceLg),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: math.max(
-                                      0,
-                                      box.maxWidth - KassaTokens.spaceLg,
+                                segmented,
+                              ] else
+                                // Mit dem fünften Filter (oder den Reitern) passt
+                                // der Umschalter bei schmaler Spalte und großer
+                                // Schrift nicht immer: dann wischt man ihn.
+                                Expanded(
+                                  child: LayoutBuilder(
+                                    builder: (context, box) => Row(
+                                      children: [
+                                        Expanded(child: subtitle),
+                                        const SizedBox(width: KassaTokens.spaceLg),
+                                        ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth: math.max(
+                                              0,
+                                              box.maxWidth - KassaTokens.spaceLg,
+                                            ),
+                                          ),
+                                          child: SingleChildScrollView(
+                                            key: const Key('filter-scroll'),
+                                            scrollDirection: Axis.horizontal,
+                                            child: segmented,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  child: SingleChildScrollView(
-                                    key: const Key('filter-scroll'),
-                                    scrollDirection: Axis.horizontal,
-                                    child: segmented,
-                                  ),
                                 ),
+                              if (trailing != null) ...[
+                                const SizedBox(width: KassaTokens.spaceLg),
+                                trailing,
                               ],
-                            ),
+                            ],
                           ),
+                        );
+                    if (!mySettlement) return head(null);
+                    final button = const _MySettlementButton();
+                    final need =
+                        _segmentedWidth(context, [
+                          l.bonsTabReceipts,
+                          l.bonsTabOrders,
+                        ]) +
+                        _segmentedWidth(context, [
+                          for (final f in filters) f.label(l),
+                        ]) +
+                        _mySettlementWidth(context) +
+                        3 * KassaTokens.spaceLg;
+                    if (need <= box.maxWidth) return head(button);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: button,
                         ),
-                    ],
-                  ),
+                        const SizedBox(height: KassaTokens.spaceMd),
+                        head(null),
+                      ],
+                    );
+                  },
                 ),
                 Expanded(
                   child: all == null
@@ -358,6 +400,97 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
         ),
         side,
       ],
+    );
+  }
+}
+
+/// Die Breite eines Umschalters ([Segmented]) mit diesen Beschriftungen in
+/// einer Zeile, bei der gewählten Schriftgröße.
+double _segmentedWidth(BuildContext context, List<String> labels) {
+  final style = Theme.of(context).textTheme.labelLarge!.copyWith(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+  );
+  var width = 6.0 + KassaTokens.spaceXxs * (labels.length - 1);
+  for (final label in labels) {
+    width += _textWidth(context, label, style) + 28;
+  }
+  return width;
+}
+
+double _textWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+TextStyle _mySettlementStyle(BuildContext context) =>
+    Theme.of(context).textTheme.titleLarge!.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+    );
+
+/// Die Breite der Taste "Meine Abrechnung", wenn ihr Text in einer Zeile
+/// steht (mit Rand, Symbol und Abstand).
+double _mySettlementWidth(BuildContext context) =>
+    _textWidth(
+      context,
+      L10n.of(context).settlementMine,
+      _mySettlementStyle(context),
+    ) +
+    22 +
+    KassaTokens.spaceMd +
+    2 * KassaTokens.spaceXl +
+    2 * KassaTokens.borderStrong;
+
+/// "Meine Abrechnung" (`bons-my-settlement`): öffnet das Blatt "Abrechnung"
+/// der angemeldeten Person. Umrandete Taste, mindestens 56 dp hoch.
+class _MySettlementButton extends ConsumerWidget {
+  const _MySettlementButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = KassaColors.of(context);
+    final label = L10n.of(context).settlementMine;
+    return Pressable(
+      key: const Key('bons-my-settlement'),
+      onTap: () {
+        final me = ref.read(sessionProvider);
+        if (me == null) return;
+        showSettlementSheet(context, staffId: me.id, staffName: me.name);
+      },
+      semanticLabel: label,
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: KassaTokens.smallActionHeight,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: KassaTokens.spaceXl),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(KassaTokens.radiusXxl),
+          border: Border.all(color: c.ink2, width: KassaTokens.borderStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.clipboardList, size: 22, color: c.ink),
+            const SizedBox(width: KassaTokens.spaceMd),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _mySettlementStyle(context).copyWith(color: c.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

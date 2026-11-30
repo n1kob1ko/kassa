@@ -51,6 +51,7 @@ const _areas = {
   'allergen': 'Allergene',
   'hand': 'Tisch übergeben',
   'staff': 'Mitarbeiter',
+  'settlement': 'Abrechnung',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -153,6 +154,13 @@ const _unsure = <String, Map<String, String>>{
     'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "Only the person in charge". Passt das?',
     'staffCardTipPayout': 'Schalter in der Karte "Mitarbeiter" (aus "Trinkgeld über Karte" der Wortliste abgeleitet): "Card tips are paid out in cash". Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Search for printers". Passt das?',
+    'settlementTotal': 'Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "Total". Passt das?',
+    'settlementOpenTables': 'Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, one{1 table} other{{count} tables}}". Passt das?',
+    'settlementTipOwed': 'Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "You still get {amount} in tips.". Passt das?',
+    'settlementTipOwedFor': 'Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name} still gets {amount} in tips.". Passt das?',
+    'settlementStaffToday': 'Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "Staff today". Passt das?',
+    'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das?',
+    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not: card payment pending.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -261,6 +269,13 @@ const _unsure = <String, Map<String, String>>{
     'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "仅限负责人". Passt das?',
     'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}由 {owner} 负责。". Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das?',
+    'settlementTotal': 'Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "合计". Passt das?',
+    'settlementOpenTables': 'Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, other{{count} 张桌}}". Passt das?',
+    'settlementTipOwed': 'Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "你还可拿到 {amount} 小费。". Passt das?',
+    'settlementTipOwedFor': 'Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name}还可拿到 {amount} 小费。". Passt das?',
+    'settlementStaffToday': 'Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "今日员工". Passt das?',
+    'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, other{{count} 张桌现在归 {to} 负责。}}". Passt das?',
+    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} 张未转交：刷卡付款未完成。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -373,6 +388,13 @@ const _unsure = <String, Map<String, String>>{
     'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}, {owner} sorumluluğunda." (der Name steht ohne Endung). Passt das?',
     'staffCardTipPayoutHelp': 'Kleine Zeile unter "Trinkgeld über Karte wird bar ausbezahlt": "Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer." Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das?',
+    'settlementTotal': 'Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "Toplam". Passt das?',
+    'settlementOpenTables': 'Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, one{1 masa} other{{count} masa}}". Passt das?',
+    'settlementTipOwed': 'Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "Hâlâ {amount} bahşiş alacaksınız.". Passt das?',
+    'settlementTipOwedFor': 'Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name} hâlâ {amount} bahşiş alacak.". Passt das?',
+    'settlementStaffToday': 'Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "Bugün personel". Passt das?',
+    'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.". Passt das?',
+    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} tane değil: Kartla ödeme açık.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -483,6 +505,13 @@ const _unsure = <String, Map<String, String>>{
     'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "المسؤول فقط". Passt das?',
     'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht: "{name} من مسؤولية {owner}." Bitte lesen, auch mit Namen in lateinischer Schrift.',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das?',
+    'settlementTotal': 'Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "المجموع". Passt das?',
+    'settlementOpenTables': 'Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}}". Passt das?',
+    'settlementTipOwed': 'Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "ما زال لك {amount} من البقشيش.". Passt das?',
+    'settlementTipOwedFor': 'Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "ما زال لـ{name} مبلغ {amount} من البقشيش.". Passt das?',
+    'settlementStaffToday': 'Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "الموظفون اليوم". Passt das?',
+    'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das?',
+    'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das?',
   },
 };
 

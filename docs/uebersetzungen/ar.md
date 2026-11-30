@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 805 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 818 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -933,6 +933,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Chef-Rechte | صلاحيات المدير | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name} أصبحت الآن مع {to}. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | لم ينجح ذلك. يرجى المراجعة مرة أخرى. | Tisch übergeben: `handOverFailed` |
+| {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}} | Tisch übergeben: `handOverAllDone` |
+| {n} nicht: Kartenzahlung offen. | {n} لم تُسلَّم: دفع البطاقة مفتوح. | Tisch übergeben: `handOverAllSkipped` |
 
 ## Mitarbeiter
 
@@ -945,6 +947,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى. | Mitarbeiter: `staffCardLogoutHelp` |
 | Trinkgeld über Karte wird bar ausbezahlt | يُدفع بقشيش البطاقة نقدًا | Mitarbeiter: `staffCardTipPayout` |
 | Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | عندها تخصمه التسوية من «النقد الواجب تسليمه». | Mitarbeiter: `staffCardTipPayoutHelp` |
+
+## Abrechnung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Abrechnung | التسوية | Abrechnung: `settlementTitle` |
+| Meine Abrechnung | حسابي | Abrechnung: `settlementMine` |
+| Zusammen | المجموع | Abrechnung: `settlementTotal` |
+| Trinkgeld über Karte | بقشيش البطاقة | Abrechnung: `settlementCardTip` |
+| Noch offen | ما زال مفتوحًا | Abrechnung: `settlementOpen` |
+| {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}} | Abrechnung: `settlementOpenTables` |
+| Alle übergeben | تسليم الكل | Abrechnung: `settlementHandOverAll` |
+| Bar abzugeben | النقد الواجب تسليمه | Abrechnung: `settlementCashDue` |
+| Du bekommst noch {amount} Trinkgeld. | ما زال لك {amount} من البقشيش. | Abrechnung: `settlementTipOwed` |
+| {name} bekommt noch {amount} Trinkgeld. | ما زال لـ{name} مبلغ {amount} من البقشيش. | Abrechnung: `settlementTipOwedFor` |
+| Mitarbeiter heute | الموظفون اليوم | Abrechnung: `settlementStaffToday` |
 
 ## Unsicher
 
@@ -1025,3 +1043,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Mitarbeiter: `staffCardAccessOwn` | Nur wer zuständig ist | المسؤول فقط | Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "المسؤول فقط". Passt das? |
 | Tische: `tablesNotYours` | {name} gehört {owner}. | {name} من مسؤولية {owner}. | Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht: "{name} من مسؤولية {owner}." Bitte lesen, auch mit Namen in lateinischer Schrift. |
 | Stationen: `stationPrinterSearch` | Drucker suchen | البحث عن طابعة | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das? |
+| Abrechnung: `settlementTotal` | Zusammen | المجموع | Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "المجموع". Passt das? |
+| Abrechnung: `settlementOpenTables` | {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}} | Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}}". Passt das? |
+| Abrechnung: `settlementTipOwed` | Du bekommst noch {amount} Trinkgeld. | ما زال لك {amount} من البقشيش. | Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "ما زال لك {amount} من البقشيش.". Passt das? |
+| Abrechnung: `settlementTipOwedFor` | {name} bekommt noch {amount} Trinkgeld. | ما زال لـ{name} مبلغ {amount} من البقشيش. | Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "ما زال لـ{name} مبلغ {amount} من البقشيش.". Passt das? |
+| Abrechnung: `settlementStaffToday` | Mitarbeiter heute | الموظفون اليوم | Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "الموظفون اليوم". Passt das? |
+| Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}} | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das? |
+| Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} لم تُسلَّم: دفع البطاقة مفتوح. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das? |

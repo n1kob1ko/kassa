@@ -2853,4 +2853,65 @@ class L10nDe extends L10n {
 
   @override
   String get tablesFilterMine => 'Meine';
+
+  @override
+  String get settlementTitle => 'Abrechnung';
+
+  @override
+  String get settlementMine => 'Meine Abrechnung';
+
+  @override
+  String get settlementTotal => 'Zusammen';
+
+  @override
+  String get settlementCardTip => 'Trinkgeld über Karte';
+
+  @override
+  String get settlementOpen => 'Noch offen';
+
+  @override
+  String settlementOpenTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tische',
+      one: '1 Tisch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settlementHandOverAll => 'Alle übergeben';
+
+  @override
+  String get settlementCashDue => 'Bar abzugeben';
+
+  @override
+  String settlementTipOwed(String amount) {
+    return 'Du bekommst noch $amount Trinkgeld.';
+  }
+
+  @override
+  String settlementTipOwedFor(String name, String amount) {
+    return '$name bekommt noch $amount Trinkgeld.';
+  }
+
+  @override
+  String get settlementStaffToday => 'Mitarbeiter heute';
+
+  @override
+  String handOverAllDone(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tische gehören',
+      one: '1 Tisch gehört',
+    );
+    return '$_temp0 jetzt $to.';
+  }
+
+  @override
+  String handOverAllSkipped(int n) {
+    return '$n nicht: Kartenzahlung offen.';
+  }
 }

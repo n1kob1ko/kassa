@@ -804,5 +804,18 @@
   "staffCardTipPayoutHelp": "结算会将其从“应上交现金”中扣除。",
   "tablesNotYours": "{name}由 {owner} 负责。",
   "tablesFilterAll": "全部",
-  "tablesFilterMine": "我的"
+  "tablesFilterMine": "我的",
+  "settlementTitle": "结算",
+  "settlementMine": "我的结算",
+  "settlementTotal": "合计",
+  "settlementCardTip": "刷卡小费",
+  "settlementOpen": "未结",
+  "settlementOpenTables": "{count, plural, other{{count} 张桌}}",
+  "settlementHandOverAll": "全部转交",
+  "settlementCashDue": "应上交现金",
+  "settlementTipOwed": "你还可拿到 {amount} 小费。",
+  "settlementTipOwedFor": "{name}还可拿到 {amount} 小费。",
+  "settlementStaffToday": "今日员工",
+  "handOverAllDone": "{count, plural, other{{count} 张桌现在归 {to} 负责。}}",
+  "handOverAllSkipped": "{n} 张未转交：刷卡付款未完成。"
 }

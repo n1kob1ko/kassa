@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 805 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 818 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -933,6 +933,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Chef-Rechte | 店长权限 | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | 没有成功。请再看一下。 | Tisch übergeben: `handOverFailed` |
+| {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, other{{count} 张桌现在归 {to} 负责。}} | Tisch übergeben: `handOverAllDone` |
+| {n} nicht: Kartenzahlung offen. | {n} 张未转交：刷卡付款未完成。 | Tisch übergeben: `handOverAllSkipped` |
 
 ## Mitarbeiter
 
@@ -945,6 +947,22 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | 下单后和收款后，收银机会再次要求输入 PIN。 | Mitarbeiter: `staffCardLogoutHelp` |
 | Trinkgeld über Karte wird bar ausbezahlt | 刷卡小费以现金支付 | Mitarbeiter: `staffCardTipPayout` |
 | Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | 结算会将其从“应上交现金”中扣除。 | Mitarbeiter: `staffCardTipPayoutHelp` |
+
+## Abrechnung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Abrechnung | 结算 | Abrechnung: `settlementTitle` |
+| Meine Abrechnung | 我的结算 | Abrechnung: `settlementMine` |
+| Zusammen | 合计 | Abrechnung: `settlementTotal` |
+| Trinkgeld über Karte | 刷卡小费 | Abrechnung: `settlementCardTip` |
+| Noch offen | 未结 | Abrechnung: `settlementOpen` |
+| {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, other{{count} 张桌}} | Abrechnung: `settlementOpenTables` |
+| Alle übergeben | 全部转交 | Abrechnung: `settlementHandOverAll` |
+| Bar abzugeben | 应上交现金 | Abrechnung: `settlementCashDue` |
+| Du bekommst noch {amount} Trinkgeld. | 你还可拿到 {amount} 小费。 | Abrechnung: `settlementTipOwed` |
+| {name} bekommt noch {amount} Trinkgeld. | {name}还可拿到 {amount} 小费。 | Abrechnung: `settlementTipOwedFor` |
+| Mitarbeiter heute | 今日员工 | Abrechnung: `settlementStaffToday` |
 
 ## Unsicher
 
@@ -1025,3 +1043,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Mitarbeiter: `staffCardAccessOwn` | Nur wer zuständig ist | 仅限负责人 | Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "仅限负责人". Passt das? |
 | Tische: `tablesNotYours` | {name} gehört {owner}. | {name}由 {owner} 负责。 | Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}由 {owner} 负责。". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | 搜索打印机 | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das? |
+| Abrechnung: `settlementTotal` | Zusammen | 合计 | Zeile "Zusammen" im Blatt "Abrechnung" (nicht in der Wortliste, abgeleitet): "合计". Passt das? |
+| Abrechnung: `settlementOpenTables` | {count, plural, one{1 Tisch} other{{count} Tische}} | {count, plural, other{{count} 张桌}} | Zahl in der Zeile "Noch offen" (nicht in der Wortliste, abgeleitet): "3 Tische". Bitte jede Form lesen: "{count, plural, other{{count} 张桌}}". Passt das? |
+| Abrechnung: `settlementTipOwed` | Du bekommst noch {amount} Trinkgeld. | 你还可拿到 {amount} 小费。 | Satz unter "Bar abzugeben" (nicht in der Wortliste, abgeleitet): "Du bekommst noch 3,20 € Trinkgeld.": "你还可拿到 {amount} 小费。". Passt das? |
+| Abrechnung: `settlementTipOwedFor` | {name} bekommt noch {amount} Trinkgeld. | {name}还可拿到 {amount} 小费。 | Satz unter "Bar abzugeben" beim Chef (nicht in der Wortliste, abgeleitet): "Anna bekommt noch 3,20 € Trinkgeld.": "{name}还可拿到 {amount} 小费。". Passt das? |
+| Abrechnung: `settlementStaffToday` | Mitarbeiter heute | 今日员工 | Titel der Karte im Abschluss (nicht in der Wortliste, aus "Mitarbeiter" abgeleitet): "今日员工". Passt das? |
+| Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, other{{count} 张桌现在归 {to} 负责。}} | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, other{{count} 张桌现在归 {to} 负责。}}". Passt das? |
+| Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} 张未转交：刷卡付款未完成。 | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} 张未转交：刷卡付款未完成。". Passt das? |

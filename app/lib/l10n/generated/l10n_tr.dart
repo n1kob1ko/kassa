@@ -2832,4 +2832,65 @@ class L10nTr extends L10n {
 
   @override
   String get tablesFilterMine => 'Benim';
+
+  @override
+  String get settlementTitle => 'Hesap özeti';
+
+  @override
+  String get settlementMine => 'Hesabım';
+
+  @override
+  String get settlementTotal => 'Toplam';
+
+  @override
+  String get settlementCardTip => 'Kartla bahşiş';
+
+  @override
+  String get settlementOpen => 'Hâlâ açık';
+
+  @override
+  String settlementOpenTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count masa',
+      one: '1 masa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settlementHandOverAll => 'Hepsini devret';
+
+  @override
+  String get settlementCashDue => 'Teslim edilecek nakit';
+
+  @override
+  String settlementTipOwed(String amount) {
+    return 'Hâlâ $amount bahşiş alacaksınız.';
+  }
+
+  @override
+  String settlementTipOwedFor(String name, String amount) {
+    return '$name hâlâ $amount bahşiş alacak.';
+  }
+
+  @override
+  String get settlementStaffToday => 'Bugün personel';
+
+  @override
+  String handOverAllDone(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count masa',
+      one: '1 masa',
+    );
+    return '$_temp0 artık $to sorumluluğunda.';
+  }
+
+  @override
+  String handOverAllSkipped(int n) {
+    return '$n tane değil: Kartla ödeme açık.';
+  }
 }

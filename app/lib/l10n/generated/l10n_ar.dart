@@ -2868,4 +2868,72 @@ class L10nAr extends L10n {
 
   @override
   String get tablesFilterMine => 'طاولاتي';
+
+  @override
+  String get settlementTitle => 'التسوية';
+
+  @override
+  String get settlementMine => 'حسابي';
+
+  @override
+  String get settlementTotal => 'المجموع';
+
+  @override
+  String get settlementCardTip => 'بقشيش البطاقة';
+
+  @override
+  String get settlementOpen => 'ما زال مفتوحًا';
+
+  @override
+  String settlementOpenTables(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طاولة',
+      many: '$count طاولة',
+      few: '$count طاولات',
+      two: 'طاولتان',
+      one: 'طاولة واحدة',
+      zero: 'لا طاولات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settlementHandOverAll => 'تسليم الكل';
+
+  @override
+  String get settlementCashDue => 'النقد الواجب تسليمه';
+
+  @override
+  String settlementTipOwed(String amount) {
+    return 'ما زال لك $amount من البقشيش.';
+  }
+
+  @override
+  String settlementTipOwedFor(String name, String amount) {
+    return 'ما زال لـ$name مبلغ $amount من البقشيش.';
+  }
+
+  @override
+  String get settlementStaffToday => 'الموظفون اليوم';
+
+  @override
+  String handOverAllDone(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أصبحت $count طاولة الآن مع $to.',
+      many: 'أصبحت $count طاولة الآن مع $to.',
+      few: 'أصبحت $count طاولات الآن مع $to.',
+      two: 'أصبحت طاولتان الآن مع $to.',
+      one: 'أصبحت طاولة واحدة الآن مع $to.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String handOverAllSkipped(int n) {
+    return '$n لم تُسلَّم: دفع البطاقة مفتوح.';
+  }
 }

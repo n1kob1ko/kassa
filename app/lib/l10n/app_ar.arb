@@ -804,5 +804,18 @@
   "staffCardTipPayoutHelp": "عندها تخصمه التسوية من «النقد الواجب تسليمه».",
   "tablesNotYours": "{name} من مسؤولية {owner}.",
   "tablesFilterAll": "الكل",
-  "tablesFilterMine": "طاولاتي"
+  "tablesFilterMine": "طاولاتي",
+  "settlementTitle": "التسوية",
+  "settlementMine": "حسابي",
+  "settlementTotal": "المجموع",
+  "settlementCardTip": "بقشيش البطاقة",
+  "settlementOpen": "ما زال مفتوحًا",
+  "settlementOpenTables": "{count, plural, zero{لا طاولات} one{طاولة واحدة} two{طاولتان} few{{count} طاولات} many{{count} طاولة} other{{count} طاولة}}",
+  "settlementHandOverAll": "تسليم الكل",
+  "settlementCashDue": "النقد الواجب تسليمه",
+  "settlementTipOwed": "ما زال لك {amount} من البقشيش.",
+  "settlementTipOwedFor": "ما زال لـ{name} مبلغ {amount} من البقشيش.",
+  "settlementStaffToday": "الموظفون اليوم",
+  "handOverAllDone": "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}",
+  "handOverAllSkipped": "{n} لم تُسلَّم: دفع البطاقة مفتوح."
 }

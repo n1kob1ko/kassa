@@ -804,5 +804,18 @@
   "staffCardTipPayoutHelp": "The settlement then deducts them from “Cash to hand in”.",
   "tablesNotYours": "{name} belongs to {owner}.",
   "tablesFilterAll": "All",
-  "tablesFilterMine": "Mine"
+  "tablesFilterMine": "Mine",
+  "settlementTitle": "Settlement",
+  "settlementMine": "My settlement",
+  "settlementTotal": "Total",
+  "settlementCardTip": "Card tips",
+  "settlementOpen": "Still open",
+  "settlementOpenTables": "{count, plural, one{1 table} other{{count} tables}}",
+  "settlementHandOverAll": "Hand over all",
+  "settlementCashDue": "Cash to hand in",
+  "settlementTipOwed": "You still get {amount} in tips.",
+  "settlementTipOwedFor": "{name} still gets {amount} in tips.",
+  "settlementStaffToday": "Staff today",
+  "handOverAllDone": "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.",
+  "handOverAllSkipped": "{n} not: card payment pending."
 }
