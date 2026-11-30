@@ -89,7 +89,7 @@ Warum 4a zuerst: In einem Gasthaus mit einem Tablet an der Schank arbeiten heute
 ### 5.2 Tisch übergeben
 
 - In einer offenen Bestellung unter "Mehr" steht neu "Tisch übergeben" (bei einer Bestellung an der Theke "Bestellung übergeben"), wenn es außer der zuständigen Person mindestens eine weitere aktive Person gibt und die angemeldete Person übergeben darf (siehe 5.3).
-- Ein Tipp öffnet ein Blatt mit den anderen aktiven Personen als große Tasten (Kreis mit dem ersten Buchstaben, Name; Chefs mit dem Wort "Chef" klein darunter). Die zuständige Person steht nicht in der Liste. Bei mehr als acht Personen rollt die Liste.
+- Ein Tipp öffnet ein Blatt mit den anderen aktiven Personen als große Tasten (Kreis mit dem ersten Buchstaben, Name; Chefs mit dem Wort "Chef" klein darunter (geändert beim Bau, siehe Abschnitt 10, Punkt 2)). Die zuständige Person steht nicht in der Liste. Bei mehr als acht Personen rollt die Liste.
 - Ein Tipp auf einen Namen übergibt sofort. Das Blatt schließt, die Kassa geht zur Tischübersicht und sagt unten "Tisch 5 gehört jetzt Anna." mit "Rückgängig" (sieben Sekunden). "Rückgängig" gibt den Tisch der vorigen Person zurück.
 - Ist ein Entwurf offen (Artikel im Warenkorb, noch nicht bestellt), bleibt er an der Bestellung und geht mit.
 - Während eine Kartenzahlung an der Bestellung hängt (das Schloss an der Kachel; in den Daten `lockedByPaymentId` gesetzt, `Order.isLocked`), geht Übergeben nicht; die Taste ist abgeblendet. "Alle übergeben" lässt solche Bestellungen aus und sagt es ("2 übergeben, 1 nicht: Kartenzahlung offen.").
@@ -152,7 +152,7 @@ Regeln:
 - "Pfand zurück" und der Verkauf eines Gutscheins sind Bons wie alle anderen und zählen mit ihren Zahlungen (Pfand zurück in bar ist eine negative Barzahlung).
 - Einlagen, Entnahmen und der Anfangsbestand der Lade gehören zur Lade, nicht zu einer Person. Sie stehen nicht in der Abrechnung.
 - Die Summen aller Personen ergeben genau die Beträge je Zahlungsart im Tagesabschluss. Das prüft ein Test mit zufälligen Tagen.
-- Dritte Einstellung in der Karte "Mitarbeiter": **"Trinkgeld über Karte wird bar ausbezahlt"** (Schalter, Vorgabe aus). An: "Bar abzugeben" ist Bar minus Trinkgeld über Karte (nie unter null; ist das Trinkgeld höher, steht "Bar abzugeben 0,00 €" und darunter "Du bekommst noch 3,20 € Trinkgeld."). Aus: "Bar abzugeben" ist Bar.
+- Dritte Einstellung in der Karte "Mitarbeiter": **"Trinkgeld über Karte wird bar ausbezahlt"** (Schalter, Vorgabe aus). An: "Bar abzugeben" ist Bar minus Trinkgeld über Karte (nie unter null; ist das Trinkgeld höher, steht "Bar abzugeben 0,00 €" und darunter "Du bekommst noch 3,20 € Trinkgeld."). Aus: "Bar abzugeben" ist Bar, aber auch dann nie unter null (wer nur Pfand bar ausbezahlt hat, gibt 0,00 € ab). Das Trinkgeld, das noch zu bekommen ist, ist nie höher als das Trinkgeld über Karte.
 
 **Wo sie steht**
 
@@ -226,3 +226,47 @@ App 1.16.0 (Build 18). Prüfliste für Niko: `docs/testen/stufe-4a-pruefliste.md
 2. Arbeiten Kellner bei den Betrieben, die du im Auge hast, mit eigener Geldtasche oder mit einer gemeinsamen Lade? Bei eigener Geldtasche fehlt später vielleicht das Wechselgeld am Schichtbeginn.
 3. Reicht "Mitarbeiter" und "Chef", oder braucht ein Betrieb eine dritte Rolle (Schichtleitung, die fremde Tische öffnen, aber nichts einstellen darf)?
 4. Für 4b: Hauptkassa als Zentrale im WLAN (läuft ohne Internet, Claudes Empfehlung) oder alles über den Server?
+
+## 10. Nachträge aus dem Bau
+
+Stand: Version 1.16.0 (Build 18), Datenbank am Tablet 13, Server-Schritt 0009. Die Abschnitte 1 bis 9 bleiben, wie sie waren, bis auf einen Satz in 5.5 (siehe Punkt 9). Hier steht, was beim Bauen festgelegt wurde oder anders kam, als der Entwurf sagt. Namen im Code stehen in Klammern.
+
+### Festlegungen und Abweichungen
+
+1. **Der Satz im Protokoll** heißt "Übergeben von {from} an {to}" (`orderLogHandedOver`), in fünf Sprachen. Namen darin stehen für Arabisch isoliert, damit sie richtig herum erscheinen.
+2. **Die kleine Zeile unter dem Namen eines Chefs** in der Liste der Personen heißt "Chef-Rechte" und nicht "Chef" (`handOverChef`). Ein Text der App, der wie ein üblicher Name lautet, lässt die Sprachprüfung jeden so heißenden Namen als stehen gebliebenes Deutsch melden, und er liest sich in der Liste schlecht.
+3. **Die Liste der Personen** ist ein eigenes Bauteil (`HandOverList`). "Tisch übergeben" und "Alle übergeben" nutzen es beide.
+4. **Nur bei "Restaurant".** "Tisch übergeben", die Regel "Nur wer zuständig ist", der Filter "Alle" und "Meine" und das Abmelden nach dem Bonieren gelten nur bei "Restaurant". Bei "Imbiss" ist kein Bildschirm anders, auch wenn der Schalter zum Abmelden an steht.
+5. **"Nur wer zuständig ist":** Gibt es die zuständige Person nicht mehr, darf jede angemeldete Person den Tisch öffnen und übergeben. Lässt sich die Liste der Personen nicht lesen, öffnet der Tisch nicht (der Chef öffnet immer). Wo die Antwort ohne die Liste feststeht ("Alle", der Chef, die eigene Bestellung), kommt sie sofort.
+6. **Der Filter "Meine"** blendet fremde besetzte Tische ab (Deckkraft 0,4). Sie bleiben antippbar; ob ein Tipp öffnet, regelt 5.3. Die Tasten "Alle" und "Meine" stehen nur, wenn offene Bestellungen mindestens zwei Personen gehören. Die kleine Zahl an der Taste eines Raums zählt bei "Meine" nur die eigenen Tische.
+7. **Abmelden nach dem Kassieren** gilt nur, wenn die Bestellung dabei nicht durch eine offene Kartenzahlung gesperrt ist. Das liest die Kassa aus der Bestellung. Eine unklare Kartenzahlung meldet also nie ab.
+8. **Die Bons des Tages** werden an einer Stelle geladen (`app/lib/data/day_receipts.dart`), die der Tagesabschluss und die Abrechnung beide nutzen. Die Zahlen des Tagesabschlusses sind unverändert.
+9. **"Bar abzugeben" ist nie unter null,** auch wenn der Schalter "Trinkgeld über Karte wird bar ausbezahlt" aus ist: Eine Person, die nur Pfand bar ausbezahlt hat, gibt 0,00 € ab. Das Trinkgeld, das noch zu bekommen ist, ist nie höher als das Trinkgeld über Karte. Das weicht vom alten Satz "Aus: Bar abzugeben ist Bar" in 5.5 ab, wenn Bar negativ ist. 5.5 ist im selben Zug berichtigt.
+10. **"Meine Abrechnung" steht auf beiden Reitern von "Bons"** ("Bons" und "Bestellungen"), damit der Kopf nicht springt. Passt die Taste nicht neben den ganzen Text des Tages, steht sie in einer eigenen Zeile darüber. Bei 1280 x 800 und bei 1024 x 600 mit Schrift 1,3 ist das so; bei 1600 x 1000 steht sie am Ende der Zeile.
+11. **"Alle übergeben"** steht nur, wenn es eine zweite Person gibt. Scheitert es, sagt die Kassa "Das ging nicht. Bitte noch einmal ansehen." (`handOverFailed`), und an den Tischen ist nichts geändert.
+12. **Die Taste "Drucken" im Blatt "Abrechnung"** steht nur, wenn ein Bondrucker eingerichtet ist. Der Ausdruck ist deutsch, endet mit "Kein Beleg." und hat bei offenem Trinkgeld die Zeile "<Name> bekommt noch <Betrag> € Trinkgeld." (zum Beispiel "Anna bekommt noch 3,20 € Trinkgeld.").
+13. **Ein Storno eines Bons** öffnet die Bestellung wieder (das war schon so). Sie gehört dann weiter der zuständigen Person und zählt in "Noch offen".
+14. **Namen in Sätzen und Meldungen** sind für Arabisch isoliert. Der Betrag im Satz zum offenen Trinkgeld steht in Arabisch richtig herum.
+15. **"Alle" auf der Karte "Mitarbeiter"** nutzt den vorhandenen Text `settingsAccessAll` (Englisch "Everyone", Arabisch "الجميع") und steht dafür in der Liste "Unsicher" der Übersetzungen: Die Wortliste nennt "All" und "الكل". Soll die Taste so heißen, ändert sich der Schlüssel an allen Stellen der Einstellungen.
+
+### Rot, wartet auf Nikos Ja
+
+Die Tests und Bilder aus 1.15.0 sind nicht angefasst. Was rot ist, steht hier, und nach Nikos Ja holt Task 14 es nach (die Listen je Aufgabe liegen in `.superpowers/sdd/2026-11-30-stufe-4a-kellner-an-einer-kassa/`).
+
+- **A (Task 1):** 30 Tests der Datenbank-Umstellung (`migration_test.dart`, `migration_v6_test.dart` bis `migration_v12_test.dart`) erwarten Version 12. Die Datenbank ist jetzt 13.
+- **B (Task 2):** `server/test/migrate.test.ts` (Zeile 151): Die Liste der Schritte kennt `0009_order_handed_over.sql` nicht.
+- **C (Task 13):** 30 Bilder `einstellungen_server_*` in `settings_golden_test.dart` zeigen die Versionszeile "Kassa Version 1.15.0". Sie zeigen jetzt "1.16.0".
+- **E (Task 5):** 3 Bilder der Einstellungen bei "Restaurant" (`einstellungen_raeume_leer_hell`, `einstellungen_raeume_entfernen_hell`, `gaenge_einstellungen_hell`): Die neue Karte "Mitarbeiter" ist im Bild.
+- **F (Task 9):** 5 Bilder von "Bons" in `bons_orders_golden_test.dart` (`bons_bestellung_liste_hell`, `bons_bestellung_detail_hell`, `bons_bestellung_storno_frage_hell`, `bons_bestellungen_hell`, `bons_bestellungen_klein_dunkel`): Die Taste "Meine Abrechnung" ist im Bild.
+- **G (Task 4):** 4 Bilder des Blatts "Mehr" in `order_more_golden_test.dart`: Die Zeile "Tisch übergeben" ist im Bild.
+- **Nicht genannt, im Plan nicht vorgesehen:** `app/test/domain/order_course_test.dart`, der Test "courseCalled ist die zehnte Art …" (es gibt jetzt elf Arten, die letzte ist `handed_over`), und 2 Bilder "Protokoll mit jeder Art von Eintrag" (deutsch hell, arabisch hell) in `bons_orders_golden_test.dart` (das Protokoll hat jetzt auch den Eintrag der Übergabe). Beide brauchen eine zweite Karte von Niko.
+
+### Offen
+
+Die drei Fragen aus Abschnitt 9 stehen weiter offen:
+
+- Wird Trinkgeld über Karte am Abend bar ausbezahlt (Vorgabe des Schalters)?
+- Eigene Geldtasche oder gemeinsame Lade?
+- Eine dritte Rolle (Schichtleitung)?
+
+Dazu die Frage 4 für 4b (Zentrale im WLAN oder alles über den Server) und die Prüfung am Tablet nach `docs/testen/stufe-4a-pruefliste.md`.
