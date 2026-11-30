@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/data/kitchen_slip_repository.dart';
 import 'package:kassa/data/translation_repository.dart';
@@ -14,6 +15,7 @@ import 'package:kassa/domain/staff.dart';
 import 'package:kassa/domain/table_access.dart';
 import 'package:kassa/remote/mirror.dart';
 import 'package:kassa/remote/mirror_publisher.dart';
+import 'package:kassa/remote/mirror_wire.dart';
 
 import '../support/demo_fixtures.dart';
 import '../support/orders.dart';
@@ -30,6 +32,7 @@ const _quiet = Duration(milliseconds: 300);
 void main() {
   late RunnerRig rig;
   late MirrorPublisher publisher;
+  late ValueNotifier<Set<String>> printing;
   final opened = <MirrorPublisher>[];
 
   MirrorPublisher open() {
@@ -42,6 +45,7 @@ void main() {
       orders: rig.orders,
       slips: rig.slips,
       clock: rig.shop.clock,
+      printing: printing,
     );
     opened.add(p);
     return p;
@@ -57,6 +61,7 @@ void main() {
 
   setUp(() async {
     rig = await RunnerRig.open();
+    printing = ValueNotifier(const {});
     publisher = open();
   });
   tearDown(() async {
@@ -65,7 +70,19 @@ void main() {
     }
     opened.clear();
     await rig.close();
+    printing.dispose();
   });
+
+  /// Wie der Drucker der Kassa: jeder wartende Zettel druckt (er steht kurz
+  /// in [printing]) und ist danach gedruckt.
+  Future<void> printPending() async {
+    for (final s in await rig.slips.watchAllMissing().first) {
+      if (s.state != KitchenSlipState.pending) continue;
+      printing.value = {...printing.value, s.id};
+      await rig.slips.setState(s.id, KitchenSlipState.printed);
+      printing.value = {...printing.value}..remove(s.id);
+    }
+  }
 
   test('der erste Stand: Speisekarte, Personen ohne PIN, Einstellungen, nur '
       'offene Bestellungen, eine Bestellung nur mit Entwurf ohne Zeilen', () async {
@@ -117,6 +134,7 @@ void main() {
       'Person, geänderter Preis, gescheiterter Küchenbon: je eine Änderung '
       'mit genau dem betroffenen Abschnitt', () async {
     final order = await tisch5(rig.orders);
+    await printPending();
     var seq = (await publisher.current()).seq;
     await Future<void>.delayed(_quiet);
     final got = <MirrorChange>[];
@@ -130,6 +148,7 @@ void main() {
     ) async {
       final before = got.length;
       await action();
+      await printPending();
       await Future<void>.delayed(_quiet);
       expect(got.length, before + 1, reason: what);
       final c = got.last;
@@ -272,15 +291,19 @@ void main() {
     expect(c.menuStamp, isNot(stamp));
     expect((await publisher.current()).menuStamp, c.menuStamp);
 
-    // Ein Küchenbon, der wartet, fehlt noch nicht; erst ein gescheiterter.
+    // Ein Küchenbon, der gerade druckt, fehlt nicht; scheitert er, fehlt er.
     final other = await tableOrder(rig.orders, number: 11);
+    final slip = (await rig.slips.forOrder(other.id)).first;
+    printing.value = {slip.id};
     await Future<void>.delayed(_quiet);
     seq = got.last.seq;
-    final slip = (await rig.slips.forOrder(other.id)).first;
-    expect(slip.state, KitchenSlipState.pending);
+    expect(got.last.toJson().keys.toSet(), {'seq', 'at', 'put'});
     c = await step(
       'gescheiterter Küchenbon',
-      () => rig.slips.setState(slip.id, KitchenSlipState.failed),
+      () async {
+        await rig.slips.setState(slip.id, KitchenSlipState.failed);
+        printing.value = const {};
+      },
       {'slips'},
     );
     expect(c.missingSlips!.single.slipId, slip.id);
@@ -369,6 +392,111 @@ void main() {
     expect(done, isTrue);
   });
 
+  test('Küchenbon fehlt wie an der Kassa: wartend und nicht im Druck fehlt, '
+      'wartend im Druck fehlt nicht; endet der Druck ohne Erfolg, kommt eine '
+      'Änderung mit missingSlips', () async {
+    final o = await tableOrder(rig.orders, number: 4);
+    final slip = (await rig.slips.forOrder(o.id)).single;
+    expect(slip.state, KitchenSlipState.pending);
+
+    // Nach einem Neustart druckt nichts: der Zettel fehlt, wie an der Kassa.
+    final m = await publisher.current();
+    expect(m.missingSlips, [MissingSlip(slipId: slip.id, orderId: o.id)]);
+    await Future<void>.delayed(_quiet);
+    final got = <MirrorChange>[];
+    final sub = publisher.changes.listen(got.add);
+    addTearDown(sub.cancel);
+
+    // Er druckt gerade: er fehlt nicht.
+    printing.value = {slip.id};
+    await Future<void>.delayed(_quiet);
+    expect(got.single.toJson().keys.toSet(), {'seq', 'at', 'slips'});
+    expect(got.single.missingSlips, isEmpty);
+    final other = open();
+    expect((await other.current()).missingSlips, isEmpty);
+
+    // Der Druck endet ohne Erfolg: der Zettel wartet weiter und fehlt.
+    printing.value = const {};
+    await Future<void>.delayed(_quiet);
+    expect(got.length, 2);
+    expect(got.last.toJson().keys.toSet(), {'seq', 'at', 'slips'});
+    expect(got.last.missingSlips, [
+      MissingSlip(slipId: slip.id, orderId: o.id),
+    ]);
+  });
+
+  test('open: eine Änderung zwischen open und listen kommt an; zwei open zu '
+      'verschiedenen Zeiten bekommen je ihre lückenlose Folge; nach dem '
+      'Abbestellen hält der Publisher nichts mehr; close beendet die Ströme', () async {
+    final a = await publisher.open();
+    // Fällt genau zwischen die Rückgabe von open und das listen.
+    await rig.soldOut.mark('cola', staff: rig.anna);
+    await Future<void>.delayed(_quiet);
+    final gotA = <MirrorChange>[];
+    var doneA = false;
+    final subA = a.changes.listen(gotA.add, onDone: () => doneA = true);
+    await Future<void>.delayed(Duration.zero);
+    expect([for (final c in gotA) c.seq], [a.mirror.seq + 1]);
+    expect(gotA.single.soldOut, {'cola'});
+
+    final b = await publisher.open();
+    expect(b.mirror.seq, a.mirror.seq + 1);
+    expect(b.mirror.soldOut, {'cola'});
+    await rig.soldOut.mark('teigtaschen', staff: rig.anna);
+    await Future<void>.delayed(_quiet);
+    final gotB = <MirrorChange>[];
+    final subB = b.changes.listen(gotB.add);
+    await Future<void>.delayed(Duration.zero);
+    expect([for (final c in gotA) c.seq], [a.mirror.seq + 1, a.mirror.seq + 2]);
+    expect([for (final c in gotB) c.seq], [b.mirror.seq + 1]);
+
+    // Beide ergeben den Stand der Datenbank.
+    var fromA = a.mirror;
+    for (final c in gotA) {
+      fromA = fromA.apply(c);
+    }
+    var fromB = b.mirror;
+    for (final c in gotB) {
+      fromB = fromB.apply(c);
+    }
+    expect(_content(fromA), await fresh());
+    expect(fromB, fromA);
+
+    // Abbestellt: der Publisher hält für B nichts mehr.
+    expect(publisher.openFeeds, 2);
+    await subB.cancel();
+    expect(publisher.openFeeds, 1);
+    await rig.soldOut.clear('cola');
+    await Future<void>.delayed(_quiet);
+    expect(gotA.length, 3);
+    expect(gotB.length, 1);
+
+    await publisher.close();
+    await Future<void>.delayed(Duration.zero);
+    expect(doneA, isTrue);
+    expect(publisher.openFeeds, 0);
+    await subA.cancel();
+  });
+
+  test('der Stempel: die Kassa liest die Karte wie der CommandRunner, das '
+      'Handgerät liest den Stand aus dem JSON, auch mit anderer Reihenfolge '
+      'der Schlüssel; beide sind gleich', () async {
+    await rig.shop.catalogRepo.importCatalog(edgeCatalog());
+    // Ein Artikel außer Verkauf zwischen anderen; nur er nutzt "unbenutzt".
+    await rig.shop.catalogRepo.updateItem('b1', inSale: false);
+    // Ein Artikel im Verkauf in einer stillgelegten Kategorie.
+    await rig.shop.db.customStatement(
+      "UPDATE categories SET archived = 1 WHERE id = 'kat-c'",
+    );
+    final db = (await rig.shop.catalogRepo.current())!;
+    expect(db.categories.map((k) => k.id), isNot(contains('kat-c')));
+    expect(db.item('c1').categoryId, 'kat-c');
+
+    final m = await publisher.current();
+    expect(m.catalog.items.map((i) => i.id), ['a1', 'c1', 'a2']);
+    await expectSameStamp(rig, m);
+  });
+
   test('2000 Artikel mit Extras und vier Sprachen, 60 offene Bestellungen: '
       'das JSON des Stands ist kleiner als 3 MiB', () async {
     final big = bigCatalog();
@@ -406,8 +534,11 @@ void main() {
       }
     }
 
+    await printPending();
     final m = await publisher.current();
     expect(m.catalog.items.length, 2000);
+    // Der Stempel, den die Kassa prüft, ist der, den das Handgerät liest.
+    await expectSameStamp(rig, m);
     expect(m.orders.length, 60);
     expect(m.dictionary.entries.length, greaterThan(2000));
     final bytes = utf8.encode(jsonEncode(m.toJson())).length;
@@ -444,6 +575,7 @@ void main() {
       kitchenOn: true,
       kitchenSkipCategories: const {},
     );
+    await printPending();
     await Future<void>.delayed(_quiet);
     final change = utf8.encode(jsonEncode(got.single.toJson())).length;
     // Gemessen: 866 Bytes (die ganze Bestellung mit ihren drei Zeilen).
@@ -528,3 +660,117 @@ Map<String, Map<String, String>> bigTranslations(Catalog c) {
       },
   };
 }
+
+/// Der Stempel, den die Kassa beim Bestellen prüft (der CommandRunner liest
+/// `catalog.current()` und ruft damit die Funktion des Stempels; an der
+/// Kassa ist das [menuStampOf]), ist gleich dem, den das Handgerät aus dem
+/// empfangenen JSON liest, auch wenn die Schlüssel anders geordnet ankommen.
+Future<void> expectSameStamp(RunnerRig rig, RegisterMirror m) async {
+  final register = menuStampOf((await rig.shop.catalogRepo.current())!);
+  final received =
+      jsonDecode(jsonEncode(m.toJson())) as Map<String, dynamic>;
+  expect(RegisterMirror.fromJson(received).menuStamp, register);
+  final reordered = _reversedKeys(received) as Map<String, dynamic>;
+  expect(jsonEncode(reordered), isNot(jsonEncode(received)));
+  expect(RegisterMirror.fromJson(reordered).menuStamp, register);
+}
+
+/// [json] mit den Schlüsseln jeder Map in umgekehrter Reihenfolge.
+Object? _reversedKeys(Object? json) => switch (json) {
+  Map<String, dynamic>() => <String, dynamic>{
+    for (final k in json.keys.toList().reversed) k: _reversedKeys(json[k]),
+  },
+  List() => [for (final v in json) _reversedKeys(v)],
+  _ => json,
+};
+
+/// Eine Karte mit den Randfällen für den Stempel: ein Artikel außer Verkauf
+/// zwischen anderen, eine Vorlage, die nur er nutzt, eine Option mit Pfand
+/// 0, eine leere Info, eine Kategorie, die stillgelegt wird.
+Catalog edgeCatalog() => const Catalog(
+  business: BusinessInfo(name: 'Randfall', addressLines: ['Gasse 1']),
+  categories: [
+    Category(id: 'kat-a', name: 'A', position: 0),
+    Category(id: 'kat-b', name: 'B', position: 1),
+    Category(id: 'kat-c', name: 'C', position: 2),
+  ],
+  items: [
+    Item(
+      id: 'a1',
+      name: 'Erster',
+      priceCents: 500,
+      categoryId: 'kat-a',
+      taxRate: TaxRate.reduced1,
+      info: '',
+      templateId: 'benutzt',
+      position: 0,
+    ),
+    Item(
+      id: 'b1',
+      name: 'Bald außer Verkauf',
+      priceCents: 600,
+      categoryId: 'kat-b',
+      taxRate: TaxRate.normal,
+      templateId: 'unbenutzt',
+      position: 1,
+    ),
+    Item(
+      id: 'c1',
+      name: 'In stillgelegter Kategorie',
+      priceCents: 700,
+      categoryId: 'kat-c',
+      taxRate: TaxRate.normal,
+      depositCents: 30,
+      position: 2,
+    ),
+    Item(
+      id: 'a2',
+      name: 'Zweiter',
+      priceCents: 800,
+      categoryId: 'kat-a',
+      taxRate: TaxRate.zero,
+      position: 3,
+    ),
+  ],
+  templates: [
+    ModifierTemplate(
+      id: 'unbenutzt',
+      name: 'unbenutzt',
+      groups: [
+        ModifierGroup(
+          id: 'unbenutzt/0',
+          name: 'Größe',
+          min: 1,
+          max: 1,
+          options: [ModifierOption(id: 'unbenutzt/0/0', name: 'Groß')],
+        ),
+      ],
+    ),
+    ModifierTemplate(
+      id: 'benutzt',
+      name: 'benutzt',
+      groups: [
+        ModifierGroup(
+          id: 'benutzt/0',
+          name: 'Becher',
+          min: 0,
+          max: null,
+          options: [
+            ModifierOption(
+              id: 'benutzt/0/0',
+              name: 'Mit Pfand 0',
+              depositCents: 0,
+              taxRate: TaxRate.normal,
+            ),
+            ModifierOption(
+              id: 'benutzt/0/1',
+              name: 'Mit Pfand',
+              surchargeCents: 10,
+              depositCents: 50,
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);

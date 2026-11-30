@@ -234,13 +234,10 @@ ModifierTemplate _templateFromWire(Map<String, dynamic> m) {
 }
 
 /// 16 Hex-Zeichen: der Anfang von SHA-256 über das JSON von [catalogToWire].
-String menuStampOf(Catalog c) => menuStampOfWire(catalogToWire(c));
-
-/// Wie [menuStampOf], für eine Speisekarte, die schon in der Form von
-/// [catalogToWire] vorliegt (auch so, wie `jsonDecode` sie liefert: die
-/// Reihenfolge der Schlüssel bleibt, also auch das JSON).
-String menuStampOfWire(Map<String, dynamic> wire) =>
-    sha256.convert(utf8.encode(jsonEncode(wire))).toString().substring(0, 16);
+String menuStampOf(Catalog c) => sha256
+    .convert(utf8.encode(jsonEncode(catalogToWire(c))))
+    .toString()
+    .substring(0, 16);
 
 /// Bestellung ohne den Entwurf der Kassa und ohne die Kennung der Zahlung:
 /// `locked` ist nur ja oder nein.

@@ -222,8 +222,10 @@ class RegisterMirror {
 
   /// Form: `seq`, `at` (ms seit 1970, UTC), `menu` ([catalogToWire]),
   /// `dict`, `staff`, `config`, `soldOut`, `orders` ([orderToWire]),
-  /// `slips`. Der Stempel geht nicht mit: das Handgerät rechnet ihn aus
-  /// `menu` nach ([menuStampOfWire]). Leere Abschnitte fallen weg; die
+  /// `slips`. Der Stempel geht nicht mit: das Handgerät rechnet ihn aus der
+  /// gelesenen Karte nach (`menuStampOf(catalogFromWire(menu))`, unabhängig
+  /// von der Reihenfolge der Schlüssel; gleich dem der Kassa, weil
+  /// [catalogToWire] nach [catalogFromWire] dasselbe JSON ergibt). Leere Abschnitte fallen weg; die
   /// Bestellungen stehen nach Kennung geordnet.
   Map<String, dynamic> toJson() {
     final dict = _dictionaryToJson(dictionary);
@@ -244,12 +246,12 @@ class RegisterMirror {
 
   /// Wirft [FormatException] bei Unlesbarem.
   static RegisterMirror fromJson(Map<String, dynamic> json) {
-    final menu = _map(json['menu'], 'menu');
+    final catalog = catalogFromWire(_map(json['menu'], 'menu'));
     return RegisterMirror(
       seq: _seq(json),
       at: _at(json),
-      catalog: catalogFromWire(menu),
-      menuStamp: menuStampOfWire(menu),
+      catalog: catalog,
+      menuStamp: menuStampOf(catalog),
       dictionary: _dictionaryFromJson(json['dict']),
       staff: _staffFromJson(json['staff']),
       config: MirrorConfig.fromJson(_map(json['config'] ?? const <String, dynamic>{}, 'config')),
@@ -326,7 +328,9 @@ class MirrorChange {
 
   /// Wirft [FormatException] bei Unlesbarem.
   static MirrorChange fromJson(Map<String, dynamic> json) {
-    final menu = json['menu'] == null ? null : _map(json['menu'], 'menu');
+    final catalog = json['menu'] == null
+        ? null
+        : catalogFromWire(_map(json['menu'], 'menu'));
     final drop = json['drop'];
     if (drop != null && (drop is! List || drop.any((d) => d is! String))) {
       throw const FormatException('drop');
@@ -334,8 +338,8 @@ class MirrorChange {
     return MirrorChange(
       seq: _seq(json),
       at: _at(json),
-      catalog: menu == null ? null : catalogFromWire(menu),
-      menuStamp: menu == null ? null : menuStampOfWire(menu),
+      catalog: catalog,
+      menuStamp: catalog == null ? null : menuStampOf(catalog),
       dictionary: json.containsKey('dict')
           ? _dictionaryFromJson(json['dict'])
           : null,

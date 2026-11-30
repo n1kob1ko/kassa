@@ -5,9 +5,12 @@
 // Der Publisher hält keine eigene Wahrheit: Nach jeder Änderung in der
 // Datenbank liest er die betroffenen Abschnitte neu und meldet nur, was
 // [diffMirror] findet. Hört niemand zu, geht eine Änderung verloren, statt
-// sich anzusammeln: Wer neu zuhört, holt zuerst [MirrorPublisher.current].
+// sich anzusammeln. Wer keine Lücke haben darf (ein Handgerät), nimmt
+// [MirrorPublisher.open]: Stand und eigener Strom ab genau diesem Stand.
 
 import 'dart:async';
+
+import 'package:flutter/foundation.dart' show ValueListenable, visibleForTesting;
 
 import '../core/clock.dart';
 import '../data/catalog_repository.dart';
@@ -38,6 +41,7 @@ class MirrorPublisher {
     required this._slips,
     required this._clock,
     this.settle = const Duration(milliseconds: 50),
+    this._printing,
   });
 
   final CatalogRepository _catalog;
@@ -48,6 +52,10 @@ class MirrorPublisher {
   final OrderRepository _orders;
   final KitchenSlipRepository _slips;
   final Clock _clock;
+
+  /// Die Kennungen der Küchenbons, die gerade drucken (an der Kassa der
+  /// Inhalt von `printingSlipsProvider`); ohne: keiner.
+  final ValueListenable<Set<String>>? _printing;
 
   /// Änderungen, zwischen denen weniger als [settle] liegt, sind eine. Kommt
   /// ohne Pause eine nach der anderen, meldet er spätestens nach dem
@@ -64,6 +72,7 @@ class MirrorPublisher {
   final _sinceDirty = Stopwatch();
   Future<void>? _running;
   bool _closed = false;
+  final _feeds = <StreamController<MirrorChange>>[];
 
   /// Der Stand von jetzt (frisch gelesen beim ersten Aufruf, danach der
   /// gehaltene).
@@ -74,15 +83,38 @@ class MirrorPublisher {
     return _held!;
   }
 
-  /// Jede Änderung nach [current]. Änderungen, die innerhalb von [settle]
-  /// kommen, sind eine.
+  /// Jede Änderung, die nach dem Abonnieren gemeldet wird. Änderungen, die
+  /// innerhalb von [settle] kommen, sind eine. Was zwischen [current] und dem
+  /// Abonnieren gemeldet wird, fehlt hier: wer keine Lücke haben darf, nimmt
+  /// [open].
   Stream<MirrorChange> get changes => _changes.stream;
+
+  /// Der Stand von jetzt und ein eigener Strom (ein Abnehmer) mit jeder
+  /// Änderung danach, ohne Lücke und ohne Doppel: die erste hat
+  /// `seq == mirror.seq + 1`. Bis zum `listen` sammelt der Strom; wird er
+  /// abbestellt, hält der Publisher nichts mehr für ihn. [close] beendet ihn.
+  Future<({RegisterMirror mirror, Stream<MirrorChange> changes})> open() async {
+    await current();
+    if (_closed) throw StateError('MirrorPublisher ist geschlossen.');
+    // Ab hier ohne await: Stand und Strom gehören zum selben Augenblick.
+    late final StreamController<MirrorChange> feed;
+    feed = StreamController<MirrorChange>(
+      onCancel: () => _feeds.remove(feed),
+    );
+    _feeds.add(feed);
+    return (mirror: _held!, changes: feed.stream);
+  }
+
+  /// Wie viele Ströme aus [open] der Publisher gerade beliefert.
+  @visibleForTesting
+  int get openFeeds => _feeds.length;
 
   /// Beendet alle Abos und Timer; danach kommt nichts mehr.
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
     _timer?.cancel();
+    _printing?.removeListener(_onPrinting);
     final subs = [..._subscriptions];
     _subscriptions.clear();
     for (final s in subs) {
@@ -95,8 +127,15 @@ class MirrorPublisher {
     } on Object {
       // Nach close zählt kein Fehler mehr.
     }
+    final feeds = [..._feeds];
+    _feeds.clear();
+    for (final f in feeds) {
+      unawaited(f.close());
+    }
     await _changes.close();
   }
+
+  void _onPrinting() => _mark(_Part.slips);
 
   /// Liest den ersten Stand und hört ab dann auf die Datenbank. Die Abos
   /// kommen vor dem Lesen: so geht keine Änderung dazwischen verloren (die
@@ -113,6 +152,7 @@ class MirrorPublisher {
     on(_soldOut.watch(), _Part.soldOut);
     on(_orders.watchOpen(), _Part.orders);
     on(_slips.watchAllMissing(), _Part.slips);
+    _printing?.addListener(_onPrinting);
     _first = _read(_Part.values.toSet(), null).then((m) => _held = m);
   }
 
@@ -160,12 +200,18 @@ class MirrorPublisher {
       if (change != null) {
         _held = next;
         _changes.add(change);
+        for (final f in [..._feeds]) {
+          f.add(change);
+        }
       }
     } on Object catch (e, st) {
       if (_closed) return;
       // Beim nächsten Mal liest er dieselben Abschnitte noch einmal.
       _dirty.addAll(parts);
       _changes.addError(e, st);
+      for (final f in [..._feeds]) {
+        f.addError(e, st);
+      }
     }
   }
 
@@ -184,9 +230,9 @@ class MirrorPublisher {
             templates: [],
           );
       // Nur, was zum Handgerät geht: ohne Fotos, Adresse und UID.
-      final wire = catalogToWire(read);
-      catalog = catalogFromWire(wire);
-      stamp = menuStampOfWire(wire);
+      catalog = catalogFromWire(catalogToWire(read));
+      // Derselbe Weg wie der CommandRunner: der Stempel der gelesenen Karte.
+      stamp = menuStampOf(read);
     } else {
       catalog = base.catalog;
       stamp = base.menuStamp;
@@ -221,11 +267,15 @@ class MirrorPublisher {
     }
     List<MissingSlip> slips = base?.missingSlips ?? const [];
     if (base == null || parts.contains(_Part.slips)) {
-      // Nur gescheiterte Zettel: einer, der gerade druckt, fehlt noch nicht
-      // (Spec 5.3 "Scheitert er, steht … Küchenbon fehlt").
+      // "Küchenbon fehlt" wie an der Kassa: gescheitert, oder wartend und
+      // druckt gerade nicht (nach einem Neustart druckt nichts von selbst).
+      final rows = await _slips.watchAllMissing().first;
+      final printing = _printing?.value ?? const <String>{};
       slips = List.unmodifiable([
-        for (final s in await _slips.watchAllMissing().first)
-          if (s.state == KitchenSlipState.failed)
+        for (final s in rows)
+          if (s.state == KitchenSlipState.failed ||
+              (s.state == KitchenSlipState.pending &&
+                  !printing.contains(s.id)))
             MissingSlip(slipId: s.id, orderId: s.orderId, station: s.station),
       ]);
     }
