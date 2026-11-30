@@ -23,6 +23,7 @@ import 'kitchen_ticket_image.dart';
 import 'mono_image.dart';
 import 'network_transport.dart';
 import 'printer.dart';
+import 'printer_discovery.dart' show rawPrintPort;
 import 'sumup_terminal.dart';
 
 export 'internet.dart' show internetProvider;
@@ -159,8 +160,9 @@ final kitchenPrinterProvider = Provider<ReceiptPrinter?>((ref) {
   }
 });
 
-/// Ein Drucker je Gerät: gleiche Art und gleiche Adresse (ohne Leerzeichen am
-/// Rand) → dieselbe Instanz, dieselbe Warteschlange. Ohne Adresse hat er
+/// Ein Drucker je Gerät: gleiche Art und gleiche Adresse (in einer
+/// Schreibweise, [printerDeviceAddress]) → dieselbe Instanz, dieselbe
+/// Warteschlange. Ohne Adresse hat er
 /// keinen Transport und meldet "nicht eingerichtet". Die Breite für Text
 /// (Probedruck) kommt vom ersten Eintrag der Einstellungen mit diesem Gerät,
 /// sonst 48; Zettel sind Bilder und brauchen sie nicht.
@@ -170,7 +172,7 @@ devicePrinterProvider =
       ref,
       device,
     ) {
-      final address = device.address.trim();
+      final address = printerDeviceAddress(device.kind, device.address);
       if (address != device.address) {
         return ref.watch(
           devicePrinterProvider((kind: device.kind, address: address)),
@@ -208,7 +210,8 @@ int _columnsAt(
   ({PrinterKind kind, String address}) device,
 ) {
   bool same(PrinterKind kind, String? address) =>
-      kind == device.kind && (address?.trim() ?? '') == device.address;
+      kind == device.kind &&
+      printerDeviceAddress(kind, address) == device.address;
   if (s.kitchenMode == KitchenMode.kitchenPrinter &&
       same(s.kitchenPrinterKind, s.kitchenPrinterAddress)) {
     return s.kitchenPrinterColumns;
@@ -264,12 +267,25 @@ bool stationSharesReceiptPrinter(RegisterSettings s, String station) {
   final st = s.station(station);
   if (st == null) return false;
   if (!st.ownPrinter) return true;
-  final address = st.printerAddress?.trim();
+  final address = printerDeviceAddress(st.printerKind, st.printerAddress);
   return st.printerKind != PrinterKind.none &&
-      address != null &&
       address.isNotEmpty &&
       st.printerKind == s.printerKind &&
-      address == s.printerAddress?.trim();
+      address == printerDeviceAddress(s.printerKind, s.printerAddress);
+}
+
+/// Die Adresse eines Druckers in einer Schreibweise, für den Vergleich und
+/// als Schlüssel von [devicePrinterProvider]: ohne Leerzeichen am Rand, bei
+/// einem Netzdrucker ohne den Vorgabe-Port ("192.168.0.50:9100" ist
+/// "192.168.0.50", die Verbindung ist dieselbe). So hat ein Drucker in zwei
+/// Schreibweisen eine Warteschlange.
+String printerDeviceAddress(PrinterKind kind, String? address) {
+  final trimmed = address?.trim() ?? '';
+  const suffix = ':$rawPrintPort';
+  if (kind != PrinterKind.network || !trimmed.endsWith(suffix)) return trimmed;
+  final host = trimmed.substring(0, trimmed.length - suffix.length).trim();
+  // Ein Doppelpunkt im Rest: keine Adresse der Form "host:port".
+  return host.isEmpty || host.contains(':') ? trimmed : host;
 }
 
 /// Die Breite des Zettels der Station: am Bondrucker die des Bondruckers,

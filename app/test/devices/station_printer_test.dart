@@ -140,6 +140,33 @@ void main() {
     expect(station('bar'), isNot(same(station('sushi'))));
   });
 
+  test('Netzdrucker mit und ohne Vorgabe-Port 9100 ist ein Gerät: Bar und '
+      'Sushi dieselbe Instanz; Adresse des Bondruckers mit Port: der '
+      'Bondrucker', () async {
+    await configure(
+      stations: [own('bar', '192.168.0.70'), own('sushi', '192.168.0.70:9100')],
+    );
+    expect(station('bar'), isNotNull);
+    expect(station('bar'), same(station('sushi')));
+    expect(station('bar'), isNot(same(container.read(receiptPrinterProvider))));
+    // Ein anderer Port ist ein anderes Gerät.
+    await configure(
+      stations: [own('bar', '192.168.0.70'), own('sushi', '192.168.0.70:9101')],
+    );
+    expect(station('bar'), isNot(same(station('sushi'))));
+
+    // Der Bondrucker steht als "192.168.0.50" da.
+    await configure(stations: [own('bar', '192.168.0.50:9100')]);
+    expect(station('bar'), same(container.read(receiptPrinterProvider)));
+    expect(
+      stationSharesReceiptPrinter(
+        container.read(settingsStreamProvider).value!,
+        'bar',
+      ),
+      isTrue,
+    );
+  });
+
   test('Bar mit eigenem Drucker, Art und Adresse des Bondruckers: dieselbe '
       'Instanz wie der Bondrucker', () async {
     await configure(
