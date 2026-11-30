@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/database.dart';
@@ -232,6 +235,37 @@ void main() {
     await pumpEventQueue();
     expect(paired.last, [2]);
     expect(live.last, 1);
+  });
+
+  test('watchLiveCount meldet den Ablauf einer Frist von selbst, ohne '
+      'Änderung an der Tabelle: 1, dann 0; der Zeitgeber endet ohne '
+      'Zuhörer', () {
+    fakeAsync((async) {
+      final live = <int>[];
+      final deadline = inMinutes(5);
+      final ready = repo.createPending(id: hid(1), expiresAt: deadline);
+      async.flushMicrotasks();
+      async.elapse(Duration.zero);
+      expect(ready, completes);
+      final sub = repo.watchLiveCount().listen(live.add);
+      async.elapse(const Duration(seconds: 1));
+      expect(live, [1]);
+
+      // Kurz vor dem Ablauf: noch 1.
+      clock.value = clock.value.add(const Duration(minutes: 4, seconds: 58));
+      async.elapse(const Duration(minutes: 4, seconds: 58));
+      expect(live, [1]);
+
+      // Die Frist ist um; die Tabelle ändert sich nicht.
+      clock.value = clock.value.add(const Duration(seconds: 2));
+      async.elapse(const Duration(seconds: 2));
+      expect(clock.value.isBefore(deadline), isFalse);
+      expect(live, [1, 0]);
+
+      unawaited(sub.cancel());
+      async.elapse(const Duration(seconds: 1));
+      expect(async.pendingTimers, isEmpty);
+    });
   });
 
   test('remove und restore; purge löscht entfernte erst nach einer Minute '

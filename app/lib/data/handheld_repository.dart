@@ -2,6 +2,8 @@
 // Aufträge. Die Schlüssel der Handgeräte liegen nicht hier, sondern im
 // geschützten Speicher.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../core/clock.dart';
@@ -86,15 +88,64 @@ class HandheldRepository {
           .map((rows) => [for (final r in rows) _toHandheld(r)]);
 
   /// Zeilen, die nicht entfernt sind (gekoppelt oder wartend und nicht
-  /// abgelaufen). Gezählt wird mit der Zeit jeder Änderung.
-  Stream<int> watchLiveCount() =>
-      (_db.select(_db.handheldRows)..where((t) => t.removedAt.isNull()))
-          .watch()
-          .map((rows) {
-            final now = _clock.now();
-            return rows.where((r) => !_expired(r, now)).length;
-          })
-          .distinct();
+  /// abgelaufen). Gezählt wird bei jeder Änderung der Tabelle und, ohne
+  /// Änderung, wenn die früheste Frist einer wartenden Zeile um ist (ein
+  /// Zeitgeber nach der Uhr des Repositorys; er endet, wenn niemand mehr
+  /// zuhört). Gleiche Zahlen kommen nur einmal.
+  Stream<int> watchLiveCount() {
+    late final StreamController<int> out;
+    StreamSubscription<List<HandheldRow>>? rowsSub;
+    Timer? timer;
+    var rows = const <HandheldRow>[];
+    int? last;
+    // Der Zeitgeber läuft im Bereich (Zone) dessen, der zuhört, nicht in
+    // dem, aus dem die Datenbank meldet (so steuert ihn auch fakeAsync).
+    var zone = Zone.current;
+
+    void count() {
+      timer?.cancel();
+      timer = null;
+      final now = _clock.now();
+      final live = rows.where((r) => !_expired(r, now)).length;
+      if (live != last) {
+        last = live;
+        out.add(live);
+      }
+      DateTime? next;
+      for (final r in rows) {
+        final at = r.expiresAt;
+        if (r.connectedSince != null || at == null || _expired(r, now)) {
+          continue;
+        }
+        if (next == null || at.isBefore(next)) next = at;
+      }
+      if (next != null) {
+        final wait = next.difference(now);
+        timer = zone.run(() => Timer(wait, count));
+      }
+    }
+
+    out = StreamController<int>(
+      onListen: () {
+        zone = Zone.current;
+        rowsSub =
+            (_db.select(_db.handheldRows)..where((t) => t.removedAt.isNull()))
+                .watch()
+                .listen((r) {
+                  rows = r;
+                  count();
+                }, onError: out.addError);
+      },
+      onPause: () => rowsSub?.pause(),
+      onResume: () => rowsSub?.resume(),
+      onCancel: () async {
+        timer?.cancel();
+        timer = null;
+        await rowsSub?.cancel();
+      },
+    );
+    return out.stream;
+  }
 
   /// Erste Begrüßung: bindet die Zeile an [installId]. false, wenn sie
   /// fehlt, entfernt oder abgelaufen ist oder schon an eine andere
