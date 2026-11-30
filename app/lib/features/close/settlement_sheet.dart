@@ -494,6 +494,24 @@ class _CashDue extends StatelessWidget {
     final owed = d == null
         ? 0
         : settlementTipStillOwed(d, tipPayoutCash: tipPayoutCash);
+    final owedText = owed <= 0
+        ? null
+        : Semantics(
+            liveRegion: true,
+            child: Text(
+              own
+                  ? l.settlementTipOwed(formatEuro(owed))
+                  : l.settlementTipOwedFor(
+                      nameIsolateIn(context, d!.staffName),
+                      formatEuro(owed),
+                    ),
+              key: const Key('settlement-tip-owed'),
+              style: text.bodyLarge!.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.ink2,
+              ),
+            ),
+          );
     return Container(
       key: const Key('settlement-cash-due'),
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -535,49 +553,46 @@ class _CashDue extends StatelessWidget {
                 ),
             ],
           ),
-          if (owed > 0)
+          if (printButton == null && owedText != null)
             Padding(
               padding: const EdgeInsets.only(top: KassaTokens.spaceMd),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  own
-                      ? l.settlementTipOwed(formatEuro(owed))
-                      : l.settlementTipOwedFor(
-                          nameIsolateIn(context, d!.staffName),
-                          formatEuro(owed),
-                        ),
-                  key: const Key('settlement-tip-owed'),
-                  style: text.bodyLarge!.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.ink2,
-                  ),
-                ),
-              ),
+              child: owedText,
             ),
+          // Mit Taste stehen der Satz zum Trinkgeld und der Hinweis bei
+          // Scheitern neben ihr, damit der feste Fuß niedrig bleibt.
           if (printButton != null)
             Padding(
-              padding: const EdgeInsets.only(top: KassaTokens.spaceLg),
+              padding: const EdgeInsets.only(top: KassaTokens.spaceMd),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
-                    child: printProblem == null
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              end: KassaTokens.spaceMd,
-                            ),
-                            child: Text(
-                              printProblemText(l, printProblem!),
-                              key: const Key('settlement-print-failed'),
-                              style: text.bodySmall!.copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: c.red,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: KassaTokens.spaceMd,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ?owedText,
+                          if (printProblem != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: owedText != null ? KassaTokens.spaceXs : 0,
+                              ),
+                              child: Text(
+                                printProblemText(l, printProblem!),
+                                key: const Key('settlement-print-failed'),
+                                style: text.bodySmall!.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.red,
+                                ),
                               ),
                             ),
-                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   printButton!,
                 ],
