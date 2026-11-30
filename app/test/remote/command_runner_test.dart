@@ -555,8 +555,9 @@ void main() {
     e = (await rig.orders.events(orderId)).last;
     expect((e.kind, e.staffName), (OrderEventKind.handedOver, 'Ben'));
     expect(e.details['toName'], 'Ben');
-    // Noch einmal: nichts mehr zurückzugeben.
-    expect(await run('b3', back), const RemoteAnswer.ok({'count': 0}));
+    // Noch einmal: die letzte Übergabe ging an Ben selbst, von Anna; Ben
+    // zurück an Ben passt nicht dazu.
+    expect(await run('b3', back), const RemoteAnswer.refused(Refusal.changed));
 
     // Der Chef darf immer zurückgeben.
     await run('h2', HandOverOrder(orderId: orderId, toStaffId: rig.anna.id));
@@ -588,6 +589,92 @@ void main() {
     );
     expect(await run('b6', backToAnna), const RemoteAnswer.ok({'count': 1}));
     expect((await rig.orders.find('kassa-8'))!.ownerName, 'Anna');
+  });
+
+  test('handBack nimmt Ziel und Namen von der Kassa: an eine dritte Person '
+      'oder eine erfundene Kennung ist changed; die Merkliste gilt nur für die '
+      'jetzt zuständige Person', () async {
+    final placed = await run(
+      'r1',
+      _round(const RemotePlace.table(5), [_line('cola')]),
+    );
+    final orderId = placed.data['orderId'] as String;
+    await run('h1', HandOverOrder(orderId: orderId, toStaffId: rig.anna.id));
+    final events = await rig.orders.events(orderId);
+    final counts = await rig.orderCounts();
+
+    for (final (id, name) in [
+      (rig.chef.id, 'Chef'),
+      ('erfunden', 'Erfunden'),
+    ]) {
+      expect(
+        await run(
+          'b-$id',
+          HandBackOrder(orderId: orderId, backStaffId: id, backStaffName: name),
+        ),
+        const RemoteAnswer.refused(Refusal.changed),
+        reason: id,
+      );
+      expect(
+        await run(
+          'c-$id',
+          HandBackOrder(orderId: orderId, backStaffId: id, backStaffName: name),
+          staff: rig.chef,
+        ),
+        const RemoteAnswer.refused(Refusal.changed),
+        reason: 'Chef $id',
+      );
+    }
+    expect(await rig.orderCounts(), counts);
+    expect((await rig.orders.find(orderId))!.ownerName, 'Anna');
+
+    // Der Name kommt von der Kassa, nicht vom Handgerät.
+    expect(
+      await run(
+        'b-ben',
+        HandBackOrder(
+          orderId: orderId,
+          backStaffId: rig.ben.id,
+          backStaffName: 'Falsch',
+        ),
+      ),
+      const RemoteAnswer.ok({'count': 1}),
+    );
+    final order = (await rig.orders.find(orderId))!;
+    expect((order.ownerId, order.ownerName), (rig.ben.id, 'Ben'));
+    final e = (await rig.orders.events(orderId)).last;
+    expect(e.details['toName'], 'Ben');
+    expect(await rig.orders.events(orderId), hasLength(events.length + 1));
+
+    // Nur Entwurf der Kassa: Ben übergibt Annas Tisch an den Chef, dann gibt
+    // die Kassa ihn (ohne Eintrag) an Ben. Die Merkliste gilt nicht mehr.
+    await rig.orders.saveDraft(
+      orderId: 'kassa-8',
+      kind: OrderKind.table,
+      number: 8,
+      draft: const Cart.empty().add(cola),
+      staff: rig.anna,
+    );
+    expect(
+      (await run(
+        'h2',
+        HandOverOrder(orderId: 'kassa-8', toStaffId: rig.chef.id),
+      )).ok,
+      isTrue,
+    );
+    await rig.orders.handOver('kassa-8', to: rig.ben, by: rig.chef);
+    expect(
+      await run(
+        'b-8',
+        HandBackOrder(
+          orderId: 'kassa-8',
+          backStaffId: rig.anna.id,
+          backStaffName: 'Anna',
+        ),
+      ),
+      const RemoteAnswer.refused(Refusal.changed),
+    );
+    expect((await rig.orders.find('kassa-8'))!.ownerName, 'Ben');
   });
 
   test('die Person gibt es nicht mehr: notAllowed bei jedem Auftrag, nichts '

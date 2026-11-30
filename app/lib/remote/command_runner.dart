@@ -68,10 +68,10 @@ class CommandRunner {
   /// Das Ende der Warteschlange: jeder Auftrag wartet auf den vorigen.
   Future<void> _tail = Future.value();
 
-  /// Wer welche Bestellung zuletzt über ein Handgerät übergeben hat, für
-  /// Bestellungen ohne Einträge im Protokoll (dort steht keine Übergabe).
-  /// Nur im Speicher.
-  final Map<String, String> _handedBy = {};
+  /// Die letzte Übergabe je Bestellung über ein Handgerät (wer, von wem, an
+  /// wen), für Bestellungen ohne Eintrag `handed_over` im Protokoll (ohne
+  /// Einträge steht dort keine Übergabe). Nur im Speicher.
+  final Map<String, _HandOver> _handedBy = {};
 
   Future<T> _queue<T>(Future<T> Function() job) {
     final result = _tail.then((_) => job());
@@ -229,7 +229,14 @@ class CommandRunner {
               .firstOrNull;
           if (to == null) return _changed;
           await _orders.handOver(orderId, to: to, by: me);
-          after.add(() => _handedBy[orderId] = me.id);
+          after.add(
+            () => _handedBy[orderId] = (
+              by: me.id,
+              fromId: order.ownerId,
+              fromName: order.ownerName,
+              toId: to.id,
+            ),
+          );
           return RemoteAnswer.ok({
             'fromId': order.ownerId,
             'fromName': order.ownerName,
@@ -237,14 +244,21 @@ class CommandRunner {
         case HandBackOrder(:final orderId):
           final order = await _orders.find(orderId);
           if (order == null) return const RemoteAnswer.ok({'count': 0});
-          if (!me.isChef && await _handedOverBy(order) != me.id) {
-            return _notAllowed;
-          }
+          // Ziel und Name kommen von der Kassa (die letzte Übergabe an die
+          // jetzt zuständige Person); das Handgerät nennt sie nur zum
+          // Vergleich.
+          final last = await _lastHandOver(order);
+          if (last == null) return _changed;
+          if (!me.isChef && last.by != me.id) return _notAllowed;
+          if (command.backStaffId != last.fromId) return _changed;
+          final backName =
+              people.where((p) => p.id == last.fromId).firstOrNull?.name ??
+              last.fromName;
           final count = await _orders.handBack(
             [orderId],
             ownerId: order.ownerId,
-            backId: command.backStaffId,
-            backName: command.backStaffName,
+            backId: last.fromId,
+            backName: backName,
             by: me,
           );
           return RemoteAnswer.ok({'count': count});
@@ -428,20 +442,33 @@ class CommandRunner {
   static RemoteAnswer _notYours(Order order) =>
       RemoteAnswer.refused(Refusal.notYours, {'ownerName': order.ownerName});
 
-  /// Wer [order] an die jetzt zuständige Person übergeben hat: die Person des
-  /// letzten Eintrags `handed_over` an sie; ohne solchen Eintrag die
-  /// Merkliste.
-  Future<String?> _handedOverBy(Order order) async {
+  /// Die letzte Übergabe an die jetzt zuständige Person von [order]: der
+  /// letzte Eintrag `handed_over`, wenn er an sie ging; ohne solchen Eintrag
+  /// die Merkliste, wenn sie an sie ging. Sonst null (die Bestellung hat
+  /// sich seither geändert).
+  Future<_HandOver?> _lastHandOver(Order order) async {
     final events = await _orders.events(order.id);
     for (final e in events.reversed) {
-      if (e.kind == OrderEventKind.handedOver) {
-        if (e.details['toId'] == order.ownerId) return e.staffId;
-        break;
+      if (e.kind != OrderEventKind.handedOver) continue;
+      final d = e.details;
+      final fromId = d['fromId'], fromName = d['fromName'], toId = d['toId'];
+      if (toId != order.ownerId || fromId is! String || fromName is! String) {
+        return null;
       }
+      return (
+        by: e.staffId,
+        fromId: fromId,
+        fromName: fromName,
+        toId: order.ownerId,
+      );
     }
-    return _handedBy[order.id];
+    final memo = _handedBy[order.id];
+    return memo != null && memo.toId == order.ownerId ? memo : null;
   }
 }
+
+/// Eine Übergabe: [by] hat von [fromId] an [toId] übergeben.
+typedef _HandOver = ({String by, String fromId, String fromName, String toId});
 
 class _Context {
   _Context({

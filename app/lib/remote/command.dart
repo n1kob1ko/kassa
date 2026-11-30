@@ -75,7 +75,7 @@ sealed class RemotePlace {
   static RemotePlace fromJson(Object? json) {
     final m = _map(json, 'place');
     return switch (m['kind']) {
-      'table' => TablePlace(_int(m, 'number')),
+      'table' => TablePlace(_table(m, 'number')),
       'counterNew' => const CounterNewPlace(),
       'order' => OrderPlace(_string(m, 'orderId')),
       final k => throw FormatException('Unbekannter Ort: $k'),
@@ -127,7 +127,8 @@ sealed class RemoteCommand {
   Map<String, dynamic> _fields();
 
   /// Wirft FormatException bei unbekannter Art, fehlendem Feld, falschem Typ,
-  /// Menge unter 1 oder über 99 (und bei einem Gang außerhalb 0 bis 9).
+  /// Menge unter 1 oder über 99 (und bei einem Gang außerhalb 0 bis 9 oder
+  /// einem Tisch außerhalb 1 bis 99).
   static RemoteCommand fromJson(Map<String, dynamic> json) =>
       switch (json['kind']) {
         'placeRound' => PlaceRound(
@@ -152,7 +153,7 @@ sealed class RemoteCommand {
         'callCourse' => CallCourse(orderId: _string(json, 'orderId')),
         'move' => MoveTable(
           orderId: _string(json, 'orderId'),
-          table: _int(json, 'table'),
+          table: _table(json, 'table'),
         ),
         'handOver' => HandOverOrder(
           orderId: _string(json, 'orderId'),
@@ -387,6 +388,16 @@ String _string(Map<Object?, Object?> m, String key) {
 int _int(Map<Object?, Object?> m, String key) {
   final v = m[key];
   if (v is! int) throw FormatException('$key fehlt oder ist keine Zahl');
+  return v;
+}
+
+/// Eine Tischnummer, 1 bis [tableCountMax] (auch mit Räumen liegen alle
+/// Tische darin).
+int _table(Map<Object?, Object?> m, String key) {
+  final v = _int(m, key);
+  if (v < 1 || v > tableCountMax) {
+    throw FormatException('Tisch außerhalb 1 bis $tableCountMax: $v');
+  }
   return v;
 }
 

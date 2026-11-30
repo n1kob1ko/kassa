@@ -141,6 +141,39 @@ void main() {
       (json['lines'] as List).first['quantity'] = bad;
       expect(() => RemoteCommand.fromJson(json), fails, reason: '$bad');
     }
+    // Tische nur 1 bis 99, als Ort und als Ziel von "Tisch wechseln".
+    for (final bad in [0, -3, 100, 1000000]) {
+      expect(
+        () => RemoteCommand.fromJson(place()..['place'] = {
+          'kind': 'table',
+          'number': bad,
+        }),
+        fails,
+        reason: 'Ort $bad',
+      );
+      expect(
+        () => RemoteCommand.fromJson({
+          'kind': 'move',
+          'orderId': 'o',
+          'table': bad,
+        }),
+        fails,
+        reason: 'Ziel $bad',
+      );
+    }
+    for (final good in [1, 99]) {
+      expect(
+        RemoteCommand.fromJson(place()..['place'] = {
+          'kind': 'table',
+          'number': good,
+        }),
+        isA<PlaceRound>(),
+      );
+      expect(
+        RemoteCommand.fromJson({'kind': 'move', 'orderId': 'o', 'table': good}),
+        MoveTable(orderId: 'o', table: good),
+      );
+    }
     for (final bad in [-1, 10, '2']) {
       final json = place();
       (json['lines'] as List).first['course'] = bad;
