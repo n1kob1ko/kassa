@@ -779,5 +779,8 @@
   "allergenNameN": "Susam",
   "allergenNameO": "Sülfitler",
   "allergenNameP": "Acı bakla",
-  "allergenNameR": "Yumuşakçalar"
+  "allergenNameR": "Yumuşakçalar",
+  "allergenPrint": "Alerjen listesini yazdır",
+  "allergenSoldOutNone": "14 ana alerjenden hiçbiri yok (menüye göre)",
+  "allergenSoldOutUnknown": "Alerjenler girilmedi"
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 780 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 783 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -910,6 +910,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sulfite | 亚硫酸盐 | Allergene: `allergenNameO` |
 | Lupinen | 羽扇豆 | Allergene: `allergenNameP` |
 | Weichtiere | 软体动物 | Allergene: `allergenNameR` |
+| Allergenliste drucken | 打印过敏原表 | Allergene: `allergenPrint` |
+| Keine der 14 Hauptallergene (laut Speisekarte) | 14 种主要过敏原均无（以菜单为准） | Allergene: `allergenSoldOutNone` |
+| Allergene nicht erfasst | 过敏原未登记 | Allergene: `allergenSoldOutUnknown` |
 
 ## Unsicher
 
@@ -981,3 +984,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameO` | Sulfite | 亚硫酸盐 | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameP` | Lupinen | 羽扇豆 | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameR` | Weichtiere | 软体动物 | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | 14 种主要过敏原均无（以菜单为准） | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
+| Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | 过敏原未登记 | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |

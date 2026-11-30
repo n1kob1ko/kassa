@@ -779,5 +779,8 @@
   "allergenNameN": "Sesame",
   "allergenNameO": "Sulphites",
   "allergenNameP": "Lupin",
-  "allergenNameR": "Molluscs"
+  "allergenNameR": "Molluscs",
+  "allergenPrint": "Print allergen list",
+  "allergenSoldOutNone": "None of the 14 main allergens (according to the menu)",
+  "allergenSoldOutUnknown": "Allergens not recorded"
 }

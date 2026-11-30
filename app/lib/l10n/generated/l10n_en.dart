@@ -2761,4 +2761,14 @@ class L10nEn extends L10n {
 
   @override
   String get allergenNameR => 'Molluscs';
+
+  @override
+  String get allergenPrint => 'Print allergen list';
+
+  @override
+  String get allergenSoldOutNone =>
+      'None of the 14 main allergens (according to the menu)';
+
+  @override
+  String get allergenSoldOutUnknown => 'Allergens not recorded';
 }

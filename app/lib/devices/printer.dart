@@ -128,7 +128,9 @@ abstract interface class ReceiptPrinter {
     required String? registerName,
   });
 
-  /// Schickt fertige Rasterdaten durch dieselbe Warteschlange wie die Bons. Zeitlimit [rasterCallLimit].
+  /// Schickt fertige Druckdaten durch dieselbe Warteschlange wie die Bons:
+  /// Rasterdaten (Küchenbon) und fertige Text-Aufträge (Zwischenrechnung,
+  /// Allergenliste, mit `encodeEscPos` gebaut). Zeitlimit [rasterCallLimit].
   ///
   /// Der Auftrag steht ab dem Aufruf in der Warteschlange; [bytes] läuft erst,
   /// wenn er an der Reihe ist, und vor der Zustandsfrage. Liefert [bytes]

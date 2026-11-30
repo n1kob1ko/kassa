@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 780 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 783 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -910,6 +910,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sulfite | الكبريتيت | Allergene: `allergenNameO` |
 | Lupinen | الترمس | Allergene: `allergenNameP` |
 | Weichtiere | الرخويات | Allergene: `allergenNameR` |
+| Allergenliste drucken | طباعة قائمة مسببات الحساسية | Allergene: `allergenPrint` |
+| Keine der 14 Hauptallergene (laut Speisekarte) | لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام) | Allergene: `allergenSoldOutNone` |
+| Allergene nicht erfasst | مسببات الحساسية غير مسجّلة | Allergene: `allergenSoldOutUnknown` |
 
 ## Unsicher
 
@@ -981,3 +984,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameO` | Sulfite | الكبريتيت | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameP` | Lupinen | الترمس | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameR` | Weichtiere | الرخويات | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
+| Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | مسببات الحساسية غير مسجّلة | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |

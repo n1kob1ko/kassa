@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 780 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 783 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -910,6 +910,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sulfite | Sülfitler | Allergene: `allergenNameO` |
 | Lupinen | Acı bakla | Allergene: `allergenNameP` |
 | Weichtiere | Yumuşakçalar | Allergene: `allergenNameR` |
+| Allergenliste drucken | Alerjen listesini yazdır | Allergene: `allergenPrint` |
+| Keine der 14 Hauptallergene (laut Speisekarte) | 14 ana alerjenden hiçbiri yok (menüye göre) | Allergene: `allergenSoldOutNone` |
+| Allergene nicht erfasst | Alerjenler girilmedi | Allergene: `allergenSoldOutUnknown` |
 
 ## Unsicher
 
@@ -979,5 +982,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameO` | Sulfite | Sülfitler | Name des Allergens O (Sulfite) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameP` | Lupinen | Acı bakla | Name des Allergens P (Lupinen) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenNameR` | Weichtiere | Yumuşakçalar | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
+| Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | 14 ana alerjenden hiçbiri yok (menüye göre) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
+| Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | Alerjenler girilmedi | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

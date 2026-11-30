@@ -2,11 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
+import '../../devices/printer.dart' show PrintProblem;
+import '../../domain/allergen.dart';
 import '../../domain/catalog.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/menu_text.dart';
+import '../../ui/print_problem_text.dart';
 import '../../ui/tokens.dart';
 import '../kassa/category_rail.dart';
+import 'allergen_print.dart';
 import 'item_detail.dart';
 import 'item_row.dart';
 
@@ -26,6 +30,9 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   String? _itemId;
   bool _editingPrice = false;
   bool _failed = false;
+
+  /// Warum die Allergenliste nicht gedruckt wurde (`null`: kein Problem).
+  PrintProblem? _printProblem;
 
   void _selectCategory(String id) => setState(() {
     _categoryId = id;
@@ -135,9 +142,35 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
                           ),
                         ),
                       ),
+                      if (anyAllergensRecorded(catalog.items)) ...[
+                        const SizedBox(width: KassaTokens.spaceLg),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 232),
+                          child: AllergenPrintButton(
+                            onProblem: (p) {
+                              if (mounted) setState(() => _printProblem = p);
+                            },
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
+                if (_printProblem case final problem?)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: KassaTokens.spaceMd,
+                    ),
+                    child: Text(
+                      printProblemText(l, problem),
+                      key: const Key('allergen-print-failed'),
+                      style: text.bodySmall!.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: c.red,
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: Container(
                     decoration: BoxDecoration(

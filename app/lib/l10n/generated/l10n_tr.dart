@@ -2747,4 +2747,14 @@ class L10nTr extends L10n {
 
   @override
   String get allergenNameR => 'Yumuşakçalar';
+
+  @override
+  String get allergenPrint => 'Alerjen listesini yazdır';
+
+  @override
+  String get allergenSoldOutNone =>
+      '14 ana alerjenden hiçbiri yok (menüye göre)';
+
+  @override
+  String get allergenSoldOutUnknown => 'Alerjenler girilmedi';
 }

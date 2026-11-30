@@ -779,5 +779,8 @@
   "allergenNameN": "芝麻",
   "allergenNameO": "亚硫酸盐",
   "allergenNameP": "羽扇豆",
-  "allergenNameR": "软体动物"
+  "allergenNameR": "软体动物",
+  "allergenPrint": "打印过敏原表",
+  "allergenSoldOutNone": "14 种主要过敏原均无（以菜单为准）",
+  "allergenSoldOutUnknown": "过敏原未登记"
 }

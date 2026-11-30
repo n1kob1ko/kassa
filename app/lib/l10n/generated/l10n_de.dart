@@ -2768,4 +2768,14 @@ class L10nDe extends L10n {
 
   @override
   String get allergenNameR => 'Weichtiere';
+
+  @override
+  String get allergenPrint => 'Allergenliste drucken';
+
+  @override
+  String get allergenSoldOutNone =>
+      'Keine der 14 Hauptallergene (laut Speisekarte)';
+
+  @override
+  String get allergenSoldOutUnknown => 'Allergene nicht erfasst';
 }

@@ -540,6 +540,29 @@ void main() {
     expect(find.byKey(const Key('row-allergens-cola')), findsNothing);
   });
 
+  testWidgets('Gegenprobe: mit einem erfassten Artikel erscheinen der Block im '
+      'Blatt "Ausverkauft" und die Taste "Allergenliste drucken"', (t) async {
+    await pumpItems(t, category: 'getraenke');
+    await _expectNothingSet(t);
+    expect(find.byKey(const Key('allergen-print')), findsNothing);
+    await containerOf(t)
+        .read(catalogRepositoryProvider)
+        .setItemAllergens('cola', {'G'});
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('allergen-print')), findsOneWidget);
+    await t.tap(find.byKey(const Key('tab-Kassa')));
+    await t.pumpAndSettle();
+    await _longPress(t, 'cola');
+    expect(find.byKey(const Key('sold-out-allergens')), findsOneWidget);
+    expect(find.byKey(const Key('sold-out-allergens-G')), findsOneWidget);
+    await _closeSheet(t);
+    await _longPress(t, 'huhn-bowl');
+    expect(
+      find.byKey(const Key('sold-out-allergens-unknown')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Restaurant, Chef: Bons (Reiter Bestellungen, Protokoll), '
       'Artikel und Abschluss: kein neuer Schlüssel', (t) async {
     await pumpKassa(t, pin: '4711');

@@ -2704,4 +2704,13 @@ class L10nZh extends L10n {
 
   @override
   String get allergenNameR => '软体动物';
+
+  @override
+  String get allergenPrint => '打印过敏原表';
+
+  @override
+  String get allergenSoldOutNone => '14 种主要过敏原均无（以菜单为准）';
+
+  @override
+  String get allergenSoldOutUnknown => '过敏原未登记';
 }

@@ -4,6 +4,8 @@
 
 import 'dart:convert' show jsonEncode;
 
+import 'catalog.dart' show Item;
+
 /// Die Buchstaben in ihrer festen Reihenfolge.
 const allergenLetters = [
   'A',
@@ -63,6 +65,12 @@ Set<String>? decodeAllergens(String? stored) {
       if (parts.contains(l)) l,
   };
 }
+
+/// Ist bei irgendeinem Artikel von [items] etwas erfasst (Buchstaben oder
+/// "keine")? Nur dann zeigen das Blatt "Ausverkauft" und "Artikel" etwas zu
+/// den Allergenen; sonst ist die Kassa wie in 1.14.0.
+bool anyAllergensRecorded(Iterable<Item> items) =>
+    items.any((i) => i.allergens != null);
 
 /// Die Buchstaben zum Lesen: `'A, C, G'`.
 String allergenLettersText(Set<String> letters) =>

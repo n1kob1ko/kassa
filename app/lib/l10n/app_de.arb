@@ -3996,5 +3996,17 @@
   "allergenNameR": "Weichtiere",
   "@allergenNameR": {
     "description": "Name des Allergens R (Weichtiere) in der Bediensprache; der Buchstabe steht in jeder Sprache beim Namen."
+  },
+  "allergenPrint": "Allergenliste drucken",
+  "@allergenPrint": {
+    "description": "Taste oben unter \"Artikel\": druckt die Allergenliste am Bondrucker (die Liste selbst bleibt immer deutsch)."
+  },
+  "allergenSoldOutNone": "Keine der 14 Hauptallergene (laut Speisekarte)",
+  "@allergenSoldOutNone": {
+    "description": "Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem erfasst ist: keines der 14 Allergene."
+  },
+  "allergenSoldOutUnknown": "Allergene nicht erfasst",
+  "@allergenSoldOutUnknown": {
+    "description": "Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem noch nichts erfasst ist, während bei anderen Artikeln der Speisekarte schon etwas erfasst ist."
   }
 }

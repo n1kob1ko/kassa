@@ -2783,4 +2783,14 @@ class L10nAr extends L10n {
 
   @override
   String get allergenNameR => 'الرخويات';
+
+  @override
+  String get allergenPrint => 'طباعة قائمة مسببات الحساسية';
+
+  @override
+  String get allergenSoldOutNone =>
+      'لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام)';
+
+  @override
+  String get allergenSoldOutUnknown => 'مسببات الحساسية غير مسجّلة';
 }

@@ -4789,6 +4789,24 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Weichtiere'**
   String get allergenNameR;
+
+  /// Taste oben unter "Artikel": druckt die Allergenliste am Bondrucker (die Liste selbst bleibt immer deutsch).
+  ///
+  /// In de, this message translates to:
+  /// **'Allergenliste drucken'**
+  String get allergenPrint;
+
+  /// Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem erfasst ist: keines der 14 Allergene.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine der 14 Hauptallergene (laut Speisekarte)'**
+  String get allergenSoldOutNone;
+
+  /// Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem noch nichts erfasst ist, während bei anderen Artikeln der Speisekarte schon etwas erfasst ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Allergene nicht erfasst'**
+  String get allergenSoldOutUnknown;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
