@@ -162,6 +162,7 @@ const _unsure = <String, Map<String, String>>{
     'settlementPrinted': 'Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "Settlement printed.". Passt das?',
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not: card payment pending.". Passt das?',
+    'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
   },
   'zh': {
     'orderSplitRow':
@@ -278,6 +279,7 @@ const _unsure = <String, Map<String, String>>{
     'settlementPrinted': 'Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "结算已打印。". Passt das?',
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, other{{count} 张桌现在归 {to} 负责。}}". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} 张未转交：刷卡付款未完成。". Passt das?',
+    'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "所有人", die Wortliste nennt für "Alle" aber "全部". Soll die Taste "全部" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
   },
   'tr': {
     'orderSplitRow':
@@ -398,6 +400,7 @@ const _unsure = <String, Map<String, String>>{
     'settlementPrinted': 'Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "Hesap özeti yazdırıldı.". Passt das?',
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} tane değil: Kartla ödeme açık.". Passt das?',
+    'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Herkes", die Wortliste nennt für "Alle" aber "Tümü". Soll die Taste "Tümü" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
   },
   'ar': {
     'orderSplitRow':
@@ -516,6 +519,7 @@ const _unsure = <String, Map<String, String>>{
     'settlementPrinted': 'Kurzer Hinweis nach dem Druck der Abrechnung (nicht in der Wortliste, aus "Abrechnung" abgeleitet): "Abrechnung gedruckt.": "تمت طباعة التسوية.". Passt das?',
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das?',
+    'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "الجميع", die Wortliste nennt für "Alle" aber "الكل". Soll die Taste "الكل" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
   },
 };
 

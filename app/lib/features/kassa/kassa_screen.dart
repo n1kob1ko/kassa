@@ -546,7 +546,7 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
     // diesem Bildschirm.
     showUndoToast(
       context,
-      message: l.handOverDone(name, to.name),
+      message: l.handOverDone(name, nameIsolateIn(context, to.name)),
       onUndo: () => unawaited(done.undo()),
       viewKey: const Key('hand-over-toast'),
       liveRegion: true,

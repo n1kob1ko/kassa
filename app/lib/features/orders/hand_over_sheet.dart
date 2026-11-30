@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/staff.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/ltr.dart' show nameIsolateIn;
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 import '../kassa/cash_sheet.dart' show PayColumnFrame;
@@ -102,7 +103,7 @@ class _PersonTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    nameIsolateIn(context, name),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium!.copyWith(

@@ -567,7 +567,7 @@ class _NotYoursOver extends StatelessWidget {
                           OrderKind.table => l.tablesTable(n.number),
                           OrderKind.counter => l.tablesCounter(n.number),
                         },
-                        n.owner,
+                        nameIsolateIn(context, n.owner),
                       ),
                       style: text.titleMedium!.copyWith(
                         fontSize: 17,

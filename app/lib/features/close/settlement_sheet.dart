@@ -500,10 +500,10 @@ class _CashDue extends StatelessWidget {
             liveRegion: true,
             child: Text(
               own
-                  ? l.settlementTipOwed(formatEuro(owed))
+                  ? l.settlementTipOwed(ltrIsolate(context, formatEuro(owed)))
                   : l.settlementTipOwedFor(
                       nameIsolateIn(context, d!.staffName),
-                      formatEuro(owed),
+                      ltrIsolate(context, formatEuro(owed)),
                     ),
               key: const Key('settlement-tip-owed'),
               style: text.bodyLarge!.copyWith(
