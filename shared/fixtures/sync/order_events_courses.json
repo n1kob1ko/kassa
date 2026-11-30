@@ -1,0 +1,115 @@
+{
+  "deviceId": "0b8f6a52-3c1d-4e7a-9f21-5d6c8a1e4b90",
+  "entries": [
+    {
+      "seq": 201,
+      "kind": "order_event",
+      "orderId": "9d4c7a21-5e8b-4f36-a1c2-6b0e3d7f9a58",
+      "eventSeq": 1,
+      "at": "2026-11-28T18:00:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "opened",
+      "details": {
+        "kind": "table",
+        "number": 5,
+        "name": "Tisch 5"
+      }
+    },
+    {
+      "seq": 202,
+      "kind": "order_event",
+      "orderId": "9d4c7a21-5e8b-4f36-a1c2-6b0e3d7f9a58",
+      "eventSeq": 2,
+      "at": "2026-11-28T18:00:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "round",
+      "details": {
+        "round": 1,
+        "roundId": "9d4c7a21-0000-4000-8000-0000000000b1",
+        "lines": [
+          {
+            "lineId": "9d4c7a21-0000-4000-8000-0000000000a1",
+            "itemId": "cola",
+            "name": "Cola 0,33 l",
+            "quantity": 1,
+            "unitPriceCents": 290,
+            "unitDepositCents": 25,
+            "taxPercent": 20,
+            "options": [],
+            "forKitchen": true,
+            "station": "bar"
+          },
+          {
+            "lineId": "9d4c7a21-0000-4000-8000-0000000000a2",
+            "itemId": "huhn-bowl",
+            "name": "Huhn Bowl",
+            "quantity": 1,
+            "unitPriceCents": 1190,
+            "unitDepositCents": 0,
+            "taxPercent": 10,
+            "options": [
+              "XXL",
+              "Nudeln"
+            ],
+            "forKitchen": true,
+            "course": 2
+          }
+        ]
+      }
+    },
+    {
+      "seq": 203,
+      "kind": "order_event",
+      "orderId": "9d4c7a21-5e8b-4f36-a1c2-6b0e3d7f9a58",
+      "eventSeq": 3,
+      "at": "2026-11-28T18:40:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "course_called",
+      "details": {
+        "course": 2,
+        "lines": [
+          {
+            "lineId": "9d4c7a21-0000-4000-8000-0000000000a2",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "seq": 204,
+      "kind": "order_event",
+      "orderId": "9d4c7a21-5e8b-4f36-a1c2-6b0e3d7f9a58",
+      "eventSeq": 4,
+      "at": "2026-11-28T18:55:00.000Z",
+      "businessDayId": "7c1e0d34-2a5b-4c86-8d19-0f3e6b9a7d21",
+      "staffId": "staff-anna",
+      "staffName": "Anna",
+      "event": "round",
+      "details": {
+        "round": 2,
+        "roundId": "9d4c7a21-0000-4000-8000-0000000000b2",
+        "lines": [
+          {
+            "lineId": "9d4c7a21-0000-4000-8000-0000000000a3",
+            "itemId": "teigtaschen",
+            "name": "Teigtaschen",
+            "quantity": 1,
+            "unitPriceCents": 650,
+            "unitDepositCents": 0,
+            "taxPercent": 10,
+            "options": [],
+            "forKitchen": true,
+            "course": 2
+          }
+        ],
+        "courseCalled": 2
+      }
+    }
+  ]
+}
