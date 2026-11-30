@@ -51,7 +51,7 @@ const _names = {'Anna', 'Chef', _longName};
 
 Finder _k(String key) => find.byKey(Key(key));
 
-String textOfKey(WidgetTester t, String key) => t.widget<Text>(_k(key)).data!;
+String _textOfKey(WidgetTester t, String key) => t.widget<Text>(_k(key)).data!;
 
 Future<void> _tap(WidgetTester t, String key) async {
   final f = _k(key);
@@ -619,7 +619,7 @@ void main() {
     await t.pumpAndSettle();
     await _tap(t, 'bons-my-settlement');
     expect(
-      textOfKey(t, 'settlement-tip-owed'),
+      _textOfKey(t, 'settlement-tip-owed'),
       contains('\u2066${formatEuro(700)}\u2069'),
     );
     await _tap(t, 'settlement-back');
@@ -627,9 +627,33 @@ void main() {
     await containerOf(t).read(dayRepositoryProvider).setOpeningFloat(15000);
     await openClose(t);
     await _tap(t, 'close-staff-${anna.id}');
-    final text = textOfKey(t, 'settlement-tip-owed');
+    final text = _textOfKey(t, 'settlement-tip-owed');
     expect(text, contains('\u2066${formatEuro(700)}\u2069'));
     expect(text, contains('\u2068Anna\u2069'));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Arabisch: Name in der Meldung nach "Alle übergeben" ist ein '
+      'eigener Abschnitt', (t) async {
+    await pumpRestaurant(t);
+    await setSettings(t, (s) => s.copyWith(language: AppLanguage.ar));
+    final anna = await staffOf(t);
+    final chef = await staffOf(t, '4711');
+    for (final n in [3, 4, 5]) {
+      await _order(t, anna, n);
+    }
+    await t.tap(_k('tab-Bons'));
+    await t.pumpAndSettle();
+    await _tap(t, 'bons-my-settlement');
+    await _tap(t, 'settlement-hand-over-all');
+    await _tap(t, 'hand-over-to-${chef.id}');
+    expect(
+      find.descendant(
+        of: _k('hand-over-all-toast'),
+        matching: find.textContaining('\u2068Chef\u2069'),
+      ),
+      findsOneWidget,
+    );
     expect(t.takeException(), isNull);
   });
 }
