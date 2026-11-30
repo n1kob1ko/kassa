@@ -159,12 +159,14 @@ Future<void> _everyKind(WidgetTester t) async {
     staff: staff,
     kitchenOn: false,
   )).order;
-  _clock.value = DateTime(2026, 11, 17, 19, 40);
-  final bon = await _pay(t, order);
-  _clock.value = DateTime(2026, 11, 17, 19, 45);
   final chef = (await containerOf(t)
       .read(staffRepositoryProvider)
       .findByPin('4711'))!;
+  _clock.value = DateTime(2026, 11, 17, 19, 30);
+  order = await orders.handOver(tisch5Id, to: chef, by: staff);
+  _clock.value = DateTime(2026, 11, 17, 19, 40);
+  final bon = await _pay(t, order);
+  _clock.value = DateTime(2026, 11, 17, 19, 45);
   await containerOf(t)
       .read(receiptRepositoryProvider)
       .voidReceipt(bon.id, staff: chef);
