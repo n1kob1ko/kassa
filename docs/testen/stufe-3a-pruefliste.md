@@ -33,11 +33,11 @@ Der Server ist beim Test schon neu.
   Unten steht "Kassa Version 1.14.0".
 - [ ] In den Einstellungen die Karte "Küche" ansehen.
   Sie sieht aus wie vorher: "Küchenbon" mit "Aus", "Am Bondrucker" und "Am Küchendrucker", dazu die Sprache und die Kategorien. Neu ist nur die Taste "Weitere Station" oben rechts in der Überschrift der Karte.
-- [ ] Die Karte "Tische" ansehen. Die Karte gibt es nur, wenn die Kassa auf "Restaurant" steht. Steht sie auf "Imbiss", lass diesen Punkt jetzt aus und sieh ihn nach dem ersten Punkt von Teil B an.
+- [ ] Die Karte "Tische" ansehen. Die Karte gibt es nur, wenn die Kassa auf "Restaurant" steht. Steht sie auf "Imbiss", lass diesen Punkt jetzt aus und sieh ihn an, nachdem du am Anfang von Teil B auf "Restaurant" gestellt hast.
   Der neue Schalter "Gänge" steht da und ist aus.
 - [ ] Zur Kassa gehen. Einen Artikel bonieren und bar bezahlen.
   Alles wie immer: Die Lade springt auf, der Kundenbon kommt, der Küchenbon kommt wie bisher (wenn er an ist). Nirgends steht "Nächster Gang" oder "Ausverkauft".
-- [ ] "Bons" und "Abschluss" öffnen und ansehen (nicht abschließen).
+- [ ] "Bons" und "Abschluss" öffnen und ansehen (nicht abschließen). Fragt die Kassa im Abschluss nach dem Wechselgeld vom Morgen, gib einen Betrag ein und tippe "Wechselgeld speichern".
   Alles wie bisher.
 
 ## B. Station "Bar" einrichten und bestellen
@@ -63,11 +63,11 @@ Vorher: Die Kassa steht auf "Restaurant". Steht sie noch auf "Imbiss", tippe in 
 - [ ] "Tische" tippen, dann "Sofort kassieren". Ein Getränk und eine Speise bonieren und bar zahlen.
   Nach dem Bezahlen kommen der Kundenbon und je ein Zettel "BAR" und "KÜCHE". Der Zettel "BAR" hat nur das Getränk.
 - [ ] Im Abschnitt "Bar" "Station entfernen" tippen, solange "Tisch 1" noch offen ist.
-  Die Kassa sagt: "Das geht erst, wenn keine Bestellung mehr offen ist. Offen: 1." Es wird nichts entfernt.
+  Die Kassa sagt: "Das geht erst, wenn keine Bestellung mehr offen ist. Offen: 1." Dazu steht die Taste "Zurück". Tippe sie. Es wird nichts entfernt.
 
 ## C. Der Drucker der Bar ist aus: "Küchenbon fehlt: Bar"
 
-Dieser Teil braucht einen zweiten Drucker. Hast du keinen, lass ihn aus.
+Dieser Teil braucht einen zweiten Drucker. Hast du keinen, lass ihn aus. Dann ist "Tisch 2" auch nirgends offen.
 
 - [ ] Im Abschnitt "Bar" bei "Druckt" auf "Eigener Drucker" tippen und den zweiten Drucker auswählen (wie beim Küchendrucker). Dann "Probe drucken" tippen.
   Die Probe kommt am zweiten Drucker.
@@ -75,13 +75,13 @@ Dieser Teil braucht einen zweiten Drucker. Hast du keinen, lass ihn aus.
 - [ ] "Tisch 2" öffnen, ein Getränk und eine Speise bonieren und "Bestellen" tippen.
   Der Zettel "KÜCHE" kommt am Bondrucker. Der Zettel der Bar kommt nicht. Die Bestellung ist gespeichert. Die Kachel "Tisch 2" zeigt "Küchenbon fehlt: Bar".
 - [ ] "Tisch 2" öffnen.
-  Oben steht der Hinweis "Ein Küchenbon für Tisch 2 ist nicht gedruckt. Bitte an der Station Bar nachsehen." mit "Drucken" und "Ausblenden".
+  Oben steht der Hinweis "Küchenbon fehlt: Bar". Darunter steht "Ein Küchenbon für Tisch 2 ist nicht gedruckt. Bitte an der Station Bar nachsehen." mit "Drucken" und "Ausblenden".
 - [ ] Den zweiten Drucker wieder einschalten. Im Hinweis "Drucken" tippen.
   Nur der Zettel "BAR" kommt, genau einmal. Aus der Küche kommt nichts noch einmal. Der Hinweis ist weg, und an der Kachel steht nicht mehr "Küchenbon fehlt: Bar".
 - [ ] Im Abschnitt "Bar" bei "Druckt" wieder "Am Bondrucker" tippen.
   Die Bar druckt wieder am Bondrucker.
 
-Offen nach Teil C: "Tisch 1" und "Tisch 2". Beide bezahlst du in Teil E.
+Offen nach Teil C: "Tisch 1" und, wenn du Teil C gemacht hast, "Tisch 2". Beide bezahlst du in Teil E.
 
 ## D. Gänge: bonieren, WARTEN, abrufen, vor dem Dessert zahlen
 
@@ -106,17 +106,17 @@ Offen nach Teil C: "Tisch 1" und "Tisch 2". Beide bezahlst du in Teil E.
 - [ ] Vor dem Dessert zahlen: "Zahlen" tippen, "Alles" wählen, bar bezahlen, "Fertig" tippen.
   Alles ist bezahlt, auch das Dessert. Der Tisch bleibt trotzdem besetzt, weil das Dessert noch wartet. In der Übersicht zeigt die Kachel "Tisch 3" 0 € und "3. Gang wartet".
 - [ ] "Tisch 3" öffnen und "3. Gang abrufen" tippen.
-  Der Zettel "ABRUF" mit "3. Gang" und dem Dessert kommt. Die Kassa verlässt die Bestellung von selbst und sagt kurz "Tisch 3 ist erledigt." Der Tisch ist danach frei.
+  Der Zettel "ABRUF" mit "3. Gang" und dem Dessert kommt. Weil alles schon bezahlt ist, geht die Bestellung mit diesem Abruf zu Ende. Die Kassa verlässt sie von selbst und sagt kurz "Tisch 3 ist erledigt." Der Tisch ist danach frei.
 - [ ] "Bons" öffnen, den Reiter "Bestellungen" und dann "Tisch 3" tippen.
   Im Protokoll stehen "2. Gang abgerufen" und "3. Gang abgerufen" mit Zeit und Person.
 - [ ] Bestelle an "Tisch 4" eine Speise, tippe "Nächster Gang", bonier eine zweite Speise und tippe "Bestellen". Stell dann den Schalter "Gänge" in den Einstellungen aus.
   Der Schalter bleibt an, und die Kassa sagt: "An 1 Bestellung wartet noch ein Gang. Zuerst abrufen."
 - [ ] "Tisch 4" öffnen, "2. Gang abrufen" tippen, dann "Zahlen", "Alles", bar bezahlen und "Fertig" tippen.
-  Auch hier sagt die Kassa "Tisch 4 ist erledigt." und der Tisch ist frei.
+  "Tisch 4" ist frei.
 - [ ] In den Einstellungen den Schalter "Gänge" wieder ausschalten.
   Jetzt geht es. In "Neu" gibt es die Taste "Nächster Gang" nicht mehr.
 
-Offen nach Teil D: weiter "Tisch 1" und "Tisch 2". Tisch 3 und Tisch 4 sind bezahlt.
+Offen nach Teil D: weiter "Tisch 1" und, wenn du Teil C gemacht hast, "Tisch 2". Tisch 3 und Tisch 4 sind bezahlt.
 
 ## E. Ausverkauft: sperren, "Wieder da", Storno "Ist aus"
 
@@ -132,7 +132,7 @@ Offen nach Teil D: weiter "Tisch 1" und "Tisch 2". Tisch 3 und Tisch 4 sind beza
   Darunter steht der Schalter "Für heute sperren", schon eingeschaltet.
 - [ ] "Stornieren" tippen.
   Der Zettel "STORNO" kommt. Artikel Y steht danach in der Kassa grau mit "Ausverkauft". Artikel Z ist an "Tisch 5" noch bestellt und offen.
-- [ ] Bezahle jetzt alle offenen Tische bar: "Tisch 1", "Tisch 2" und "Tisch 5". Je Tisch öffnen, "Zahlen", "Alles", bar bezahlen, "Fertig" tippen. Sind noch andere Bestellungen offen (zum Beispiel von vor dem Test), bezahl oder storniere auch diese.
+- [ ] Bezahle jetzt alle offenen Tische bar: "Tisch 1", "Tisch 5" und, wenn du Teil C gemacht hast, "Tisch 2". Je Tisch öffnen, "Zahlen", "Alles", bar bezahlen, "Fertig" tippen. Liegt an einem Tisch nur ein Stück, fehlt die Wahl "Alles", und es geht gleich zum Bezahlen. Sind noch andere Bestellungen offen (zum Beispiel von vor dem Test), bezahl oder storniere auch diese.
   Danach ist in der Übersicht "Tische" kein Tisch mehr besetzt. Teil F und das Entfernen der Station am Ende brauchen das.
 
 Offen nach Teil E: nichts. Artikel X und Artikel Y bleiben bis zum Abschluss in Teil H gesperrt. Nimm in F und G andere Artikel.
@@ -156,12 +156,12 @@ Offen nach Teil F: nichts. Die Kassa steht auf "Imbiss".
 
 - [ ] Stell die Kassa in der Karte "Art der Kassa" auf "Restaurant". Nach Teil F steht sie auf "Imbiss".
   Der Haken springt auf "Restaurant", die Übersicht "Tische" ist da.
-- [ ] "Tisch 7" öffnen, zwei Stück derselben Speise bonieren (nicht X oder Y) und "Bestellen" tippen. "Tisch 7" wieder öffnen, einen anderen Artikel bonieren (er bleibt unter "Neu"; nimm nicht X oder Y, sie sind noch gesperrt) und unter "Bestellt" auf die Zeile der Speise tippen.
+- [ ] "Tisch 7" öffnen, zwei Stück derselben Speise bonieren (nicht X oder Y) und "Bestellen" tippen. "Tisch 7" wieder öffnen, eine andere Speise bonieren (sie bleibt unter "Neu"; nimm nicht X oder Y, sie sind noch gesperrt) und unter "Bestellt" auf die Zeile der Speise tippen.
   Das Blatt "Stornieren" kommt. Die Taste "Alles Offene stornieren" ist ohne Scrollen zu sehen, auch auf dem kleinen Tablet.
 - [ ] "Alles Offene stornieren" tippen.
-  Die Frage nennt auch die Zeile unter "Neu", die dabei wegfällt: "Dazu fällt 1 Zeile unter Neu weg: …". Tippe "Zurück". Es ist nichts storniert. Schließ das Blatt mit "Zurück".
-- [ ] Schalte den Drucker aus, an dem der Küchenbon kommt (der Bondrucker oder der Küchendrucker). Tippe in "Tisch 7" auf "Bestellen" und geh zur Übersicht "Tische".
-  Die Kachel "Tisch 7" zeigt "Küchenbon fehlt" mit dem Namen der Station. Der Hinweis oben in der Übersicht ist niedrig, eine Zeile je Zettel. Es stehen weiter alle zwölf Tische im Bild, ohne Scrollen.
+  Die Frage in diesem Blatt nennt auch die Zeile unter "Neu", die dabei wegfällt: "Dazu fällt 1 Zeile unter Neu weg: …". Tippe "Zurück". Es ist nichts storniert. Schließ das Blatt mit "Zurück".
+- [ ] Schalte den Drucker aus, an dem der Küchenbon der Speisen kommt (der Bondrucker oder der Küchendrucker). Tippe in "Tisch 7" auf "Bestellen" und geh zur Übersicht "Tische".
+  Die Kachel "Tisch 7" zeigt "Küchenbon fehlt: Küche". Der Hinweis oben in der Übersicht ist niedrig, eine Zeile je Zettel. Es stehen weiter alle zwölf Tische im Bild, ohne Scrollen.
 - [ ] Den Drucker wieder einschalten. "Tisch 7" öffnen und im Hinweis "Drucken" tippen.
   Der Zettel kommt, der Hinweis ist weg.
 - [ ] "Tisch 7" bezahlen ("Zahlen", "Alles", bar, "Fertig").
@@ -173,10 +173,12 @@ Offen nach Teil G: nichts. Den Satz "Tisch … ist erledigt." siehst du in Teil 
 
 - [ ] "Tische" ansehen. Ist noch ein Tisch besetzt, bezahl ihn bar ("Zahlen", "Alles", "Fertig") oder storniere ihn.
   Kein Tisch ist besetzt.
-- [ ] "Abschluss" öffnen.
-  Vor dem Abschließen steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y).
-- [ ] "Tag abschließen" tippen und den Tag wie immer abschließen.
-  Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Der erste Verkauf danach beginnt den neuen Kassentag, die Kassa fragt wie immer nach dem Wechselgeld.
+- [ ] "Abschluss" öffnen. Fragt die Kassa zuerst nach dem Wechselgeld vom Morgen ("Wie viel Wechselgeld war am Morgen in der Lade?"), gib den Betrag ein und tippe "Wechselgeld speichern".
+  Es steht "Schritt 1 von 2" mit dem Soll, dem Feld "Gezählt" und der Taste "Weiter".
+- [ ] Zähl das Geld in der Lade, tippe den Betrag ein und tippe "Weiter".
+  Es steht "Schritt 2 von 2" mit der Frage "Wie viel bleibt als Wechselgeld in der Lade?". Unten steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y) und die Taste "Tag abschließen".
+- [ ] Tippe ein, wie viel Wechselgeld in der Lade bleibt, und tippe "Tag abschließen".
+  Es steht "Tag abgeschlossen" und "Der Tag ist abgeschlossen." Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Der nächste Tag beginnt mit dem ersten Bon.
 
 Offen nach Teil H: nichts.
 
