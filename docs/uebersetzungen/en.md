@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 719 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 720 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -748,6 +748,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stornieren | Cancel | Bestellung: `orderCancelConfirm` |
 | Alles Offene stornieren | Cancel everything open | Bestellung: `orderCancelAllOpen` |
 | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Cancel the open item?} other{Cancel all {count} open items?}} This cannot be undone. | Bestellung: `orderCancelAllQuestion` |
+| {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{1 line under New is dropped too: {lines}.} other{{count} lines under New are dropped too: {lines}.}} | Bestellung: `orderCancelAllNew` |
 | Alles stornieren | Cancel all | Bestellung: `orderCancelAllConfirm` |
 | Zurück | Back | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | Only the manager can cancel ordered items. | Bestellung: `orderCancelChefOnly` |
@@ -861,6 +862,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseCalledLog` | {n}. Gang abgerufen | Course {n} fired | Satz im Protokoll: "Course 2 fired" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
 | Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | The call was not saved. Please try again. | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "The call was not saved. Please try again." (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | on hold · Course {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "on hold · Course 2". Wie "Course 2 on hold" der Wortliste. |
+| Bestellung: `orderCancelAllNew` | {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{1 line under New is dropped too: {lines}.} other{{count} lines under New are dropped too: {lines}.}} | Zweiter Satz der Rückfrage "Alles Offene stornieren", wenn es Zeilen unter "Neu" gibt (nicht in der Wortliste, abgeleitet): "1 line under New is dropped too: 1 × Cola." Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Block for today | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Block for today" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} item is sold out today and back tomorrow.}other{{count} items are sold out today and back tomorrow.}} | Satz im Abschluss vor "Jetzt abschließen": "1 item is sold out today and back tomorrow." / "2 items are sold out today and back tomorrow." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | Cancelled. The item is not blocked. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "Cancelled. The item is not blocked." (nicht in der Wortliste, abgeleitet). Passt das? |

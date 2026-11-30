@@ -13,7 +13,7 @@ import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../devices/printer.dart';
 import '../../domain/catalog.dart';
-import '../../domain/order.dart' show OrderKind;
+import '../../domain/order.dart' show OrderKind, parseOrderNameDe;
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
@@ -129,8 +129,10 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
   bool _failed = false;
 
   /// Der Name der Bestellung dieser Zahlung in der Bediensprache ("Tisch 5"
-  /// wie an der Kachel); null beim Sofort-Bon. Fehlt die Bestellung, der
-  /// Name, den der Bon trägt.
+  /// wie an der Kachel); null beim Sofort-Bon. Er ist nie leer: ist die
+  /// Bestellung noch nicht gelesen, kommt er aus dem Namen am Bon ("Tisch 5"
+  /// wird übersetzt); ist auch der leer, steht kein Name da (null, bis die
+  /// Bestellung gelesen ist), nie ein Satz mit leerem Namen.
   String? _orderName(L10n l) {
     final orderId = widget.payment.orderId;
     if (orderId == null) return null;
@@ -145,10 +147,16 @@ class _UnclearSheetState extends ConsumerState<_UnclearSheet> {
       final json = jsonDecode(widget.payment.cartJson) as Map<String, dynamic>;
       final stored = json['order'];
       if (stored is Map<String, dynamic> && stored['name'] is String) {
-        return stored['name'] as String;
+        final name = (stored['name'] as String).trim();
+        if (name.isEmpty) return null;
+        return switch (parseOrderNameDe(name)) {
+          (OrderKind.table, final number) => l.tablesTable(number),
+          (OrderKind.counter, final number) => l.tablesCounter(number),
+          _ => name,
+        };
       }
     } catch (_) {}
-    return '';
+    return null;
   }
 
   Future<void> _decide({required bool paid}) async {

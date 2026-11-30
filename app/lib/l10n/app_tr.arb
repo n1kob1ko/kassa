@@ -613,6 +613,7 @@
   "orderCancelConfirm": "İptal et",
   "orderCancelAllOpen": "Açık olanların hepsini iptal et",
   "orderCancelAllQuestion": "{count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz.",
+  "orderCancelAllNew": "{count, plural, =1{“Yeni” altındaki 1 satır da kalkar: {lines}.} other{“Yeni” altındaki {count} satır da kalkar: {lines}.}}",
   "orderCancelAllConfirm": "Hepsini iptal et",
   "orderCancelBack": "Geri",
   "orderCancelChefOnly": "Verilen siparişi yalnızca yönetici iptal edebilir.",

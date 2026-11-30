@@ -3782,6 +3782,12 @@ abstract class L10n {
   /// **'{count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen.'**
   String orderCancelAllQuestion(int count);
 
+  /// Zweiter Satz der Rückfrage "Alles Offene stornieren" im Blatt "Stornieren", nur wenn es Zeilen unter "Neu" gibt: count ist die Zahl dieser Zeilen, lines nennt sie ("1 × Cola, 1 × Bowl"). Sie sind noch nicht bestellt und gehen mit der Bestellung verloren.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}}'**
+  String orderCancelAllNew(int count, String lines);
+
   /// Rote Taste der Rückfrage "Alles Offene stornieren": storniert jedes offene Stück der Bestellung mit dem gewählten Grund.
   ///
   /// In de, this message translates to:

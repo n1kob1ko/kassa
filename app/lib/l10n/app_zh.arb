@@ -613,6 +613,7 @@
   "orderCancelConfirm": "取消",
   "orderCancelAllOpen": "取消全部未结",
   "orderCancelAllQuestion": "{count, plural, other{取消全部 {count} 份未结菜品？}}此操作无法撤销。",
+  "orderCancelAllNew": "{count, plural, other{“新增”下的 {count} 行也会一并移除：{lines}。}}",
   "orderCancelAllConfirm": "全部取消",
   "orderCancelBack": "返回",
   "orderCancelChefOnly": "只有店长可以取消已点菜品。",

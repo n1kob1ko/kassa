@@ -2154,6 +2154,17 @@ class L10nDe extends L10n {
   }
 
   @override
+  String orderCancelAllNew(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dazu fallen $count Zeilen unter Neu weg: $lines.',
+      one: 'Dazu fällt 1 Zeile unter Neu weg: $lines.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orderCancelAllConfirm => 'Alles stornieren';
 
   @override

@@ -2150,6 +2150,17 @@ class L10nEn extends L10n {
   }
 
   @override
+  String orderCancelAllNew(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines under New are dropped too: $lines.',
+      one: '1 line under New is dropped too: $lines.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orderCancelAllConfirm => 'Cancel all';
 
   @override

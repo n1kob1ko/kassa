@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 719 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 720 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -748,6 +748,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stornieren | إلغاء | Bestellung: `orderCancelConfirm` |
 | Alles Offene stornieren | إلغاء كل المفتوح | Bestellung: `orderCancelAllOpen` |
 | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك. | Bestellung: `orderCancelAllQuestion` |
+| {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{يسقط معها سطر واحد تحت «جديد»: {lines}.} two{يسقط معها سطران تحت «جديد»: {lines}.} other{يسقط معها {count} من الأسطر تحت «جديد»: {lines}.}} | Bestellung: `orderCancelAllNew` |
 | Alles stornieren | إلغاء الكل | Bestellung: `orderCancelAllConfirm` |
 | Zurück | رجوع | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | المدير فقط يمكنه إلغاء المطلوب. | Bestellung: `orderCancelChefOnly` |
@@ -866,6 +867,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseCalledLog` | {n}. Gang abgerufen | تم بدء الطبق {n} | Satz im Protokoll: "تم بدء الطبق 2" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
 | Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | لم يتم حفظ بدء الطبق. حاول مرة أخرى. | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "لم يتم حفظ بدء الطبق. حاول مرة أخرى." (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | ينتظر · الطبق {n} | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "ينتظر · الطبق 2" (Wortliste: "الطبق 2 ينتظر"). |
+| Bestellung: `orderCancelAllNew` | {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{يسقط معها سطر واحد تحت «جديد»: {lines}.} two{يسقط معها سطران تحت «جديد»: {lines}.} other{يسقط معها {count} من الأسطر تحت «جديد»: {lines}.}} | Zweiter Satz der Rückfrage "Alles Offene stornieren", wenn es Zeilen unter "Neu" gibt (nicht in der Wortliste, abgeleitet): "يسقط معها سطر واحد تحت «جديد»: 1 × Cola." Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | إيقاف البيع لهذا اليوم | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "إيقاف البيع لهذا اليوم" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, zero{لا توجد أصناف نافدة اليوم.}one{صنف واحد نفد اليوم ويعود غدًا.}two{صنفان نفدا اليوم ويعودان غدًا.}few{{count} أصناف نفدت اليوم وتعود غدًا.}many{{count} صنفًا نفدت اليوم وتعود غدًا.}other{{count} صنف نفد اليوم ويعود غدًا.}} | Satz im Abschluss vor "Jetzt abschließen": "صنفان نفدا اليوم ويعودان غدًا." (mit allen sechs Mehrzahlformen) (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | تم الإلغاء. لم يتم إيقاف بيع الصنف. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "تم الإلغاء. لم يتم إيقاف بيع الصنف." (nicht in der Wortliste, abgeleitet). Passt das? |

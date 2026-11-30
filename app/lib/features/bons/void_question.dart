@@ -47,6 +47,7 @@ class VoidQuestion extends StatelessWidget {
     required this.onCancel,
     required this.onConfirm,
     this.reopensText,
+    this.reopensLoading = false,
   });
 
   final Receipt receipt;
@@ -55,6 +56,9 @@ class VoidQuestion extends StatelessWidget {
   /// Bei einem Bon aus einer Bestellung: wo seine Zeilen danach wieder offen
   /// stehen ("… wieder offen an Tisch 5."); sonst `null`.
   final String? reopensText;
+
+  /// Der Satz [reopensText] lädt noch: "Ja, stornieren" geht erst danach.
+  final bool reopensLoading;
   final VoidFailure? failure;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
@@ -202,7 +206,7 @@ class VoidQuestion extends StatelessWidget {
               bg: c.red,
               fg: c.card,
               bold: true,
-              onTap: busy ? null : onConfirm,
+              onTap: busy || reopensLoading ? null : onConfirm,
             ),
             const SizedBox(height: KassaTokens.spaceLg),
             BonsActionButton(
@@ -238,7 +242,7 @@ class VoidQuestion extends StatelessWidget {
                     bg: c.red,
                     fg: c.card,
                     bold: true,
-                    onTap: busy ? null : onConfirm,
+                    onTap: busy || reopensLoading ? null : onConfirm,
                   ),
                 ),
               ],

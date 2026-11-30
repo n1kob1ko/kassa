@@ -2156,6 +2156,18 @@ class L10nAr extends L10n {
   }
 
   @override
+  String orderCancelAllNew(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يسقط معها $count من الأسطر تحت «جديد»: $lines.',
+      two: 'يسقط معها سطران تحت «جديد»: $lines.',
+      one: 'يسقط معها سطر واحد تحت «جديد»: $lines.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orderCancelAllConfirm => 'إلغاء الكل';
 
   @override

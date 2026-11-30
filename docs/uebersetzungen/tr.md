@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 719 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 720 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -748,6 +748,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Stornieren | İptal et | Bestellung: `orderCancelConfirm` |
 | Alles Offene stornieren | Açık olanların hepsini iptal et | Bestellung: `orderCancelAllOpen` |
 | {count, plural, =1{Das offene Stück stornieren?} other{Alle {count} offenen Stück stornieren?}} Das lässt sich nicht zurücknehmen. | {count, plural, =1{Açık ürün iptal edilsin mi?} other{Açık {count} ürünün hepsi iptal edilsin mi?}} Bu geri alınamaz. | Bestellung: `orderCancelAllQuestion` |
+| {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{“Yeni” altındaki 1 satır da kalkar: {lines}.} other{“Yeni” altındaki {count} satır da kalkar: {lines}.}} | Bestellung: `orderCancelAllNew` |
 | Alles stornieren | Hepsini iptal et | Bestellung: `orderCancelAllConfirm` |
 | Zurück | Geri | Bestellung: `orderCancelBack` |
 | Nur der Chef storniert Bestelltes. | Verilen siparişi yalnızca yönetici iptal edebilir. | Bestellung: `orderCancelChefOnly` |
@@ -864,6 +865,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Gänge: `courseCalledLog` | {n}. Gang abgerufen | {n}. servis başlatıldı | Satz im Protokoll: "2. servis başlatıldı" (nicht in der Wortliste, aus der Wortliste abgeleitet). Passt das? |
 | Gänge: `courseCallFailed` | Der Abruf wurde nicht gespeichert. Bitte noch einmal. | Başlatma kaydedilmedi. Lütfen tekrar deneyin. | Satz unter der Taste, wenn der Abruf nicht gespeichert wurde: "Başlatma kaydedilmedi. Lütfen tekrar deneyin." (nicht in der Wortliste). Passt das? |
 | Gänge: `courseWaitingMark` | wartet · {n}. Gang | bekliyor · {n}. servis | Marke an einer bestellten Zeile, deren Gang noch nicht abgerufen ist: "bekliyor · 2. servis" (Wortliste: "2. servis bekliyor"). |
+| Bestellung: `orderCancelAllNew` | {count, plural, =1{Dazu fällt 1 Zeile unter Neu weg: {lines}.} other{Dazu fallen {count} Zeilen unter Neu weg: {lines}.}} | {count, plural, =1{“Yeni” altındaki 1 satır da kalkar: {lines}.} other{“Yeni” altındaki {count} satır da kalkar: {lines}.}} | Zweiter Satz der Rückfrage "Alles Offene stornieren", wenn es Zeilen unter "Neu" gibt (nicht in der Wortliste, abgeleitet): "“Yeni” altındaki 1 satır da kalkar: 1 × Cola." Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockToday` | Für heute sperren | Bugün için kapat | Schalter im Blatt "Stornieren" unter dem Grund "Ist aus" (sperrt den Artikel für heute): "Bugün için kapat" (nicht in der Wortliste, abgeleitet). Passt das? |
 | Ausverkauft: `soldOutCloseHint` | {count, plural, one{{count} Artikel ist heute ausverkauft und morgen wieder da.}other{{count} Artikel sind heute ausverkauft und morgen wieder da.}} | {count, plural, one{{count} ürün bugün tükendi, yarın yeniden var.}other{{count} ürün bugün tükendi, yarın yeniden var.}} | Satz im Abschluss vor "Jetzt abschließen": "2 ürün bugün tükendi, yarın yeniden var." (nicht in der Wortliste, abgeleitet). Bitte jede Form lesen. |
 | Ausverkauft: `soldOutLockFailed` | Storniert. Der Artikel ist nicht gesperrt. | İptal edildi. Ürün kapatılmadı. | Hinweis nach einem Storno mit "Für heute sperren", wenn das Sperren scheitert: "İptal edildi. Ürün kapatılmadı." (nicht in der Wortliste, abgeleitet). Passt das? |

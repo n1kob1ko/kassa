@@ -373,9 +373,14 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
         (settings.kitchenMode != KitchenMode.off || settings.hasExtraStations);
     // Bei einem Bon aus einer Bestellung sagt die Rückfrage, wo seine Zeilen
     // danach offen stehen.
-    final reopens = canVoid && _asking && receipt.orderId != null
-        ? ref.watch(placeAfterVoidProvider(receipt.id)).value
+    final reopensAsync = canVoid && _asking && receipt.orderId != null
+        ? ref.watch(placeAfterVoidProvider(receipt.id))
         : null;
+    final reopens = reopensAsync?.value;
+    // "Ja, stornieren" wartet, bis der Satz geladen ist (hat das Laden
+    // gescheitert, geht die Taste, und der Satz fehlt).
+    final reopensLoading =
+        reopensAsync != null && !reopensAsync.hasValue && !reopensAsync.hasError;
     final reopensText = reopens == null
         ? null
         : reopens.toCounter
@@ -458,6 +463,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
                     busy: _busy,
                     failure: _failure,
                     reopensText: reopensText,
+                    reopensLoading: reopensLoading,
                     onCancel: () => setState(() {
                       _asking = false;
                       _failure = null;

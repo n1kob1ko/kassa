@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/app_language.dart' show KitchenMode;
+import '../../core/app_language.dart' show AppLanguage, KitchenMode;
 import '../../data/kitchen_slip_repository.dart' show KitchenSlip;
 import '../../data/providers.dart';
 import '../../domain/cart.dart' show isOpenAmountItemId;
@@ -23,6 +23,7 @@ import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../bons/void_question.dart' show BonsActionButton;
 import '../kassa/cart_controller.dart';
+import '../kassa/cart_line_row.dart' show cartLineName;
 import '../kassa/cash_sheet.dart' show PayColumnFrame;
 import '../kassa/more_sheet.dart' show SheetHeader;
 import '../login/session.dart';
@@ -38,6 +39,9 @@ const _lineReasons = [
   CancelReason.complaint,
 ];
 
+/// Unter dieser Höhe des Blatts rückt es zusammen (siehe [CancelSheet]).
+const _compactBelow = 640.0;
+
 /// Das Blatt "Stornieren" (`cancel-sheet`) in der rechten Spalte für die
 /// bestellte Zeile [line] der Bestellung [order]: Name und was offen ist,
 /// die Menge über Minus und Plus (1 bis offen, Vorgabe 1) und der Grund als
@@ -52,7 +56,14 @@ const _lineReasons = [
 ///
 /// Steht in den Einstellungen "Nur Chef" und ist eine andere Person
 /// angemeldet, steht statt des Blatts der Hinweis `cancel-chef-only` mit
-/// "Zurück". [onBack] schließt das Blatt, ohne etwas zu ändern.
+/// "Zurück". [onBack] schließt das Blatt, ohne etwas zu ändern. Solange die
+/// Einstellungen noch laden, ist das Storno gesperrt: das Blatt steht da,
+/// aber "Stornieren" und "Alles stornieren" tun nichts.
+///
+/// Ist das Blatt niedriger als [_compactBelow] (1024 x 600), rückt es
+/// zusammen: Menge in einer Zeile, schmalere Abstände, Tasten ab 48 dp. So
+/// stehen alle Gründe, der Schalter und "Alles Offene stornieren" ohne
+/// Rollen im Bild. Auf höheren Bildschirmen bleibt es, wie es war.
 ///
 /// Vor dem Speichern laufen die angestoßenen Schreibvorgänge des Entwurfs
 /// zu Ende ([CartController.afterDraftWrites]): die Zeilen unter "Neu"
@@ -90,6 +101,10 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
   /// tut nichts.
   bool _busy = false;
 
+  /// Die Einstellungen sind gelesen. Vorher weiß die Kassa nicht, ob nur der
+  /// Chef stornieren darf: das Storno ist gesperrt.
+  bool _settingsKnown() => ref.read(settingsStreamProvider).hasValue;
+
   bool _mayCancel() {
     final settings = ref.read(settingsStreamProvider).value;
     final staff = ref.read(sessionProvider);
@@ -119,7 +134,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     Future<({Order order, KitchenSlip? slip})> Function(bool kitchenOn) run, {
     Iterable<String> lockItems = const [],
   }) async {
-    if (_busy || !_mayCancel()) return;
+    if (_busy || !_mayCancel() || !_settingsKnown()) return;
     setState(() => _busy = true);
     final kitchen = ref.read(orderKitchenProvider);
     final cart = ref.read(cartProvider.notifier);
@@ -172,9 +187,11 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
   };
 
   /// Der Schalter unter den Gründen, wenn er gilt.
-  Widget _lockSwitch(BuildContext context) {
+  Widget _lockSwitch(BuildContext context, {bool compact = false}) {
     return Padding(
-      padding: const EdgeInsets.only(top: KassaTokens.spaceMd),
+      padding: EdgeInsets.only(
+        top: compact ? KassaTokens.spaceXs : KassaTokens.spaceMd,
+      ),
       child: AppToggle(
         key: const Key('cancel-sold-out-toggle'),
         label: L10n.of(context).soldOutLockToday,
@@ -230,40 +247,53 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     final quantity = _quantity.clamp(1, open < 1 ? 1 : open);
     final still = MediaQuery.disableAnimationsOf(context);
     return PayColumnFrame(
-      child: Column(
-        key: const Key('cancel-sheet'),
-        children: [
-          SheetHeader(
-            title: _all ? l.orderCancelAllOpen : l.orderCancelTitle,
-            backKey: const Key('cancel-back'),
-            onBack: _all ? () => setState(() => _all = false) : widget.onBack,
-          ),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: still ? Duration.zero : KassaTokens.motionSwitch,
-              switchInCurve: KassaTokens.motionCurve,
-              switchOutCurve: KassaTokens.motionCurve,
-              // Oben anfangen, nicht mittig wie die Vorgabe.
-              layoutBuilder: (current, previous) => Stack(
-                fit: StackFit.expand,
-                children: [...previous, ?current],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final compact = !_all && box.maxHeight < _compactBelow;
+          return Column(
+            key: const Key('cancel-sheet'),
+            children: [
+              SheetHeader(
+                title: _all ? l.orderCancelAllOpen : l.orderCancelTitle,
+                backKey: const Key('cancel-back'),
+                onBack: _all
+                    ? () => setState(() => _all = false)
+                    : widget.onBack,
               ),
-              child: KeyedSubtree(
-                key: ValueKey(_all),
-                child: _all ? _allBody(context) : _lineBody(context, quantity),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: still ? Duration.zero : KassaTokens.motionSwitch,
+                  switchInCurve: KassaTokens.motionCurve,
+                  switchOutCurve: KassaTokens.motionCurve,
+                  // Oben anfangen, nicht mittig wie die Vorgabe.
+                  layoutBuilder: (current, previous) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previous, ?current],
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(_all),
+                    child: _all
+                        ? _allBody(context)
+                        : _lineBody(context, quantity, compact),
+                  ),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: _all ? _allActions(context) : _lineAction(context, quantity),
-          ),
-        ],
+              Padding(
+                padding: EdgeInsets.all(
+                  compact ? KassaTokens.spaceMd : KassaTokens.spaceXl,
+                ),
+                child: _all
+                    ? _allActions(context)
+                    : _lineAction(context, quantity, compact),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _lineBody(BuildContext context, int quantity) {
+  Widget _lineBody(BuildContext context, int quantity, bool compact) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
@@ -271,16 +301,59 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     final line = widget.line;
     final open = line.openQuantity;
     final sub = orderedLineSub(l, menuText, line);
+    final name = orderedLineName(l, menuText, line);
+    final openStyle = text.bodyMedium!.copyWith(
+      fontWeight: FontWeight.w600,
+      color: c.ink2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final stepper = _Stepper(
+      quantity: quantity,
+      name: name,
+      compact: compact,
+      onMinus: quantity > 1
+          ? () => setState(() => _quantity = quantity - 1)
+          : null,
+      onPlus: quantity < open
+          ? () => setState(() => _quantity = quantity + 1)
+          : null,
+    );
+    // Bei wenig Höhe: enge Abstände, "1 offen" neben dem Namen, "Menge" und
+    // die Tasten in einer Zeile.
+    final big = compact ? KassaTokens.spaceMd : KassaTokens.spaceXxl;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+      padding: EdgeInsets.fromLTRB(16, compact ? 10 : 18, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            orderedLineName(l, menuText, line),
-            key: const Key('cancel-line-name'),
-            style: text.titleLarge,
-          ),
+          if (compact)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    key: const Key('cancel-line-name'),
+                    style: text.titleLarge,
+                  ),
+                ),
+                const SizedBox(width: KassaTokens.spaceMd),
+                Padding(
+                  padding: const EdgeInsets.only(top: KassaTokens.spaceXs),
+                  child: Text(
+                    l.orderCancelOpenCount(open),
+                    key: const Key('cancel-open'),
+                    style: openStyle,
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              name,
+              key: const Key('cancel-line-name'),
+              style: text.titleLarge,
+            ),
           if (sub != null) ...[
             const SizedBox(height: KassaTokens.spaceXxs),
             Text(
@@ -291,40 +364,42 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
               ),
             ),
           ],
-          const SizedBox(height: KassaTokens.spaceXs),
-          Text(
-            l.orderCancelOpenCount(open),
-            key: const Key('cancel-open'),
-            style: text.bodyMedium!.copyWith(
-              fontWeight: FontWeight.w600,
-              color: c.ink2,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          if (!compact) ...[
+            const SizedBox(height: KassaTokens.spaceXs),
+            Text(
+              l.orderCancelOpenCount(open),
+              key: const Key('cancel-open'),
+              style: openStyle,
             ),
-          ),
-          const SizedBox(height: KassaTokens.spaceXxl),
-          _Label(l.orderCancelQuantity),
-          const SizedBox(height: KassaTokens.spaceMd),
-          _Stepper(
-            quantity: quantity,
-            name: orderedLineName(l, menuText, line),
-            onMinus: quantity > 1
-                ? () => setState(() => _quantity = quantity - 1)
-                : null,
-            onPlus: quantity < open
-                ? () => setState(() => _quantity = quantity + 1)
-                : null,
-          ),
-          const SizedBox(height: KassaTokens.spaceXxl),
+          ],
+          SizedBox(height: big),
+          if (compact)
+            Row(
+              children: [
+                Expanded(child: _Label(l.orderCancelQuantity)),
+                SizedBox(width: 184, child: stepper),
+              ],
+            )
+          else ...[
+            _Label(l.orderCancelQuantity),
+            const SizedBox(height: KassaTokens.spaceMd),
+            stepper,
+          ],
+          SizedBox(height: big),
           _Label(l.orderCancelReason),
-          const SizedBox(height: KassaTokens.spaceMd),
+          SizedBox(height: compact ? KassaTokens.spaceSm : KassaTokens.spaceMd),
           _Reasons(
             reasons: _lineReasons,
+            compact: compact,
             selected: _reason,
             onChoose: (r) => setState(() => _reason = r),
           ),
           // Nur bei "Ist aus", und nicht bei einem freien Betrag.
-          if (_lockOffered(_reason) && _lockable(line)) _lockSwitch(context),
-          const SizedBox(height: KassaTokens.spaceHuge),
+          if (_lockOffered(_reason) && _lockable(line))
+            _lockSwitch(context, compact: compact),
+          SizedBox(
+            height: compact ? KassaTokens.spaceXs : KassaTokens.spaceHuge,
+          ),
           Center(
             child: Pressable(
               key: const Key('cancel-all-open'),
@@ -351,18 +426,22 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     );
   }
 
-  Widget _lineAction(BuildContext context, int quantity) {
+  Widget _lineAction(BuildContext context, int quantity, bool compact) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
     return BonsActionButton(
       key: const Key('cancel-confirm'),
       label: l.orderCancelConfirm,
-      height: KassaTokens.mainActionHeight,
+      height: compact
+          ? KassaTokens.tablesActionHeight
+          : KassaTokens.mainActionHeight,
       radius: KassaTokens.radiusXl,
       bg: c.red,
       fg: c.card,
       bold: true,
-      onTap: _reason == null || _busy ? null : () => _cancelLine(quantity),
+      onTap: _reason == null || _busy || !_settingsKnown()
+          ? null
+          : () => _cancelLine(quantity),
     );
   }
 
@@ -371,6 +450,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final count = widget.order.lines.fold(0, (s, x) => s + x.openQuantity);
+    final neu = _newLinesText(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
       child: Column(
@@ -385,7 +465,11 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                l.orderCancelAllQuestion(count),
+                // Zeilen unter "Neu" gehen mit der Bestellung verloren: die
+                // Rückfrage nennt sie, sonst nichts.
+                neu == null
+                    ? l.orderCancelAllQuestion(count)
+                    : '${l.orderCancelAllQuestion(count)}\n$neu',
                 key: const Key('cancel-all-question'),
                 style: text.titleLarge!.copyWith(
                   fontSize: 17,
@@ -409,6 +493,28 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
         ],
       ),
     );
+  }
+
+  /// Der Satz zu den Zeilen unter "Neu", die mit der Bestellung wegfallen
+  /// ("Dazu fallen 2 Zeilen unter Neu weg: 1 × Cola, 1 × Bowl."); `null`
+  /// ohne solche Zeilen.
+  String? _newLinesText(BuildContext context) {
+    final lines = [
+      for (final line in ref.watch(cartProvider).lines)
+        if (line.frozen == null) line,
+    ];
+    if (lines.isEmpty) return null;
+    final l = L10n.of(context);
+    final menuText = ref.watch(menuTextProvider);
+    final rtl = AppLanguage.byCode(Localizations.localeOf(context).languageCode)
+        .isRtl;
+    final named = [
+      for (final line in lines)
+        // Geschützte Leerzeichen: "2 × Cola" bricht nicht mitten durch.
+        '${ltrIsolate(context, '${line.quantity}\u00A0×')}\u00A0'
+            '${nameIsolateIn(context, cartLineName(l, menuText, line))}',
+    ].join(rtl ? '، ' : ', ');
+    return l.orderCancelAllNew(lines.length, named);
   }
 
   Widget _allActions(BuildContext context) {
@@ -439,7 +545,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
             bg: c.red,
             fg: c.card,
             bold: true,
-            onTap: _busy ? null : _cancelAll,
+            onTap: _busy || !_settingsKnown() ? null : _cancelAll,
           ),
         ),
       ],
@@ -474,10 +580,14 @@ class _Stepper extends StatelessWidget {
     required this.name,
     required this.onMinus,
     required this.onPlus,
+    this.compact = false,
   });
 
   final int quantity;
   final String name;
+
+  /// Tasten 48 statt 56 dp hoch.
+  final bool compact;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
 
@@ -490,6 +600,7 @@ class _Stepper extends StatelessWidget {
         _StepKey(
           key: const Key('cancel-minus'),
           icon: LucideIcons.minus,
+          size: compact ? KassaTokens.minTap : KassaTokens.keypadKeyHeight,
           label: l.kassaOneLess(name),
           onTap: onMinus,
         ),
@@ -510,6 +621,7 @@ class _Stepper extends StatelessWidget {
         _StepKey(
           key: const Key('cancel-plus'),
           icon: LucideIcons.plus,
+          size: compact ? KassaTokens.minTap : KassaTokens.keypadKeyHeight,
           label: l.kassaOneMore(name),
           onTap: onPlus,
         ),
@@ -523,11 +635,13 @@ class _StepKey extends StatelessWidget {
   const _StepKey({
     super.key,
     required this.icon,
+    required this.size,
     required this.label,
     required this.onTap,
   });
 
   final IconData icon;
+  final double size;
   final String label;
   final VoidCallback? onTap;
 
@@ -539,8 +653,8 @@ class _StepKey extends StatelessWidget {
       semanticLabel: label,
       minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
       child: Container(
-        width: KassaTokens.keypadKeyHeight,
-        height: KassaTokens.keypadKeyHeight,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: c.fill,
           borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
@@ -558,8 +672,11 @@ class _Reasons extends StatelessWidget {
     required this.reasons,
     required this.selected,
     required this.onChoose,
+    this.compact = false,
   });
 
+  /// Bei wenig Höhe: Tasten 48 statt 56 dp hoch.
+  final bool compact;
   final List<CancelReason> reasons;
   final CancelReason? selected;
   final ValueChanged<CancelReason> onChoose;
@@ -580,6 +697,7 @@ class _Reasons extends StatelessWidget {
                 child: _ReasonKey(
                   key: Key('cancel-reason-${r.name}'),
                   label: cancelReasonText(l, r),
+                  compact: compact,
                   selected: selected == r,
                   onTap: () => onChoose(r),
                 ),
@@ -599,8 +717,10 @@ class _ReasonKey extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.compact = false,
   });
 
+  final bool compact;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -616,13 +736,13 @@ class _ReasonKey extends StatelessWidget {
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
             : KassaTokens.motionFast,
-        constraints: const BoxConstraints(
-          minHeight: KassaTokens.keypadKeyHeight,
+        constraints: BoxConstraints(
+          minHeight: compact ? KassaTokens.minTap : KassaTokens.keypadKeyHeight,
         ),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: KassaTokens.spaceMd,
-          vertical: KassaTokens.spaceSm,
+          vertical: compact ? KassaTokens.spaceXs : KassaTokens.spaceSm,
         ),
         decoration: BoxDecoration(
           color: selected ? c.accent : c.card,

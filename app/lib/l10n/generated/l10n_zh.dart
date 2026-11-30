@@ -2104,6 +2104,16 @@ class L10nZh extends L10n {
   }
 
   @override
+  String orderCancelAllNew(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '“新增”下的 $count 行也会一并移除：$lines。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orderCancelAllConfirm => '全部取消';
 
   @override

@@ -2134,6 +2134,17 @@ class L10nTr extends L10n {
   }
 
   @override
+  String orderCancelAllNew(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '“Yeni” altındaki $count satır da kalkar: $lines.',
+      one: '“Yeni” altındaki 1 satır da kalkar: $lines.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get orderCancelAllConfirm => 'Hepsini iptal et';
 
   @override

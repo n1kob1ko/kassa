@@ -613,6 +613,7 @@
   "orderCancelConfirm": "إلغاء",
   "orderCancelAllOpen": "إلغاء كل المفتوح",
   "orderCancelAllQuestion": "{count, plural, =1{إلغاء القطعة المفتوحة؟} two{إلغاء القطعتين المفتوحتين؟} other{إلغاء كل القطع المفتوحة ({count})؟}} لا يمكن التراجع عن ذلك.",
+  "orderCancelAllNew": "{count, plural, =1{يسقط معها سطر واحد تحت «جديد»: {lines}.} two{يسقط معها سطران تحت «جديد»: {lines}.} other{يسقط معها {count} من الأسطر تحت «جديد»: {lines}.}}",
   "orderCancelAllConfirm": "إلغاء الكل",
   "orderCancelBack": "رجوع",
   "orderCancelChefOnly": "المدير فقط يمكنه إلغاء المطلوب.",
