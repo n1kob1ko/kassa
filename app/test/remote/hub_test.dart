@@ -25,6 +25,7 @@ import 'package:kassa/remote/pairing_code.dart';
 import 'package:kassa/remote/secure_link.dart';
 
 import '../support/orders.dart';
+import 'handheld_rig.dart' show until;
 import 'runner_rig.dart';
 
 const _app = '1.17.0';
@@ -63,7 +64,15 @@ class _Hand {
     link.messages.listen(
       (m) {
         inbox.add(m);
-        if (m['t'] == 'state') {
+        if (m['t'] == 'state' && m.containsKey('parts')) {
+          // Ein Stand in Teilen: nach dem letzten zusammensetzen.
+          _parts.write(m['text'] as String);
+          if (m['part'] == (m['parts'] as int) - 1) {
+            mirror = RegisterMirror.fromJson(
+              jsonDecode(_parts.toString()) as Map<String, dynamic>,
+            );
+          }
+        } else if (m['t'] == 'state') {
           mirror = RegisterMirror.fromJson(
             m['mirror'] as Map<String, dynamic>,
           );
@@ -89,6 +98,7 @@ class _Hand {
   /// Das Ende von `hub.attach` für diese Verbindung.
   final Future<void> ended;
   final inbox = <Map<String, dynamic>>[];
+  final _parts = StringBuffer();
   final _waiters = <Completer<void>>[];
   RegisterMirror? mirror;
   bool closed = false;
@@ -974,5 +984,69 @@ void main() {
     expect(p.staffName, isNull);
     expect(p.number, 1);
     expect(rig.publisher.openFeeds, 0);
+  });
+  test('ein Stand über 32 KiB kommt in Teilen: jedes höchstens 32 KiB '
+      'Klartext, der Reihe nach, zusammen der Stand der Datenbank; zwischen '
+      'zwei Teilen antwortet die Kassa auf ping; eine Änderung kommt erst '
+      'nach dem letzten Teil; ein kleiner Stand bleibt state {mirror}', () async {
+    final small = await rig.online(await rig.pair());
+    final whole = await small.take('state');
+    expect(whole.containsKey('mirror'), isTrue);
+    expect(whole.containsKey('parts'), isFalse);
+
+    // Viele Übersetzungen, auch in Schriften mit drei Bytes je Zeichen.
+    await TranslationRepository(rig.r.shop.db).upsert({
+      for (var i = 0; i < 1500; i++)
+        'Gericht $i': {
+          'en': 'Dish number $i with "sauce"',
+          'zh': '第$i号菜，配米饭和蔬菜',
+          'tr': 'Yemek $i, pilav ile',
+          'ar': 'طبق رقم $i مع الأرز',
+        },
+    });
+    // An ein verbundenes Gerät geht das als eine Änderung.
+    await small.take('change');
+    expect(small.mirror!.dictionary.entries, hasLength(1500));
+
+    final code = await rig.pair();
+    final h = await rig.connect(code);
+    h.send({'t': 'ping'});
+    await h.take('pong');
+    // Nach dem ersten Teil: ping und eine Runde an der Kassa.
+    await until(
+      () => h.inbox.any((m) => m['t'] == 'state'),
+      what: 'erster Teil',
+    );
+    h.send({'t': 'ping'});
+    await tableOrder(rig.r.orders, number: 7, staff: rig.r.anna);
+    await until(() => h.has('change'), what: 'change');
+
+    final parts = [
+      for (final m in h.inbox)
+        if (m['t'] == 'state') m,
+    ];
+    expect(parts.length, greaterThan(2));
+    for (var i = 0; i < parts.length; i++) {
+      final m = parts[i];
+      expect(m['part'], i);
+      expect(m['parts'], parts.length);
+      expect(m.containsKey('mirror'), isFalse);
+      expect(
+        utf8.encode(jsonEncode(m)).length,
+        lessThanOrEqualTo(32 * 1024),
+        reason: 'Teil $i',
+      );
+    }
+    final lastPart = h.inbox.indexOf(parts.last);
+    final pong = h.inbox.indexWhere((m) => m['t'] == 'pong');
+    expect(pong, isNonNegative);
+    expect(pong, lessThan(lastPart), reason: 'ping zwischen den Teilen');
+    expect(
+      h.inbox.indexWhere((m) => m['t'] == 'change'),
+      greaterThan(lastPart),
+    );
+    expect(_content(h.mirror!), await rig.fresh());
+    expect(h.mirror!.orders.map((o) => o.number), [7]);
+    expect(h.mirror!.dictionary.entries, hasLength(1500));
   });
 }

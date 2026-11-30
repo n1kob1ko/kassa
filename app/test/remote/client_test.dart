@@ -5,6 +5,8 @@
 // neuer Versuch 100 ms, Suche 300 ms); die Tests warten echt.
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +17,9 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/features/handheld/handheld_drafts.dart';
 import 'package:kassa/remote/client.dart';
 import 'package:kassa/remote/command.dart';
+import 'package:kassa/remote/frame_channel.dart';
 import 'package:kassa/remote/handheld_keys.dart';
+import 'package:kassa/remote/secure_link.dart';
 import 'package:uuid/uuid.dart';
 
 import '../support/orders.dart';
@@ -426,5 +430,81 @@ void main() {
     );
     expect(content(client.state.value.mirror!), await rig.freshContent());
     expect(client.state.value.staff!.name, 'Anna');
+  });
+
+  test('ein großer Stand kommt in Teilen: das Handgerät setzt ihn zusammen '
+      'und ist online; fehlt ein Teil oder kommt eines außer der Reihe, trennt '
+      'es und verbindet neu', () async {
+    final (code, ids) = await rig.pair();
+    // Der Stand der Kassa als Text, in drei Teile geschnitten.
+    final text = jsonEncode(
+      (await rig.publisher.current()).toJson(),
+    );
+    final third = text.length ~/ 3;
+    final pieces = [
+      text.substring(0, third),
+      text.substring(third, 2 * third),
+      text.substring(2 * third),
+    ];
+    // Je Verbindung die Reihenfolge der Teile, die die Kassa schickt.
+    final scripts = [
+      [0, 2],
+      [1],
+      [0, 1, 2],
+    ];
+    var dials = 0;
+    final closed = <int>[];
+    Future<FrameChannel> dial(String to) async {
+      final n = dials++;
+      final (hand, reg) = MemoryFrameChannel.pair();
+      unawaited(() async {
+        final accepted = await acceptLink(
+          reg,
+          lookup: (_) async => code.key,
+          bind: (_, _) async => true,
+          appVersion: rigApp,
+          info: (_) async => (number: code.number, name: 'YICHI'),
+        );
+        final link = accepted!.link;
+        var first = true;
+        link.messages.listen(
+          (m) {
+            if (m['t'] != 'ping') return;
+            link.send({'t': 'pong'});
+            if (!first) return;
+            first = false;
+            for (final i in scripts[min(n, scripts.length - 1)]) {
+              link.send({
+                't': 'state',
+                'part': i,
+                'parts': pieces.length,
+                'text': pieces[i],
+              });
+            }
+          },
+          onDone: () => closed.add(n),
+        );
+      }());
+      return hand;
+    }
+
+    final client = HandheldClient(
+      dial: dial,
+      identities: ids,
+      finder: FakeFinder(rig),
+      appVersion: rigApp,
+      onAddress: (_) async {},
+      ping: rigPing,
+      silence: rigSilence,
+      answer: rigAnswer,
+      retry: rigRetry,
+      searchEvery: rigSearchEvery,
+    );
+    addTearDown(client.stop);
+    client.start(lastAddress: rigAddress);
+    await untilPhase(client, LinkPhase.online);
+    expect(dials, 3);
+    expect(closed, [0, 1], reason: 'Teil 1 fehlte; Teil 1 kam zuerst');
+    expect(content(client.state.value.mirror!), await rig.freshContent());
   });
 }

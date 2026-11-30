@@ -6,6 +6,8 @@
 // Feste Regeln:
 // - Gleich nach der Begrüßung ein `ping`; erst darauf schickt die Kassa
 //   `state`. Danach alle [HandheldClient] `ping` ein `ping`.
+// - Ein großer Stand kommt in Teilen (`state {part, parts, text}`); der
+//   Client setzt sie zusammen. Fehlt ein Teil: trennen, neu verbinden.
 // - Eine Lücke in `seq` oder etwas Unlesbares trennt und verbindet neu.
 // - Ohne Nachricht für `silence`: Verbindung zu, Phase `offline`; der Stand
 //   bleibt stehen (er trägt `at`, die Uhr der Kassa).
@@ -26,6 +28,7 @@
 //   Ausgabe; die PIN hält der Client gar nicht.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
@@ -139,6 +142,9 @@ class LoginNoLink extends LoginResult {
 /// Wie ein Versuch an einer Adresse ausging.
 enum _Try { connected, unreachable, silent, quiet }
 
+/// Höchstens so viele Teile hat ein Stand (je 32 KiB).
+const _maxStateParts = 4096;
+
 /// So viele stille Schließen hintereinander heißen `unknownDevice`.
 const _silentLimit = 3;
 
@@ -182,6 +188,11 @@ class _Conn {
   Timer? ping;
   Timer? silence;
   RegisterMirror? mirror;
+
+  /// Ein Stand in Teilen, der noch nicht ganz da ist.
+  StringBuffer? stateText;
+  int stateParts = 0;
+  int stateNext = 0;
 
   /// `resume` ist gesendet, die Antwort fehlt noch.
   bool awaitingResume = false;
@@ -484,9 +495,11 @@ class HandheldClient {
         case 'pong':
           break;
         case 'state':
-          c.mirror = RegisterMirror.fromJson(
-            m['mirror'] as Map<String, dynamic>,
-          );
+          final json = m.containsKey('parts')
+              ? _statePart(c, m)
+              : m['mirror'] as Map<String, dynamic>;
+          if (json == null) break;
+          c.mirror = RegisterMirror.fromJson(json);
           if (c.online) {
             _set(_state.value._with(mirror: c.mirror));
           } else {
@@ -542,6 +555,39 @@ class HandheldClient {
       // bleibt bis zum neuen state stehen.
       _lost(c);
     }
+  }
+
+  /// Ein Teil des Stands (`part` von `parts`, der Reihe nach ab 0); nach
+  /// dem letzten der ganze Stand als JSON, davor null. Fehlt ein Teil oder
+  /// kommt eines außer der Reihe: FormatException (trennen, neu verbinden).
+  static Map<String, dynamic>? _statePart(_Conn c, Map<String, dynamic> m) {
+    final part = m['part'], parts = m['parts'], text = m['text'];
+    if (part is! int ||
+        parts is! int ||
+        text is! String ||
+        parts < 2 ||
+        parts > _maxStateParts ||
+        part != c.stateNext ||
+        (part > 0 && parts != c.stateParts)) {
+      throw const FormatException('Teil des Stands fehlt');
+    }
+    if (part == 0) {
+      c.stateText = StringBuffer();
+      c.stateParts = parts;
+    }
+    c.stateText!.write(text);
+    c.stateNext = part + 1;
+    if (c.stateNext < parts) return null;
+    final whole = c.stateText.toString();
+    c
+      ..stateText = null
+      ..stateParts = 0
+      ..stateNext = 0;
+    final json = jsonDecode(whole);
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Stand');
+    }
+    return json;
   }
 
   void _maybeOnline(_Conn c) {

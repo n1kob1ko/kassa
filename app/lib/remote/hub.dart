@@ -5,7 +5,8 @@
 //
 // Nachrichten (JSON, jede mit "v":1 und "t"):
 //   H an K: ping, login {pin}, resume {token}, logout, cmd {id, c}, ask {id}
-//   K an H: pong, state {mirror}, change {change},
+//   K an H: pong, state {mirror} oder in Teilen state {part, parts, text}
+//           (ein Stand über [statePartBytes]), change {change},
 //           loginResult {ok, staff, token | reason, retrySeconds},
 //           resumeResult {ok, staff}, sessionEnded, answer {id, a},
 //           askResult {id, known, a}, notice {k, orderId}, removed
@@ -14,6 +15,7 @@
 // [HubPresence].
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -48,6 +50,21 @@ const _tokenBytes = 16;
 
 /// Längste Nummer eines Auftrags.
 const _maxCommandId = 128;
+
+/// Größte Nachricht `state` in Bytes Klartext. Ein größerer Stand geht in
+/// Teilen (die Verschlüsselung eines Teils hält den Ereignislauf der Kassa
+/// nur kurz an: im Test mit der langsamen Verschlüsselung etwa 30 bis 60 ms).
+const statePartBytes = 32 * 1024;
+
+/// So viele UTF-16-Einheiten des JSON je Teil: jede wird beim Einbetten in
+/// einen JSON-Text zu höchstens 3 Bytes (ASCII mit Escape 2, sonst 3, ein
+/// Paar zusammen 4), dazu der Umschlag.
+const _statePartUnits = 10000;
+
+/// `{"v":1,"t":"state","mirror":` und `}`, aufgerundet.
+const _stateEnvelope = 64;
+
+bool _isLead(int unit) => unit >= 0xD800 && unit <= 0xDBFF;
 
 /// Eine Zeile der Liste der Handgeräte.
 class HubPresence {
@@ -468,13 +485,52 @@ class _Connection {
       await opened.changes.listen(null).cancel();
       return;
     }
-    // Ohne await dazwischen: der Stand, dann jede Änderung danach.
-    link.send({'t': 'state', 'mirror': opened.mirror.toJson()});
-    _feed = opened.changes.listen(
-      (c) => link.send({'t': 'change', 'change': c.toJson()}),
-      onError: (Object _) {},
-    );
+    // Der Stand, dann jede Änderung danach: der Strom sammelt, bis er nach
+    // dem letzten Teil abonniert wird.
+    if (!await _sendState(opened.mirror)) {
+      await opened.changes.listen(null).cancel();
+      return;
+    }
+    _feed = opened.changes.listen(_sendChange, onError: (Object _) {});
   }
+
+  /// Schickt den Stand: passt er in [statePartBytes], als eine Nachricht
+  /// `state {mirror}` wie bisher; sonst in Teilen `state {part, parts,
+  /// text}` (part 0 bis parts - 1, der Reihe nach; text ist ein Stück des
+  /// JSON von mirror), zwischen zwei Teilen ist der Ereignislauf frei.
+  /// false: die Verbindung endete dabei.
+  Future<bool> _sendState(RegisterMirror mirror) async {
+    final json = mirror.toJson();
+    final text = jsonEncode(json);
+    if (utf8.encode(text).length + _stateEnvelope <= statePartBytes) {
+      link.send({'t': 'state', 'mirror': json});
+      return true;
+    }
+    final parts = <String>[];
+    for (var start = 0; start < text.length;) {
+      var end = min(start + _statePartUnits, text.length);
+      // Ein Zeichen aus zwei Einheiten bleibt beisammen.
+      if (end < text.length && _isLead(text.codeUnitAt(end - 1))) end--;
+      parts.add(text.substring(start, end));
+      start = end;
+    }
+    for (var i = 0; i < parts.length; i++) {
+      // Vor jedem Teil (auch dem ersten, nach dem Lesen als Text) ist der
+      // Ereignislauf frei.
+      await Future<void>.delayed(Duration.zero);
+      if (_ended) return false;
+      link.send({
+        't': 'state',
+        'part': i,
+        'parts': parts.length,
+        'text': parts[i],
+      });
+    }
+    return !_ended;
+  }
+
+  void _sendChange(MirrorChange c) =>
+      link.send({'t': 'change', 'change': c.toJson()});
 
   /// Zu Ende oder ersetzt: nichts mehr lesen, nichts mehr ausführen.
   bool get _dead => _ended;
