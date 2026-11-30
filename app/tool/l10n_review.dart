@@ -50,6 +50,7 @@ const _areas = {
   'plan': 'Tischplan',
   'allergen': 'Allergene',
   'hand': 'Tisch übergeben',
+  'staff': 'Mitarbeiter',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -149,6 +150,8 @@ const _unsure = <String, Map<String, String>>{
     'allergenNameR': 'Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das?',
     'allergenSoldOutNone': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das?',
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
+    'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "Only the person in charge". Passt das?',
+    'staffCardTipPayout': 'Schalter in der Karte "Mitarbeiter" (aus "Trinkgeld über Karte" der Wortliste abgeleitet): "Card tips are paid out in cash". Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Search for printers". Passt das?',
   },
   'zh': {
@@ -255,6 +258,8 @@ const _unsure = <String, Map<String, String>>{
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
     'handOverDone': 'Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name}现在归 {to} 负责。". Passt das?',
     'handOverCounter': 'Taste "Bestellung übergeben" an der Theke (aus der Wortliste): "转交订单". Passt das?',
+    'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "仅限负责人". Passt das?',
+    'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}由 {owner} 负责。". Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das?',
   },
   'tr': {
@@ -365,6 +370,8 @@ const _unsure = <String, Map<String, String>>{
     'handOverDone': 'Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} artık {to} sorumluluğunda." (der Name steht ohne Endung). Passt das?',
     'orderLogHandedOver': 'Protokoll: "{from} kişisinden {to} kişisine devredildi" (Übergeben von A an B). Passt das?',
     'handOverChef': 'Kleine Zeile "Chef-Rechte" unter dem Namen: "Yönetici yetkisi". Passt das?',
+    'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}, {owner} sorumluluğunda." (der Name steht ohne Endung). Passt das?',
+    'staffCardTipPayoutHelp': 'Kleine Zeile unter "Trinkgeld über Karte wird bar ausbezahlt": "Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer." Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das?',
   },
   'ar': {
@@ -473,6 +480,8 @@ const _unsure = <String, Map<String, String>>{
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
     'handOverDone': 'Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} أصبحت الآن مع {to}." Bitte lesen, auch ob "طاولة" und "الكاونتر" in dieser Form passen.',
     'orderLogHandedOver': 'Protokoll "Übergeben von A an B": "تم التسليم من {from} إلى {to}". Bitte lesen, auch mit Namen in lateinischer Schrift.',
+    'staffCardAccessOwn': 'Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "المسؤول فقط". Passt das?',
+    'tablesNotYours': 'Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht: "{name} من مسؤولية {owner}." Bitte lesen, auch mit Namen in lateinischer Schrift.',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das?',
   },
 };

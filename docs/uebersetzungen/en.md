@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 795 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 803 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -722,6 +722,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | Interim bill | Tische: `tablesInterim` |
 | Kartenzahlung offen | Card payment open | Tische: `tablesCardPending` |
 | Tische | Tables | Tische: `tablesBackToTables` |
+| {name} gehört {owner}. | {name} belongs to {owner}. | Tische: `tablesNotYours` |
 
 ## Bestellung
 
@@ -931,6 +932,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} gehört jetzt {to}. | {name} now belongs to {to}. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | That did not work. Please take another look. | Tisch übergeben: `handOverFailed` |
 
+## Mitarbeiter
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Mitarbeiter | Staff | Mitarbeiter: `staffCardTitle` |
+| Wer darf einen besetzten Tisch öffnen? | Who may open an occupied table? | Mitarbeiter: `staffCardAccess` |
+| Nur wer zuständig ist | Only the person in charge | Mitarbeiter: `staffCardAccessOwn` |
+| Nach jeder Bestellung abmelden | Log out after every order | Mitarbeiter: `staffCardLogout` |
+| Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | After ordering and after taking payment, the register asks for the PIN again. | Mitarbeiter: `staffCardLogoutHelp` |
+| Trinkgeld über Karte wird bar ausbezahlt | Card tips are paid out in cash | Mitarbeiter: `staffCardTipPayout` |
+| Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | The settlement then deducts them from “Cash to hand in”. | Mitarbeiter: `staffCardTipPayoutHelp` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1000,6 +1013,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameR` | Weichtiere | Molluscs | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | None of the 14 main allergens (according to the menu) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | Allergens not recorded | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
+| Mitarbeiter: `staffCardAccessOwn` | Nur wer zuständig ist | Only the person in charge | Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "Only the person in charge". Passt das? |
+| Mitarbeiter: `staffCardTipPayout` | Trinkgeld über Karte wird bar ausbezahlt | Card tips are paid out in cash | Schalter in der Karte "Mitarbeiter" (aus "Trinkgeld über Karte" der Wortliste abgeleitet): "Card tips are paid out in cash". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | Search for printers | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Search for printers". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

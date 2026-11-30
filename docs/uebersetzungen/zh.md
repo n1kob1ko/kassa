@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 795 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 803 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -722,6 +722,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | 预结单 | Tische: `tablesInterim` |
 | Kartenzahlung offen | 刷卡付款未完成 | Tische: `tablesCardPending` |
 | Tische | 桌台 | Tische: `tablesBackToTables` |
+| {name} gehört {owner}. | {name}由 {owner} 负责。 | Tische: `tablesNotYours` |
 
 ## Bestellung
 
@@ -931,6 +932,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | 没有成功。请再看一下。 | Tisch übergeben: `handOverFailed` |
 
+## Mitarbeiter
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Mitarbeiter | 员工 | Mitarbeiter: `staffCardTitle` |
+| Wer darf einen besetzten Tisch öffnen? | 谁可以打开已占用的餐桌？ | Mitarbeiter: `staffCardAccess` |
+| Nur wer zuständig ist | 仅限负责人 | Mitarbeiter: `staffCardAccessOwn` |
+| Nach jeder Bestellung abmelden | 每次下单后退出登录 | Mitarbeiter: `staffCardLogout` |
+| Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | 下单后和收款后，收银机会再次要求输入 PIN。 | Mitarbeiter: `staffCardLogoutHelp` |
+| Trinkgeld über Karte wird bar ausbezahlt | 刷卡小费以现金支付 | Mitarbeiter: `staffCardTipPayout` |
+| Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | 结算会将其从“应上交现金”中扣除。 | Mitarbeiter: `staffCardTipPayoutHelp` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1007,4 +1020,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | 过敏原未登记 | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
 | Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name}现在归 {to} 负责。". Passt das? |
 | Tisch übergeben: `handOverCounter` | Bestellung übergeben | 转交订单 | Taste "Bestellung übergeben" an der Theke (aus der Wortliste): "转交订单". Passt das? |
+| Mitarbeiter: `staffCardAccessOwn` | Nur wer zuständig ist | 仅限负责人 | Taste in der Karte "Mitarbeiter" (nicht in der Wortliste, abgeleitet): "仅限负责人". Passt das? |
+| Tische: `tablesNotYours` | {name} gehört {owner}. | {name}由 {owner} 负责。 | Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}由 {owner} 负责。". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | 搜索打印机 | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das? |

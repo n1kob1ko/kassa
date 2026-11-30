@@ -2798,4 +2798,32 @@ class L10nTr extends L10n {
   String orderLogHandedOver(String from, String to) {
     return '$from kişisinden $to kişisine devredildi';
   }
+
+  @override
+  String get staffCardTitle => 'Personel';
+
+  @override
+  String get staffCardAccess => 'Dolu bir masayı kim açabilir?';
+
+  @override
+  String get staffCardAccessOwn => 'Yalnızca sorumlu kişi';
+
+  @override
+  String get staffCardLogout => 'Her siparişten sonra oturumu kapat';
+
+  @override
+  String get staffCardLogoutHelp =>
+      'Sipariş verdikten ve ödeme aldıktan sonra kasa yeniden PIN ister.';
+
+  @override
+  String get staffCardTipPayout => 'Kartla bahşiş nakit olarak ödenir';
+
+  @override
+  String get staffCardTipPayoutHelp =>
+      'Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer.';
+
+  @override
+  String tablesNotYours(String name, String owner) {
+    return '$name, $owner sorumluluğunda.';
+  }
 }

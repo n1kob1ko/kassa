@@ -794,5 +794,13 @@
   "handOverChef": "Yönetici yetkisi",
   "handOverDone": "{name} artık {to} sorumluluğunda.",
   "handOverFailed": "Olmadı. Lütfen tekrar bakın.",
-  "orderLogHandedOver": "{from} kişisinden {to} kişisine devredildi"
+  "orderLogHandedOver": "{from} kişisinden {to} kişisine devredildi",
+  "staffCardTitle": "Personel",
+  "staffCardAccess": "Dolu bir masayı kim açabilir?",
+  "staffCardAccessOwn": "Yalnızca sorumlu kişi",
+  "staffCardLogout": "Her siparişten sonra oturumu kapat",
+  "staffCardLogoutHelp": "Sipariş verdikten ve ödeme aldıktan sonra kasa yeniden PIN ister.",
+  "staffCardTipPayout": "Kartla bahşiş nakit olarak ödenir",
+  "staffCardTipPayoutHelp": "Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer.",
+  "tablesNotYours": "{name}, {owner} sorumluluğunda."
 }

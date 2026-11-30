@@ -2819,4 +2819,32 @@ class L10nDe extends L10n {
   String orderLogHandedOver(String from, String to) {
     return 'Übergeben von $from an $to';
   }
+
+  @override
+  String get staffCardTitle => 'Mitarbeiter';
+
+  @override
+  String get staffCardAccess => 'Wer darf einen besetzten Tisch öffnen?';
+
+  @override
+  String get staffCardAccessOwn => 'Nur wer zuständig ist';
+
+  @override
+  String get staffCardLogout => 'Nach jeder Bestellung abmelden';
+
+  @override
+  String get staffCardLogoutHelp =>
+      'Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN.';
+
+  @override
+  String get staffCardTipPayout => 'Trinkgeld über Karte wird bar ausbezahlt';
+
+  @override
+  String get staffCardTipPayoutHelp =>
+      'Dann zieht die Abrechnung es von „Bar abzugeben“ ab.';
+
+  @override
+  String tablesNotYours(String name, String owner) {
+    return '$name gehört $owner.';
+  }
 }

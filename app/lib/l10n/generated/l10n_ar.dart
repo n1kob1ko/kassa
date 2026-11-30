@@ -2834,4 +2834,32 @@ class L10nAr extends L10n {
   String orderLogHandedOver(String from, String to) {
     return 'تم التسليم من $from إلى $to';
   }
+
+  @override
+  String get staffCardTitle => 'الموظفون';
+
+  @override
+  String get staffCardAccess => 'من يمكنه فتح طاولة مشغولة؟';
+
+  @override
+  String get staffCardAccessOwn => 'المسؤول فقط';
+
+  @override
+  String get staffCardLogout => 'تسجيل الخروج بعد كل طلب';
+
+  @override
+  String get staffCardLogoutHelp =>
+      'بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى.';
+
+  @override
+  String get staffCardTipPayout => 'يُدفع بقشيش البطاقة نقدًا';
+
+  @override
+  String get staffCardTipPayoutHelp =>
+      'عندها تخصمه التسوية من «النقد الواجب تسليمه».';
+
+  @override
+  String tablesNotYours(String name, String owner) {
+    return '$name من مسؤولية $owner.';
+  }
 }

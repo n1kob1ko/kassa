@@ -794,5 +794,13 @@
   "handOverChef": "صلاحيات المدير",
   "handOverDone": "{name} أصبحت الآن مع {to}.",
   "handOverFailed": "لم ينجح ذلك. يرجى المراجعة مرة أخرى.",
-  "orderLogHandedOver": "تم التسليم من {from} إلى {to}"
+  "orderLogHandedOver": "تم التسليم من {from} إلى {to}",
+  "staffCardTitle": "الموظفون",
+  "staffCardAccess": "من يمكنه فتح طاولة مشغولة؟",
+  "staffCardAccessOwn": "المسؤول فقط",
+  "staffCardLogout": "تسجيل الخروج بعد كل طلب",
+  "staffCardLogoutHelp": "بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى.",
+  "staffCardTipPayout": "يُدفع بقشيش البطاقة نقدًا",
+  "staffCardTipPayoutHelp": "عندها تخصمه التسوية من «النقد الواجب تسليمه».",
+  "tablesNotYours": "{name} من مسؤولية {owner}."
 }

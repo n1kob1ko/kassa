@@ -794,5 +794,13 @@
   "handOverChef": "Manager rights",
   "handOverDone": "{name} now belongs to {to}.",
   "handOverFailed": "That did not work. Please take another look.",
-  "orderLogHandedOver": "Handed over from {from} to {to}"
+  "orderLogHandedOver": "Handed over from {from} to {to}",
+  "staffCardTitle": "Staff",
+  "staffCardAccess": "Who may open an occupied table?",
+  "staffCardAccessOwn": "Only the person in charge",
+  "staffCardLogout": "Log out after every order",
+  "staffCardLogoutHelp": "After ordering and after taking payment, the register asks for the PIN again.",
+  "staffCardTipPayout": "Card tips are paid out in cash",
+  "staffCardTipPayoutHelp": "The settlement then deducts them from “Cash to hand in”.",
+  "tablesNotYours": "{name} belongs to {owner}."
 }

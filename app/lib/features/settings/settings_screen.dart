@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_info.dart';
+import '../../core/app_language.dart' show RegisterKind;
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/generated/l10n.dart';
@@ -31,6 +32,7 @@ import 'settings_rows.dart';
 import 'setup_facts_screen.dart';
 import 'signature_panel.dart';
 import 'signer_choice_screen.dart';
+import 'staff_section.dart';
 
 /// Der Bereich Einstellungen (nur Chef): links Signatur, Kassa, Zahlen und
 /// Kundenbon, rechts Sprache, Geräte, Küche, Anzeige und Server (Signatur oben links wie
@@ -421,6 +423,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                     ),
+                    // Die Karte "Mitarbeiter" unter der Karte "Räume".
+                    if (s.registerKind == RegisterKind.restaurant) ...[
+                      gap,
+                      StaffSection(settings: s),
+                    ],
                     gap,
                     language,
                     gap,

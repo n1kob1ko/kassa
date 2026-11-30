@@ -124,6 +124,11 @@ class RestaurantKassa extends ConsumerStatefulWidget {
 class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   _View _view = const _Tables();
 
+  /// Der Hinweis "Tisch 5 gehört Anna." für die Übersicht, nachdem der Weg in
+  /// eine Bestellung sie abgelehnt hat ([_mayOpen]). Gilt nur, solange die
+  /// Übersicht steht; jede andere Ansicht nimmt ihn weg.
+  NotYours? _notYours;
+
   /// Für [dispose]: dort gibt es kein `ref` mehr.
   late final CartController _cart = ref.read(cartProvider.notifier);
 
@@ -138,8 +143,35 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       unawaited(_reopen(view.orderId));
       return;
     }
-    setState(() => _view = view);
+    setState(() {
+      _view = view;
+      if (view is! _Tables) _notYours = null;
+    });
     if (view is _Tables) unawaited(_cart.backToInstant());
+  }
+
+  /// Prüft vor dem Öffnen von [order] noch einmal die Regel "Nur wer
+  /// zuständig ist" ([mayOpenOrder]; Schutz, falls ein anderer Weg als die
+  /// Übersicht dazukommt). Bei nein: zurück zur Übersicht mit dem Hinweis.
+  /// Hat inzwischen etwas anderes die Ansicht gewechselt ([from] ist nicht
+  /// mehr die Ansicht), ändert sich nichts. `true`: weiter öffnen.
+  Future<bool> _mayOpen(Order order, _View from) async {
+    final may = mayOpenOrder(ref, order.ownerId);
+    final ok = may is bool ? may : await may;
+    if (!mounted || !identical(_view, from)) return false;
+    if (ok) return true;
+    _notYours = NotYours(
+      kind: order.kind,
+      number: order.number,
+      owner: order.ownerName,
+    );
+    if (_view is _Tables) {
+      // Die Übersicht steht schon: nur der Hinweis kommt dazu.
+      setState(() {});
+    } else {
+      _leaveOrder();
+    }
+    return false;
   }
 
   /// Der Bon steht auf dem Entwurf der Bestellung [orderId].
@@ -165,6 +197,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
       _leaveOrder();
       return;
     }
+    if (!await _mayOpen(order, from)) return;
     _edit(order.id, order.kind, order.number, order.draft);
   }
 
@@ -245,6 +278,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
     if (!mounted || order == null) return;
     if (order.isLocked || order.state != OrderState.open) return;
     if (_view is! _Tables) return;
+    if (!await _mayOpen(order, _view)) return;
     final staff = ref.read(sessionProvider);
     // Wartet ein Gang, geht die Bestellung nicht zu Ende: ein Tipp öffnet sie.
     if (order.lines.isNotEmpty &&
@@ -535,6 +569,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         onOpenTable: _openTable,
         onOpenOrder: _openOrder,
         onNewCounter: _newCounter,
+        notYours: _notYours,
       ),
     };
   }

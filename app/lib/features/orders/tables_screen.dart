@@ -4,12 +4,14 @@
 // Neustart steht sie da wie vorher. Mit Räumen öffnet der Chef hier das
 // Anordnen des Plans.
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_language.dart' show RegisterKind;
 import '../../core/money.dart';
 import '../../data/kitchen_slip_repository.dart';
 import '../../data/order_repository.dart';
@@ -18,6 +20,7 @@ import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
 import '../../data/station_settings.dart';
 import '../../domain/order.dart';
+import '../../domain/table_access.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
@@ -45,6 +48,13 @@ import 'room_tabs.dart';
 /// Mit Räumen (nicht bei [onlyOpen]) steht für den Chef rechts in der Reihe
 /// der Räume "Anordnen" (`plan-arrange`); es zeigt statt der Übersicht
 /// [FloorPlanArrange] für den gewählten Raum, bis "Fertig".
+///
+/// Bei "Nur wer zuständig ist" (Spec 5.3) öffnet ein Tipp auf eine fremde
+/// besetzte Kachel, einen fremden Tisch im Plan oder eine fremde Bestellung
+/// an der Theke nichts ([mayOpenOrder]); unten steht kurz "Tisch 5 gehört
+/// Anna." (`tables-not-yours`). Die Kachel sieht dabei aus wie immer.
+/// [notYours] zeigt denselben Hinweis von außen (der Weg in eine Bestellung
+/// prüft die Regel noch einmal); jedes neue Objekt zeigt ihn einmal.
 class TablesScreen extends ConsumerStatefulWidget {
   const TablesScreen({
     super.key,
@@ -53,6 +63,7 @@ class TablesScreen extends ConsumerStatefulWidget {
     required this.onOpenOrder,
     required this.onNewCounter,
     this.onlyOpen = false,
+    this.notYours,
   });
 
   final VoidCallback onInstant;
@@ -60,14 +71,108 @@ class TablesScreen extends ConsumerStatefulWidget {
   final ValueChanged<String> onOpenOrder;
   final VoidCallback onNewCounter;
   final bool onlyOpen;
+  final NotYours? notYours;
 
   @override
   ConsumerState<TablesScreen> createState() => _TablesScreenState();
 }
 
+/// Der Hinweis "Tisch 5 gehört Anna.": [kind] [number] gehört [owner].
+/// Absichtlich ohne `const`: jeder Hinweis ist ein eigenes Objekt.
+class NotYours {
+  NotYours({required this.kind, required this.number, required this.owner});
+
+  final OrderKind kind;
+  final int number;
+  final String owner;
+}
+
+/// Ob die angemeldete Person die offene Bestellung der Person [ownerId]
+/// öffnen darf ([canOpenOrder] mit der Einstellung "Wer darf einen besetzten
+/// Tisch öffnen?"). Gilt nur im Restaurant (im Imbiss gibt es die Karte
+/// "Mitarbeiter" nicht). Steht die Antwort ohne die Liste der Personen fest
+/// ("Alle", der Chef, die eigene Bestellung), kommt sie sofort; sonst liest
+/// sie die Personen frisch: Gibt es die zuständige Person nicht mehr, darf
+/// jede Person öffnen. Lässt sich die Liste nicht lesen: nein.
+FutureOr<bool> mayOpenOrder(WidgetRef ref, String ownerId) {
+  final settings =
+      ref.read(settingsStreamProvider).value ?? const RegisterSettings();
+  final me = ref.read(sessionProvider);
+  if (me == null || settings.registerKind != RegisterKind.restaurant) {
+    return true;
+  }
+  bool rule(Set<String> staffIds) => canOpenOrder(
+    access: settings.tableAccess,
+    staff: me,
+    ownerId: ownerId,
+    staffIds: staffIds,
+  );
+  // Gibt es [ownerId] sicher, entscheiden nur Einstellung, Chef und Kennung.
+  if (rule({ownerId})) return true;
+  return ref
+      .read(staffRepositoryProvider)
+      .all()
+      .then((all) => rule({for (final p in all) p.id}), onError: (_) => false);
+}
+
 class _TablesScreenState extends ConsumerState<TablesScreen> {
   /// Der Raum, den der Chef gerade anordnet.
   String? _arranging;
+
+  /// Der Hinweis "Tisch 5 gehört Anna.", solange er steht.
+  NotYours? _notYours;
+  Timer? _notYoursTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.notYours case final n?) _showNotYours(n, build: false);
+  }
+
+  @override
+  void didUpdateWidget(TablesScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.notYours case final n? when !identical(n, old.notYours)) {
+      _showNotYours(n, build: false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _notYoursTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Zeigt [n] für [KassaTokens.planNoSpaceStay]; ein neuer Hinweis ersetzt
+  /// den alten. Mit [build] `false` (aus [initState] und [didUpdateWidget])
+  /// ohne `setState`.
+  void _showNotYours(NotYours n, {bool build = true}) {
+    _notYoursTimer?.cancel();
+    if (build) {
+      setState(() => _notYours = n);
+    } else {
+      _notYours = n;
+    }
+    _notYoursTimer = Timer(KassaTokens.planNoSpaceStay, () {
+      if (mounted) setState(() => _notYours = null);
+    });
+  }
+
+  /// Ein Tipp auf eine offene Bestellung: öffnet sie, wenn die Regel es
+  /// erlaubt ([mayOpenOrder]), sonst der Hinweis. Mit "Alle" öffnet sie
+  /// sofort, wie in 1.15.0.
+  Future<void> _tapOrder(OrderSummary o) async {
+    final may = mayOpenOrder(ref, o.ownerId);
+    final ok = may is bool ? may : await may;
+    if (!mounted) return;
+    if (ok) {
+      widget.onOpenOrder(o.id);
+      return;
+    }
+    _showNotYours(
+      NotYours(kind: o.kind, number: o.number, owner: o.ownerName),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +219,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
         if (o.kind == OrderKind.table) o.number: o,
     };
     VoidCallback? openOf(OrderSummary o) =>
-        o.locked ? null : () => widget.onOpenOrder(o.id);
+        o.locked ? null : () => unawaited(_tapOrder(o));
 
     // Ohne Räume (und im Imbiss mit offenen Bestellungen) alle Tische wie in
     // 1.14.0; mit Räumen die Tische des gewählten Raums.
@@ -325,55 +430,137 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
               ),
             ),
             Expanded(
-              child: plan == null
-                  ? SingleChildScrollView(
-                      padding: bodyPadding,
-                      // Über den Kacheln: "Küchenbon fehlt" für Bestellungen
-                      // ohne Kachel (zu Ende), eine Zeile je Zettel. Eine
-                      // offene zeigt es an ihrer Kachel. Solange die offenen
-                      // Bestellungen laden, ist nicht klar, welche eine
-                      // Kachel haben: dann steht oben nichts (sonst stünde
-                      // der Hinweis einer offenen Bestellung für einen Moment
-                      // oben und danach an der Kachel). Im Imbiss ("nur
-                      // offene") steht der Hinweis über dem Bon.
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [...above, _TileGrid(tiles: tiles)],
-                      ),
-                    )
-                  // Mit Plan rollt nur das Raster; die Reihe darunter bleibt
-                  // stehen. Der Plan füllt die Fläche unter den Hinweisen und
-                  // den Räumen; nehmen die fast alles, bleibt er
-                  // [_planMinHeight] hoch und das Ganze rollt.
-                  : CustomScrollView(
-                      slivers: [
-                        SliverPadding(
-                          padding: bodyPadding,
-                          sliver: SliverMainAxisGroup(
-                            slivers: [
-                              SliverList.list(children: above),
-                              SliverLayoutBuilder(
-                                builder: (context, box) => SliverToBoxAdapter(
-                                  child: SizedBox(
-                                    height: math.max(
-                                      box.viewportMainAxisExtent -
-                                          box.precedingScrollExtent -
-                                          bodyPadding.bottom,
-                                      _planMinHeight(context),
+              child: _NotYoursOver(
+                notYours: _notYours,
+                child: plan == null
+                    ? SingleChildScrollView(
+                        padding: bodyPadding,
+                        // Über den Kacheln: "Küchenbon fehlt" für Bestellungen
+                        // ohne Kachel (zu Ende), eine Zeile je Zettel. Eine
+                        // offene zeigt es an ihrer Kachel. Solange die offenen
+                        // Bestellungen laden, ist nicht klar, welche eine
+                        // Kachel haben: dann steht oben nichts (sonst stünde
+                        // der Hinweis einer offenen Bestellung für einen Moment
+                        // oben und danach an der Kachel). Im Imbiss ("nur
+                        // offene") steht der Hinweis über dem Bon.
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [...above, _TileGrid(tiles: tiles)],
+                        ),
+                      )
+                    // Mit Plan rollt nur das Raster; die Reihe darunter bleibt
+                    // stehen. Der Plan füllt die Fläche unter den Hinweisen und
+                    // den Räumen; nehmen die fast alles, bleibt er
+                    // [_planMinHeight] hoch und das Ganze rollt.
+                    : CustomScrollView(
+                        slivers: [
+                          SliverPadding(
+                            padding: bodyPadding,
+                            sliver: SliverMainAxisGroup(
+                              slivers: [
+                                SliverList.list(children: above),
+                                SliverLayoutBuilder(
+                                  builder: (context, box) => SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: math.max(
+                                        box.viewportMainAxisExtent -
+                                            box.precedingScrollExtent -
+                                            bodyPadding.bottom,
+                                        _planMinHeight(context),
+                                      ),
+                                      child: plan,
                                     ),
-                                    child: plan,
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Legt den Hinweis "Tisch 5 gehört Anna." (`tables-not-yours`) unten über
+/// [child], solange [notYours] da ist: ein Streifen in der Farbe der Warnung
+/// mit Zeichen, wie "Hier ist kein Platz." beim Anordnen. Über den Kacheln
+/// statt dazwischen, so springt nichts; Tipps gehen durch ihn hindurch, die
+/// Kacheln darunter bleiben bedienbar. Wird vorgelesen, sobald er erscheint.
+class _NotYoursOver extends StatelessWidget {
+  const _NotYoursOver({required this.notYours, required this.child});
+
+  final NotYours? notYours;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final l = L10n.of(context);
+    final text = Theme.of(context).textTheme;
+    final n = notYours;
+    final strip = n == null
+        ? const SizedBox.shrink()
+        : Semantics(
+            key: const Key('tables-not-yours'),
+            liveRegion: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: KassaTokens.spaceXl,
+                vertical: KassaTokens.spaceMd,
+              ),
+              decoration: BoxDecoration(
+                color: c.warnBg,
+                borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
+                boxShadow: c.cardShadow,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.triangleAlert, size: 20, color: c.warnInk),
+                  const SizedBox(width: KassaTokens.spaceMd),
+                  Flexible(
+                    child: Text(
+                      l.tablesNotYours(
+                        switch (n.kind) {
+                          OrderKind.table => l.tablesTable(n.number),
+                          OrderKind.counter => l.tablesCounter(n.number),
+                        },
+                        n.owner,
+                      ),
+                      style: text.titleMedium!.copyWith(
+                        fontSize: 17,
+                        color: c.warnInk,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          left: KassaTokens.spaceXxl,
+          right: KassaTokens.spaceXxl,
+          bottom: KassaTokens.spaceXxl,
+          child: IgnorePointer(
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : KassaTokens.motionFade,
+                child: strip,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

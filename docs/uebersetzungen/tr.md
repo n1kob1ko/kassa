@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 795 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 803 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -722,6 +722,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung | Ara hesap | Tische: `tablesInterim` |
 | Kartenzahlung offen | Kartlı ödeme açık | Tische: `tablesCardPending` |
 | Tische | Masalar | Tische: `tablesBackToTables` |
+| {name} gehört {owner}. | {name}, {owner} sorumluluğunda. | Tische: `tablesNotYours` |
 
 ## Bestellung
 
@@ -931,6 +932,18 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | Olmadı. Lütfen tekrar bakın. | Tisch übergeben: `handOverFailed` |
 
+## Mitarbeiter
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Mitarbeiter | Personel | Mitarbeiter: `staffCardTitle` |
+| Wer darf einen besetzten Tisch öffnen? | Dolu bir masayı kim açabilir? | Mitarbeiter: `staffCardAccess` |
+| Nur wer zuständig ist | Yalnızca sorumlu kişi | Mitarbeiter: `staffCardAccessOwn` |
+| Nach jeder Bestellung abmelden | Her siparişten sonra oturumu kapat | Mitarbeiter: `staffCardLogout` |
+| Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN. | Sipariş verdikten ve ödeme aldıktan sonra kasa yeniden PIN ister. | Mitarbeiter: `staffCardLogoutHelp` |
+| Trinkgeld über Karte wird bar ausbezahlt | Kartla bahşiş nakit olarak ödenir | Mitarbeiter: `staffCardTipPayout` |
+| Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer. | Mitarbeiter: `staffCardTipPayoutHelp` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1006,6 +1019,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} artık {to} sorumluluğunda." (der Name steht ohne Endung). Passt das? |
 | Bestellung: `orderLogHandedOver` | Übergeben von {from} an {to} | {from} kişisinden {to} kişisine devredildi | Protokoll: "{from} kişisinden {to} kişisine devredildi" (Übergeben von A an B). Passt das? |
 | Tisch übergeben: `handOverChef` | Chef-Rechte | Yönetici yetkisi | Kleine Zeile "Chef-Rechte" unter dem Namen: "Yönetici yetkisi". Passt das? |
+| Tische: `tablesNotYours` | {name} gehört {owner}. | {name}, {owner} sorumluluğunda. | Kurzer Hinweis "Tisch 5 gehört Anna." in der Übersicht, wie "handOverDone" gebaut: "{name}, {owner} sorumluluğunda." (der Name steht ohne Endung). Passt das? |
+| Mitarbeiter: `staffCardTipPayoutHelp` | Dann zieht die Abrechnung es von „Bar abzugeben“ ab. | Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer. | Kleine Zeile unter "Trinkgeld über Karte wird bar ausbezahlt": "Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer." Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | Yazıcı ara | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

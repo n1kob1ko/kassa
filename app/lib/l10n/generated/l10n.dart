@@ -4879,6 +4879,54 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Übergeben von {from} an {to}'**
   String orderLogHandedOver(String from, String to);
+
+  /// Titel der Karte "Mitarbeiter" in den Einstellungen (nur bei "Restaurant").
+  ///
+  /// In de, this message translates to:
+  /// **'Mitarbeiter'**
+  String get staffCardTitle;
+
+  /// Zeile der Karte "Mitarbeiter" mit zwei Tasten darunter: "Alle" und "Nur wer zuständig ist".
+  ///
+  /// In de, this message translates to:
+  /// **'Wer darf einen besetzten Tisch öffnen?'**
+  String get staffCardAccess;
+
+  /// Taste unter "Wer darf einen besetzten Tisch öffnen?": Mitarbeiter öffnen nur ihre eigenen Tische, der Chef jeden.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur wer zuständig ist'**
+  String get staffCardAccessOwn;
+
+  /// Schalter der Karte "Mitarbeiter".
+  ///
+  /// In de, this message translates to:
+  /// **'Nach jeder Bestellung abmelden'**
+  String get staffCardLogout;
+
+  /// Kleine Zeile unter dem Schalter "Nach jeder Bestellung abmelden".
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN.'**
+  String get staffCardLogoutHelp;
+
+  /// Schalter der Karte "Mitarbeiter": das Trinkgeld, das Gäste mit Karte geben, bekommt die Person am Ende bar aus der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkgeld über Karte wird bar ausbezahlt'**
+  String get staffCardTipPayout;
+
+  /// Kleine Zeile unter dem Schalter "Trinkgeld über Karte wird bar ausbezahlt". "Bar abzugeben" ist eine Zeile der Abrechnung einer Person.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann zieht die Abrechnung es von „Bar abzugeben“ ab.'**
+  String get staffCardTipPayoutHelp;
+
+  /// Kurzer Hinweis über der Übersicht "Tische", wenn jemand bei "Nur wer zuständig ist" auf einen fremden Tisch tippt. {name} ist der Tisch oder die Theke ("Tisch 5"), {owner} die zuständige Person.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gehört {owner}.'**
+  String tablesNotYours(String name, String owner);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

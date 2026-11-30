@@ -794,5 +794,13 @@
   "handOverChef": "店长权限",
   "handOverDone": "{name}现在归 {to} 负责。",
   "handOverFailed": "没有成功。请再看一下。",
-  "orderLogHandedOver": "由 {from} 转交给 {to}"
+  "orderLogHandedOver": "由 {from} 转交给 {to}",
+  "staffCardTitle": "员工",
+  "staffCardAccess": "谁可以打开已占用的餐桌？",
+  "staffCardAccessOwn": "仅限负责人",
+  "staffCardLogout": "每次下单后退出登录",
+  "staffCardLogoutHelp": "下单后和收款后，收银机会再次要求输入 PIN。",
+  "staffCardTipPayout": "刷卡小费以现金支付",
+  "staffCardTipPayoutHelp": "结算会将其从“应上交现金”中扣除。",
+  "tablesNotYours": "{name}由 {owner} 负责。"
 }

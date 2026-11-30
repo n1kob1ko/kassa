@@ -2812,4 +2812,32 @@ class L10nEn extends L10n {
   String orderLogHandedOver(String from, String to) {
     return 'Handed over from $from to $to';
   }
+
+  @override
+  String get staffCardTitle => 'Staff';
+
+  @override
+  String get staffCardAccess => 'Who may open an occupied table?';
+
+  @override
+  String get staffCardAccessOwn => 'Only the person in charge';
+
+  @override
+  String get staffCardLogout => 'Log out after every order';
+
+  @override
+  String get staffCardLogoutHelp =>
+      'After ordering and after taking payment, the register asks for the PIN again.';
+
+  @override
+  String get staffCardTipPayout => 'Card tips are paid out in cash';
+
+  @override
+  String get staffCardTipPayoutHelp =>
+      'The settlement then deducts them from “Cash to hand in”.';
+
+  @override
+  String tablesNotYours(String name, String owner) {
+    return '$name belongs to $owner.';
+  }
 }

@@ -146,7 +146,7 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _KindTile(
+              ChoiceTile(
                 key: const Key('register-kind-imbiss'),
                 icon: LucideIcons.store,
                 title: l.settingsKindImbiss,
@@ -155,7 +155,7 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
                 onTap: isChef ? () => _chooseKind(RegisterKind.imbiss) : null,
               ),
               const SizedBox(height: KassaTokens.spaceLg),
-              _KindTile(
+              ChoiceTile(
                 key: const Key('register-kind-restaurant'),
                 icon: LucideIcons.utensils,
                 title: l.settingsKindRestaurant,
@@ -323,21 +323,22 @@ class _BlockedNote extends StatelessWidget {
   }
 }
 
-/// Eine große Wahl-Taste: Zeichen, Name und eine Zeile Hilfe. Die gewählte
-/// trägt den Rahmen der Akzentfarbe und ein Häkchen, nicht nur die Farbe.
-class _KindTile extends StatelessWidget {
-  const _KindTile({
+/// Eine große Wahl-Taste: Zeichen, Name und (wahlfrei) eine Zeile Hilfe. Die
+/// gewählte trägt den Rahmen der Akzentfarbe und ein Häkchen, nicht nur die
+/// Farbe. Auch für die Karte "Mitarbeiter".
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
     super.key,
     required this.icon,
     required this.title,
-    required this.help,
+    this.help,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String help;
+  final String? help;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -348,7 +349,7 @@ class _KindTile extends StatelessWidget {
     final instant = MediaQuery.disableAnimationsOf(context);
     return Pressable(
       onTap: onTap,
-      semanticLabel: '$title, $help',
+      semanticLabel: help == null ? title : '$title, $help',
       selected: selected,
       minTapSize: const Size(0, KassaTokens.minTap),
       child: AnimatedContainer(
@@ -382,16 +383,18 @@ class _KindTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: KassaTokens.spaceXxs),
-                  Text(
-                    help,
-                    style: text.bodyMedium!.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      height: 1.3,
-                      color: c.ink2,
+                  if (help case final help?) ...[
+                    const SizedBox(height: KassaTokens.spaceXxs),
+                    Text(
+                      help,
+                      style: text.bodyMedium!.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        height: 1.3,
+                        color: c.ink2,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

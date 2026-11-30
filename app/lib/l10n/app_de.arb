@@ -4072,5 +4072,45 @@
         "type": "String"
       }
     }
+  },
+  "staffCardTitle": "Mitarbeiter",
+  "@staffCardTitle": {
+    "description": "Titel der Karte \"Mitarbeiter\" in den Einstellungen (nur bei \"Restaurant\")."
+  },
+  "staffCardAccess": "Wer darf einen besetzten Tisch öffnen?",
+  "@staffCardAccess": {
+    "description": "Zeile der Karte \"Mitarbeiter\" mit zwei Tasten darunter: \"Alle\" und \"Nur wer zuständig ist\"."
+  },
+  "staffCardAccessOwn": "Nur wer zuständig ist",
+  "@staffCardAccessOwn": {
+    "description": "Taste unter \"Wer darf einen besetzten Tisch öffnen?\": Mitarbeiter öffnen nur ihre eigenen Tische, der Chef jeden."
+  },
+  "staffCardLogout": "Nach jeder Bestellung abmelden",
+  "@staffCardLogout": {
+    "description": "Schalter der Karte \"Mitarbeiter\"."
+  },
+  "staffCardLogoutHelp": "Nach dem Bestellen und nach dem Kassieren fragt die Kassa wieder nach der PIN.",
+  "@staffCardLogoutHelp": {
+    "description": "Kleine Zeile unter dem Schalter \"Nach jeder Bestellung abmelden\"."
+  },
+  "staffCardTipPayout": "Trinkgeld über Karte wird bar ausbezahlt",
+  "@staffCardTipPayout": {
+    "description": "Schalter der Karte \"Mitarbeiter\": das Trinkgeld, das Gäste mit Karte geben, bekommt die Person am Ende bar aus der Kassa."
+  },
+  "staffCardTipPayoutHelp": "Dann zieht die Abrechnung es von „Bar abzugeben“ ab.",
+  "@staffCardTipPayoutHelp": {
+    "description": "Kleine Zeile unter dem Schalter \"Trinkgeld über Karte wird bar ausbezahlt\". \"Bar abzugeben\" ist eine Zeile der Abrechnung einer Person."
+  },
+  "tablesNotYours": "{name} gehört {owner}.",
+  "@tablesNotYours": {
+    "description": "Kurzer Hinweis über der Übersicht \"Tische\", wenn jemand bei \"Nur wer zuständig ist\" auf einen fremden Tisch tippt. {name} ist der Tisch oder die Theke (\"Tisch 5\"), {owner} die zuständige Person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
   }
 }

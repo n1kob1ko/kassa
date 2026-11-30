@@ -2753,4 +2753,30 @@ class L10nZh extends L10n {
   String orderLogHandedOver(String from, String to) {
     return '由 $from 转交给 $to';
   }
+
+  @override
+  String get staffCardTitle => '员工';
+
+  @override
+  String get staffCardAccess => '谁可以打开已占用的餐桌？';
+
+  @override
+  String get staffCardAccessOwn => '仅限负责人';
+
+  @override
+  String get staffCardLogout => '每次下单后退出登录';
+
+  @override
+  String get staffCardLogoutHelp => '下单后和收款后，收银机会再次要求输入 PIN。';
+
+  @override
+  String get staffCardTipPayout => '刷卡小费以现金支付';
+
+  @override
+  String get staffCardTipPayoutHelp => '结算会将其从“应上交现金”中扣除。';
+
+  @override
+  String tablesNotYours(String name, String owner) {
+    return '$name由 $owner 负责。';
+  }
 }
