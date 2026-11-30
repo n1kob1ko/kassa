@@ -244,3 +244,95 @@ App 1.15.0, Build 17. Datenbank am Tablet 12. Server-Schritt 0008. **Reihenfolge
 - Reichen 12 x 6 Felder und vier Formen für den Plan?
 - Wer liest die Namen der Allergene in Chinesisch, Türkisch und Arabisch gegen?
 - Soll die Allergenliste auch als Datei aus der Verwaltung kommen (zum Aushängen in A4)?
+
+## 10. Nachträge aus dem Bau
+
+Stand: Version 1.15.0 (Build 17), Datenbank am Tablet 12, Server-Schritt 0008. Die Abschnitte 1 bis 9 bleiben, wie sie waren. Hier steht, was beim Bauen festgelegt wurde oder anders kam, als der Entwurf sagt. Namen im Code stehen in Klammern.
+
+### Festlegungen und Abweichungen
+
+**Punkte aus 5.4, die anders gebaut sind, als der Entwurf sie nennt**
+
+1. **Punkt 4a heißt: der Satz mit dem Grund beim Nachdruck.** Der Entwurf nennt "zwei Stellen mit `kitchenOn:`" in `kassa_screen.dart`. Die bleiben, wie sie sind: `kitchenOn` ist dort der Schalter für die Küche selbst, die weiteren Stationen fügt das Repository dazu, und `kitchenModeFor` kann nie "aus" liefern. Gemeint war der Satz, der den Grund erklärt (`_reprintRound`): Er stützte sich auf `settings.kitchenMode` statt auf `kitchenModeFor`. Er folgt jetzt dem Ergebnis von `reprintRoundAt` (Punkt 4b). Der Test "Küche für die Bestellung aus, allgemein an" entfällt, den Zustand gibt es nicht. Dafür gibt es einen Test "Küche aus, Bar scheitert: der Satz nennt die Bar".
+2. **Punkt 4b:** `reprintRound` behält seine Form aus 1.13.0 und ist jetzt eine Zeile über dem gemeinsamen `_reprint`. Neu daneben: `reprintRoundAt` (sagt, welche Station scheitert) und `LateKitchenTicket.problems` (der Grund je Station; leer heißt wie in 1.14.0).
+3. **Punkt 9, Stückzahl auf der Kachel:** Der Zusatz behält seine Schriftgröße (kein Schrumpfen). Passt er nicht neben Preis und Marke, steht er in einer eigenen Zeile über dem Preis.
+4. **Punkt 10, Sprachtaste:** Wo Haken und Name nicht nebeneinander passen, sitzt der Haken als kleines Zeichen in der oberen Ecke. Der Name hat dieselbe Größe und denselben Rand wie auf den anderen Tasten. Wo es heute passt, bleibt die Taste gleich.
+5. **Punkt 5, das x der neuen Trennlinie:** Es blendet in 300 ms ein und ist erst am Ende der Einblendung tippbar (statt einer Sperre mit Timer). So laufen die zwei alten Tests in `course_order_test.dart` unverändert grün. Mit "Animationen aus" gibt es einen Zeitgeber, den kein Test deckt.
+6. **Punkt 6, Blatt für Kundendaten:** `closeIfCurrent` bekam den wahlfreien Parameter `result`, damit das `true` des Blatts nicht verloren geht. Liegt beim Speichern ein anderes Blatt darüber, bleibt das Formular offen im Zustand "speichert" (gespeichert ist es), und "Abbrechen" geht.
+7. **Punkt 1, Suche nach Druckern:** Sie startet nur beim Wechsel von "Am Bondrucker" auf "Eigener Drucker" (`searchOnOpen`), nicht bei einem Tipp auf das schon gewählte Segment. Neue Taste "Drucker suchen" (gefüllt, aus den ARB-Dateien) steht neben den deutschen Tasten der Seite ("Nochmal suchen", "Adresse eintippen", "Drucker entfernen"), die wie bisher fester deutscher Text sind.
+8. **Punkt 2:** Die Rückfrage "Station entfernen" und "Raum entfernen" teilen einen Baustein (`OutlinedDangerButton`, umrandet in der Warnfarbe). Der Satz "Raum {name} entfernen?" ist selbst formuliert und steht in den Übersetzungen unter "Unsicher".
+9. **Punkt 8 (Prüfung in fünf Sprachen) und die Stelle T** sind noch nicht gebaut. Das gehört zu Task 16 und geschieht nur mit Nikos Ja (siehe unten).
+
+**Räume und Plan**
+
+10. **Räume:** `Room`, `TablePlace`, `TableShape`, `cleanRooms` in `domain/room.dart`, ohne Zugriff auf `data/`. `cleanRooms` geht der Reihe nach: Ein erstes "lokal" mit schlechtem Bereich verbraucht den Namen, ein späteres gültiges "lokal" fällt dann auch weg. Ein Platz, dessen Form fehlt oder unbekannt ist, wird ein Quadrat; ein Platz ohne ganze Zahlen fällt weg.
+11. **Welche Tische es gibt** beantwortet `TableLayout` (`data/room_settings.dart`). Der erste Raum übernimmt `tableCount`. `removeRoom` des letzten Raums setzt `tableCount` auf die höchste Nummer dieses Raums (zwischen 1 und 99). `placeTable` für einen unbekannten Raum gibt `false`.
+12. **Die Zahl an der Raumtaste** zählt die besetzten Tische, die die Kacheln des Raums zeigen, im ersten Raum auch besetzte Tische ohne Raum (zum Beispiel Tisch 15).
+13. **Die Zeile "Küchenbon fehlt" über den Räumen** steht nur für Bestellungen, deren Kachel nicht im gezeigten Raum liegt. Im Raum mit der Kachel trägt die Kachel das Zeichen, wie schon in 1.14.0. Will Niko die Zeile immer sehen: eine Zeile in `tables_screen.dart`.
+14. **Plan:** Das Feld wächst mit der Schrift (`textScaler.scale(planCellMin)`, bei 1,3 also 62,4 dp, nie unter 48 dp). Darum rollt der Plan bei 1024 x 600 mit Schrift 1,3. Ist das Raster schmäler als die Fläche, steht es mittig mit einem dünnen Umriss des Raums. Besetzte Tische sind in der Akzentfarbe gefüllt, freie umrandet. Die kleinen Kacheln unter dem Plan zeigen die Nummer allein, die Theke "Theke N".
+15. **Die Kachel liest sich für Vorlese-Hilfen gleich** (der Satz ist Zeichen für Zeichen derselbe, in `_tableSentence`), der Knoten ist aber einer statt zwei.
+16. **Anordnen ersetzt die ganze Übersicht** bis "Fertig". "Sofort kassieren", "Neue Bestellung Theke", die Reihe der Räume und die Hinweise "Küchenbon fehlt" sind solange weg. Den Raum wechselt man erst nach "Fertig". So öffnet kein Tipp eine Bestellung.
+17. **Die Formtasten und "Aus dem Plan nehmen" sind immer da** und gesperrt, bis ein Tisch mit Platz gewählt ist (der Entwurf sagt "ist ein Tisch gewählt, stehen unten"). So springt das Raster beim Wählen nicht. Beim Anordnen sehen alle Tische frei aus (ohne Betrag und Zeichen). Die Ziele sind hell gefüllt mit einem Plus und haben einen Text für Vorlese-Hilfen ("Spalte 4, Reihe 3", ab 1 gezählt, `planCell`).
+18. **"Hier ist kein Platz." steht 2,5 s** (`KassaTokens.planNoSpaceStay`). Wirft `placeTable`, gilt das wie `false`. Ein Feld, das nach einer Änderung nicht mehr frei ist, wird gar nicht als Ziel gezeigt. Den Satz gibt es darum nur am Rand oder wenn sich der Stand zwischen Blick und Tipp ändert.
+19. **Zurück:** Der Zurück-Knopf von Android schließt das Anordnen (`PopScope`), wie "Fertig".
+
+**Allergene**
+
+20. **Der Leser der Speisekarten-Datei hat am Tablet und am Server dieselben Regeln:** Jeder Eintrag einer Liste unter `allergene` ist genau ein Buchstabe (`["A, C"]` ist ein Fehler, ebenso `"keine"` als Eintrag). Ein Wert, der kein Text ist, steht als JSON in der Meldung (`Allergen "5"`). Ein Randfall unterscheidet die beiden: Die Zahl `5.0` steht am Tablet als `5.0`, am Server als `5` in der Meldung, weil JavaScript keinen Unterschied kennt. Beide lehnen die Datei ab, nur das Stück in der Meldung ist verschieden. Mehrere unbekannte Stücke: eine Meldung für das erste. Ein Schlüssel `allergene` mit `null` gilt als fehlend.
+21. **Abgleich:** `setItemAllergens` vergleicht den gespeicherten Text. `{G, A}` schreibt nach `{A, G}` nichts, `{}` und `null` bleiben verschieden. Am Server liegen `encodeAllergens` und `decodeAllergens` in `device/push_item_change.ts` neben der Liste der Buchstaben, `menu/` holt sie von dort. Im Abruf steht `allergens` am Ende der Zeile. Einspielen ohne Schlüssel schreibt beim Update den alten Wert zurück. Hat `allergens` im Abruf die falsche Art, gilt die übliche Meldung `Feld hat die falsche Art: allergens`.
+22. **`catalogToWire`** (die Form der Speisekarte, die auch der Server beim Lesen erzeugt) schreibt `allergens` nur für Kennungen, bei denen die Datei den Schlüssel hatte (`allergensGiven`). So bleiben die alten Beispieldateien Byte für Byte gleich.
+23. **Blatt unter "Artikel":** ein Blatt von unten (`showKassaSheet` mit dem neuen wahlfreien `tall`, Vorgabe `false`), 90 % der Höhe, kein Dialog (der erzwingt links nach rechts). Die zwei Tasten unten sind eigene (bis zu zwei Zeilen, "Wieder auf nicht erfasst" grau umrandet, nicht rot). Der Schalter ist nur Zeichnung, getippt wird die ganze Zeile. Zurück-Pfeil, Android-Zurück, Tipp daneben und Wisch nach unten schließen, ohne zu schreiben. In der Liste steht der Buchstabentext in der zweiten Zeile, die Zeilenhöhe bleibt 64.
+24. **Der lange Tipp zeigt die Allergene so:** Eine feste Zeile `sold-out-allergens-letters` mit allen Buchstaben steht unter "Allergene" und rollt nie weg. Darunter steht je Buchstabe der Name, mit sichtbarem Rollbalken. Hat der Artikel Allergene, öffnet das Blatt hoch (`tall`). Das geht über den Entwurf hinaus (er verlangte nur Zeilen je Buchstabe). Grund: Ein Gast fragt, und die Antwort darf nicht unter der Kante liegen. Der Stand folgt der Speisekarte (Strom), nicht dem Artikel, der beim Öffnen übergeben wurde. Stillgelegte Artikel sind schon im Katalog nicht da.
+25. **Allergenliste drucken:** Wirft der Druck, steht der Satz für `PrintProblem.unreachable`. Die Taste ist nur während des Drucks gesperrt, nach dem Drucken kommt kein Hinweis. Sie ist höchstens 232 dp breit. Bei engem Kopf (1024 x 600, Schrift 1,3) steht sie in einer eigenen Zeile unter dem Titel, und der Name der Kategorie wird nicht mehr gekürzt. Es gibt zwei Bilder mehr als im Plan (`artikel_allergenliste_drucken_hell`, `_klein`).
+26. **Die gedruckte Liste ist nur als Bytes geprüft** (Latin-1 lesbar, "ä" in PC858, Lauf im `FakePrinter`), nicht auf einem echten Drucker. Das ist ein Punkt der Prüfliste (Teil G).
+27. **In der Zeile unter "Artikel"** verschwinden bei 1024 x 600 mit Schrift 1,3 die Buchstaben. Sie stehen im Detail. Der Pfandtext behält seine Breite und ist dort wie in 1.14.0 gekürzt ("plus 0,25 €…"). Der Kopf kann beim Wechsel der Kategorie in der Höhe springen.
+28. **Die 14 Namen und die drei neuen Tasten** (`allergenSave`, `allergenSaveNone`, `allergenReset`) stehen in en, zh, tr und ar unter "Unsicher" (Spec 5.3), ebenso `roomRemoveQuestion`, `roomTabBusy` und `stationPrinterSearch`.
+
+**Sonstiges**
+
+29. **Stufe-3b-Tests dürfen später angepasst werden**, solange keine Erwartung wegfällt und kein Bild ungesehen neu erzeugt wird. Der Entwurf von Abschnitt 7 meint mit "vorhanden" nur das, was es in 1.14.0 schon gab (R3). So wurden zwölf Tests aus Task 4 auf Räume ohne Plan umgestellt (die fünf Bilder dazu blieben gleich), und fünf Bilder dieser Stufe sind nach dem Ansehen neu erzeugt (vier aus Task 9, eines aus Task 10).
+30. **Probe-Datenbank:** `app/test/data/fixtures/kassa_v11.sqlite` entsteht mit `cd app && ~/flutter/bin/flutter test tool/make_kassa_v11_fixture.dart` aus dem Code von 1.14.0 und bricht ab, wenn `schemaVersion` nicht 11 ist.
+31. **Probedateien für den Server:** `shared/fixtures/menu/inputs/allergene.json`, `fehler-allergen-unbekannt.json` und `shared/fixtures/sync/item_allergens.json` sind neu. Die alten Dateien bleiben bis auf Stelle U unverändert.
+32. **Das Gerüst "nichts eingestellt, nichts anders"** (`stufe_3b_off_test.dart`) erlaubt `room-section`, `room-add` und `detail-allergens*` nur an ihren Orten und verlangt sie dort mit einem eigenen Test. Überall sonst sind die neuen Schlüssel verboten, im Imbiss auch `room-add`.
+33. **Reihenfolge beim Ausrollen ist Pflicht:** zuerst der Server (mit Schritt 0008), dann das Tablet. Ein Tablet mit 1.14.0 liest das neue Feld nicht und arbeitet weiter; ein alter Server lehnt eine Änderung an `allergens` ab, und das Tablet sendet sie nicht noch einmal.
+
+### Alte Tests und Bilder, die rot sind und auf Nikos Ja warten
+
+Nikos Ja liegt zu keiner Stelle vor (Karte an Niko gestellt, unbeantwortet). Task 16 ändert eine Stelle nur mit seinem Ja und schreibt jede geänderte Stelle mit altem und neuem Wert in eine Liste. Bis dahin bleiben sie rot, und GitHub zeigt sie rot. Nichts davon ist ein Fehler im Bau.
+
+- **A (26 Tests):** `migration_test.dart` und `migration_v6_test.dart` bis `migration_v11_test.dart` erwarten Version 11 und bekommen 12.
+- **B (1 Test, Server):** `server/test/migrate.test.ts`, die Liste der Schritte braucht `0008_item_allergens.sql`.
+- **C (30 Bilder):** die Bilder `einstellungen_server_*` zeigen die Versionsnummer und sind seit der Version 1.15.0 rot (72 und 101 Pixel Unterschied je Bild).
+- **E (3 Bilder):** `einstellungen_art_restaurant_hell`, `_dunkel`, `_arabisch` (die neue Karte "Räume" liegt im Bild).
+- **M (2 Bilder):** `artikel_liste_hell` und `_dunkel` (die neue Zeile "Allergene" im Detail).
+- **S (1 Bild):** `einstellungen_station_entfernen_hell` (Punkt 2).
+- **T (nicht gebaut):** `l10n_orders_test.dart` nutzt noch die eigene Kopie der Prüfung (Punkt 8).
+- **U (3 Tests, Server):** `shared/fixtures/sync/pull_full.json` und `pull_delta.json` brauchen je Artikel `"allergens": null` (zwei Tests in `pull.test.ts`, einer in `sync_fixtures.test.ts`). Die zwei Dateien lassen sich mit `KASSA_WRITE_FIXTURES=1 npx vitest run test/sync_fixtures.test.ts` neu schreiben. Danach muss im Diff nur `"allergens": null` dazukommen.
+- **Nicht genannte Stellen (brauchen eine zweite Karte):** 59 Bilder der Kachel in der Kassa (der Zusatz "3 Stück" steht jetzt ganz, vorher "3 …"; in `card_golden_test`, `cash_golden_test`, `imbiss_open_orders_golden_test`, `kassa_golden_test`, `l10n_golden_test`, `stufe_1a_golden_test`, `stufe_1b_golden_test`, `stufe_3a_l10n_golden_test`), `einstellungen_station_bar_klein` (Sprachtaste, Punkt 10) und `gaenge_einstellungen_hell` (neue Karte "Räume").
+- **Zwei Bilder dieser Stufe konnten nicht neu erzeugt werden:** `artikel_allergenliste_drucken_klein` und `artikel_allergene_blatt_arabisch`. Die Sitzung hat den Befehl `--update-goldens` abgelehnt und nichts wurde umgangen. Beide Unterschiede sind angesehen und gewollt (die Taste steht jetzt in einer Zeile). Bis sie neu erzeugt sind, sind `item_allergens_golden_test` (Arabisch) und `allergen_kassa_golden_test` ("Papier leer") rot.
+
+### Offen (bald beheben)
+
+Stand nach Task 14. Erledigt sind die zwei Punkte zum Kopf von "Artikel" und zur Zeile der Liste aus Task 10 (Task 14). Die Schlussrunde steht noch aus.
+
+*Vor dem Ausliefern ansehen:*
+
+- Die Zähler, die Namen und "Raum entfernen" in der Karte "Räume" sind für Nicht-Chefs nur mit `IgnorePointer` und `Opacity` gesperrt. Besser: `onTap` auf `null`, wie beim Zähler der Tische, damit Vorlese-Hilfen sie als gesperrt melden.
+- Der Test `room_settings_test` "Mitarbeiter" prüft die Räume nur in den Props, `s.rooms isEmpty` ist immer wahr. Besser: Räume ins Repository setzen und prüfen, dass sie nach den Tipps gleich sind.
+
+*Später:*
+
+- `floor_plan_arrange.dart` (um Zeile 575): Nach gelungenem `placeTable` räumt nur der Listener `_wanted[n]` weg. Kommt der Strom vor dem Future, bleibt der Eintrag bis zur nächsten Meldung (unsichtbar). Im Erfolgsweg zusätzlich `_wanted.removeWhere((_, w) => w.seq <= _doneSeq)`. Ein falsch umbrochener Kommentar in der Nähe; kein Test mit zwei Speicherungen zugleich.
+- `allergen_sheet.dart`: `_busy` bleibt wahr, wenn `closeIfCurrent` nach gelungenem Schreiben `false` gibt. Dann zurücksetzen. `FailedHint` nach `lib/ui/` (heute importieren sich `allergen_sheet` und `item_detail` gegenseitig). Feste Maße (60, 40, 64, 190) statt `KassaTokens`. Kein Test "Zurücksetzen scheitert".
+- `wire.dart` in `catalogToWire`: `i.allergens ?? const {}` ist unerreichbar. Besser `i.allergens!`, damit "nicht erfasst" nie still zu "keine" wird.
+- `parse_menu.ts`: Der Kommentar über `allergensOf` sagt "wie `parseAllergenInput`". Ein Satz dazu, dass die Zahl `5.0` am Server als `5` in der Meldung steht. Ein leerer Listeneintrag gibt `Allergen "" kennt die Kassa nicht.` Der Test zu `{"a":1}` prüft nur Anfang und Ende der Meldung. Kein Test "ungültiger Eintrag neben gültigem in einem Stapel". Besser eine eigene Datei `src/allergens.ts` statt der Funktionen in `push_item_change.ts`. Die Reihenfolge `seq` der gemeinsamen Datei wird am Tablet nicht geprüft.
+- Task 3: `_pick` und `_setRange` in `room_section.dart` wiederholen busy, try und catch; ein `false` von `addRoom` oder `setRoomRange` bleibt still.
+- Task 2: In `room_repository_test.dart` (um Zeile 501) schluckt `removeRoom(...).then((_) {}, onError: (_) {})` jeden Fehler; besser `expectLater(..., throwsA(isA<RoomInUse>()))`. Kein Test zeigt das Neu-Lesen in der Transaktion. Überlange Zeilen in `room_test.dart`.
+- Task 4: Es fehlt ein Test: Tisch ohne Raum (15) mit fehlendem Zettel, während der Gastgarten gewählt ist. Ungleich umbrochene Zeilen in `tables_rooms_test.dart`.
+- Task 5: Der Plan hat feste Maße für die Zeichen (22 und 14). `_planMinHeight` hat keinen eigenen Test.
+- Task 10: Der Test der Reihenfolge in der Kategorie gibt allen Artikeln Platz 0 (der Code verlässt sich auf die sortierte Speisekarte). Kein Test, dass "ä" richtig in den Druckbytes landet. Die Überschrift über zwei Zeilen bei 32 Spalten ist ungeprüft. Nach gelungenem Druck kommt keine Rückmeldung. Der Test bei 1280 x 800 druckt mit `print` und prüft nur `>= 5`. Ein Blatt ohne Katalogwert beim Öffnen und ein Artikel ohne Erfassung öffnen nicht hoch.
+- Task 11: Punkt 11 hat keine Gegenproben (Port 9101, Bluetooth, USB, leer). Punkt 1: kein Test "Einstellungen melden sich neu, Zähler bleibt 1" und keiner für "Nochmal suchen" nach der Suche. Punkt 3: nur eine Reihenfolge getestet (Bar zuerst, dann Küche).
+- Task 12: Der Weg "Animationen aus" beim x hat einen Zeitgeber ohne Test, und `_ready` wird nie zurückgesetzt. Der Haken der Sprachtaste sitzt sehr nah an der runden Ecke, bei Schrift über 1,3 kann der Name in die Höhe des Hakens reichen. Auf der Kachel ist wenig Abstand zwischen der Zeile des Zusatzes und dem Preis. Liegt ein Blatt über dem Formular für Kundendaten, bleibt das Formular mit `_saving` offen.
+- Task 13: `room_random_test.dart` prüft am Ende nur, dass jede Art von Schritt vorkam, nicht Untergrenzen für angenommene Schritte. Die Tests in `room_crash_test` könnten einen Schreibweg in mehreren Schritten nicht entdecken (heute ist `placeTable` ein einziges Schreiben). Der Abend-Test sucht nur "lokal" und "gastgarten".
+- Task 14: `allergenPrintWidth` hat feste Maße (22, plus 8) neben der Taste. `_isLetters` ist toter Code. Der Test in Arabisch gibt es nur in einer Größe. Die Prüfung der Sprachtaste fängt nur Überlappung.
+- Der Aufruf `closeIfCurrent(result)`, `showKassaSheet(tall)`, `catalogToWire`, `reprintRoundAt` und `LateKitchenTicket.problems` stehen als neue Parameter oder Methoden neben den alten Aufrufen. Wer sie später ändert, sollte die Tests aus 1.14.0 dazu laufen lassen.
