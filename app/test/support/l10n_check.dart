@@ -2,8 +2,8 @@
 // läuft über, kein Text ist abgeschnitten, keine Tippfläche unter 48 dp, in
 // Arabisch liest der Bildschirm von rechts nach links und Beträge stehen von
 // links nach rechts, und kein deutscher Text der Kassa bleibt in einer anderen
-// Sprache stehen. Dieselben Prüfungen wie in `features/l10n_orders_test.dart`
-// (dort sind sie nicht öffentlich).
+// Sprache stehen. Auch `features/l10n_orders_test.dart` nutzt diese
+// Prüfungen.
 
 import 'dart:convert';
 import 'dart:io';
