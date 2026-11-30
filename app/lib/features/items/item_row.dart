@@ -223,6 +223,27 @@ class ItemRow extends ConsumerWidget {
               color: c.ink2,
             ),
           );
+    final secondStyle = text.bodySmall!.copyWith(color: c.ink2);
+    final soldOutStyle = text.bodySmall!.copyWith(
+      fontWeight: FontWeight.w700,
+      color: c.warnInk,
+    );
+    final soldOutLine = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(LucideIcons.ban, size: 14, color: c.warnInk),
+        const SizedBox(width: KassaTokens.spaceXs),
+        Flexible(
+          child: Text(
+            l.soldOutLabel,
+            key: Key('sold-out-row-${item.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: soldOutStyle,
+          ),
+        ),
+      ],
+    );
     return Container(
       height: _rowHeight,
       padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
@@ -285,33 +306,21 @@ class ItemRow extends ConsumerWidget {
                                 ],
                               ),
                               if (soldOut)
-                                Row(
-                                  children: [
-                                    Icon(
-                                      LucideIcons.ban,
-                                      size: 14,
-                                      color: c.warnInk,
-                                    ),
-                                    const SizedBox(width: KassaTokens.spaceXs),
-                                    Flexible(
-                                      child: Text(
-                                        l.soldOutLabel,
-                                        key: Key('sold-out-row-${item.id}'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: text.bodySmall!.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: c.warnInk,
-                                        ),
-                                      ),
-                                    ),
-                                    if (letters != null) ...[
-                                      const SizedBox(
-                                        width: KassaTokens.spaceMd,
-                                      ),
-                                      Flexible(child: Ltr(child: letters)),
-                                    ],
-                                  ],
+                                letters == null
+                                    ? soldOutLine
+                                    : _LineWithLetters(
+                                        lead: soldOutLine,
+                                        letters: letters,
+                                      )
+                              else if (second != null && letters != null)
+                                _LineWithLetters(
+                                  lead: Text(
+                                    second,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: secondStyle,
+                                  ),
+                                  letters: letters,
                                 )
                               else if (second != null || letters != null)
                                 Row(
@@ -323,14 +332,8 @@ class ItemRow extends ConsumerWidget {
                                           second,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: text.bodySmall!.copyWith(
-                                            color: c.ink2,
-                                          ),
+                                          style: secondStyle,
                                         ),
-                                      ),
-                                    if (second != null && letters != null)
-                                      const SizedBox(
-                                        width: KassaTokens.spaceMd,
                                       ),
                                     if (letters != null)
                                       Flexible(
@@ -398,6 +401,44 @@ class ItemRow extends ConsumerWidget {
                 value: item.inSale,
                 onChanged: onInSale,
                 label: '',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Die zweite Zeile einer Zeile mit Buchstaben der Allergene: der Text vorn
+/// ([lead], Pfand, Zusatz oder "Ausverkauft") behält seine Breite und wird nur
+/// gekürzt, wenn er allein nicht passt; die Buchstaben bekommen den Rest und
+/// weichen, wenn er nicht reicht.
+class _LineWithLetters extends StatelessWidget {
+  const _LineWithLetters({required this.lead, required this.letters});
+
+  final Widget lead;
+  final Widget letters;
+
+  @override
+  Widget build(BuildContext context) {
+    // Der Abstand gehört zu den Buchstaben: bleibt für sie kein Platz, bleibt
+    // er auch weg, und der Text vorn hat die ganze Breite.
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth),
+            child: lead,
+          ),
+          // Ohne Platz bleibt nichts von ihnen stehen (ClipRect).
+          Flexible(
+            child: ClipRect(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: KassaTokens.spaceMd,
+                ),
+                child: Ltr(child: letters),
               ),
             ),
           ),

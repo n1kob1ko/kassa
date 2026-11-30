@@ -14,6 +14,19 @@ import 'allergen_print.dart';
 import 'item_detail.dart';
 import 'item_row.dart';
 
+/// Die Breite von [text] in einer Zeile bei der gewählten Schriftgröße.
+double _textWidth(BuildContext context, String text, TextStyle? style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 /// Der Bereich Artikel (nur Chef): Kategorien links, die Artikel der Kategorie
 /// in der Mitte, der gewählte Artikel rechts in der festen Spalte. Jede
 /// Änderung wird sofort geschrieben, die Ansicht folgt dem Katalog. Namen,
@@ -119,42 +132,90 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: KassaTokens.receiptHeaderHeight,
-                  child: Row(
-                    children: [
-                      Text(l.itemsTitle, style: text.headlineMedium),
-                      const SizedBox(width: KassaTokens.spaceLg),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Text(
-                            l.kassaCategoryLabel(
-                              categoryName,
-                              l.kassaItemCount(items.length),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.labelLarge!.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: c.ink2,
-                            ),
-                          ),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final title = Text(
+                      l.itemsTitle,
+                      style: text.headlineMedium,
+                    );
+                    final label = Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        l.kassaCategoryLabel(
+                          categoryName,
+                          l.kassaItemCount(items.length),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelLarge!.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: c.ink2,
                         ),
                       ),
-                      if (anyAllergensRecorded(catalog.items)) ...[
-                        const SizedBox(width: KassaTokens.spaceLg),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 232),
-                          child: AllergenPrintButton(
-                            onProblem: (p) {
-                              if (mounted) setState(() => _printProblem = p);
-                            },
+                    );
+                    final button = AllergenPrintButton(
+                      onProblem: (p) {
+                        if (mounted) setState(() => _printProblem = p);
+                      },
+                    );
+                    Widget head(Widget? trailing) => SizedBox(
+                      height: KassaTokens.receiptHeaderHeight,
+                      child: Row(
+                        children: [
+                          title,
+                          const SizedBox(width: KassaTokens.spaceLg),
+                          Expanded(child: label),
+                          if (trailing != null) ...[
+                            const SizedBox(width: KassaTokens.spaceLg),
+                            trailing,
+                          ],
+                        ],
+                      ),
+                    );
+                    if (!anyAllergensRecorded(catalog.items)) {
+                      return KeyedSubtree(
+                        key: const Key('items-head'),
+                        child: head(null),
+                      );
+                    }
+                    // Mit erfassten Allergenen: Passen Titel, Name der
+                    // Kategorie samt Zahl und die Taste in einer Zeile, steht
+                    // die Taste rechts. Sonst steht sie rechts unter dem
+                    // Titel, damit weder die Taste umbricht noch ein Name
+                    // gekürzt wird.
+                    final labelText = l.kassaCategoryLabel(
+                      categoryName,
+                      l.kassaItemCount(items.length),
+                    );
+                    final need =
+                        _textWidth(context, l.itemsTitle, text.headlineMedium) +
+                        _textWidth(
+                          context,
+                          labelText,
+                          text.labelLarge!.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
-                        ),
-                      ],
-                    ],
-                  ),
+                        ) +
+                        allergenPrintWidth(context) +
+                        2 * KassaTokens.spaceLg +
+                        8;
+                    return KeyedSubtree(
+                      key: const Key('items-head'),
+                      child: need <= box.maxWidth
+                          ? head(button)
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                head(null),
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: button,
+                                ),
+                                const SizedBox(height: KassaTokens.spaceMd),
+                              ],
+                            ),
+                    );
+                  },
                 ),
                 if (_printProblem case final problem?)
                   Padding(

@@ -15,6 +15,33 @@ import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 
+TextStyle _printStyle(BuildContext context) =>
+    Theme.of(context).textTheme.titleLarge!.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+    );
+
+/// Die Breite der Taste, wenn ihr Text in einer Zeile steht (mit Rand,
+/// Symbol und Abstand), bei der gewählten Schriftgröße.
+double allergenPrintWidth(BuildContext context) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: L10n.of(context).allergenPrint,
+      style: _printStyle(context),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width +
+      22 +
+      KassaTokens.spaceMd +
+      2 * KassaTokens.spaceXl +
+      2 * KassaTokens.borderStrong;
+}
+
 /// Die Taste (`allergen-print`). Solange der Druck läuft, ist sie gesperrt.
 /// Scheitert er, meldet [onProblem] das Problem (und `null`, sobald ein neuer
 /// Druck beginnt oder gelingt); den Satz dazu zeigt der Bildschirm.
@@ -91,11 +118,7 @@ class _AllergenPrintButtonState extends ConsumerState<AllergenPrintButton> {
                 label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: c.ink,
-                ),
+                style: _printStyle(context).copyWith(color: c.ink),
               ),
             ),
           ],
