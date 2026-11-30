@@ -24,7 +24,7 @@
 - **Lehre aus 4a:** Nach jeder Aufgabe mit einer sichtbaren Änderung laufen auch die vorhandenen Bild-Tests desselben Bildschirms einmal (`test/golden/<bildschirm>_golden_test.dart`), nicht nur die neuen. Was dabei rot wird, steht in `old-tests.md`.
 - **HARD STOP:** Lehnt die Sitzung einen Befehl oder eine Änderung ab, wird nichts umgangen: nicht derselbe Schritt auf anderem Weg, kein anderer Dateiname, kein anderes Werkzeug, kein Weiterreichen an einen anderen Agenten. Die Aufgabe endet mit `BLOCKED` und dem Wortlaut der Ablehnung. `.claude/settings.json` wird nie angefasst. `app/test/golden/failures/` wird nie geleert. Nichts wird gelöscht außer Dateien, die die Aufgabe selbst angelegt hat. Kein `dart format`. Außerhalb des Repos liest eine Aufgabe nur Dateien, die ihr Auftrag einzeln beim Namen nennt.
 - **Ohne Handgerät nichts anders.** Solange die Tabelle `handhelds` leer ist, öffnet die Kassa keinen Anschluss im WLAN (kein TCP, kein UDP), und kein Bon, kein Küchenbon, kein Bericht, kein Eintrag im Protokoll und kein gespeicherter Entwurf ist anders als in 1.16.0. Bei "Imbiss" ist auch kein Bildschirm anders. Neu sichtbar sind genau: die Taste `setup-handheld` am ersten Bildschirm einer frischen Installation und bei "Restaurant" für den Chef die Karte `handheld-card` in den Einstellungen. `test/features/stufe_4b1_off_test.dart` (Task 1) und alle `stufe_*_off_test.dart` bleiben in jeder Aufgabe grün.
-- **Alte Aufrufe bleiben.** Jede Methode von `OrderRepository`, `OrderKitchen`, `SaleService`, `SettingsRepository`, `DayRepository`, `CatalogRepository`, `StaffRepository`, `KitchenSlipRepository`, `InterimPrint` und `CartController` aus 1.16.0 behält ihre Signatur. Einzige Ausnahme: `OrderRepository.placeRound` bekommt den wahlfreien Parameter `bool keepDraft = false` (Task 2). Neues ist eine neue Methode mit neuem Namen. `RegisterSettings` bekommt kein neues Feld.
+- **Alte Aufrufe bleiben.** Jede Methode von `OrderRepository`, `OrderKitchen`, `SaleService`, `SettingsRepository`, `DayRepository`, `CatalogRepository`, `StaffRepository`, `KitchenSlipRepository`, `InterimPrint` und `CartController` aus 1.16.0 behält ihre Signatur, ohne Ausnahme (vorhandene Tests erben von diesen Klassen und überschreiben ihre Methoden). Neues ist eine neue Methode mit neuem Namen, zum Beispiel `OrderRepository.placeRemoteRound` (Task 2). `RegisterSettings` bekommt kein neues Feld.
 - **Feste Regeln zwischen den Geräten**, im Code geprüft und getestet (Spec 5.5): Nur die Hauptkassa ändert Bestellungen. Jeder Auftrag wird höchstens einmal ausgeführt; derselbe Auftrag bekommt dieselbe Antwort. Das Handgerät schickt nie von selbst etwas nach. Preise rechnet nur die Hauptkassa. Die Regeln aus 4a (wer darf öffnen und übergeben, Stornieren nur Chef, Schloss der Kartenzahlung) prüft die Hauptkassa bei jedem Auftrag selbst, auch wenn das Handgerät die Taste schon versteckt.
 - **Sicherheit:** Kein Schlüssel, keine PIN und kein Abdruck einer PIN steht je in der Datenbank, in einem Protokoll, in einer Meldung an den Server oder in einem Test als echter Wert. Schlüssel liegen nur im geschützten Speicher (`kassaSecureStorage`). Ohne gültigen Schlüssel schickt die Kassa kein einziges Byte zurück. Zufall für Schlüssel und Kennungen kommt aus `Random.secure()`.
 - `app/lib/rksv/` und `server/` werden nicht angefasst. Die Form des Bons ändert sich nicht. Kein Betrag wird neu gerechnet. `shared/fixtures` ändert sich nicht.
@@ -196,7 +196,7 @@ Spec 5.5, 6 (Punkt 1), 8.10 bis 8.12.
 
 **Files:**
 - Create: `app/lib/remote/command.dart`, `app/lib/remote/command_runner.dart`, `app/test/remote/command_test.dart`, `app/test/remote/command_runner_test.dart`, `app/test/remote/command_runner_random_test.dart`
-- Modify: `app/lib/data/order_repository.dart` (`keepDraft`), `app/lib/data/day_repository.dart` (Aufräumen beim Abschluss)
+- Modify: `app/lib/data/order_repository.dart` (neue Methode `placeRemoteRound`), `app/lib/data/day_repository.dart` (Aufräumen beim Abschluss)
 
 **Interfaces:**
 - Consumes: `HandheldRepository` (Task 1); `OrderRepository`, `SettingsRepository.current()`, `CatalogRepository.current()`, `SoldOutRepository`, `StaffRepository.all()`, `KitchenSlipRepository`, `canOpenOrder`, `canHandOver`, `Cart.fromJson`.
@@ -240,14 +240,15 @@ class CommandRunner {
   Future<RemoteAnswer?> known(String commandId);
 }
 
-// order_repository.dart: placeRound(..., bool keepDraft = false). Mit true bleibt draft_json der Bestellung stehen.
+// order_repository.dart: neue Methode placeRemoteRound mit denselben Parametern und demselben Ergebnis wie placeRound.
+// Einziger Unterschied: draft_json der Bestellung (der Entwurf der Kassa) bleibt stehen. placeRound selbst bleibt wie in 1.16.0.
 ```
 
 Was die Aufträge tun (jeder nur bei "Restaurant", sonst `notAllowed`; jeder liest [staff] frisch aus `StaffRepository.all()`, fehlt die Person: `notAllowed`):
 
 | Auftrag | Ablauf | Antworten |
 | --- | --- | --- |
-| `placeRound` | Stempel vergleichen (`menuStamp(catalog)`). Zeilen mit `Cart.fromJson` gegen die Speisekarte der Kassa bauen, nur aus `lineId`, `itemId`, `quantity`, `optionIds`, `course` (kein Rabatt, kein freier Betrag, kein Pfand zurück, kein Gutschein). Platz: `table` mit offener Bestellung dort: an sie anhängen, wenn `canOpenOrder`; ohne Bestellung: neue Kennung, [staff] ist zuständig. `counterNew`: `nextCounterNumber()`. `order`: diese Bestellung. Dann `placeRound(roundId: commandId, keepDraft: true, …)` mit den Küchen-Einstellungen von jetzt und `printKitchen` nach der Transaktion. | ok `{orderId, kind, number, round}`; `menuChanged` (Stempel anders oder eine Zeile fiel weg); `soldOut {itemIds}`; `notYours {ownerName}`; `locked`; `closed`; `nothingToOrder` |
+| `placeRound` | Stempel vergleichen (`menuStamp(catalog)`). Zeilen mit `Cart.fromJson` gegen die Speisekarte der Kassa bauen, nur aus `lineId`, `itemId`, `quantity`, `optionIds`, `course` (kein Rabatt, kein freier Betrag, kein Pfand zurück, kein Gutschein). Platz: `table` mit offener Bestellung dort: an sie anhängen, wenn `canOpenOrder`; ohne Bestellung: neue Kennung, [staff] ist zuständig. `counterNew`: `nextCounterNumber()`. `order`: diese Bestellung. Dann `placeRemoteRound(roundId: commandId, …)` mit den Küchen-Einstellungen von jetzt und `printKitchen` nach der Transaktion. | ok `{orderId, kind, number, round}`; `menuChanged` (Stempel anders oder eine Zeile fiel weg); `soldOut {itemIds}`; `notYours {ownerName}`; `locked`; `closed`; `nothingToOrder` |
 | `cancel` | `orderCancelChefOnly` ("Nur der Chef storniert Bestelltes", dieselbe Einstellung wie im Blatt "Stornieren" der Kassa) und kein Chef: `notAllowed`. `canOpenOrder`. `orders.cancel`, `printKitchen`. | ok; `changed` (Zeile oder Menge nicht mehr offen); `notYours`; `locked`; `closed`; `notAllowed` |
 | `callCourse` | `canOpenOrder`, `orders.callCourse`, `printKitchen`. | ok `{course}`; `changed` (nichts wartet); `notYours`; `locked`; `closed` |
 | `move` | `canOpenOrder`, `orders.moveToTable`, `printKitchen`. | ok; `tableTaken`; `notYours`; `locked`; `closed` |
@@ -267,7 +268,7 @@ test('derselbe Auftrag noch einmal: dieselbe Antwort, keine zweite Runde, printK
 test('zwei Geräte, erste Runde für denselben freien Tisch: die erste legt an; die zweite hängt an (Alle) oder bekommt notYours mit dem Namen (Nur wer zuständig ist, kein Chef)', ...);
 test('die Preise kommen von der Kassa: ein Auftrag mit erfundenem Preis, Rabatt, freiem Betrag, Pfand zurück oder Gutschein im JSON speichert nur Artikel, Extras, Menge, Gang zum Preis der Kassa', ...);
 test('Stempel anders: menuChanged, nichts gespeichert; Artikel gibt es nicht mehr: menuChanged; Artikel ausverkauft: soldOut mit den Ids', ...);
-test('Tisch nur mit Entwurf der Kassa (Anna): Chef hängt an, der Entwurf der Kassa bleibt stehen (keepDraft); ohne keepDraft löscht placeRound ihn wie in 1.16.0', ...);
+test('Tisch nur mit Entwurf der Kassa (Anna): Chef hängt an, der Entwurf der Kassa bleibt stehen (placeRemoteRound); placeRound löscht ihn weiter wie in 1.16.0', ...);
 test('counterNew bekommt die nächste Nummer der Theke; die Antwort nennt sie', ...);
 test('gesperrte Bestellung: locked bei placeRound, cancel, callCourse, move, handOver, interim; nichts ändert sich', ...);
 test('cancel: Menge größer als offen ist changed; Stornieren nur Chef und kein Chef ist notAllowed; sonst Storno mit Zettel', ...);
@@ -300,7 +301,7 @@ Bis 1.16.0 ändert nur der Bildschirm der Kassa selbst eine Bestellung. Ab jetzt
 - [ ] **Step 1: Tests schreiben, die scheitern**
 
 ```dart
-testWidgets('Tisch 5 ist an der Kassa offen, zwei Zeilen unter "Neu": eine Runde von außen (keepDraft) steht nach einem Pump unter "Bestellt"; "Neu" hat weiter zwei Zeilen, am Bildschirm und in der Datenbank; "Bestellen" an der Kassa macht daraus die nächste Runde', ...);
+testWidgets('Tisch 5 ist an der Kassa offen, zwei Zeilen unter "Neu": eine Runde von außen (placeRemoteRound) steht nach einem Pump unter "Bestellt"; "Neu" hat weiter zwei Zeilen, am Bildschirm und in der Datenbank; "Bestellen" an der Kassa macht daraus die nächste Runde', ...);
 testWidgets('freier Tisch 5 ist an der Kassa offen, noch nichts unter "Neu": von außen entsteht die Bestellung an Tisch 5. Der erste Artikel an der Kassa liegt unter "Neu" dieser Bestellung (eine Bestellung am Tisch, nicht zwei)', ...);
 testWidgets('dasselbe mit "Nur wer zuständig ist" und Anna an der Kassa, Chef von außen: Die Kassa geht zur Übersicht mit "Tisch 5 gehört Chef.", nichts ist geschrieben', ...);
 testWidgets('die offene Bestellung wird von außen an Tisch 7 verschoben: Kopf und Ziel von "Zurück" zeigen Tisch 7, "Bestellen" speichert an Tisch 7', ...);
