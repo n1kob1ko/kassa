@@ -276,94 +276,165 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Punkt 9: Stückzahl 12 bei Schrift 1,3 auf der schmalsten '
-      'Kachel: der ganze Text steht da, kein "…"', (t) async {
-    const item = Item(
-      id: 'wuerstel',
-      name: 'Würstel',
-      priceCents: 1250,
-      categoryId: 'imbiss',
-      taxRate: TaxRate.normal,
-      info: '12 Stück',
-      position: 1,
-    );
-    await pumpApp(
-      t,
-      const Center(
-        child: SizedBox(
-          width: 140,
-          height: 90,
-          child: ItemTile(
-            key: Key('item-wuerstel'),
-            item: item,
-            quantity: 0,
-            showImage: false,
-            onTap: _noTap,
-          ),
+  /// Wie groß ein Text gezeichnet wird: gezeichnete Breite durch Breite ohne
+  /// Verkleinerung (1,0: volle Größe).
+  double drawnScale(WidgetTester t, Finder f) =>
+      (t.getBottomRight(f).dx - t.getTopLeft(f).dx) / t.getSize(f).width;
+
+  Future<void> pumpTile(
+    WidgetTester t,
+    Item item, {
+    required double width,
+    required double height,
+    required bool image,
+    double scale = 1.3,
+    Brightness brightness = Brightness.light,
+  }) => pumpApp(
+    t,
+    Center(
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: ItemTile(
+          key: Key('item-${item.id}'),
+          item: item,
+          quantity: 0,
+          showImage: image,
+          onTap: _noTap,
         ),
       ),
-      textScale: 1.3,
-      overrides: [menuTextProvider.overrideWithValue((s) => s)],
-    );
+    ),
+    textScale: scale,
+    brightness: brightness,
+    overrides: [menuTextProvider.overrideWithValue((s) => s)],
+  );
+
+  const wuerstel = Item(
+    id: 'wuerstel',
+    name: 'Würstel',
+    priceCents: 1250,
+    categoryId: 'imbiss',
+    taxRate: TaxRate.normal,
+    info: '12 Stück',
+    position: 1,
+  );
+
+  testWidgets('Punkt 9: Stückzahl 12 bei Schrift 1,3 auf der schmalsten '
+      'Kachel: der ganze Text steht da, kein "…", in lesbarer Größe, eine '
+      'Zeile über dem Preis', (t) async {
+    await pumpTile(t, wuerstel, width: 140, height: 90, image: false);
     final extra = find.text('12 Stück');
     expect(extra, findsOneWidget);
-    // Keine Auslassungspunkte, die Schrift wird kleiner.
     expect(t.widget<Text>(extra).overflow, isNot(TextOverflow.ellipsis));
-    expect(
-      find.ancestor(of: extra, matching: find.byType(FittedBox)),
-      findsOneWidget,
-    );
-    final paragraph = t.renderObject<RenderParagraph>(extra);
-    expect(paragraph.didExceedMaxLines, isFalse);
-    // Der Text steht ganz in der Kachel und über dem Preis nicht an.
+    expect(t.renderObject<RenderParagraph>(extra).didExceedMaxLines, isFalse);
+    expect(drawnScale(t, extra), greaterThanOrEqualTo(0.9));
+    // Neben dem Preis ist kein Platz: der Zusatz steht darüber, am Anfang der
+    // Zeile wie der Preis.
     final tile = t.getRect(_key('item-wuerstel'));
     final text = Rect.fromPoints(t.getTopLeft(extra), t.getBottomRight(extra));
+    final price = t.getRect(find.text(formatEuro(1250)));
+    expect(text.bottom, lessThanOrEqualTo(price.top + 1));
+    expect(text.left, closeTo(price.left, 1));
     expect(tile.contains(text.topLeft), isTrue);
     expect(tile.contains(text.bottomRight), isTrue);
-    final price = t.getRect(find.text(formatEuro(1250)));
-    expect(text.left, greaterThanOrEqualTo(price.right));
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Punkt 10: 1024 x 600, Schrift 1,3: der Name auf der gewählten '
-      'Sprachtaste ist so groß wie auf den anderen', (t) async {
-    // Wie groß ein Name gezeichnet wird: das Verhältnis der gezeichneten
-    // Breite zur Breite des Textes ohne Verkleinerung.
-    double drawn(WidgetTester t, AppLanguage language) {
-      final name = find.text(language.nativeName);
-      final laidOut = t.getSize(name).width;
-      final scaled = t.getBottomRight(name).dx - t.getTopLeft(name).dx;
-      return scaled / laidOut;
+  testWidgets('Punkt 9: Zusatz auf allen Kacheln ohne Überlauf und in '
+      'lesbarer Größe', (t) async {
+    const long = Item(
+      id: 'fruehling',
+      name: 'Frühlingsrollen mit Gemüse und süßer Sauce',
+      priceCents: 590,
+      categoryId: 'imbiss',
+      taxRate: TaxRate.normal,
+      info: '3 Stück',
+      tags: {ItemTag.vegan},
+      position: 1,
+    );
+    for (final (item, w, h, image, scale) in [
+      (long, 157.0, 157.0, true, 1.3),
+      (long, 157.0, 157.0, true, 1.0),
+      (long, 140.0, 90.0, false, 1.3),
+      (long, 190.0, 90.0, false, 1.0),
+      (wuerstel, 157.0, 157.0, true, 1.3),
+      (wuerstel, 140.0, 90.0, false, 1.0),
+    ]) {
+      await pumpTile(t, item, width: w, height: h, image: image, scale: scale);
+      final label = '${item.id} $w x $h Bild $image Schrift $scale';
+      expect(t.takeException(), isNull, reason: label);
+      final extra = find.text(item.info!);
+      expect(extra, findsOneWidget, reason: label);
+      expect(drawnScale(t, extra), greaterThanOrEqualTo(0.9), reason: label);
+      expect(
+        t.renderObject<RenderParagraph>(extra).didExceedMaxLines,
+        isFalse,
+        reason: label,
+      );
+      // Die Tippfläche ist die Kachel, so groß wie angegeben.
+      expect(t.getSize(_key('item-${item.id}')), Size(w, h), reason: label);
     }
+  });
 
-    final scale = <AppLanguage, Map<bool, double>>{};
-    for (final chosen in AppLanguage.values) {
-      await pumpApp(
-        t,
-        Padding(
-          padding: const EdgeInsets.all(24),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: 620,
-              child: LanguagePicker(value: chosen, onChanged: (_) {}),
+  testWidgets('Punkt 10: 1024 x 600, Schrift 1,3: der Name auf der gewählten '
+      'Sprachtaste ist so groß wie auf den anderen und hat denselben Rand; '
+      'der Haken nimmt ihm nichts', (t) async {
+    // Der Rand links und rechts am Namen.
+    const padding = KassaTokens.spaceMd;
+    for (final width in [620.0, 480.0, 400.0]) {
+      final scale = <AppLanguage, Map<bool, double>>{};
+      for (final chosen in AppLanguage.values) {
+        await pumpApp(
+          t,
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: width,
+                child: LanguagePicker(value: chosen, onChanged: (_) {}),
+              ),
             ),
           ),
-        ),
-        size: const Size(1024, 600),
-        textScale: 1.3,
-      );
-      for (final l in AppLanguage.values) {
-        (scale[l] ??= {})[l == chosen] = drawn(t, l);
+          size: const Size(1024, 600),
+          textScale: 1.3,
+        );
+        for (final l in AppLanguage.values) {
+          final name = find.text(l.nativeName);
+          (scale[l] ??= {})[l == chosen] = drawnScale(t, name);
+          final button = t.getRect(_key('language-${l.name}'));
+          final text = Rect.fromPoints(
+            t.getTopLeft(name),
+            t.getBottomRight(name),
+          );
+          final reason = '${l.nativeName} gewählt: ${l == chosen}, Breite '
+              '$width';
+          expect(text.left, greaterThanOrEqualTo(button.left + padding - 0.5),
+              reason: reason);
+          expect(text.right, lessThanOrEqualTo(button.right - padding + 0.5),
+              reason: reason);
+          // Der Haken liegt in der Taste und nicht auf dem Namen.
+          if (l == chosen) {
+            final tick = find.descendant(
+              of: _key('language-${l.name}'),
+              matching: find.byType(Icon),
+            );
+            expect(tick, findsOneWidget, reason: reason);
+            final mark = t.getRect(tick);
+            expect(button.contains(mark.topLeft), isTrue, reason: reason);
+            expect(button.contains(mark.bottomRight), isTrue, reason: reason);
+            expect(mark.overlaps(text), isFalse, reason: reason);
+          }
+        }
       }
-    }
-    for (final l in AppLanguage.values) {
-      expect(
-        scale[l]![true],
-        closeTo(scale[l]![false]!, 0.001),
-        reason: '${l.nativeName}: gewählt ${scale[l]![true]}, '
-            'sonst ${scale[l]![false]}',
-      );
+      for (final l in AppLanguage.values) {
+        expect(
+          scale[l]![true],
+          closeTo(scale[l]![false]!, 0.001),
+          reason: '${l.nativeName}: gewählt ${scale[l]![true]}, '
+              'sonst ${scale[l]![false]} bei Breite $width',
+        );
+      }
     }
   });
 }

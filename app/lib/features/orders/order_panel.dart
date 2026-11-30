@@ -472,9 +472,13 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
 /// Die Trennlinie eines Gangs in "Neu": der Name des Gangs ("2. Gang") auf
 /// ruhiger Fläche mit Linien oben und unten, wie der Kopf einer Runde in
 /// "Bestellt". Mit [onRemove] (nur die offene letzte) steht am Ende ein "x"
-/// von 48 dp; der Tipp nimmt die Trennlinie ohne Rückfrage weg. In den ersten
-/// [KassaTokens.courseSeparatorGuard] nach dem Anlegen nimmt das "x" keinen
-/// Tipp an: ein hastiger Doppeltipp auf "Nächster Gang" träfe es sonst.
+/// von 48 dp; der Tipp nimmt die Trennlinie ohne Rückfrage weg. Das "x"
+/// blendet nach dem Anlegen in [KassaTokens.courseSeparatorGuard] ein und
+/// nimmt erst einen Tipp an, wenn es ganz da ist: ein hastiger Doppeltipp auf
+/// "Nächster Gang" träfe es sonst. Ohne Animationen (Einstellung des Geräts)
+/// bleibt die Frist, das "x" steht aber gleich ganz da. Die Frist gilt für
+/// die Trennlinie, solange sie im Baum steht; nach einem Neustart oder wenn
+/// die Bestellung neu geöffnet wird, beginnt sie von vorn.
 class _CourseDivider extends StatefulWidget {
   const _CourseDivider({super.key, required this.course, this.onRemove});
 
@@ -486,19 +490,24 @@ class _CourseDivider extends StatefulWidget {
 }
 
 class _CourseDividerState extends State<_CourseDivider> {
-  /// Solange wahr, tut das "x" nichts.
-  bool _guarded = true;
-  Timer? _guard;
+  /// Das "x" ist ganz eingeblendet (oder die Frist ohne Animation um).
+  bool _ready = false;
+  Timer? _timer;
 
   @override
-  void initState() {
-    super.initState();
-    _guard = Timer(KassaTokens.courseSeparatorGuard, () => _guarded = false);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ohne Animationen zählt die Frist als Uhr.
+    if (MediaQuery.disableAnimationsOf(context) &&
+        !_ready &&
+        _timer == null) {
+      _timer = Timer(KassaTokens.courseSeparatorGuard, () => _ready = true);
+    }
   }
 
   @override
   void dispose() {
-    _guard?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -508,7 +517,21 @@ class _CourseDividerState extends State<_CourseDivider> {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final onRemove = widget.onRemove;
+    final still = MediaQuery.disableAnimationsOf(context);
     final line = BorderSide(color: c.line, width: KassaTokens.borderThin);
+    Widget remove() => Pressable(
+      key: Key('course-divider-remove-${widget.course}'),
+      onTap: () {
+        if (_ready) onRemove!();
+      },
+      semanticLabel: l.courseRemove,
+      minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
+      child: const SizedBox(
+        width: KassaTokens.minTap,
+        height: KassaTokens.minTap,
+        child: _RemoveIcon(),
+      ),
+    );
     return Container(
       constraints: const BoxConstraints(minHeight: KassaTokens.minTap),
       padding: EdgeInsetsDirectional.only(
@@ -532,19 +555,18 @@ class _CourseDividerState extends State<_CourseDivider> {
             ),
           ),
           if (onRemove != null)
-            Pressable(
-              key: Key('course-divider-remove-${widget.course}'),
-              onTap: () {
-                if (!_guarded) onRemove();
-              },
-              semanticLabel: l.courseRemove,
-              minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
-              child: const SizedBox(
-                width: KassaTokens.minTap,
-                height: KassaTokens.minTap,
-                child: _RemoveIcon(),
+            if (still)
+              remove()
+            else
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: KassaTokens.courseSeparatorGuard,
+                curve: KassaTokens.motionCurve,
+                onEnd: () => _ready = true,
+                builder: (context, v, child) =>
+                    Opacity(opacity: v, child: child),
+                child: remove(),
               ),
-            ),
         ],
       ),
     );

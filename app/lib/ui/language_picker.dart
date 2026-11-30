@@ -62,6 +62,14 @@ class _LanguageButton extends StatelessWidget {
     final c = KassaColors.of(context);
     final instant = MediaQuery.disableAnimationsOf(context);
     final ink = selected ? c.onAccent : c.ink;
+    final style = TextStyle(
+      fontFamily: KassaTokens.fontFamily,
+      fontFamilyFallback: KassaTokens.fontFallback,
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+      height: 1.2,
+      color: ink,
+    );
     return Pressable(
       onTap: onTap,
       selected: selected,
@@ -75,46 +83,74 @@ class _LanguageButton extends StatelessWidget {
           color: selected ? c.accent : c.fill,
           borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Gewählt nicht nur durch Farbe: der Haken.
-            if (selected) ...[
-              Icon(LucideIcons.check, size: 18, color: ink),
-              const SizedBox(width: KassaTokens.spaceSm),
-            ],
-            Flexible(
-              // Passt der Name nicht auf die Taste (große Schrift), schrumpft
-              // er; passt er, bleibt alles, wie es war. Der Rand von
-              // [KassaTokens.spaceMd] steht nur bei den Tasten, die nicht
-              // gewählt sind, am Namen; bei der gewählten Taste nimmt der
-              // Haken diesen Platz. So ist der Name dort so groß wie auf den
-              // anderen Tasten und nicht um die Breite des Hakens kleiner.
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: selected ? 0 : KassaTokens.spaceMd,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            const tick = 18.0;
+            const gap = KassaTokens.spaceSm;
+            const pad = KassaTokens.spaceMd;
+            final name = Text(
+              language.nativeName,
+              // Der Name steht in seiner eigenen Sprache, auch auf einem
+              // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
+              // nach dieser Sprache.
+              locale: language.locale,
+              style: style,
+            );
+            // Passt der Name nicht auf die Taste (große Schrift), schrumpft
+            // er; passt er, bleibt alles, wie es war.
+            final fitted = FittedBox(fit: BoxFit.scaleDown, child: name);
+            // Haken und Name nebeneinander, wenn beide in den Platz zwischen
+            // den Rändern passen.
+            final painter = TextPainter(
+              text: TextSpan(text: language.nativeName, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              locale: language.locale,
+              maxLines: 1,
+            )..layout();
+            final nameWidth = painter.width;
+            painter.dispose();
+            final together =
+                nameWidth + tick + gap <= box.maxWidth - 2 * pad;
+            if (!selected || together) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: pad),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Gewählt nicht nur durch Farbe: der Haken.
+                    if (selected) ...[
+                      Icon(LucideIcons.check, size: tick, color: ink),
+                      const SizedBox(width: gap),
+                    ],
+                    Flexible(child: fitted),
+                  ],
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    language.nativeName,
-                    // Der Name steht in seiner eigenen Sprache, auch auf einem
-                    // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
-                    // nach dieser Sprache.
-                    locale: language.locale,
-                    style: TextStyle(
-                      fontFamily: KassaTokens.fontFamily,
-                      fontFamilyFallback: KassaTokens.fontFallback,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                      color: ink,
+              );
+            }
+            // Zu eng für beide: der Haken steht als kleines Zeichen in der
+            // Ecke am Anfang der Taste, der Name wie auf den anderen Tasten
+            // in der Mitte mit demselben Rand.
+            return SizedBox(
+              width: box.maxWidth,
+              height: box.maxHeight,
+              child: Stack(
+                children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: pad),
+                      child: fitted,
                     ),
                   ),
-                ),
+                  PositionedDirectional(
+                    top: KassaTokens.spaceSm - 2,
+                    start: KassaTokens.spaceSm - 2,
+                    child: Icon(LucideIcons.check, size: 12, color: ink),
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

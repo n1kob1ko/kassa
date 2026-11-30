@@ -132,9 +132,9 @@ class KassaTokens {
   /// sind kompakt, 1280 x 720 schon bei normaler Schrift.
   static const double cancelCompactBelow = 680.0;
 
-  /// Das x einer neuen Trennlinie "Nächster Gang" nimmt in dieser Zeit nach
-  /// dem Anlegen keinen Tipp an (ein hastiger Doppeltipp auf "Nächster Gang"
-  /// träfe es sonst).
+  /// Das x einer neuen Trennlinie "Nächster Gang" blendet in dieser Zeit nach
+  /// dem Anlegen ein und nimmt erst danach einen Tipp an (ein hastiger
+  /// Doppeltipp auf "Nächster Gang" träfe es sonst).
   static const Duration courseSeparatorGuard = Duration(milliseconds: 300);
 
   /// Bestellung am Bildschirm: Breite der Taste "Mehr" neben der großen

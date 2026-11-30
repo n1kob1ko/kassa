@@ -353,6 +353,10 @@ class _CompactBody extends StatelessWidget {
 }
 
 /// Unterste Zeile der Taste: Preis, Marke (nur kompakt), rechts der Zusatz.
+/// Passt der Zusatz nicht mehr neben Preis und Marke, steht er in derselben
+/// Schrift in einer Zeile direkt über dem Preis, am Anfang der Zeile wie der
+/// Preis; die Taste wird dabei nicht höher, der Name bekommt weniger Platz.
+/// Passt er, ist alles wie früher.
 class _PriceRow extends StatelessWidget {
   const _PriceRow({
     required this.item,
@@ -366,6 +370,25 @@ class _PriceRow extends StatelessWidget {
   final ItemTag? tag;
   final bool soldOut;
 
+  /// Breite von [text] in [style] mit der Schrift des Geräts, in einer Zeile.
+  static double _width(
+    BuildContext context,
+    String text,
+    TextStyle style, {
+    TextScaler? scaler,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler ?? MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
@@ -376,8 +399,82 @@ class _PriceRow extends StatelessWidget {
         : soldOut
         ? null
         : ItemTile.extraText(l, item, info);
-    // Preis und Marke behalten ihre Größe. Der Zusatz weicht zuerst: er wird
-    // kleiner, bis er in den Rest der Zeile passt.
+    final priceStyle = text.titleMedium!.copyWith(
+      fontSize: 15,
+      height: 1.0,
+      color: c.accentInk,
+    );
+    final extraStyle = text.bodySmall!.copyWith(
+      fontSize: 12,
+      height: 1.0,
+      color: c.ink2,
+    );
+    final showTag = tag != null && item.inSale && !soldOut;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Passt der Zusatz neben Preis und Marke? Der Preis steht in einer
+        // Zeile von links nach rechts, die Marke hat ihre Breite (Text ohne
+        // Skalierung plus Rand).
+        var own = false;
+        if (extra != null && item.inSale && !soldOut) {
+          var used = _width(context, formatEuro(item.priceCents), priceStyle);
+          if (showTag) {
+            final vegan = tag == ItemTag.vegan;
+            final label = vegan ? l.kassaTagVegan : l.kassaTagSpicy;
+            used +=
+                KassaTokens.spaceSm +
+                _width(
+                  context,
+                  label,
+                  text.labelSmall!.copyWith(
+                    fontSize: 10,
+                    height: 1.0,
+                  ),
+                  scaler: TextScaler.noScaling,
+                ) +
+                6 * 2;
+          }
+          final need =
+              used +
+              KassaTokens.spaceSm +
+              _width(context, extra, extraStyle) +
+              1;
+          own = need > box.maxWidth;
+        }
+        final row = _row(context, own ? null : extra, priceStyle, extraStyle);
+        if (!own) return row;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Ist er auch allein breiter als die Taste, wird er kleiner.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                extra!,
+                maxLines: 1,
+                softWrap: false,
+                style: extraStyle,
+              ),
+            ),
+            row,
+          ],
+        );
+      },
+    );
+  }
+
+  /// Preis, Marke und, wenn [extra] gesetzt ist, der Zusatz rechts.
+  Widget _row(
+    BuildContext context,
+    String? extra,
+    TextStyle priceStyle,
+    TextStyle extraStyle,
+  ) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -401,47 +498,36 @@ class _PriceRow extends StatelessWidget {
             child: Text(
               formatEuro(item.priceCents),
               maxLines: 1,
-              style: text.titleMedium!.copyWith(
-                fontSize: 15,
-                height: 1.0,
-                color: c.accentInk,
-              ),
+              style: priceStyle,
             ),
           ),
         if (tag != null && item.inSale && !soldOut) ...[
           const SizedBox(width: KassaTokens.spaceSm),
           _TagPill(tag: tag!, small: true),
         ],
-        if (!soldOut)
+        if (!soldOut && extra != null)
           Expanded(
-            child: extra == null
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: KassaTokens.spaceSm,
-                    ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      // Passt der Zusatz nicht ("12 Stück" bei großer
-                      // Schrift), wird er kleiner; abgeschnitten wird er
-                      // nicht. Passt er, bleibt alles, wie es war.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          extra,
-                          maxLines: 1,
-                          softWrap: false,
-                          textAlign: TextAlign.end,
-                          style: text.bodySmall!.copyWith(
-                            fontSize: 12,
-                            height: 1.0,
-                            color: c.ink2,
-                          ),
-                        ),
-                      ),
-                    ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: KassaTokens.spaceSm,
+              ),
+              child: ClipRect(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Text(
+                    extra,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: extraStyle,
                   ),
-          ),
+                ),
+              ),
+            ),
+          )
+        else if (!soldOut)
+          const Spacer(),
       ],
     );
   }
