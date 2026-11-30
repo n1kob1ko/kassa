@@ -117,6 +117,10 @@ class KassaTokens {
   /// Bestellung am Bildschirm: Breite der Menge vor dem Namen ("2 ×").
   static const double orderedQuantityWidth = 34.0;
 
+  /// Blatt "Stornieren": unter dieser Höhe rückt es zusammen (1024 x 600;
+  /// 1280 x 720 mit Schrift 1,3 ist 660 dp hoch und braucht es auch).
+  static const double cancelCompactBelow = 680.0;
+
   /// Bestellung am Bildschirm: Breite der Taste "Mehr" neben der großen
   /// Taste ("Bestellen" oder "Zahlen"), die den Rest der Reihe füllt.
   static const double orderMoreWidth = 96.0;

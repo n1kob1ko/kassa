@@ -56,11 +56,13 @@ Future<Order> _openTable(
   AppLanguage language = AppLanguage.de,
   Cart draft = const Cart.empty(),
   Brightness brightness = Brightness.light,
+  double textScale = 1.0,
 }) async {
   await pumpKassa(
     t,
     size: size,
     brightness: brightness,
+    textScale: textScale,
     overrides: [
       ...await memoryOverrides(
         clock: FixedClock(DateTime(2026, 11, 17, 18, 42)),
@@ -101,11 +103,17 @@ void main() {
   group('1: kleines Tablet', () {
     /// Das Blatt "Stornieren" auf 1024 x 600 mit dem Grund "Ist aus": alles,
     /// was zum Blatt gehört, steht ohne Rollen da.
-    Future<void> check(WidgetTester t, AppLanguage language) async {
+    Future<void> check(
+      WidgetTester t,
+      AppLanguage language, {
+      Size size = const Size(1024, 600),
+      double textScale = 1.0,
+    }) async {
       final order = await _openTable(
         t,
-        size: const Size(1024, 600),
+        size: size,
         language: language,
+        textScale: textScale,
       );
       await _tapLine(t, order, 'huhn-bowl');
       expect(_key('cancel-sheet'), findsOneWidget);
@@ -175,6 +183,21 @@ void main() {
         'ist ohne Rollen sichtbar und tippbar, hell und Arabisch', (t) async {
       await check(t, AppLanguage.de);
       await check(t, AppLanguage.ar);
+    });
+
+    // Bei 1280 x 720 und Schrift 1,3 ist das Blatt 660 dp hoch: ohne
+    // Zusammenrücken lag die Taste halb hinter "Stornieren".
+    testWidgets('1: 1280 x 720, Schrift 1,3, Blatt "Stornieren": "Alles '
+        'Offene stornieren" ist ohne Rollen sichtbar und tippbar, hell und '
+        'Arabisch', (t) async {
+      for (final language in [AppLanguage.de, AppLanguage.ar]) {
+        await check(
+          t,
+          language,
+          size: const Size(1280, 720),
+          textScale: 1.3,
+        );
+      }
     });
   });
 

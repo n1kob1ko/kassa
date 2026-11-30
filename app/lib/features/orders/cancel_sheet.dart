@@ -39,9 +39,6 @@ const _lineReasons = [
   CancelReason.complaint,
 ];
 
-/// Unter dieser Höhe des Blatts rückt es zusammen (siehe [CancelSheet]).
-const _compactBelow = 640.0;
-
 /// Das Blatt "Stornieren" (`cancel-sheet`) in der rechten Spalte für die
 /// bestellte Zeile [line] der Bestellung [order]: Name und was offen ist,
 /// die Menge über Minus und Plus (1 bis offen, Vorgabe 1) und der Grund als
@@ -60,7 +57,8 @@ const _compactBelow = 640.0;
 /// Einstellungen noch laden, ist das Storno gesperrt: das Blatt steht da,
 /// aber "Stornieren" und "Alles stornieren" tun nichts.
 ///
-/// Ist das Blatt niedriger als [_compactBelow] (1024 x 600), rückt es
+/// Ist das Blatt niedriger als [KassaTokens.cancelCompactBelow] (1024 x 600,
+/// 1280 x 720 mit großer Schrift), rückt es
 /// zusammen: Menge in einer Zeile, schmalere Abstände, Tasten ab 48 dp. So
 /// stehen alle Gründe, der Schalter und "Alles Offene stornieren" ohne
 /// Rollen im Bild. Auf höheren Bildschirmen bleibt es, wie es war.
@@ -241,7 +239,8 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
     return PayColumnFrame(
       child: LayoutBuilder(
         builder: (context, box) {
-          final compact = !_all && box.maxHeight < _compactBelow;
+          final compact =
+              !_all && box.maxHeight < KassaTokens.cancelCompactBelow;
           return Column(
             key: const Key('cancel-sheet'),
             children: [
