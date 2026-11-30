@@ -33,6 +33,7 @@ import 'receipt_repository.dart';
 import 'report_repository.dart';
 import 'rksv_repository.dart';
 import 'settings_repository.dart';
+import 'settlement_repository.dart';
 import 'sold_out_repository.dart';
 import 'staff_repository.dart';
 import 'stats_repository.dart';
@@ -82,6 +83,11 @@ final settingsRepositoryProvider = Provider(
 
 final dayRepositoryProvider = Provider(
   (ref) => DayRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+
+/// Die Abrechnung je Person des offenen Geschäftstags (Stufe 4a).
+final settlementRepositoryProvider = Provider(
+  (ref) => SettlementRepository(ref.watch(databaseProvider)),
 );
 
 final receiptRepositoryProvider = Provider(
