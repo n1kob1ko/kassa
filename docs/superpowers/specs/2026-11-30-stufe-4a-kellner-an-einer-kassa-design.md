@@ -1,0 +1,227 @@
+# Stufe 4a: Kellner an einer Kassa (Entwurf)
+
+Stand: 30.11.2026. App 1.16.0 (Build 18). Datenbank am Tablet: Stand 13. Server: Schritt `0009_order_handed_over.sql`.
+
+Vorgänger: `2026-11-30-stufe-3b-raeume-tischplan-allergene-design.md` (1.15.0). Überblick über alle Stufen: Roadmap vom 26.11.2026.
+
+## 1. Worum es geht
+
+Niko will die Kassa für Restaurants tauglich machen ("mach einfach alles", 26.11.2026; "geh alles durch", 29.11.2026). Stufe 4 der Roadmap heißt "Mehrere Geräte": Handgeräte, zweite Kassa, Rechte, Kellner-Abrechnung, Übungsmodus. Dazu kommen die Sitzplätze, die in Stufe 3 auf Stufe 4 verschoben wurden.
+
+Das ist zu viel für einen Schritt, und ein Teil davon braucht gar kein zweites Gerät. Stufe 4 wird deshalb geteilt:
+
+- **4a (dieser Entwurf, 1.16.0): mehrere Kellner an einer Kassa.** Wem ein Tisch gehört, Tisch übergeben, nur eigene Tische, abmelden nach dem Bonieren, Abrechnung je Kellner.
+- **4b (später): mehrere Geräte.** Handgeräte und zweite Kassa mit denselben Tischen, Sitzplätze, Räume, Stationen und "ausverkauft" auf allen Geräten. Davor steht eine Entscheidung von Niko: Die Hauptkassa ist die Zentrale im WLAN (läuft ohne Internet), oder alles geht über den Server.
+- **4c (später): Übungsmodus.** Er greift in die Signatur ein (Übungsbons werden signiert und als "Trainingsmodus" gekennzeichnet) und wird mit dem Thread der Signatur abgestimmt.
+
+Warum 4a zuerst: In einem Gasthaus mit einem Tablet an der Schank arbeiten heute schon zwei oder drei Kellner an derselben Kassa. Die Kassa weiß bei jeder Bestellung, wer sie geöffnet hat, macht aber nichts daraus. Am Abend will jeder Kellner wissen, wie viel Bargeld er abgeben muss. Das alles geht ohne zweites Gerät, und 4b baut darauf auf: Ein Handgerät gehört einem Kellner, und seine Tische sind "seine".
+
+## 2. Ziele, Nicht-Ziele, Anti-Ziele
+
+**Ziele**
+
+1. Jede offene Bestellung gehört einer Person. Man sieht am Tisch, wem er gehört.
+2. Ein Tisch lässt sich mit zwei Tipps an eine Kollegin oder einen Kollegen übergeben (Schichtwechsel, Pause).
+3. Der Chef kann einstellen, dass Mitarbeiter nur ihre eigenen Tische bedienen. Der Chef darf immer alles.
+4. Wer will, lässt die Kassa nach jeder Bestellung und nach jedem Kassieren zur PIN zurückgehen. So bucht niemand unter fremdem Namen.
+5. Jede Person sieht ihre Abrechnung für den Tag: was sie kassiert hat, getrennt nach bar, Karte und Gutschein, ihr Trinkgeld über Karte und wie viel Bargeld sie abgibt. Der Chef sieht die Abrechnung von allen. Sie lässt sich am Bondrucker drucken.
+6. Wer nichts einstellt, arbeitet wie in 1.15.0.
+
+**Nicht-Ziele (kommen später oder gar nicht)**
+
+- Handgeräte, zweite Kassa, Sitzplätze: Stufe 4b.
+- Übungsmodus: Stufe 4c.
+- Reviere (feste Tische je Kellner). Siehe Abschnitt 4.
+- Arbeitszeit, Schichtbeginn und Schichtende, Stempeluhr.
+- Verteilschlüssel für Trinkgeld (Küche bekommt einen Anteil).
+- Rangliste der Kellner, Statistik je Kellner über Wochen. Das ist Leistungskontrolle und hat Regeln im Arbeitsrecht und im Datenschutz, die noch nicht nachgelesen sind.
+- Abrechnung je Kellner in der Verwaltung im Browser. Sie kommt mit 4b, wenn die Bestellungen ohnehin über mehrere Geräte laufen.
+- Neue Rollen neben "Mitarbeiter" und "Chef".
+
+**Anti-Ziele (das wäre ein Fehler, auch wenn es technisch läuft)**
+
+- Ein Betrag, ein Bon oder eine Signatur ändert sich. Diese Stufe rechnet nur zusammen, was schon in den Bons steht.
+- Die Summe der Abrechnungen aller Personen weicht vom Tagesabschluss ab.
+- Ein Tisch gehört niemandem oder lässt sich von niemandem mehr öffnen (zum Beispiel, weil die Person gelöscht wurde).
+- Ein Kellner muss tippen (Tastatur), um einen Tisch zu übergeben oder seine Abrechnung zu sehen.
+- Die Kassa meldet jemanden mitten in einer Bestellung oder mitten im Kassieren ab.
+
+## 3. Rahmenbedingungen
+
+- Touch, keine Tastatur. Tippflächen mindestens 56 dp. Nikos zwei Regel-Listen gelten (Rückgängig statt Rückfrage, wo es geht; häufige Wege kurz).
+- Fünf Sprachen (de, en, zh, tr, ar), Arabisch von rechts nach links, kleines Tablet 1024 x 600 mit großer Schrift.
+- Alles Neue ist nach dem Update aus. Sichtbar neu sind nur die Dinge in Abschnitt 5.6.
+- Getrennt nach Art der Kassa: Alles in diesem Entwurf gibt es nur bei "Restaurant". Bei "Imbiss" ändert sich nichts.
+- Server zuerst ausrollen, dann das Tablet (wie immer).
+- Das Repo ist öffentlich: keine Schlüssel, keine Adresse des Servers, keine echten Umsätze.
+- Alte Tests und alte Bilder (die es in 1.15.0 schon gibt) ändern sich nur an den Stellen, die der Bauplan nennt, und nur mit Nikos Ja.
+- Recht (gelesen am 26.11.2026, Claude ist kein Steuerberater): Trinkgeld über Karte ist für den Betrieb ein durchlaufender Posten. Mitarbeiter haben ein Recht auf Auskunft über ihr bargeldloses Trinkgeld. Die Abrechnung je Kellner ist kein Beleg und wird nicht signiert.
+
+## 4. Wege, die zur Wahl standen
+
+**Wem ein Tisch gehört**
+
+| Weg | Dafür | Dagegen |
+|---|---|---|
+| **A. Die Bestellung gehört einer Person, am Anfang der, die sie öffnet. Übergeben mit zwei Tipps. (gewählt)** | Kein Einrichten. Passt zu jedem Lokal. Die Kassa weiß die Person schon. Für 4b genau richtig: Ein Handgerät zeigt "meine Tische". | Wer einem Kollegen kurz hilft, muss bei "nur eigene Tische" den Chef rufen oder der Kollege übergibt. |
+| B. Reviere: Der Chef teilt jedem Kellner Räume oder Tische zu. | In großen Häusern üblich. | Jeden Tag neu einteilen. Viel Einstellung für kleine Lokale. Kann später auf A aufsetzen. |
+| C. Nichts Neues, nur ein Filter "von mir geöffnet". | Am wenigsten Arbeit. | Kein Übergeben, kein Schutz, keine saubere Abrechnung nach einem Schichtwechsel. |
+
+**Abrechnung je Kellner**
+
+| Weg | Dafür | Dagegen |
+|---|---|---|
+| **A. Die Kassa rechnet sie jedes Mal neu aus den Bons des Tages. (gewählt)** | Nichts Neues wird gespeichert. Kann nie vom Tagesabschluss abweichen. Stimmt auch nach einem Storno. | Kein "Kellner hat um 22:14 abgerechnet" in den Daten. |
+| B. Schichten: Kellner beginnt und beendet eine Schicht, die Abrechnung wird gespeichert. | Mehrere Schichten am Tag, Geldtasche mit Wechselgeld. | Neue Daten, neue Fehler (Schicht vergessen zu beenden). Erst sinnvoll, wenn ein Betrieb danach fragt. |
+| C. Nur in der Verwaltung im Browser. | Kein Platz am Tablet nötig. | Der Kellner steht am Abend an der Kassa, nicht am Computer. |
+
+## 5. Der Entwurf
+
+### 5.1 Wem ein Tisch gehört
+
+- Jede Bestellung (Tisch oder Theke) hat eine **zuständige Person**. Am Anfang ist das die Person, die sie öffnet. In den Daten: `ownerId` und `ownerName` an der Bestellung, neben `openedById` und `openedByName`, die bleiben, wie sie sind.
+- **Wer eine "Person" ist:** jede Zeile der Mitarbeiter am Tablet. Sie kommen wie bisher aus der Verwaltung im Browser (Anlegen und Löschen dort; das Tablet holt sie beim Abgleich). Eine Sperre oder ein "inaktiv" gibt es nicht und kommt in 4a nicht dazu.
+- Die Kachel eines besetzten Tischs zeigt heute den Namen der Person, die geöffnet hat (im Plan steht kein Name, er wird nur vorgelesen). Ab jetzt ist es an beiden Stellen die zuständige Person. Solange niemand übergibt, ist das derselbe Name. Der Plan bekommt keinen sichtbaren Namen dazu.
+- Bons und Küchenbons ändern sich nicht. Am Bon steht weiter, wer kassiert hat.
+- **Filter "Meine".** Über der Tischübersicht stehen zwei Tasten "Alle" und "Meine", sobald offene Bestellungen von mindestens zwei verschiedenen Personen da sind. Bei "Meine" sind fremde besetzte Tische abgeblendet (Kachel und Plan) und fremde Bestellungen in der Liste der Bestellungen an der Theke auf demselben Bildschirm ebenso; die eigenen und die freien Tische bleiben, wie sie sind. Abgeblendet heißt nicht gesperrt: Ob ein Tipp öffnet, regelt 5.3. Die Wahl gilt, bis sich jemand anderer anmeldet; dann steht wieder "Alle". Gibt es die zwei Tasten nicht, ist die Übersicht wie in 1.15.0.
+- **Die Person gibt es nicht mehr** (in der Verwaltung gelöscht): Die Bestellung behält den Namen. Jede angemeldete Person darf sie öffnen und übergeben, auch bei "Nur wer zuständig ist". So bleibt kein Tisch liegen.
+
+### 5.2 Tisch übergeben
+
+- In einer offenen Bestellung unter "Mehr" steht neu "Tisch übergeben" (bei einer Bestellung an der Theke "Bestellung übergeben"), wenn es außer der zuständigen Person mindestens eine weitere aktive Person gibt und die angemeldete Person übergeben darf (siehe 5.3).
+- Ein Tipp öffnet ein Blatt mit den anderen aktiven Personen als große Tasten (Kreis mit dem ersten Buchstaben, Name; Chefs mit dem Wort "Chef" klein darunter). Die zuständige Person steht nicht in der Liste. Bei mehr als acht Personen rollt die Liste.
+- Ein Tipp auf einen Namen übergibt sofort. Das Blatt schließt, die Kassa geht zur Tischübersicht und sagt unten "Tisch 5 gehört jetzt Anna." mit "Rückgängig" (sieben Sekunden). "Rückgängig" gibt den Tisch der vorigen Person zurück.
+- Ist ein Entwurf offen (Artikel im Warenkorb, noch nicht bestellt), bleibt er an der Bestellung und geht mit.
+- Während eine Kartenzahlung an der Bestellung hängt (das Schloss an der Kachel; in den Daten `lockedByPaymentId` gesetzt, `Order.isLocked`), geht Übergeben nicht; die Taste ist abgeblendet. "Alle übergeben" lässt solche Bestellungen aus und sagt es ("2 übergeben, 1 nicht: Kartenzahlung offen.").
+- "Rückgängig" gibt nur zurück, was noch offen ist und noch der Person gehört, die es bekommen hat. Was inzwischen bezahlt oder weitergegeben wurde, bleibt.
+- Jede Übergabe steht im Protokoll der Bestellung: Eintrag `handed_over` mit von wem an wen und wer getippt hat. "Rückgängig" ist ein zweiter Eintrag in die andere Richtung.
+- **Alle meine Tische übergeben.** Im Blatt "Meine Abrechnung" (5.5) steht, wenn die Person noch offene Tische hat, die Zeile "Noch offen: 3 Tische, 84,50 €" mit der Taste "Alle übergeben". Sie öffnet dasselbe Blatt mit den Namen; ein Tipp übergibt alle offenen Bestellungen der Person auf einmal (ein Eintrag je Bestellung), mit "Rückgängig" für alle zusammen.
+
+### 5.3 Wer welchen Tisch bedienen darf
+
+Neue Einstellung in der neuen Karte "Mitarbeiter" (Einstellungen, nur bei "Restaurant", nur der Chef kann sie ändern):
+
+**"Wer darf einen besetzten Tisch öffnen?"** mit zwei Tasten:
+- "Alle" (Vorgabe, wie in 1.15.0): Jede angemeldete Person öffnet, boniert, kassiert und übergibt jeden Tisch.
+- "Nur wer zuständig ist": Mitarbeiter öffnen nur ihre eigenen Tische. Der Chef öffnet jeden.
+
+Bei "Nur wer zuständig ist":
+- Ein Tipp auf einen fremden besetzten Tisch öffnet ihn nicht. Die Kassa sagt kurz "Tisch 5 gehört Anna." Für den Chef öffnet er wie immer.
+- Freie Tische öffnet jeder; wer öffnet, ist zuständig.
+- "Tisch wechseln" auf einen freien Tisch bleibt erlaubt (für die eigene Bestellung).
+- Übergeben dürfen die zuständige Person und der Chef.
+- Die Liste "Bestellungen" (Theke) folgt derselben Regel.
+- Die Zeile "Küchenbon fehlt" über der Übersicht zeigt weiter alle Bestellungen (die Küche wartet, egal wem der Tisch gehört); "Drucken" darf jeder.
+- Die Regel gilt überall, wo eine offene Bestellung geöffnet wird: Kachel, Plan und die Liste der Bestellungen an der Theke.
+- Die zwei Schalter, die es schon gibt, bleiben, wie sie sind: "Stornieren nur Chef" für eine Zeile einer Bestellung (`orderCancelChefOnly`) und "Storno braucht den Chef" für einen Bon unter "Bons" (`voidRequiresChef`). Bons ansehen darf weiter jeder.
+
+### 5.4 Abmelden nach dem Bonieren
+
+Zweite Einstellung in der Karte "Mitarbeiter": **"Nach jeder Bestellung abmelden"** (Schalter, Vorgabe aus).
+
+Ist der Schalter an, zeigt die Kassa die PIN-Eingabe:
+- nach "Bestellen" (die Runde ist gespeichert, der Küchenbon ist gedruckt oder der Versuch ist gemeldet),
+- nach dem Kassieren, sobald der Bildschirm mit dem Rückgeld oder dem Beleg geschlossen wird und die Bestellung ganz bezahlt ist oder die Kassa zur Übersicht zurückgeht.
+
+Nicht abgemeldet wird: beim Zurückgehen ohne Bestellen, bei "Zwischenrechnung", bei "Tisch wechseln", beim Übergeben, nach einem Fehler (der Küchenbon ist nicht gedruckt, die Karte ist unklar oder abgelehnt), und nie in den Einstellungen und im Abschluss.
+
+Die Kassa wartet auf nichts: Die PIN-Eingabe kommt sofort. Der kurze Hinweis nach dem Bestellen ("Bestellung … ist in der Küche", ohne "Rückgängig") liegt über allem und bleibt über der PIN-Eingabe stehen, bis er von selbst geht. An diesen zwei Stellen gibt es keine Meldung mit "Rückgängig".
+
+Nach der Anmeldung steht die Kassa auf der Tischübersicht.
+
+### 5.5 Abrechnung je Kellner
+
+**Was sie zeigt** (für eine Person und den laufenden Geschäftstag):
+
+| Zeile | Was |
+|---|---|
+| Bons | Anzahl der Bons der Person; ein stornierter Bon zählt nicht mehr (wie im Tagesabschluss) |
+| Bar | Summe ihrer Barzahlungen (Betrag der Zahlung, nicht "gegeben"), Stornos schon abgezogen |
+| Karte | Summe ihrer Kartenzahlungen ohne Trinkgeld, Stornos schon abgezogen |
+| Gutschein | Summe der bei ihr eingelösten Gutscheine, Stornos schon abgezogen |
+| Zusammen | Bar plus Karte plus Gutschein |
+| Trinkgeld über Karte | dieselbe Zahl wie im Tagesabschluss je Person (`tipsByStaff`, die Person steht in der Zahlung) |
+| Storniert | nur zur Auskunft: Anzahl und Summe ihrer stornierten Bons (nur, wenn es welche gibt). In den Zeilen darüber ist das schon abgezogen |
+| Noch offen | Anzahl und Summe ihrer offenen Tische (nur, wenn es welche gibt), mit "Alle übergeben" |
+| **Bar abzugeben** | Bar, oder Bar minus Trinkgeld über Karte (siehe unten) |
+
+Regeln:
+- Ein Bon zählt bei der Person, die im Bon steht (die kassiert hat). Bei mehreren Zahlungen in einem Bon zählt jede Zahlung bei der Person des Bons.
+- Ein Storno zieht bei der Person des ursprünglichen Bons ab, egal wer storniert. In den Daten ist ein Storno ein eigener Bon mit der Person, die storniert hat; die Abrechnung nimmt darum die Person des Bons, auf den er zeigt (`voidsReceiptId`). Beim Trinkgeld ist das schon so, weil die Person dort in der Zahlung steht.
+- Gerechnet wird mit demselben Zählwerk wie der Tagesabschluss (`ReceiptTally`), je Person einmal. Es wird nichts ein zweites Mal anders gerechnet.
+- "Pfand zurück" und der Verkauf eines Gutscheins sind Bons wie alle anderen und zählen mit ihren Zahlungen (Pfand zurück in bar ist eine negative Barzahlung).
+- Einlagen, Entnahmen und der Anfangsbestand der Lade gehören zur Lade, nicht zu einer Person. Sie stehen nicht in der Abrechnung.
+- Die Summen aller Personen ergeben genau die Beträge je Zahlungsart im Tagesabschluss. Das prüft ein Test mit zufälligen Tagen.
+- Dritte Einstellung in der Karte "Mitarbeiter": **"Trinkgeld über Karte wird bar ausbezahlt"** (Schalter, Vorgabe aus). An: "Bar abzugeben" ist Bar minus Trinkgeld über Karte (nie unter null; ist das Trinkgeld höher, steht "Bar abzugeben 0,00 €" und darunter "Du bekommst noch 3,20 € Trinkgeld."). Aus: "Bar abzugeben" ist Bar.
+
+**Wo sie steht**
+
+- Für jede Person: Im Bereich "Bons" steht oben rechts die Taste "Meine Abrechnung" (nur bei "Restaurant"). Sie öffnet das Blatt "Abrechnung" mit dem Namen und dem Geschäftstag.
+- Für den Chef: Im Bereich "Abschluss" steht die Karte "Mitarbeiter heute" (nur bei "Restaurant" und nur, wenn heute Bons von mindestens zwei Personen da sind oder offene Tische von jemand anderem). Je Person eine Zeile mit Name und "Zusammen". Ein Tipp öffnet dasselbe Blatt für diese Person.
+- Das Blatt hat unten "Drucken". Der Ausdruck kommt am Bondrucker, mit Betrieb, "Abrechnung", Name, Geschäftstag, Uhrzeit des Drucks und den Zeilen von oben. Er ist kein Beleg, wird nicht signiert und steht nicht unter "Bons". Scheitert der Druck, steht der Hinweis wie bei der Allergenliste; gelingt er, sagt die Kassa kurz "Abrechnung gedruckt."
+- Das Blatt rechnet bei jedem Öffnen neu. Gespeichert wird nichts.
+- Nach dem Tagesabschluss zeigt "Meine Abrechnung" den neuen (leeren) Tag. Die Abrechnung eines abgeschlossenen Tages gibt es in 4a nicht mehr am Tablet (der Tagesbericht hat das Trinkgeld je Person wie bisher). Der Hinweis im Abschluss auf offene Bestellungen bleibt, wie er ist; die Karte "Mitarbeiter heute" steht darüber, damit der Chef vor dem Abschließen drucken kann.
+
+### 5.6 Was nach dem Update sichtbar ist, ohne etwas einzustellen
+
+- Einstellungen, bei "Restaurant": die neue Karte "Mitarbeiter" mit drei Einstellungen (alle auf dem Stand von 1.15.0).
+- Bereich "Bons", bei "Restaurant": die Taste "Meine Abrechnung".
+- In einer Bestellung unter "Mehr", bei mindestens zwei aktiven Personen: "Tisch übergeben".
+- Tischübersicht: "Alle" und "Meine", sobald Tische von zwei Personen offen sind.
+- Abschluss, bei "Restaurant": die Karte "Mitarbeiter heute", sobald zwei Personen Bons haben.
+- Bei "Imbiss": nichts.
+
+### 5.7 Daten
+
+**Tablet, Stand 13** (ein Schritt, nur neue Spalten, läuft ein zweites Mal ohne Schaden):
+- `orders.owner_id` und `orders.owner_name` (Text). Der Schritt füllt beide aus `opened_by_id` und `opened_by_name`, für offene und geschlossene Bestellungen.
+- `settings.table_access` (Text, `all` oder `own`, Vorgabe `all`), `settings.logout_after_order` (Vorgabe aus), `settings.tip_payout_cash` (Vorgabe aus): neue Spalten der einen Zeile der Einstellungen, nach dem Muster von `orderCancelChefOnly`. Einstellungen gehen nicht zum Server; daran ändert sich nichts.
+- Neuer Eintrag im Protokoll der Bestellung: `handed_over`, Einzelheiten `{fromId, fromName, toId, toName}`. Die Person des Eintrags ist, wer getippt hat. `replayOrder` kennt den Eintrag (er ändert keine Zeile).
+
+**Server, Schritt `0009_order_handed_over.sql`:** Die Prüfung der Arten in der Tabelle der Einträge nimmt `handed_over` dazu; `ORDER_EVENT_KINDS` ebenso. Sonst ändert sich am Server nichts. Ein altes Tablet schickt den Eintrag nie. Ein neues Tablet an einem alten Server bekommt "abgelehnt"; der Eintrag gilt dann als erledigt wie jeder abgelehnte, und am Tablet fehlt nichts. Darum: Server zuerst.
+
+**Abrechnung:** keine neuen Daten. Sie liest die Bons, Zahlungen und offenen Bestellungen des Geschäftstags.
+
+### 5.8 Version
+
+App 1.16.0 (Build 18). Prüfliste für Niko: `docs/testen/stufe-4a-pruefliste.md`.
+
+## 6. Reihenfolge beim Bauen
+
+1. Daten: Stand 13, zuständige Person an der Bestellung, Einstellungen, Eintrag `handed_over`, Server-Schritt 0009.
+2. Tisch übergeben (einzeln, mit "Rückgängig"), Anzeige der zuständigen Person.
+3. Karte "Mitarbeiter" in den Einstellungen; "Nur wer zuständig ist".
+4. Filter "Alle" und "Meine".
+5. Abmelden nach dem Bonieren.
+6. Abrechnung rechnen (reines Dart), Blatt "Abrechnung", "Meine Abrechnung" in "Bons", Karte "Mitarbeiter heute" im Abschluss, "Alle übergeben".
+7. Abrechnung drucken.
+8. Abläufe im Ganzen, fünf Sprachen und zwei Größen, Version, Prüfliste.
+
+## 7. Prüfung
+
+- Schritt 12 auf 13 an einer echten Datei aus 1.15.0 mit offenen Tischen, Gängen, Räumen: jede Bestellung hat danach als zuständige Person die, die sie geöffnet hat; sonst ist jede Zeile gleich.
+- Ein Abend im Ganzen: zwei Kellner und ein Chef, Tische öffnen, übergeben, rückgängig, kassieren, stornieren, Abrechnung von beiden, Summe gleich Tagesabschluss.
+- Zufallstest: zufällige Bons, Zahlungsarten, Stornos, Trinkgelder, Gutscheine, Pfand zurück von drei Personen; die Summe der Abrechnungen ist gleich den Beträgen des Tagesabschlusses, auf den Cent.
+- "Nur wer zuständig ist": ein Mitarbeiter kommt auf keinem Weg in einen fremden Tisch (Kachel, Plan, Liste "Bestellungen", "Tisch wechseln" auf einen besetzten Tisch gibt es nicht, Zeile "Küchenbon fehlt" öffnet nichts).
+- Abmelden nach dem Bonieren: nie mitten in einer Zahlung; nach einem Absturz beim Kassieren ist der Stand wie in 1.15.0.
+- Ohne Einstellung und bei "Imbiss": Bon, Küchenbon und Abschluss sind Byte für Byte wie in 1.15.0.
+- Altes Tablet mit neuem Server, neues Tablet mit altem Server.
+- Fünf Sprachen, Arabisch, 1024 x 600 mit großer Schrift: nichts läuft über.
+
+## 8. Was Claude festgelegt hat (Niko kann widersprechen)
+
+1. Stufe 4 ist geteilt in 4a (Kellner an einer Kassa), 4b (mehrere Geräte, Sitzplätze) und 4c (Übungsmodus).
+2. Ein Tisch gehört einer Person und wird übergeben; es gibt keine Reviere.
+3. Die Abrechnung wird jedes Mal neu gerechnet und nicht gespeichert; es gibt keine Schichten.
+4. Übergeben geht ohne Rückfrage, mit "Rückgängig".
+5. Ein Storno zählt bei der Person des ursprünglichen Bons.
+6. Alles in 4a gibt es nur bei "Restaurant".
+7. "Meine Abrechnung" steht unter "Bons", nicht hinter dem Namen oben rechts (dort bleibt ein Tipp gleich Abmelden).
+8. Die Abrechnung eines abgeschlossenen Tages gibt es am Tablet nicht mehr.
+
+## 9. Offen (Fragen an Niko, keine hält den Bau auf)
+
+1. Zahlen Betriebe das Trinkgeld über Karte am Abend bar aus? Davon hängt ab, welche Vorgabe der Schalter haben soll (jetzt: aus).
+2. Arbeiten Kellner bei den Betrieben, die du im Auge hast, mit eigener Geldtasche oder mit einer gemeinsamen Lade? Bei eigener Geldtasche fehlt später vielleicht das Wechselgeld am Schichtbeginn.
+3. Reicht "Mitarbeiter" und "Chef", oder braucht ein Betrieb eine dritte Rolle (Schichtleitung, die fremde Tische öffnen, aber nichts einstellen darf)?
+4. Für 4b: Hauptkassa als Zentrale im WLAN (läuft ohne Internet, Claudes Empfehlung) oder alles über den Server?
