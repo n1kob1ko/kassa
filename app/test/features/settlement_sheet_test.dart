@@ -2,6 +2,7 @@
 // "Bons", "Alle übergeben" (Spec 5.2) und die Karte "Mitarbeiter heute" im
 // Abschluss.
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/money.dart';
@@ -445,4 +446,49 @@ void main() {
     expect(_key('settlement-loading'), findsNothing);
     expect(_key('settlement-cash-due-amount'), findsOneWidget);
   });
+
+  testWidgets('keine zweite Person: "Noch offen" bleibt, "Alle übergeben" '
+      'fehlt', (t) async {
+    await pumpRestaurant(t);
+    final anna = await staffOf(t);
+    final chef = await staffOf(t, '4711');
+    await _table(t, anna, 4);
+    await containerOf(t).read(databaseProvider).customStatement(
+      "DELETE FROM staff WHERE id = '${chef.id}'",
+    );
+    await _openMine(t);
+    expect(_in('settlement-open', '1 Tisch'), findsOneWidget);
+    expect(_key('settlement-hand-over-all'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  for (final (size, scale) in [
+    (const Size(1280, 800), 1.0),
+    (const Size(1024, 600), 1.3),
+  ]) {
+    for (final lang in AppLanguage.values) {
+      testWidgets('Bons: der Tag bleibt ganz lesbar ($size, $scale, '
+          '${lang.name})', (t) async {
+        await pumpRestaurant(t, size: size, textScale: scale);
+        await setSettings(t, (s) => s.copyWith(language: lang));
+        await t.tap(_key('tab-Bons'));
+        await t.pumpAndSettle();
+        final day = _key('bons-day');
+        expect(day, findsOneWidget);
+        final paragraph = t.renderObject<RenderParagraph>(day);
+        if (size.width > 1100) {
+          // Der Tag steht ganz da (die Taste in der Zeile oder darüber).
+          expect(paragraph.didExceedMaxLines, isFalse);
+        } else {
+          // Kein Platz für beides: die Kopfzeile bleibt wie ohne die Taste,
+          // die Taste steht in einer eigenen Zeile darüber.
+          expect(
+            t.getRect(_key('bons-my-settlement')).bottom,
+            lessThanOrEqualTo(t.getRect(day).top),
+          );
+        }
+        expect(t.takeException(), isNull);
+      });
+    }
+  }
 }

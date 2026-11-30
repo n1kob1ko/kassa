@@ -178,6 +178,13 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
       return const SizedBox.shrink(key: Key('settlement-denied'));
     }
     final settings = ref.watch(settingsStreamProvider).value;
+    // "Alle übergeben" nur, wenn es eine Person gibt, die sie bekommen kann.
+    final someoneElse =
+        ref
+            .watch(staffListProvider)
+            .value
+            ?.any((p) => p.id != widget.staffId) ??
+        false;
     final tipPayoutCash = settings?.tipPayoutCash ?? false;
     final opened =
         ref.watch(openDayStreamProvider).value?.openedAt ??
@@ -272,7 +279,9 @@ class _SettlementSheetState extends ConsumerState<SettlementSheet> {
                         : const _Skeleton())
                   : _Rows(
                       data: data,
-                      onHandOverAll: _handing ? null : () => _handOverAll(data),
+                      onHandOverAll: _handing || !someoneElse
+                          ? null
+                          : () => _handOverAll(data),
                     ),
             ),
           ),

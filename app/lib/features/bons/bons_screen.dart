@@ -93,10 +93,12 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
       for (final r in newestFirst)
         if (_filter.matches(r)) r,
     ];
+    final subtitleText = isToday ? l.bonsToday(dayLabel) : dayLabel;
     final subtitle = Padding(
       padding: const EdgeInsets.only(top: 3),
       child: Text(
-        isToday ? l.bonsToday(dayLabel) : dayLabel,
+        subtitleText,
+        key: const Key('bons-day'),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: text.labelLarge!.copyWith(
@@ -199,16 +201,27 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
                         );
                     if (!mySettlement) return head(null);
                     final button = const _MySettlementButton();
+                    // Der Tag muss ganz lesbar bleiben: die Taste steht nur
+                    // in der Zeile, wenn Reiter, Tag, Filter und Taste
+                    // zusammen Platz haben; sonst darüber.
                     final need =
                         _segmentedWidth(context, [
                           l.bonsTabReceipts,
                           l.bonsTabOrders,
                         ]) +
+                        _textWidth(
+                          context,
+                          subtitleText,
+                          text.labelLarge!.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ) +
                         _segmentedWidth(context, [
                           for (final f in filters) f.label(l),
                         ]) +
                         _mySettlementWidth(context) +
-                        3 * KassaTokens.spaceLg;
+                        4 * KassaTokens.spaceLg +
+                        8;
                     if (need <= box.maxWidth) return head(button);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
