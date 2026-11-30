@@ -10,6 +10,7 @@ import '../domain/feature_access.dart';
 import '../domain/room.dart';
 import 'database.dart';
 import 'kitchen_slip_repository.dart';
+import 'room_settings.dart';
 import 'station_settings.dart';
 
 enum AppThemeMode { system, light, dark }
@@ -262,6 +263,18 @@ class StationInUse implements Exception {
       'StationInUse: $openOrders offene Bestellungen, die Station bleibt.';
 }
 
+/// [SettingsRepository.removeRoom] scheitert, weil im Raum Bestellungen
+/// offen sind.
+class RoomInUse implements Exception {
+  const RoomInUse(this.open);
+
+  /// Wie viele offene Bestellungen im Raum liegen.
+  final int open;
+
+  @override
+  String toString() => 'RoomInUse: $open offene Bestellungen, der Raum bleibt.';
+}
+
 class SettingsRepository {
   SettingsRepository(this._db);
 
@@ -360,6 +373,113 @@ class SettingsRepository {
           KitchenSlipRowsCompanion(state: Value(KitchenSlipState.hidden.name)),
         );
   });
+
+  /// Die Nummern der Tische mit offener Bestellung.
+  Future<Set<int>> _openTables() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT number FROM orders '
+          "WHERE kind = 'table' AND state = 'open'",
+          readsFrom: {_db.orderRows},
+        )
+        .get();
+    return {for (final r in rows) r.read<int>('number')};
+  }
+
+  /// Legt den Raum [key] an ([proposeRoom]). `false`, wenn es nicht geht.
+  /// Liest die Einstellungen und die offenen Tische in einer Transaktion neu.
+  Future<bool> addRoom(String key) => _db.transaction(() async {
+    final s = await current();
+    final room = proposeRoom(
+      s.tableLayout.rooms,
+      key,
+      tableCount: s.tableCount,
+    );
+    if (room == null) return false;
+    await save(s.copyWith(rooms: [...s.tableLayout.rooms, room]));
+    return true;
+  });
+
+  /// Setzt den Bereich des Raums [key] ([canSetRoomRange]; Plätze außerhalb
+  /// fallen weg). `false`, wenn es nicht geht; dann ändert sich nichts.
+  Future<bool> setRoomRange(
+    String key, {
+    required int first,
+    required int count,
+  }) => _db.transaction(() async {
+    final s = await current();
+    final rooms = s.tableLayout.rooms;
+    if (!canSetRoomRange(
+      rooms,
+      key,
+      first: first,
+      count: count,
+      occupied: await _openTables(),
+    )) {
+      return false;
+    }
+    await save(
+      s.copyWith(
+        rooms: [
+          for (final r in rooms)
+            if (r.key == key) withRange(r, first: first, count: count) else r,
+        ],
+      ),
+    );
+    return true;
+  });
+
+  /// Entfernt den Raum [key]. Liegt eine offene Bestellung in seinem Bereich,
+  /// wirft sie [RoomInUse] und ändert nichts. Ein unbekannter Raum ändert
+  /// nichts. Beim letzten Raum wird `tableCount` seine höchste Nummer.
+  Future<void> removeRoom(String key) => _db.transaction(() async {
+    final s = await current();
+    final rooms = s.tableLayout.rooms;
+    final room = rooms.where((r) => r.key == key).firstOrNull;
+    if (room == null) return;
+    final open = [
+      for (final n in await _openTables())
+        if (room.contains(n)) n,
+    ];
+    if (open.isNotEmpty) throw RoomInUse(open.length);
+    final remaining = [
+      for (final r in rooms)
+        if (r.key != key) r,
+    ];
+    await save(
+      s.copyWith(
+        rooms: remaining,
+        tableCount: remaining.isEmpty ? room.last.clamp(1, 99) : null,
+      ),
+    );
+  });
+
+  /// Setzt [table] im Plan des Raums [roomKey] auf [place]; `null` nimmt ihn
+  /// aus dem Plan. `false`, wenn der Platz nicht passt ([canPlace]) oder es
+  /// den Raum nicht gibt.
+  Future<bool> placeTable(String roomKey, int table, TablePlace? place) =>
+      _db.transaction(() async {
+        final s = await current();
+        final rooms = s.tableLayout.rooms;
+        final room = rooms.where((r) => r.key == roomKey).firstOrNull;
+        if (room == null) return false;
+        if (place != null && !canPlace(room, table, place)) return false;
+        final plan = {...room.plan};
+        if (place == null) {
+          plan.remove(table);
+        } else {
+          plan[table] = place;
+        }
+        await save(
+          s.copyWith(
+            rooms: [
+              for (final r in rooms)
+                if (r.key == roomKey) r.copyWith(plan: plan) else r,
+            ],
+          ),
+        );
+        return true;
+      });
 
   Future<String?> readDraft() async => (await _row())?.receiptDraft;
 

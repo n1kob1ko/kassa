@@ -228,4 +228,139 @@ void main() {
     expect(_lokal.unplaced, [5, 6, 7, 8, 9, 10, 11, 12]);
     expect(_gastgarten.unplaced, _gastgarten.tables);
   });
+
+  test('cleanRooms: erstes "lokal" mit schlechtem Bereich, dann gültiges '
+      '"lokal": beide fallen weg', () {
+    // Das folgt der Reihenfolge der Regeln: der Name ist schon vergeben,
+    // wenn der Bereich geprüft wird.
+    expect(
+      cleanRooms(const [
+        Room(key: 'lokal', first: 0, count: 5),
+        Room(key: 'lokal', first: 1, count: 5),
+      ]),
+      isEmpty,
+    );
+  });
+
+  test('proposeRoom: erster Raum übernimmt 1..tableCount', () {
+    final r = proposeRoom(const [], 'lokal', tableCount: 12)!;
+    expect((r.key, r.first, r.count), ('lokal', 1, 12));
+    expect(proposeRoom(const [], 'dachboden', tableCount: 12), isNull);
+  });
+
+  test('proposeRoom: zweiter Raum nach Lokal 1..12 ist 13..20; nach '
+      'Gastgarten 20..27 der dritte 28..35', () {
+    final second = proposeRoom(
+      const [Room(key: 'lokal', first: 1, count: 12)],
+      'gastgarten',
+      tableCount: 12,
+    )!;
+    expect((second.first, second.last), (13, 20));
+    final third = proposeRoom([_lokal, _gastgarten], 'bar', tableCount: 12)!;
+    expect((third.first, third.last), (28, 35));
+  });
+
+  test('proposeRoom: höchste Nummer 95 → count 4; höchste 99 → null; sechs '
+      'Räume → null; Name vergeben → null', () {
+    final at95 = proposeRoom(
+      const [Room(key: 'lokal', first: 90, count: 6)],
+      'bar',
+      tableCount: 12,
+    )!;
+    expect((at95.first, at95.count), (96, 4));
+    expect(
+      proposeRoom(
+        const [Room(key: 'lokal', first: 90, count: 10)],
+        'bar',
+        tableCount: 12,
+      ),
+      isNull,
+    );
+    final six = [
+      for (var i = 0; i < 6; i++) Room(key: roomKeys[i], first: 1 + i * 2, count: 2),
+    ];
+    expect(proposeRoom(six, 'keller', tableCount: 12), isNull);
+    expect(proposeRoom([_lokal], 'lokal', tableCount: 12), isNull);
+  });
+
+  test('canSetRoomRange: Lokal auf count 20 überschneidet Gastgarten ab 20 '
+      '→ false; count 19 → true', () {
+    final rooms = [_lokal, _gastgarten];
+    bool ok(int count) => canSetRoomRange(
+      rooms,
+      'lokal',
+      first: 1,
+      count: count,
+      occupied: const {},
+    );
+    expect(ok(20), isFalse);
+    expect(ok(19), isTrue);
+    expect(
+      canSetRoomRange(rooms, 'bar', first: 40, count: 2, occupied: const {}),
+      isFalse,
+    );
+  });
+
+  test('canSetRoomRange: Tisch 12 besetzt → Lokal count 11 false; first 2 '
+      'mit count 11 true', () {
+    final rooms = [_lokal, _gastgarten];
+    expect(
+      canSetRoomRange(
+        rooms,
+        'lokal',
+        first: 1,
+        count: 11,
+        occupied: const {12},
+      ),
+      isFalse,
+    );
+    expect(
+      canSetRoomRange(
+        rooms,
+        'lokal',
+        first: 2,
+        count: 11,
+        occupied: const {12},
+      ),
+      isTrue,
+    );
+  });
+
+  test('canSetRoomRange: first 0, last 100, count 0 → false', () {
+    final rooms = [_lokal];
+    bool ok(int first, int count) => canSetRoomRange(
+      rooms,
+      'lokal',
+      first: first,
+      count: count,
+      occupied: const {},
+    );
+    expect(ok(0, 5), isFalse);
+    expect(ok(95, 6), isFalse);
+    expect(ok(1, 0), isFalse);
+    expect(ok(95, 5), isTrue);
+  });
+
+  test('withRange: Lokal auf count 3 verliert den Platz von Tisch 4; Tisch '
+      '1 bis 3 behalten ihn', () {
+    final r = withRange(_lokal, first: 1, count: 3);
+    expect(r.plan.keys.toList()..sort(), [1, 2, 3]);
+    expect(r.plan[3], _lokal.plan[3]);
+    expect((r.first, r.count), (1, 3));
+  });
+
+  test('canPlace: quer auf (11,0) nein; auf das Feld von Tisch 3 nein; '
+      'Tisch 3 selbst von (4,0) auf (5,0) ja', () {
+    expect(
+      canPlace(_lokal, 5, const TablePlace(x: 11, y: 0, shape: TableShape.wide)),
+      isFalse,
+    );
+    expect(canPlace(_lokal, 5, const TablePlace(x: 5, y: 0)), isFalse);
+    expect(
+      canPlace(_lokal, 3, const TablePlace(x: 5, y: 0, shape: TableShape.wide)),
+      isTrue,
+    );
+    expect(canPlace(_lokal, 30, const TablePlace(x: 8, y: 4)), isFalse);
+    expect(canPlace(_lokal, 5, const TablePlace(x: 8, y: 4)), isTrue);
+  });
 }
