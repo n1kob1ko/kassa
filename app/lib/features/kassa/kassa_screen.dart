@@ -19,6 +19,7 @@ import '../../devices/printer_discovery.dart';
 import '../../domain/catalog.dart';
 import '../../domain/order.dart';
 import '../../domain/staff.dart';
+import '../../domain/station.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../rksv/card/card_providers.dart';
 import '../../rksv/online/atrust_client.dart';
@@ -29,6 +30,7 @@ import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
 import '../../ui/pressable.dart';
 import '../../ui/print_problem_text.dart';
+import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
@@ -437,14 +439,16 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
   }
 
   /// "Küchenbon noch einmal": druckt die Runde mit "KOPIE" und sagt, wie es
-  /// ausging.
+  /// ausging. Scheitert eine weitere Station, nennt der Satz sie und ihren
+  /// Grund; scheitert die Küche, ist er wie in 1.14.0.
   Future<void> _reprintRound(OrderRound round) async {
     final mode = widget.mode;
     if (mode is! OrderMode) return;
-    final outcome = await ref
+    final result = await ref
         .read(orderKitchenProvider)
-        .reprintRound(mode.orderId, round.number);
-    if (!mounted || outcome == null) return;
+        .reprintRoundAt(mode.orderId, round.number);
+    if (!mounted || result == null) return;
+    final (:outcome, :station) = result;
     final l = L10n.of(context);
     final kitchenMode =
         (ref.read(settingsStreamProvider).value ?? const RegisterSettings())
@@ -453,6 +457,10 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       context,
       message: outcome.ok
           ? l.kassaKitchenPrinted
+          : station != null && station != kitchenStation
+          // Wie im Bon-Detail: welche Station, darunter ihr Grund.
+          ? '${l.stationNotPrinted(stationName(l, station))}\n'
+                '${printProblemText(l, outcome.problem!)}'
           : kitchenProblemText(l, outcome.problem!, kitchenMode),
       viewKey: const Key('round-reprint-result'),
     );

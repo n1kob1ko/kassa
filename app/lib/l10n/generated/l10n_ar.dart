@@ -2793,4 +2793,7 @@ class L10nAr extends L10n {
 
   @override
   String get allergenSoldOutUnknown => 'مسببات الحساسية غير مسجّلة';
+
+  @override
+  String get stationPrinterSearch => 'البحث عن طابعة';
 }

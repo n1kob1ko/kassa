@@ -2771,4 +2771,7 @@ class L10nEn extends L10n {
 
   @override
   String get allergenSoldOutUnknown => 'Allergens not recorded';
+
+  @override
+  String get stationPrinterSearch => 'Search for printers';
 }

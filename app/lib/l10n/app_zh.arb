@@ -782,5 +782,6 @@
   "allergenNameR": "软体动物",
   "allergenPrint": "打印过敏原表",
   "allergenSoldOutNone": "14 种主要过敏原均无（以菜单为准）",
-  "allergenSoldOutUnknown": "过敏原未登记"
+  "allergenSoldOutUnknown": "过敏原未登记",
+  "stationPrinterSearch": "搜索打印机"
 }

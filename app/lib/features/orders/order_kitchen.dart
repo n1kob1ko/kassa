@@ -119,12 +119,30 @@ class OrderKitchen {
   /// schreibt nichts. `null`: die Runde hat nichts für eine druckende
   /// Station. Ergebnis: alle gut, dann gut, sonst der erste Fehler. Wirft
   /// nie.
-  Future<PrintOutcome?> reprintRound(String orderId, int round) async {
+  Future<PrintOutcome?> reprintRound(String orderId, int round) async =>
+      (await _reprint(orderId, round))?.outcome;
+
+  /// Wie reprintRound, sagt aber dazu, an welcher Station der erste Fehler
+  /// war (null, wenn alles gut ging oder keine Station druckt).
+  Future<({PrintOutcome outcome, String? station})?> reprintRoundAt(
+    String orderId,
+    int round,
+  ) => _reprint(orderId, round);
+
+  /// [reprintRound] und [reprintRoundAt]: das Ergebnis und die Station des
+  /// ersten Fehlers (in der Reihenfolge von [compareStations]).
+  Future<({PrintOutcome outcome, String? station})?> _reprint(
+    String orderId,
+    int round,
+  ) async {
     try {
       final settings = await _ref.read(settingsRepositoryProvider).current();
       final printing = settings.printingStations;
       if (printing.isEmpty) {
-        return const PrintOutcome.failed(PrintProblem.notSetUp);
+        return (
+          outcome: const PrintOutcome.failed(PrintProblem.notSetUp),
+          station: null,
+        );
       }
       final orders = _ref.read(orderRepositoryProvider);
       final order = await orders.find(orderId);
@@ -150,6 +168,7 @@ class OrderKitchen {
           .current();
       final service = _ref.read(kitchenServiceProvider);
       final jobs = <Future<PrintOutcome>>[];
+      final sent = <String>[];
       for (final station in stations) {
         final language = settings.stationLanguage(station);
         final ticket = buildRoundTicket(
@@ -166,15 +185,19 @@ class OrderKitchen {
         );
         if (ticket == null) continue;
         jobs.add(_send(service, ticket, settings, station));
+        sent.add(station);
       }
       if (jobs.isEmpty) return null;
       final results = await Future.wait(jobs);
-      for (final r in results) {
-        if (!r.ok) return r;
+      for (var i = 0; i < results.length; i++) {
+        if (!results[i].ok) return (outcome: results[i], station: sent[i]);
       }
-      return results.first;
+      return (outcome: results.first, station: null);
     } catch (_) {
-      return const PrintOutcome.failed(PrintProblem.unreachable);
+      return (
+        outcome: const PrintOutcome.failed(PrintProblem.unreachable),
+        station: null,
+      );
     }
   }
 

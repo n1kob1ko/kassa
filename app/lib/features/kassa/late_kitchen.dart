@@ -29,13 +29,25 @@ class LateKitchenTicket {
     required this.problem,
     this.printing = false,
     this.stations = const {kitchenStation},
+    this.problems = const {},
   });
 
   final Receipt receipt;
+
+  /// Der Grund, den der Hinweis zeigt: der der Station, die in
+  /// [compareStations] zuerst kommt (die Küche zuerst).
   final PrintProblem problem;
 
   /// Die Stationen, deren Zettel fehlt.
   final Set<String> stations;
+
+  /// Der Grund je Station, deren Zettel fehlt. Leer (wie in 1.14.0): jede
+  /// Station hat [problem].
+  final Map<String, PrintProblem> problems;
+
+  /// Der Grund, warum der Zettel von [station] fehlt: aus [problems], sonst
+  /// [problem].
+  PrintProblem problemOf(String station) => problems[station] ?? problem;
 
   /// "Küchenbon drucken" läuft.
   final bool printing;
@@ -93,9 +105,10 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
     ];
   }
 
-  /// Ergänzt den Hinweis zu [receipt] um die gescheiterte [station]: zum
-  /// Hinweis, der gerade da ist (mit seinen Stationen, sein Grund und ein
-  /// laufendes "Küchenbon drucken" bleiben), oder ein neuer nur mit ihr.
+  /// Ergänzt den Hinweis zu [receipt] um die gescheiterte [station] mit
+  /// ihrem Grund: zum Hinweis, der gerade da ist (seine Stationen mit ihren
+  /// Gründen und ein laufendes "Küchenbon drucken" bleiben), oder ein neuer
+  /// nur mit ihr. Der Hinweis zeigt den Grund der Station, die zuerst kommt.
   void _addStation(Receipt receipt, String station, PrintProblem problem) {
     if (!ref.mounted) return;
     final current = state.where((t) => t.receipt.id == receipt.id).firstOrNull;
@@ -106,19 +119,32 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
           receipt: receipt,
           problem: problem,
           stations: {station},
+          problems: {station: problem},
         ),
       ];
       return;
     }
+    final problems = {..._problemsOf(current), station: problem};
     _replace(
       LateKitchenTicket(
         receipt: receipt,
-        problem: current.problem,
+        problem: _firstProblem(problems),
         printing: current.printing,
         stations: {...current.stations, station},
+        problems: problems,
       ),
     );
   }
+
+  /// Der Grund je Station des Hinweises [t].
+  static Map<String, PrintProblem> _problemsOf(LateKitchenTicket t) => {
+    for (final s in t.stations) s: t.problemOf(s),
+  };
+
+  /// Der Grund der Station aus [problems], die in [compareStations] zuerst
+  /// kommt.
+  static PrintProblem _firstProblem(Map<String, PrintProblem> problems) =>
+      problems[(problems.keys.toList()..sort(compareStations)).first]!;
 
   /// Nimmt den Hinweis zu diesem Bon weg, ohne zu drucken.
   void dismiss(String receiptId) => state = [
@@ -140,6 +166,7 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
         problem: ticket.problem,
         printing: true,
         stations: ticket.stations,
+        problems: ticket.problems,
       ),
     );
     // Was noch fehlt, mit dem Grund; die Küche zuerst.
@@ -191,14 +218,18 @@ class LateKitchen extends Notifier<List<LateKitchenTicket>> {
       dismiss(receiptId);
       return;
     }
-    final stations = [...missing.keys, ...added]..sort(compareStations);
+    // Was gedruckt ist, fällt mit seinem Grund weg.
+    final problems = {
+      ...missing,
+      for (final s in added) s: now.problemOf(s),
+    };
+    final stations = problems.keys.toList()..sort(compareStations);
     _replace(
       LateKitchenTicket(
         receipt: ticket.receipt,
-        problem: missing.isEmpty
-            ? now.problem
-            : missing[(missing.keys.toList()..sort(compareStations)).first]!,
+        problem: _firstProblem(problems),
         stations: stations.toSet(),
+        problems: problems,
       ),
     );
   }
@@ -310,9 +341,13 @@ class _Notice extends ConsumerWidget {
               ],
             ),
             Text(
+              // Fehlen mehrere Zettel: der Grund der Station, die zuerst
+              // kommt (die Küche zuerst).
               kitchenProblemText(
                 l,
-                ticket.problem,
+                ticket.problemOf(
+                  (ticket.stations.toList()..sort(compareStations)).first,
+                ),
                 kitchenModeFor(ticket.stations, mode),
               ),
               style: line,

@@ -782,5 +782,6 @@
   "allergenNameR": "Yumuşakçalar",
   "allergenPrint": "Alerjen listesini yazdır",
   "allergenSoldOutNone": "14 ana alerjenden hiçbiri yok (menüye göre)",
-  "allergenSoldOutUnknown": "Alerjenler girilmedi"
+  "allergenSoldOutUnknown": "Alerjenler girilmedi",
+  "stationPrinterSearch": "Yazıcı ara"
 }

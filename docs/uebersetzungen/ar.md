@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 783 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 784 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -811,6 +811,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Das geht erst, wenn keine Bestellung mehr offen ist. Offen: {count}. | هذا ممكن فقط عندما لا يبقى أي طلب مفتوح. المفتوح: {count}. | Stationen: `stationRemoveBlocked` |
 | Kein Zettel | بدون ورقة | Stationen: `stationNone` |
 | Station je Kategorie | المحطة لكل فئة | Stationen: `stationCategories` |
+| Drucker suchen | البحث عن طابعة | Stationen: `stationPrinterSearch` |
 
 ## Gänge
 
@@ -986,3 +987,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenNameR` | Weichtiere | الرخويات | Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das? |
 | Allergene: `allergenSoldOutNone` | Keine der 14 Hauptallergene (laut Speisekarte) | لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام) | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das? |
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | مسببات الحساسية غير مسجّلة | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
+| Stationen: `stationPrinterSearch` | Drucker suchen | البحث عن طابعة | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das? |

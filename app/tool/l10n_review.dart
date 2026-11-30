@@ -146,6 +146,7 @@ const _unsure = <String, Map<String, String>>{
     'allergenNameR': 'Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das?',
     'allergenSoldOutNone': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das?',
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
+    'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Search for printers". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -247,6 +248,7 @@ const _unsure = <String, Map<String, String>>{
     'allergenNameR': 'Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das?',
     'allergenSoldOutNone': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das?',
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
+    'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "搜索打印机". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -351,6 +353,7 @@ const _unsure = <String, Map<String, String>>{
     'allergenNameR': 'Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das?',
     'allergenSoldOutNone': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das?',
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
+    'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -454,6 +457,7 @@ const _unsure = <String, Map<String, String>>{
     'allergenNameR': 'Name des Allergens R (Weichtiere) in der Bediensprache, aus der Wortliste der Aufgabe; Fachwort, bitte prüfen. Passt das?',
     'allergenSoldOutNone': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet): "Keine der 14 Hauptallergene (laut Speisekarte)". Passt das?',
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
+    'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "البحث عن طابعة". Passt das?',
   },
 };
 

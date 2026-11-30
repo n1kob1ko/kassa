@@ -302,7 +302,9 @@ int stationColumns(RegisterSettings s, String station) {
 
 /// Der Küchenbon geht durch die Warteschlange des Bondruckers: bei "Am
 /// Bondrucker", und bei "Am Küchendrucker", wenn dort derselbe Drucker
-/// gewählt ist (gleiche Art, gleiche Adresse ohne Leerzeichen am Rand).
+/// gewählt ist (gleiche Art, gleiche Adresse in einer Schreibweise,
+/// [printerDeviceAddress]: "192.168.0.50" und "192.168.0.50:9100" sind ein
+/// Gerät).
 bool kitchenSharesReceiptPrinter(RegisterSettings settings) {
   switch (settings.kitchenMode) {
     case KitchenMode.off:
@@ -310,12 +312,19 @@ bool kitchenSharesReceiptPrinter(RegisterSettings settings) {
     case KitchenMode.receiptPrinter:
       return true;
     case KitchenMode.kitchenPrinter:
-      final address = settings.kitchenPrinterAddress?.trim();
-      return settings.kitchenPrinterKind != PrinterKind.none &&
-          address != null &&
+      final kind = settings.kitchenPrinterKind;
+      final address = printerDeviceAddress(
+        kind,
+        settings.kitchenPrinterAddress,
+      );
+      final receipt = printerDeviceAddress(
+        settings.printerKind,
+        settings.printerAddress,
+      );
+      return kind != PrinterKind.none &&
           address.isNotEmpty &&
-          settings.kitchenPrinterKind == settings.printerKind &&
-          address == settings.printerAddress?.trim();
+          kind == settings.printerKind &&
+          address == receipt;
   }
 }
 

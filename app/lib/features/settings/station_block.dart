@@ -56,6 +56,10 @@ class _StationBlockState extends ConsumerState<StationBlock> {
   bool _failed = false;
   final _questionKey = GlobalKey();
 
+  /// Eben auf "Eigener Drucker" getippt: Die Auswahl darunter sucht gleich.
+  /// Beim Öffnen der Einstellungen allein sucht sie nicht.
+  bool _ownChosen = false;
+
   String get _key => widget.station.key;
 
   @override
@@ -186,12 +190,19 @@ class _StationBlockState extends ConsumerState<StationBlock> {
                     ? 'station-printer-own-$_key'
                     : 'station-printer-receipt-$_key',
               ),
-              onSelected: (own) => _change((x) => x.copyWith(ownPrinter: own)),
+              onSelected: (own) {
+                if (own && !station.ownPrinter) {
+                  setState(() => _ownChosen = true);
+                }
+                _change((x) => x.copyWith(ownPrinter: own));
+              },
             ),
           ),
           if (station.ownPrinter) ...[
             // Die Seite zum Einrichten bleibt Deutsch, wie beim Bondrucker.
-            Ltr(child: PrinterPanel.station(_key)),
+            Ltr(
+              child: PrinterPanel.station(_key, searchOnOpen: _ownChosen),
+            ),
             if (station.printerKind == PrinterKind.none)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),

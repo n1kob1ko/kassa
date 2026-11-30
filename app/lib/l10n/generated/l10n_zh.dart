@@ -2713,4 +2713,7 @@ class L10nZh extends L10n {
 
   @override
   String get allergenSoldOutUnknown => '过敏原未登记';
+
+  @override
+  String get stationPrinterSearch => '搜索打印机';
 }

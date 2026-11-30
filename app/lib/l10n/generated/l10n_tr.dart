@@ -2757,4 +2757,7 @@ class L10nTr extends L10n {
 
   @override
   String get allergenSoldOutUnknown => 'Alerjenler girilmedi';
+
+  @override
+  String get stationPrinterSearch => 'Yazıcı ara';
 }

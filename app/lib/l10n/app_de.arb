@@ -4008,5 +4008,9 @@
   "allergenSoldOutUnknown": "Allergene nicht erfasst",
   "@allergenSoldOutUnknown": {
     "description": "Satz im Blatt nach einem langen Tipp auf einen Artikel, bei dem noch nichts erfasst ist, während bei anderen Artikeln der Speisekarte schon etwas erfasst ist."
+  },
+  "stationPrinterSearch": "Drucker suchen",
+  "@stationPrinterSearch": {
+    "description": "Taste in der Drucker-Auswahl einer Station mit \"Eigener Drucker\" ohne gewählten Drucker: startet die Suche nach Druckern. Sie steht dort, wo sonst die Liste der gefundenen Drucker steht."
   }
 }

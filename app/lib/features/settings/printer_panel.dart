@@ -8,6 +8,7 @@ import '../../data/station_settings.dart';
 import '../../devices/device_providers.dart';
 import '../../devices/printer.dart';
 import '../../devices/printer_discovery.dart';
+import '../../l10n/generated/l10n.dart';
 import '../../ui/address_keypad.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
@@ -35,23 +36,39 @@ const _nothingFound = {
 /// Drucker entfernen. Jede Speicherung geht vom gespeicherten Stand aus, damit
 /// keine andere Einstellung verloren geht.
 class PrinterPanel extends ConsumerStatefulWidget {
-  const PrinterPanel({super.key}) : kitchen = false, station = null;
+  const PrinterPanel({super.key})
+    : kitchen = false,
+      station = null,
+      searchOnOpen = false;
 
   /// Dasselbe für den Küchendrucker (Abschnitt Küche): Zeile "Küchendrucker",
   /// eigene Art, Adresse, Name und Breite, Testdruck am Küchendrucker, ohne
   /// "QR-Code als Bild". Schlüssel `kitchen-printer-…` statt `printer-…`.
-  const PrinterPanel.kitchen({super.key}) : kitchen = true, station = null;
+  const PrinterPanel.kitchen({super.key})
+    : kitchen = true,
+      station = null,
+      searchOnOpen = false;
 
   /// Dasselbe für den eigenen Drucker der weiteren Station [station]
   /// (Einstellungen, Block der Station): Zeile "Drucker", Schlüssel
   /// `station-printer-<station>-…`, ohne Testdruck (die Taste "Probe drucken"
   /// des Blocks druckt am Drucker der Station). Ohne gewählten Drucker steht
-  /// die Auswahl gleich offen.
-  const PrinterPanel.station(String this.station, {super.key})
-    : kitchen = false;
+  /// die Auswahl gleich offen, aber gesucht wird erst auf einen Tipp: auf
+  /// "Eigener Drucker" (dann ist [searchOnOpen] gesetzt) oder auf "Drucker
+  /// suchen" (`station-printer-search-<station>`), das an der Stelle der
+  /// Liste steht. Das Öffnen der Einstellungen allein sucht nicht.
+  const PrinterPanel.station(
+    String this.station, {
+    super.key,
+    this.searchOnOpen = false,
+  }) : kitchen = false;
 
   final bool kitchen;
   final String? station;
+
+  /// Nur bei einer Station: Die Auswahl steht ohne Drucker offen und sucht
+  /// gleich, weil eben jemand "Eigener Drucker" getippt hat.
+  final bool searchOnOpen;
 
   @override
   ConsumerState<PrinterPanel> createState() => _PrinterPanelState();
@@ -62,6 +79,10 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
   PrinterKind _kind = PrinterKind.network;
 
   bool _searching = false;
+
+  /// Ob schon gesucht wurde. Nur die Auswahl einer Station steht ohne Suche
+  /// offen; bis dahin steht "Drucker suchen" an der Stelle der Liste.
+  bool _searched = false;
   List<FoundPrinter> _found = const [];
   String? _searchProblem;
   int _generation = 0;
@@ -120,15 +141,18 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
     // Einstellungen öffnet").
     ref.read(printerAskProvider).forget();
     if (!_isStation) return;
-    // Ein Drucker für die Station fehlt noch: die Auswahl steht gleich offen,
-    // mit der Suche.
+    // Ein Drucker für die Station fehlt noch: die Auswahl steht gleich offen.
+    // Gesucht wird nur nach einem Tipp auf "Eigener Drucker", nicht schon
+    // beim Öffnen der Einstellungen.
     final s =
         ref.read(settingsStreamProvider).value ?? const RegisterSettings();
     if (_kindOf(s) == PrinterKind.none) {
       _open = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _search();
-      });
+      if (widget.searchOnOpen) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _search();
+        });
+      }
     }
   }
 
@@ -170,6 +194,7 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
     final kind = _kind;
     setState(() {
       _searching = true;
+      _searched = true;
       _found = const [];
       _searchProblem = null;
       _notice = null;
@@ -395,8 +420,9 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
     );
   }
 
-  /// Notiz, Suchergebnis (Platzhalter, Satz oder Liste) und die Tasten
-  /// "Nochmal suchen" und "Adresse eintippen".
+  /// Notiz, Suchergebnis (Platzhalter, Satz oder Liste, vor der ersten Suche
+  /// einer Station "Drucker suchen") und die Tasten "Nochmal suchen" und
+  /// "Adresse eintippen".
   List<Widget> _finder(BuildContext context, RegisterSettings s) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
@@ -407,9 +433,20 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
       height: 1.3,
       color: c.ink2,
     );
+    // Nur die Auswahl einer Station steht offen, ohne gesucht zu haben.
+    final searched = _searched || !_isStation;
     return [
       if (_notice != null) ...[WarnBox(_notice!), gap],
-      if (_searching) ...[
+      if (!searched)
+        // Noch nicht gesucht: an der Stelle der Liste die Taste dazu.
+        PrimaryButton(
+          key: Key('station-printer-search-${widget.station}'),
+          label: L10n.of(context).stationPrinterSearch,
+          height: 56,
+          icon: LucideIcons.search,
+          onPressed: _search,
+        )
+      else if (_searching) ...[
         Text(
           _kind == PrinterKind.network
               ? 'Suche läuft. Das kann einen Moment dauern.'
@@ -441,18 +478,20 @@ class _PrinterPanelState extends ConsumerState<PrinterPanel> {
       gap,
       Row(
         children: [
-          Expanded(
-            child: PrimaryButton(
-              key: Key('$_key-search'),
-              label: 'Nochmal suchen',
-              filled: false,
-              height: 56,
-              icon: LucideIcons.refreshCw,
-              onPressed: _searching ? null : _search,
+          // Vor der ersten Suche steht dafür "Drucker suchen" oben.
+          if (searched)
+            Expanded(
+              child: PrimaryButton(
+                key: Key('$_key-search'),
+                label: 'Nochmal suchen',
+                filled: false,
+                height: 56,
+                icon: LucideIcons.refreshCw,
+                onPressed: _searching ? null : _search,
+              ),
             ),
-          ),
           if (_kind == PrinterKind.network) ...[
-            const SizedBox(width: KassaTokens.spaceLg),
+            if (searched) const SizedBox(width: KassaTokens.spaceLg),
             Expanded(
               child: PrimaryButton(
                 key: Key('$_key-address-open'),

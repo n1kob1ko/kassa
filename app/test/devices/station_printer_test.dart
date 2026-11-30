@@ -256,4 +256,40 @@ void main() {
     expect(stationColumns(s, 'sushi'), 32);
     expect(stationColumns(s, kitchenStation), s.kitchenPrinterColumns);
   });
+
+  test('Punkt 11: Bondrucker "192.0.2.10" und Küche "192.0.2.10:9100" '
+      'teilen ein Gerät (eine Warteschlange)', () async {
+    final repo = container.read(settingsRepositoryProvider);
+    await repo.save(
+      (await repo.current()).copyWith(
+        printerKind: PrinterKind.network,
+        printerAddress: '192.0.2.10',
+        cashDrawerEnabled: false,
+        kitchenMode: KitchenMode.kitchenPrinter,
+        kitchenPrinterKind: PrinterKind.network,
+        kitchenPrinterAddress: '192.0.2.10:9100',
+      ),
+    );
+    RegisterSettings? s;
+    for (var i = 0; i < 100; i++) {
+      s = container.read(settingsStreamProvider).value;
+      if (s != null &&
+          container.read(catalogStreamProvider).value != null &&
+          s.kitchenPrinterAddress == '192.0.2.10:9100') {
+        break;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(s?.kitchenPrinterAddress, '192.0.2.10:9100');
+    expect(kitchenSharesReceiptPrinter(s!), isTrue);
+    expect(
+      container.read(kitchenPrinterProvider),
+      same(container.read(receiptPrinterProvider)),
+    );
+    expect(
+      station(kitchenStation),
+      same(container.read(receiptPrinterProvider)),
+    );
+    expect(stationSharesReceiptPrinter(s, kitchenStation), isTrue);
+  });
 }

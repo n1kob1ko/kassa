@@ -2778,4 +2778,7 @@ class L10nDe extends L10n {
 
   @override
   String get allergenSoldOutUnknown => 'Allergene nicht erfasst';
+
+  @override
+  String get stationPrinterSearch => 'Drucker suchen';
 }

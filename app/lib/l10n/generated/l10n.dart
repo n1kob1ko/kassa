@@ -4807,6 +4807,12 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Allergene nicht erfasst'**
   String get allergenSoldOutUnknown;
+
+  /// Taste in der Drucker-Auswahl einer Station mit "Eigener Drucker" ohne gewählten Drucker: startet die Suche nach Druckern. Sie steht dort, wo sonst die Liste der gefundenen Drucker steht.
+  ///
+  /// In de, this message translates to:
+  /// **'Drucker suchen'**
+  String get stationPrinterSearch;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
