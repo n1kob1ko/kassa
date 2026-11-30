@@ -57,6 +57,25 @@ const maxFrameBytes = 4 * 1024 * 1024;
 /// Kassa still ab.
 const maxHelloBytes = 1024;
 
+/// So lange gilt ein Code zum Koppeln (nach der Uhr der Kassa).
+const pairingValid = Duration(minutes: 5);
+
+/// Das Handgerät schickt so oft ein Lebenszeichen.
+const pingEvery = Duration(seconds: 2);
+
+/// Das Handgerät hört so lange nichts: die Verbindung gilt als weg.
+const silenceLimit = Duration(seconds: 5);
+
+/// So lange wartet das Handgerät auf eine Antwort.
+const answerTimeout = Duration(seconds: 5);
+
+/// Nach so vielen falschen PINs eines Geräts gilt [pinPause].
+const pinTries = 5;
+const pinPause = Duration(minutes: 1);
+
+/// UDP: das Handgerät sucht die Kassa im WLAN.
+const finderPort = 47817;
+
 const _helloType = 0x01;
 const _welcomeType = 0x02;
 const _messageType = 0x03;
