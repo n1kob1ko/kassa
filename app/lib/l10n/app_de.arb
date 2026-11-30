@@ -4041,9 +4041,9 @@
   "@handOverLocked": {
     "description": "Kurzer Satz unter der abgeblendeten Zeile \"Tisch übergeben\", solange an der Bestellung eine Kartenzahlung offen ist."
   },
-  "handOverChef": "Chef",
+  "handOverChef": "Chef-Rechte",
   "@handOverChef": {
-    "description": "Kleiner Zusatz hinter dem Namen einer Person im Blatt \"Tisch übergeben\", wenn sie Chef ist."
+    "description": "Kleine Zeile unter dem Namen einer Person im Blatt \"Tisch übergeben\": diese Person hat die Rechte des Chefs."
   },
   "handOverDone": "{name} gehört jetzt {to}.",
   "@handOverDone": {

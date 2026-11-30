@@ -4856,10 +4856,10 @@ abstract class L10n {
   /// **'Kartenzahlung offen.'**
   String get handOverLocked;
 
-  /// Kleiner Zusatz hinter dem Namen einer Person im Blatt "Tisch übergeben", wenn sie Chef ist.
+  /// Kleine Zeile unter dem Namen einer Person im Blatt "Tisch übergeben": diese Person hat die Rechte des Chefs.
   ///
   /// In de, this message translates to:
-  /// **'Chef'**
+  /// **'Chef-Rechte'**
   String get handOverChef;
 
   /// Hinweis unten nach dem Übergeben, mit der Taste "Rückgängig". {name} ist der Tisch oder die Theke ("Tisch 5"), {to} die Person, die sie jetzt hat.

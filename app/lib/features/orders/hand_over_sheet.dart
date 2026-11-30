@@ -12,8 +12,8 @@ import '../kassa/more_sheet.dart' show SheetHeader;
 
 /// Die Liste der Personen, an die übergeben werden kann: je Person eine Taste
 /// `hand-over-to-<id>` (mindestens 56 dp hoch) mit einem Kreis mit dem ersten
-/// Buchstaben (wie im Kopf der App), dem Namen und bei einem Chef klein
-/// "Chef". Nach Namen geordnet (ohne auf Groß- und Kleinschreibung zu
+/// Buchstaben (wie im Kopf der App), dem Namen und bei einem Chef klein darunter
+/// "Chef-Rechte". Nach Namen geordnet (ohne auf Groß- und Kleinschreibung zu
 /// achten), ohne die Person [leaveOut] (die zuständige). Ein Tipp ruft
 /// [onChoose]. Die Liste rollt selbst; auch das Blatt in "Alle übergeben"
 /// nutzt sie.
@@ -98,23 +98,30 @@ class _PersonTile extends StatelessWidget {
             ),
             const SizedBox(width: KassaTokens.spaceLg),
             Expanded(
-              child: Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleMedium!.copyWith(fontWeight: FontWeight.w700),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium!.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (person.isChef)
+                    Text(
+                      l.handOverChef,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall!.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.ink2,
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (person.isChef) ...[
-              const SizedBox(width: KassaTokens.spaceMd),
-              Text(
-                l.handOverChef,
-                style: text.bodySmall!.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.ink2,
-                ),
-              ),
-            ],
           ],
         ),
       ),

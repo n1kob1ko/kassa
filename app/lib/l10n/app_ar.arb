@@ -791,7 +791,7 @@
   "handOverTable": "تسليم الطاولة",
   "handOverCounter": "تسليم الطلب",
   "handOverLocked": "دفع البطاقة مفتوح.",
-  "handOverChef": "المدير",
+  "handOverChef": "صلاحيات المدير",
   "handOverDone": "{name} أصبحت الآن مع {to}.",
   "handOverFailed": "لم ينجح ذلك. يرجى المراجعة مرة أخرى.",
   "orderLogHandedOver": "تم التسليم من {from} إلى {to}"

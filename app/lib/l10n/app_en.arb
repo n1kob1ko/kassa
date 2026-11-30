@@ -791,7 +791,7 @@
   "handOverTable": "Hand over table",
   "handOverCounter": "Hand over order",
   "handOverLocked": "Card payment pending.",
-  "handOverChef": "Manager",
+  "handOverChef": "Manager rights",
   "handOverDone": "{name} now belongs to {to}.",
   "handOverFailed": "That did not work. Please take another look.",
   "orderLogHandedOver": "Handed over from {from} to {to}"

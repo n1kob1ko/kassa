@@ -2820,7 +2820,7 @@ class L10nAr extends L10n {
   String get handOverLocked => 'دفع البطاقة مفتوح.';
 
   @override
-  String get handOverChef => 'المدير';
+  String get handOverChef => 'صلاحيات المدير';
 
   @override
   String handOverDone(String name, String to) {

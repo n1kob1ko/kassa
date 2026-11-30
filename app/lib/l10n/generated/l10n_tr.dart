@@ -2784,7 +2784,7 @@ class L10nTr extends L10n {
   String get handOverLocked => 'Kartla ödeme açık.';
 
   @override
-  String get handOverChef => 'Yönetici';
+  String get handOverChef => 'Yönetici yetkisi';
 
   @override
   String handOverDone(String name, String to) {

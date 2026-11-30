@@ -364,7 +364,7 @@ const _unsure = <String, Map<String, String>>{
     'allergenSoldOutUnknown': 'Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das?',
     'handOverDone': 'Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} artık {to} sorumluluğunda." (der Name steht ohne Endung). Passt das?',
     'orderLogHandedOver': 'Protokoll: "{from} kişisinden {to} kişisine devredildi" (Übergeben von A an B). Passt das?',
-    'handOverChef': 'Kleiner Zusatz "Chef" hinter dem Namen: "Yönetici", wie bei "Yalnızca yönetici". Passt das?',
+    'handOverChef': 'Kleine Zeile "Chef-Rechte" unter dem Namen: "Yönetici yetkisi". Passt das?',
     'stationPrinterSearch': 'Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das?',
   },
   'ar': {

@@ -2805,7 +2805,7 @@ class L10nDe extends L10n {
   String get handOverLocked => 'Kartenzahlung offen.';
 
   @override
-  String get handOverChef => 'Chef';
+  String get handOverChef => 'Chef-Rechte';
 
   @override
   String handOverDone(String name, String to) {

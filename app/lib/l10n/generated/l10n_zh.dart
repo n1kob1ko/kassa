@@ -2739,7 +2739,7 @@ class L10nZh extends L10n {
   String get handOverLocked => '刷卡付款未完成。';
 
   @override
-  String get handOverChef => '店长';
+  String get handOverChef => '店长权限';
 
   @override
   String handOverDone(String name, String to) {

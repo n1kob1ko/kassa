@@ -791,7 +791,7 @@
   "handOverTable": "Masayı devret",
   "handOverCounter": "Siparişi devret",
   "handOverLocked": "Kartla ödeme açık.",
-  "handOverChef": "Yönetici",
+  "handOverChef": "Yönetici yetkisi",
   "handOverDone": "{name} artık {to} sorumluluğunda.",
   "handOverFailed": "Olmadı. Lütfen tekrar bakın.",
   "orderLogHandedOver": "{from} kişisinden {to} kişisine devredildi"

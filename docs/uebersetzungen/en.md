@@ -927,7 +927,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben | Hand over table | Tisch übergeben: `handOverTable` |
 | Bestellung übergeben | Hand over order | Tisch übergeben: `handOverCounter` |
 | Kartenzahlung offen. | Card payment pending. | Tisch übergeben: `handOverLocked` |
-| Chef | Manager | Tisch übergeben: `handOverChef` |
+| Chef-Rechte | Manager rights | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name} now belongs to {to}. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | That did not work. Please take another look. | Tisch übergeben: `handOverFailed` |
 

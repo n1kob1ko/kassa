@@ -927,7 +927,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben | 转交餐桌 | Tisch übergeben: `handOverTable` |
 | Bestellung übergeben | 转交订单 | Tisch übergeben: `handOverCounter` |
 | Kartenzahlung offen. | 刷卡付款未完成。 | Tisch übergeben: `handOverLocked` |
-| Chef | 店长 | Tisch übergeben: `handOverChef` |
+| Chef-Rechte | 店长权限 | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name}现在归 {to} 负责。 | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | 没有成功。请再看一下。 | Tisch übergeben: `handOverFailed` |
 

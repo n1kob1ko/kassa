@@ -927,7 +927,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben | Masayı devret | Tisch übergeben: `handOverTable` |
 | Bestellung übergeben | Siparişi devret | Tisch übergeben: `handOverCounter` |
 | Kartenzahlung offen. | Kartla ödeme açık. | Tisch übergeben: `handOverLocked` |
-| Chef | Yönetici | Tisch übergeben: `handOverChef` |
+| Chef-Rechte | Yönetici yetkisi | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | Olmadı. Lütfen tekrar bakın. | Tisch übergeben: `handOverFailed` |
 
@@ -1005,7 +1005,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Allergene: `allergenSoldOutUnknown` | Allergene nicht erfasst | Alerjenler girilmedi | Satz im Blatt nach einem langen Tipp auf einen Artikel (nicht in der Wortliste, abgeleitet aus "Allergene" und "Nicht erfasst"): "Allergene nicht erfasst". Passt das? |
 | Tisch übergeben: `handOverDone` | {name} gehört jetzt {to}. | {name} artık {to} sorumluluğunda. | Hinweis nach "Tisch übergeben" ("Tisch 5 gehört jetzt Anna."): "{name} artık {to} sorumluluğunda." (der Name steht ohne Endung). Passt das? |
 | Bestellung: `orderLogHandedOver` | Übergeben von {from} an {to} | {from} kişisinden {to} kişisine devredildi | Protokoll: "{from} kişisinden {to} kişisine devredildi" (Übergeben von A an B). Passt das? |
-| Tisch übergeben: `handOverChef` | Chef | Yönetici | Kleiner Zusatz "Chef" hinter dem Namen: "Yönetici", wie bei "Yalnızca yönetici". Passt das? |
+| Tisch übergeben: `handOverChef` | Chef-Rechte | Yönetici yetkisi | Kleine Zeile "Chef-Rechte" unter dem Namen: "Yönetici yetkisi". Passt das? |
 | Stationen: `stationPrinterSearch` | Drucker suchen | Yazıcı ara | Taste "Drucker suchen" in der Auswahl des Druckers einer Station (nicht in der Wortliste, abgeleitet): "Yazıcı ara". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

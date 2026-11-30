@@ -791,7 +791,7 @@
   "handOverTable": "转交餐桌",
   "handOverCounter": "转交订单",
   "handOverLocked": "刷卡付款未完成。",
-  "handOverChef": "店长",
+  "handOverChef": "店长权限",
   "handOverDone": "{name}现在归 {to} 负责。",
   "handOverFailed": "没有成功。请再看一下。",
   "orderLogHandedOver": "由 {from} 转交给 {to}"

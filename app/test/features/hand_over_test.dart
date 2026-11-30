@@ -372,7 +372,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Chefs tragen "Chef" hinter dem Namen, nach Namen geordnet', (
+  testWidgets('Chefs tragen "Chef-Rechte" unter dem Namen', (
     t,
   ) async {
     await _pump(t, pin: '1234');
@@ -385,9 +385,9 @@ void main() {
     expect(
       find.descendant(
         of: _key('hand-over-to-${chef.id}'),
-        matching: find.text('Chef'),
+        matching: find.text('Chef-Rechte'),
       ),
-      findsNWidgets(2),
+      findsOneWidget,
     );
   });
 

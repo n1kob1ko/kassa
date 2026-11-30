@@ -927,7 +927,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben | تسليم الطاولة | Tisch übergeben: `handOverTable` |
 | Bestellung übergeben | تسليم الطلب | Tisch übergeben: `handOverCounter` |
 | Kartenzahlung offen. | دفع البطاقة مفتوح. | Tisch übergeben: `handOverLocked` |
-| Chef | المدير | Tisch übergeben: `handOverChef` |
+| Chef-Rechte | صلاحيات المدير | Tisch übergeben: `handOverChef` |
 | {name} gehört jetzt {to}. | {name} أصبحت الآن مع {to}. | Tisch übergeben: `handOverDone` |
 | Das ging nicht. Bitte noch einmal ansehen. | لم ينجح ذلك. يرجى المراجعة مرة أخرى. | Tisch übergeben: `handOverFailed` |
 

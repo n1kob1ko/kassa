@@ -2798,7 +2798,7 @@ class L10nEn extends L10n {
   String get handOverLocked => 'Card payment pending.';
 
   @override
-  String get handOverChef => 'Manager';
+  String get handOverChef => 'Manager rights';
 
   @override
   String handOverDone(String name, String to) {
