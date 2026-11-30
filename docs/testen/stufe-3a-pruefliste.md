@@ -104,7 +104,7 @@ Offen nach Teil C: "Tisch 1" und, wenn du Teil C gemacht hast, "Tisch 2". Beide 
 - [ ] Über "Zahlen" die Taste "2. Gang abrufen" tippen.
   Ein Zettel kommt: groß "ABRUF", darunter "2. Gang", "Tisch 3", Uhrzeit, dein Name und das Schnitzel. Das Dessert steht nicht drauf. Bei den Zeilen steht nur noch der Gang. Dazu steht jetzt "3. Gang abrufen" über "Zahlen".
 - [ ] Vor dem Dessert zahlen: "Zahlen" tippen, "Alles" wählen, bar bezahlen, "Fertig" tippen.
-  Alles ist bezahlt, auch das Dessert. Der Tisch bleibt trotzdem besetzt, weil das Dessert noch wartet. In der Übersicht zeigt die Kachel "Tisch 3" 0 € und "3. Gang wartet".
+  Alles ist bezahlt, auch das Dessert. Der Tisch bleibt trotzdem besetzt, weil das Dessert noch wartet. In der Übersicht zeigt die Kachel "Tisch 3" 0,00 € und "3. Gang wartet".
 - [ ] "Tisch 3" öffnen und "3. Gang abrufen" tippen.
   Der Zettel "ABRUF" mit "3. Gang" und dem Dessert kommt. Weil alles schon bezahlt ist, geht die Bestellung mit diesem Abruf zu Ende. Die Kassa verlässt sie von selbst und sagt kurz "Tisch 3 ist erledigt." Der Tisch ist danach frei.
 - [ ] "Bons" öffnen, den Reiter "Bestellungen" und dann "Tisch 3" tippen.
@@ -178,7 +178,7 @@ Offen nach Teil G: nichts. Den Satz "Tisch … ist erledigt." siehst du in Teil 
 - [ ] Zähl das Geld in der Lade, tippe den Betrag ein und tippe "Weiter".
   Es steht "Schritt 2 von 2" mit der Frage "Wie viel bleibt als Wechselgeld in der Lade?". Unten steht der Satz "2 Artikel sind heute ausverkauft und morgen wieder da." (Artikel X und Artikel Y) und die Taste "Tag abschließen".
 - [ ] Tippe ein, wie viel Wechselgeld in der Lade bleibt, und tippe "Tag abschließen".
-  Es steht "Tag abgeschlossen" und "Der Tag ist abgeschlossen." Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Der nächste Tag beginnt mit dem ersten Bon.
+  Es steht "Tag abgeschlossen" und "Der Tag ist abgeschlossen." Danach sind beide Artikel in der Kassa wieder normal, ohne "Ausverkauft". Öffnest du "Abschluss" später noch einmal, steht dort "Der nächste Tag beginnt mit dem ersten Bon."
 
 Offen nach Teil H: nichts.
 
