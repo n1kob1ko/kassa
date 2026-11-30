@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import '../core/app_language.dart';
 import '../core/enums.dart';
+import '../domain/device_role.dart';
 import '../domain/feature_access.dart';
 import '../domain/room.dart';
 import '../domain/table_access.dart';
@@ -508,6 +509,59 @@ class SettingsRepository {
       });
 
   Future<String?> readDraft() async => (await _row())?.receiptDraft;
+
+  /// Die Rolle des Geräts (Stufe 4b-1); ohne Zeile [DeviceRole.register].
+  Future<DeviceRole> deviceRole() async =>
+      DeviceRole.fromWire((await _row())?.deviceRole);
+
+  /// Zuerst die Rolle, danach jede Änderung (gleiche nur einmal).
+  Stream<DeviceRole> watchDeviceRole() =>
+      (_db.select(_db.settingsRows)..where((t) => t.id.equals(1)))
+          .watchSingleOrNull()
+          .map((r) => DeviceRole.fromWire(r?.deviceRole))
+          .distinct();
+
+  /// Macht dieses Gerät zum Handgerät Nummer [number] der Kassa
+  /// [registerName] an [registerAddress].
+  Future<void> becomeHandheld({
+    required String registerName,
+    required String registerAddress,
+    required int number,
+  }) => _db
+      .into(_db.settingsRows)
+      .insertOnConflictUpdate(
+        SettingsRowsCompanion(
+          id: const Value(1),
+          deviceRole: Value(DeviceRole.handheld.wire),
+          registerName: Value(registerName),
+          registerAddress: Value(registerAddress),
+          handheldNumber: Value(number),
+        ),
+      );
+
+  /// Die zuletzt bekannte Adresse der Kassa (am Handgerät).
+  Future<void> setRegisterAddress(String address) => _db
+      .into(_db.settingsRows)
+      .insertOnConflictUpdate(
+        SettingsRowsCompanion(
+          id: const Value(1),
+          registerAddress: Value(address),
+        ),
+      );
+
+  /// Die Kassa dieses Handgeräts und seine Nummer; null, wenn das Gerät
+  /// kein Handgerät ist oder ein Teil fehlt.
+  Future<({String name, String address, int number})?> handheldLink() async {
+    final r = await _row();
+    if (r == null || DeviceRole.fromWire(r.deviceRole) != DeviceRole.handheld) {
+      return null;
+    }
+    final name = r.registerName;
+    final address = r.registerAddress;
+    final number = r.handheldNumber;
+    if (name == null || address == null || number == null) return null;
+    return (name: name, address: address, number: number);
+  }
 
   /// `null` löscht den Entwurf.
   Future<void> writeDraft(String? json) async {

@@ -9,6 +9,7 @@ import '../core/clock.dart';
 import '../domain/catalog.dart';
 import '../domain/customer.dart';
 import '../domain/day.dart';
+import '../domain/device_role.dart';
 import '../domain/menu_dictionary.dart';
 import '../domain/order.dart';
 import '../domain/receipt.dart';
@@ -25,6 +26,8 @@ import 'customer_repository.dart';
 import 'database.dart';
 import 'day_repository.dart';
 import 'delivery_repository.dart';
+import 'handheld_draft_repository.dart';
+import 'handheld_repository.dart';
 import 'kitchen_slip_repository.dart';
 import 'order_repository.dart';
 import 'outbox_repository.dart';
@@ -79,6 +82,27 @@ final staffListProvider = FutureProvider.autoDispose<List<Staff>>(
 
 final settingsRepositoryProvider = Provider(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),
+);
+
+/// Die Rolle des Geräts (Stufe 4b-1), neu bei jeder Änderung.
+final deviceRoleProvider = StreamProvider<DeviceRole>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchDeviceRole(),
+);
+
+/// An der Kassa: die Handgeräte und die Antworten auf ihre Aufträge.
+final handheldRepositoryProvider = Provider(
+  (ref) => HandheldRepository(
+    ref.watch(databaseProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+/// Am Handgerät: die Entwürfe je Ort.
+final handheldDraftRepositoryProvider = Provider(
+  (ref) => HandheldDraftRepository(
+    ref.watch(databaseProvider),
+    ref.watch(clockProvider),
+  ),
 );
 
 final dayRepositoryProvider = Provider(

@@ -3833,6 +3833,51 @@ class $SettingsRowsTable extends SettingsRows
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _deviceRoleMeta = const VerificationMeta(
+    'deviceRole',
+  );
+  @override
+  late final GeneratedColumn<String> deviceRole = GeneratedColumn<String>(
+    'device_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('register'),
+  );
+  static const VerificationMeta _registerNameMeta = const VerificationMeta(
+    'registerName',
+  );
+  @override
+  late final GeneratedColumn<String> registerName = GeneratedColumn<String>(
+    'register_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _registerAddressMeta = const VerificationMeta(
+    'registerAddress',
+  );
+  @override
+  late final GeneratedColumn<String> registerAddress = GeneratedColumn<String>(
+    'register_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _handheldNumberMeta = const VerificationMeta(
+    'handheldNumber',
+  );
+  @override
+  late final GeneratedColumn<int> handheldNumber = GeneratedColumn<int>(
+    'handheld_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3872,6 +3917,10 @@ class $SettingsRowsTable extends SettingsRows
     tableAccess,
     logoutAfterOrder,
     tipPayoutCash,
+    deviceRole,
+    registerName,
+    registerAddress,
+    handheldNumber,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4182,6 +4231,39 @@ class $SettingsRowsTable extends SettingsRows
         ),
       );
     }
+    if (data.containsKey('device_role')) {
+      context.handle(
+        _deviceRoleMeta,
+        deviceRole.isAcceptableOrUnknown(data['device_role']!, _deviceRoleMeta),
+      );
+    }
+    if (data.containsKey('register_name')) {
+      context.handle(
+        _registerNameMeta,
+        registerName.isAcceptableOrUnknown(
+          data['register_name']!,
+          _registerNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('register_address')) {
+      context.handle(
+        _registerAddressMeta,
+        registerAddress.isAcceptableOrUnknown(
+          data['register_address']!,
+          _registerAddressMeta,
+        ),
+      );
+    }
+    if (data.containsKey('handheld_number')) {
+      context.handle(
+        _handheldNumberMeta,
+        handheldNumber.isAcceptableOrUnknown(
+          data['handheld_number']!,
+          _handheldNumberMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4339,6 +4421,22 @@ class $SettingsRowsTable extends SettingsRows
         DriftSqlType.bool,
         data['${effectivePrefix}tip_payout_cash'],
       )!,
+      deviceRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_role'],
+      )!,
+      registerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}register_name'],
+      ),
+      registerAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}register_address'],
+      ),
+      handheldNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}handheld_number'],
+      ),
     );
   }
 
@@ -4422,6 +4520,15 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final String tableAccess;
   final bool logoutAfterOrder;
   final bool tipPayoutCash;
+
+  /// Stufe 4b-1: die Rolle des Geräts (`register` oder `handheld`, siehe
+  /// `DeviceRole`). Am Handgerät: Name und zuletzt bekannte Adresse der
+  /// Kassa und die eigene Nummer. Der Schlüssel liegt nicht hier, sondern im
+  /// geschützten Speicher.
+  final String deviceRole;
+  final String? registerName;
+  final String? registerAddress;
+  final int? handheldNumber;
   const SettingsRow({
     required this.id,
     required this.cashDrawerEnabled,
@@ -4460,6 +4567,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.tableAccess,
     required this.logoutAfterOrder,
     required this.tipPayoutCash,
+    required this.deviceRole,
+    this.registerName,
+    this.registerAddress,
+    this.handheldNumber,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4511,6 +4622,16 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     map['table_access'] = Variable<String>(tableAccess);
     map['logout_after_order'] = Variable<bool>(logoutAfterOrder);
     map['tip_payout_cash'] = Variable<bool>(tipPayoutCash);
+    map['device_role'] = Variable<String>(deviceRole);
+    if (!nullToAbsent || registerName != null) {
+      map['register_name'] = Variable<String>(registerName);
+    }
+    if (!nullToAbsent || registerAddress != null) {
+      map['register_address'] = Variable<String>(registerAddress);
+    }
+    if (!nullToAbsent || handheldNumber != null) {
+      map['handheld_number'] = Variable<int>(handheldNumber);
+    }
     return map;
   }
 
@@ -4563,6 +4684,16 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       tableAccess: Value(tableAccess),
       logoutAfterOrder: Value(logoutAfterOrder),
       tipPayoutCash: Value(tipPayoutCash),
+      deviceRole: Value(deviceRole),
+      registerName: registerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registerName),
+      registerAddress: registerAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registerAddress),
+      handheldNumber: handheldNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(handheldNumber),
     );
   }
 
@@ -4623,6 +4754,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       tableAccess: serializer.fromJson<String>(json['tableAccess']),
       logoutAfterOrder: serializer.fromJson<bool>(json['logoutAfterOrder']),
       tipPayoutCash: serializer.fromJson<bool>(json['tipPayoutCash']),
+      deviceRole: serializer.fromJson<String>(json['deviceRole']),
+      registerName: serializer.fromJson<String?>(json['registerName']),
+      registerAddress: serializer.fromJson<String?>(json['registerAddress']),
+      handheldNumber: serializer.fromJson<int?>(json['handheldNumber']),
     );
   }
   @override
@@ -4668,6 +4803,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'tableAccess': serializer.toJson<String>(tableAccess),
       'logoutAfterOrder': serializer.toJson<bool>(logoutAfterOrder),
       'tipPayoutCash': serializer.toJson<bool>(tipPayoutCash),
+      'deviceRole': serializer.toJson<String>(deviceRole),
+      'registerName': serializer.toJson<String?>(registerName),
+      'registerAddress': serializer.toJson<String?>(registerAddress),
+      'handheldNumber': serializer.toJson<int?>(handheldNumber),
     };
   }
 
@@ -4709,6 +4848,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     String? tableAccess,
     bool? logoutAfterOrder,
     bool? tipPayoutCash,
+    String? deviceRole,
+    Value<String?> registerName = const Value.absent(),
+    Value<String?> registerAddress = const Value.absent(),
+    Value<int?> handheldNumber = const Value.absent(),
   }) => SettingsRow(
     id: id ?? this.id,
     cashDrawerEnabled: cashDrawerEnabled ?? this.cashDrawerEnabled,
@@ -4753,6 +4896,14 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     tableAccess: tableAccess ?? this.tableAccess,
     logoutAfterOrder: logoutAfterOrder ?? this.logoutAfterOrder,
     tipPayoutCash: tipPayoutCash ?? this.tipPayoutCash,
+    deviceRole: deviceRole ?? this.deviceRole,
+    registerName: registerName.present ? registerName.value : this.registerName,
+    registerAddress: registerAddress.present
+        ? registerAddress.value
+        : this.registerAddress,
+    handheldNumber: handheldNumber.present
+        ? handheldNumber.value
+        : this.handheldNumber,
   );
   SettingsRow copyWithCompanion(SettingsRowsCompanion data) {
     return SettingsRow(
@@ -4849,6 +5000,18 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       tipPayoutCash: data.tipPayoutCash.present
           ? data.tipPayoutCash.value
           : this.tipPayoutCash,
+      deviceRole: data.deviceRole.present
+          ? data.deviceRole.value
+          : this.deviceRole,
+      registerName: data.registerName.present
+          ? data.registerName.value
+          : this.registerName,
+      registerAddress: data.registerAddress.present
+          ? data.registerAddress.value
+          : this.registerAddress,
+      handheldNumber: data.handheldNumber.present
+          ? data.handheldNumber.value
+          : this.handheldNumber,
     );
   }
 
@@ -4891,7 +5054,11 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('rooms: $rooms, ')
           ..write('tableAccess: $tableAccess, ')
           ..write('logoutAfterOrder: $logoutAfterOrder, ')
-          ..write('tipPayoutCash: $tipPayoutCash')
+          ..write('tipPayoutCash: $tipPayoutCash, ')
+          ..write('deviceRole: $deviceRole, ')
+          ..write('registerName: $registerName, ')
+          ..write('registerAddress: $registerAddress, ')
+          ..write('handheldNumber: $handheldNumber')
           ..write(')'))
         .toString();
   }
@@ -4935,6 +5102,10 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     tableAccess,
     logoutAfterOrder,
     tipPayoutCash,
+    deviceRole,
+    registerName,
+    registerAddress,
+    handheldNumber,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -4976,7 +5147,11 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.rooms == this.rooms &&
           other.tableAccess == this.tableAccess &&
           other.logoutAfterOrder == this.logoutAfterOrder &&
-          other.tipPayoutCash == this.tipPayoutCash);
+          other.tipPayoutCash == this.tipPayoutCash &&
+          other.deviceRole == this.deviceRole &&
+          other.registerName == this.registerName &&
+          other.registerAddress == this.registerAddress &&
+          other.handheldNumber == this.handheldNumber);
 }
 
 class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
@@ -5017,6 +5192,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
   final Value<String> tableAccess;
   final Value<bool> logoutAfterOrder;
   final Value<bool> tipPayoutCash;
+  final Value<String> deviceRole;
+  final Value<String?> registerName;
+  final Value<String?> registerAddress;
+  final Value<int?> handheldNumber;
   const SettingsRowsCompanion({
     this.id = const Value.absent(),
     this.cashDrawerEnabled = const Value.absent(),
@@ -5055,6 +5234,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     this.tableAccess = const Value.absent(),
     this.logoutAfterOrder = const Value.absent(),
     this.tipPayoutCash = const Value.absent(),
+    this.deviceRole = const Value.absent(),
+    this.registerName = const Value.absent(),
+    this.registerAddress = const Value.absent(),
+    this.handheldNumber = const Value.absent(),
   });
   SettingsRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -5094,6 +5277,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     this.tableAccess = const Value.absent(),
     this.logoutAfterOrder = const Value.absent(),
     this.tipPayoutCash = const Value.absent(),
+    this.deviceRole = const Value.absent(),
+    this.registerName = const Value.absent(),
+    this.registerAddress = const Value.absent(),
+    this.handheldNumber = const Value.absent(),
   });
   static Insertable<SettingsRow> custom({
     Expression<int>? id,
@@ -5133,6 +5320,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     Expression<String>? tableAccess,
     Expression<bool>? logoutAfterOrder,
     Expression<bool>? tipPayoutCash,
+    Expression<String>? deviceRole,
+    Expression<String>? registerName,
+    Expression<String>? registerAddress,
+    Expression<int>? handheldNumber,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5179,6 +5370,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       if (tableAccess != null) 'table_access': tableAccess,
       if (logoutAfterOrder != null) 'logout_after_order': logoutAfterOrder,
       if (tipPayoutCash != null) 'tip_payout_cash': tipPayoutCash,
+      if (deviceRole != null) 'device_role': deviceRole,
+      if (registerName != null) 'register_name': registerName,
+      if (registerAddress != null) 'register_address': registerAddress,
+      if (handheldNumber != null) 'handheld_number': handheldNumber,
     });
   }
 
@@ -5220,6 +5415,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     Value<String>? tableAccess,
     Value<bool>? logoutAfterOrder,
     Value<bool>? tipPayoutCash,
+    Value<String>? deviceRole,
+    Value<String?>? registerName,
+    Value<String?>? registerAddress,
+    Value<int?>? handheldNumber,
   }) {
     return SettingsRowsCompanion(
       id: id ?? this.id,
@@ -5262,6 +5461,10 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
       tableAccess: tableAccess ?? this.tableAccess,
       logoutAfterOrder: logoutAfterOrder ?? this.logoutAfterOrder,
       tipPayoutCash: tipPayoutCash ?? this.tipPayoutCash,
+      deviceRole: deviceRole ?? this.deviceRole,
+      registerName: registerName ?? this.registerName,
+      registerAddress: registerAddress ?? this.registerAddress,
+      handheldNumber: handheldNumber ?? this.handheldNumber,
     );
   }
 
@@ -5387,6 +5590,18 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
     if (tipPayoutCash.present) {
       map['tip_payout_cash'] = Variable<bool>(tipPayoutCash.value);
     }
+    if (deviceRole.present) {
+      map['device_role'] = Variable<String>(deviceRole.value);
+    }
+    if (registerName.present) {
+      map['register_name'] = Variable<String>(registerName.value);
+    }
+    if (registerAddress.present) {
+      map['register_address'] = Variable<String>(registerAddress.value);
+    }
+    if (handheldNumber.present) {
+      map['handheld_number'] = Variable<int>(handheldNumber.value);
+    }
     return map;
   }
 
@@ -5429,7 +5644,11 @@ class SettingsRowsCompanion extends UpdateCompanion<SettingsRow> {
           ..write('rooms: $rooms, ')
           ..write('tableAccess: $tableAccess, ')
           ..write('logoutAfterOrder: $logoutAfterOrder, ')
-          ..write('tipPayoutCash: $tipPayoutCash')
+          ..write('tipPayoutCash: $tipPayoutCash, ')
+          ..write('deviceRole: $deviceRole, ')
+          ..write('registerName: $registerName, ')
+          ..write('registerAddress: $registerAddress, ')
+          ..write('handheldNumber: $handheldNumber')
           ..write(')'))
         .toString();
   }
@@ -20550,6 +20769,1276 @@ class SoldOutItemRowsCompanion extends UpdateCompanion<SoldOutItemRow> {
   }
 }
 
+class $HandheldRowsTable extends HandheldRows
+    with TableInfo<$HandheldRowsTable, HandheldRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HandheldRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<int> number = GeneratedColumn<int>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _installIdMeta = const VerificationMeta(
+    'installId',
+  );
+  @override
+  late final GeneratedColumn<String> installId = GeneratedColumn<String>(
+    'install_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _connectedSinceMeta = const VerificationMeta(
+    'connectedSince',
+  );
+  @override
+  late final GeneratedColumn<DateTime> connectedSince =
+      GeneratedColumn<DateTime>(
+        'connected_since',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastSeenAtMeta = const VerificationMeta(
+    'lastSeenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSeenAt = GeneratedColumn<DateTime>(
+    'last_seen_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _removedAtMeta = const VerificationMeta(
+    'removedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> removedAt = GeneratedColumn<DateTime>(
+    'removed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    number,
+    installId,
+    createdAt,
+    expiresAt,
+    connectedSince,
+    lastSeenAt,
+    removedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'handhelds';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HandheldRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('install_id')) {
+      context.handle(
+        _installIdMeta,
+        installId.isAcceptableOrUnknown(data['install_id']!, _installIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('connected_since')) {
+      context.handle(
+        _connectedSinceMeta,
+        connectedSince.isAcceptableOrUnknown(
+          data['connected_since']!,
+          _connectedSinceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_seen_at')) {
+      context.handle(
+        _lastSeenAtMeta,
+        lastSeenAt.isAcceptableOrUnknown(
+          data['last_seen_at']!,
+          _lastSeenAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('removed_at')) {
+      context.handle(
+        _removedAtMeta,
+        removedAt.isAcceptableOrUnknown(data['removed_at']!, _removedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HandheldRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HandheldRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}number'],
+      )!,
+      installId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}install_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+      connectedSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}connected_since'],
+      ),
+      lastSeenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_seen_at'],
+      ),
+      removedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}removed_at'],
+      ),
+    );
+  }
+
+  @override
+  $HandheldRowsTable createAlias(String alias) {
+    return $HandheldRowsTable(attachedDatabase, alias);
+  }
+}
+
+class HandheldRow extends DataClass implements Insertable<HandheldRow> {
+  /// 32 Hex-Zeichen (klein).
+  final String id;
+
+  /// Die Nummer des Handgeräts, ab 1; jede nur einmal.
+  final int number;
+
+  /// Die Installation, an die die erste Begrüßung die Zeile bindet.
+  final String? installId;
+  final DateTime createdAt;
+  final DateTime? expiresAt;
+  final DateTime? connectedSince;
+  final DateTime? lastSeenAt;
+  final DateTime? removedAt;
+  const HandheldRow({
+    required this.id,
+    required this.number,
+    this.installId,
+    required this.createdAt,
+    this.expiresAt,
+    this.connectedSince,
+    this.lastSeenAt,
+    this.removedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['number'] = Variable<int>(number);
+    if (!nullToAbsent || installId != null) {
+      map['install_id'] = Variable<String>(installId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    if (!nullToAbsent || connectedSince != null) {
+      map['connected_since'] = Variable<DateTime>(connectedSince);
+    }
+    if (!nullToAbsent || lastSeenAt != null) {
+      map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
+    }
+    if (!nullToAbsent || removedAt != null) {
+      map['removed_at'] = Variable<DateTime>(removedAt);
+    }
+    return map;
+  }
+
+  HandheldRowsCompanion toCompanion(bool nullToAbsent) {
+    return HandheldRowsCompanion(
+      id: Value(id),
+      number: Value(number),
+      installId: installId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(installId),
+      createdAt: Value(createdAt),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      connectedSince: connectedSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(connectedSince),
+      lastSeenAt: lastSeenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSeenAt),
+      removedAt: removedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(removedAt),
+    );
+  }
+
+  factory HandheldRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HandheldRow(
+      id: serializer.fromJson<String>(json['id']),
+      number: serializer.fromJson<int>(json['number']),
+      installId: serializer.fromJson<String?>(json['installId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      connectedSince: serializer.fromJson<DateTime?>(json['connectedSince']),
+      lastSeenAt: serializer.fromJson<DateTime?>(json['lastSeenAt']),
+      removedAt: serializer.fromJson<DateTime?>(json['removedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'number': serializer.toJson<int>(number),
+      'installId': serializer.toJson<String?>(installId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'connectedSince': serializer.toJson<DateTime?>(connectedSince),
+      'lastSeenAt': serializer.toJson<DateTime?>(lastSeenAt),
+      'removedAt': serializer.toJson<DateTime?>(removedAt),
+    };
+  }
+
+  HandheldRow copyWith({
+    String? id,
+    int? number,
+    Value<String?> installId = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> expiresAt = const Value.absent(),
+    Value<DateTime?> connectedSince = const Value.absent(),
+    Value<DateTime?> lastSeenAt = const Value.absent(),
+    Value<DateTime?> removedAt = const Value.absent(),
+  }) => HandheldRow(
+    id: id ?? this.id,
+    number: number ?? this.number,
+    installId: installId.present ? installId.value : this.installId,
+    createdAt: createdAt ?? this.createdAt,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    connectedSince: connectedSince.present
+        ? connectedSince.value
+        : this.connectedSince,
+    lastSeenAt: lastSeenAt.present ? lastSeenAt.value : this.lastSeenAt,
+    removedAt: removedAt.present ? removedAt.value : this.removedAt,
+  );
+  HandheldRow copyWithCompanion(HandheldRowsCompanion data) {
+    return HandheldRow(
+      id: data.id.present ? data.id.value : this.id,
+      number: data.number.present ? data.number.value : this.number,
+      installId: data.installId.present ? data.installId.value : this.installId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      connectedSince: data.connectedSince.present
+          ? data.connectedSince.value
+          : this.connectedSince,
+      lastSeenAt: data.lastSeenAt.present
+          ? data.lastSeenAt.value
+          : this.lastSeenAt,
+      removedAt: data.removedAt.present ? data.removedAt.value : this.removedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldRow(')
+          ..write('id: $id, ')
+          ..write('number: $number, ')
+          ..write('installId: $installId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('connectedSince: $connectedSince, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('removedAt: $removedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    number,
+    installId,
+    createdAt,
+    expiresAt,
+    connectedSince,
+    lastSeenAt,
+    removedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HandheldRow &&
+          other.id == this.id &&
+          other.number == this.number &&
+          other.installId == this.installId &&
+          other.createdAt == this.createdAt &&
+          other.expiresAt == this.expiresAt &&
+          other.connectedSince == this.connectedSince &&
+          other.lastSeenAt == this.lastSeenAt &&
+          other.removedAt == this.removedAt);
+}
+
+class HandheldRowsCompanion extends UpdateCompanion<HandheldRow> {
+  final Value<String> id;
+  final Value<int> number;
+  final Value<String?> installId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> expiresAt;
+  final Value<DateTime?> connectedSince;
+  final Value<DateTime?> lastSeenAt;
+  final Value<DateTime?> removedAt;
+  final Value<int> rowid;
+  const HandheldRowsCompanion({
+    this.id = const Value.absent(),
+    this.number = const Value.absent(),
+    this.installId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.connectedSince = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+    this.removedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HandheldRowsCompanion.insert({
+    required String id,
+    required int number,
+    this.installId = const Value.absent(),
+    required DateTime createdAt,
+    this.expiresAt = const Value.absent(),
+    this.connectedSince = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+    this.removedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       number = Value(number),
+       createdAt = Value(createdAt);
+  static Insertable<HandheldRow> custom({
+    Expression<String>? id,
+    Expression<int>? number,
+    Expression<String>? installId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? expiresAt,
+    Expression<DateTime>? connectedSince,
+    Expression<DateTime>? lastSeenAt,
+    Expression<DateTime>? removedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (number != null) 'number': number,
+      if (installId != null) 'install_id': installId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (connectedSince != null) 'connected_since': connectedSince,
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
+      if (removedAt != null) 'removed_at': removedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HandheldRowsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? number,
+    Value<String?>? installId,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? expiresAt,
+    Value<DateTime?>? connectedSince,
+    Value<DateTime?>? lastSeenAt,
+    Value<DateTime?>? removedAt,
+    Value<int>? rowid,
+  }) {
+    return HandheldRowsCompanion(
+      id: id ?? this.id,
+      number: number ?? this.number,
+      installId: installId ?? this.installId,
+      createdAt: createdAt ?? this.createdAt,
+      expiresAt: expiresAt ?? this.expiresAt,
+      connectedSince: connectedSince ?? this.connectedSince,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      removedAt: removedAt ?? this.removedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<int>(number.value);
+    }
+    if (installId.present) {
+      map['install_id'] = Variable<String>(installId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (connectedSince.present) {
+      map['connected_since'] = Variable<DateTime>(connectedSince.value);
+    }
+    if (lastSeenAt.present) {
+      map['last_seen_at'] = Variable<DateTime>(lastSeenAt.value);
+    }
+    if (removedAt.present) {
+      map['removed_at'] = Variable<DateTime>(removedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('number: $number, ')
+          ..write('installId: $installId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('connectedSince: $connectedSince, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('removedAt: $removedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HandheldCommandRowsTable extends HandheldCommandRows
+    with TableInfo<$HandheldCommandRowsTable, HandheldCommandRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HandheldCommandRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _handheldIdMeta = const VerificationMeta(
+    'handheldId',
+  );
+  @override
+  late final GeneratedColumn<String> handheldId = GeneratedColumn<String>(
+    'handheld_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<String> staffId = GeneratedColumn<String>(
+    'staff_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerJsonMeta = const VerificationMeta(
+    'answerJson',
+  );
+  @override
+  late final GeneratedColumn<String> answerJson = GeneratedColumn<String>(
+    'answer_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    handheldId,
+    staffId,
+    kind,
+    at,
+    answerJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'handheld_commands';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HandheldCommandRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('handheld_id')) {
+      context.handle(
+        _handheldIdMeta,
+        handheldId.isAcceptableOrUnknown(data['handheld_id']!, _handheldIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_handheldIdMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_staffIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('answer_json')) {
+      context.handle(
+        _answerJsonMeta,
+        answerJson.isAcceptableOrUnknown(data['answer_json']!, _answerJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answerJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HandheldCommandRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HandheldCommandRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      handheldId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}handheld_id'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      answerJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer_json'],
+      )!,
+    );
+  }
+
+  @override
+  $HandheldCommandRowsTable createAlias(String alias) {
+    return $HandheldCommandRowsTable(attachedDatabase, alias);
+  }
+}
+
+class HandheldCommandRow extends DataClass
+    implements Insertable<HandheldCommandRow> {
+  /// Die Nummer des Auftrags, die das Handgerät vergibt.
+  final String id;
+  final String handheldId;
+  final String staffId;
+  final String kind;
+  final DateTime at;
+  final String answerJson;
+  const HandheldCommandRow({
+    required this.id,
+    required this.handheldId,
+    required this.staffId,
+    required this.kind,
+    required this.at,
+    required this.answerJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['handheld_id'] = Variable<String>(handheldId);
+    map['staff_id'] = Variable<String>(staffId);
+    map['kind'] = Variable<String>(kind);
+    map['at'] = Variable<DateTime>(at);
+    map['answer_json'] = Variable<String>(answerJson);
+    return map;
+  }
+
+  HandheldCommandRowsCompanion toCompanion(bool nullToAbsent) {
+    return HandheldCommandRowsCompanion(
+      id: Value(id),
+      handheldId: Value(handheldId),
+      staffId: Value(staffId),
+      kind: Value(kind),
+      at: Value(at),
+      answerJson: Value(answerJson),
+    );
+  }
+
+  factory HandheldCommandRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HandheldCommandRow(
+      id: serializer.fromJson<String>(json['id']),
+      handheldId: serializer.fromJson<String>(json['handheldId']),
+      staffId: serializer.fromJson<String>(json['staffId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      answerJson: serializer.fromJson<String>(json['answerJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'handheldId': serializer.toJson<String>(handheldId),
+      'staffId': serializer.toJson<String>(staffId),
+      'kind': serializer.toJson<String>(kind),
+      'at': serializer.toJson<DateTime>(at),
+      'answerJson': serializer.toJson<String>(answerJson),
+    };
+  }
+
+  HandheldCommandRow copyWith({
+    String? id,
+    String? handheldId,
+    String? staffId,
+    String? kind,
+    DateTime? at,
+    String? answerJson,
+  }) => HandheldCommandRow(
+    id: id ?? this.id,
+    handheldId: handheldId ?? this.handheldId,
+    staffId: staffId ?? this.staffId,
+    kind: kind ?? this.kind,
+    at: at ?? this.at,
+    answerJson: answerJson ?? this.answerJson,
+  );
+  HandheldCommandRow copyWithCompanion(HandheldCommandRowsCompanion data) {
+    return HandheldCommandRow(
+      id: data.id.present ? data.id.value : this.id,
+      handheldId: data.handheldId.present
+          ? data.handheldId.value
+          : this.handheldId,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      at: data.at.present ? data.at.value : this.at,
+      answerJson: data.answerJson.present
+          ? data.answerJson.value
+          : this.answerJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldCommandRow(')
+          ..write('id: $id, ')
+          ..write('handheldId: $handheldId, ')
+          ..write('staffId: $staffId, ')
+          ..write('kind: $kind, ')
+          ..write('at: $at, ')
+          ..write('answerJson: $answerJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, handheldId, staffId, kind, at, answerJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HandheldCommandRow &&
+          other.id == this.id &&
+          other.handheldId == this.handheldId &&
+          other.staffId == this.staffId &&
+          other.kind == this.kind &&
+          other.at == this.at &&
+          other.answerJson == this.answerJson);
+}
+
+class HandheldCommandRowsCompanion extends UpdateCompanion<HandheldCommandRow> {
+  final Value<String> id;
+  final Value<String> handheldId;
+  final Value<String> staffId;
+  final Value<String> kind;
+  final Value<DateTime> at;
+  final Value<String> answerJson;
+  final Value<int> rowid;
+  const HandheldCommandRowsCompanion({
+    this.id = const Value.absent(),
+    this.handheldId = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.at = const Value.absent(),
+    this.answerJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HandheldCommandRowsCompanion.insert({
+    required String id,
+    required String handheldId,
+    required String staffId,
+    required String kind,
+    required DateTime at,
+    required String answerJson,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       handheldId = Value(handheldId),
+       staffId = Value(staffId),
+       kind = Value(kind),
+       at = Value(at),
+       answerJson = Value(answerJson);
+  static Insertable<HandheldCommandRow> custom({
+    Expression<String>? id,
+    Expression<String>? handheldId,
+    Expression<String>? staffId,
+    Expression<String>? kind,
+    Expression<DateTime>? at,
+    Expression<String>? answerJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (handheldId != null) 'handheld_id': handheldId,
+      if (staffId != null) 'staff_id': staffId,
+      if (kind != null) 'kind': kind,
+      if (at != null) 'at': at,
+      if (answerJson != null) 'answer_json': answerJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HandheldCommandRowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? handheldId,
+    Value<String>? staffId,
+    Value<String>? kind,
+    Value<DateTime>? at,
+    Value<String>? answerJson,
+    Value<int>? rowid,
+  }) {
+    return HandheldCommandRowsCompanion(
+      id: id ?? this.id,
+      handheldId: handheldId ?? this.handheldId,
+      staffId: staffId ?? this.staffId,
+      kind: kind ?? this.kind,
+      at: at ?? this.at,
+      answerJson: answerJson ?? this.answerJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (handheldId.present) {
+      map['handheld_id'] = Variable<String>(handheldId.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<String>(staffId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (answerJson.present) {
+      map['answer_json'] = Variable<String>(answerJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldCommandRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('handheldId: $handheldId, ')
+          ..write('staffId: $staffId, ')
+          ..write('kind: $kind, ')
+          ..write('at: $at, ')
+          ..write('answerJson: $answerJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HandheldDraftRowsTable extends HandheldDraftRows
+    with TableInfo<$HandheldDraftRowsTable, HandheldDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HandheldDraftRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _placeMeta = const VerificationMeta('place');
+  @override
+  late final GeneratedColumn<String> place = GeneratedColumn<String>(
+    'place',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cartJsonMeta = const VerificationMeta(
+    'cartJson',
+  );
+  @override
+  late final GeneratedColumn<String> cartJson = GeneratedColumn<String>(
+    'cart_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingCommandIdMeta = const VerificationMeta(
+    'pendingCommandId',
+  );
+  @override
+  late final GeneratedColumn<String> pendingCommandId = GeneratedColumn<String>(
+    'pending_command_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    place,
+    cartJson,
+    pendingCommandId,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'handheld_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HandheldDraftRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('place')) {
+      context.handle(
+        _placeMeta,
+        place.isAcceptableOrUnknown(data['place']!, _placeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_placeMeta);
+    }
+    if (data.containsKey('cart_json')) {
+      context.handle(
+        _cartJsonMeta,
+        cartJson.isAcceptableOrUnknown(data['cart_json']!, _cartJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cartJsonMeta);
+    }
+    if (data.containsKey('pending_command_id')) {
+      context.handle(
+        _pendingCommandIdMeta,
+        pendingCommandId.isAcceptableOrUnknown(
+          data['pending_command_id']!,
+          _pendingCommandIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {place};
+  @override
+  HandheldDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HandheldDraftRow(
+      place: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}place'],
+      )!,
+      cartJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cart_json'],
+      )!,
+      pendingCommandId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pending_command_id'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HandheldDraftRowsTable createAlias(String alias) {
+    return $HandheldDraftRowsTable(attachedDatabase, alias);
+  }
+}
+
+class HandheldDraftRow extends DataClass
+    implements Insertable<HandheldDraftRow> {
+  final String place;
+  final String cartJson;
+  final String? pendingCommandId;
+  final DateTime updatedAt;
+  const HandheldDraftRow({
+    required this.place,
+    required this.cartJson,
+    this.pendingCommandId,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['place'] = Variable<String>(place);
+    map['cart_json'] = Variable<String>(cartJson);
+    if (!nullToAbsent || pendingCommandId != null) {
+      map['pending_command_id'] = Variable<String>(pendingCommandId);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  HandheldDraftRowsCompanion toCompanion(bool nullToAbsent) {
+    return HandheldDraftRowsCompanion(
+      place: Value(place),
+      cartJson: Value(cartJson),
+      pendingCommandId: pendingCommandId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingCommandId),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory HandheldDraftRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HandheldDraftRow(
+      place: serializer.fromJson<String>(json['place']),
+      cartJson: serializer.fromJson<String>(json['cartJson']),
+      pendingCommandId: serializer.fromJson<String?>(json['pendingCommandId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'place': serializer.toJson<String>(place),
+      'cartJson': serializer.toJson<String>(cartJson),
+      'pendingCommandId': serializer.toJson<String?>(pendingCommandId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  HandheldDraftRow copyWith({
+    String? place,
+    String? cartJson,
+    Value<String?> pendingCommandId = const Value.absent(),
+    DateTime? updatedAt,
+  }) => HandheldDraftRow(
+    place: place ?? this.place,
+    cartJson: cartJson ?? this.cartJson,
+    pendingCommandId: pendingCommandId.present
+        ? pendingCommandId.value
+        : this.pendingCommandId,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  HandheldDraftRow copyWithCompanion(HandheldDraftRowsCompanion data) {
+    return HandheldDraftRow(
+      place: data.place.present ? data.place.value : this.place,
+      cartJson: data.cartJson.present ? data.cartJson.value : this.cartJson,
+      pendingCommandId: data.pendingCommandId.present
+          ? data.pendingCommandId.value
+          : this.pendingCommandId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldDraftRow(')
+          ..write('place: $place, ')
+          ..write('cartJson: $cartJson, ')
+          ..write('pendingCommandId: $pendingCommandId, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(place, cartJson, pendingCommandId, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HandheldDraftRow &&
+          other.place == this.place &&
+          other.cartJson == this.cartJson &&
+          other.pendingCommandId == this.pendingCommandId &&
+          other.updatedAt == this.updatedAt);
+}
+
+class HandheldDraftRowsCompanion extends UpdateCompanion<HandheldDraftRow> {
+  final Value<String> place;
+  final Value<String> cartJson;
+  final Value<String?> pendingCommandId;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const HandheldDraftRowsCompanion({
+    this.place = const Value.absent(),
+    this.cartJson = const Value.absent(),
+    this.pendingCommandId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HandheldDraftRowsCompanion.insert({
+    required String place,
+    required String cartJson,
+    this.pendingCommandId = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : place = Value(place),
+       cartJson = Value(cartJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<HandheldDraftRow> custom({
+    Expression<String>? place,
+    Expression<String>? cartJson,
+    Expression<String>? pendingCommandId,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (place != null) 'place': place,
+      if (cartJson != null) 'cart_json': cartJson,
+      if (pendingCommandId != null) 'pending_command_id': pendingCommandId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HandheldDraftRowsCompanion copyWith({
+    Value<String>? place,
+    Value<String>? cartJson,
+    Value<String?>? pendingCommandId,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return HandheldDraftRowsCompanion(
+      place: place ?? this.place,
+      cartJson: cartJson ?? this.cartJson,
+      pendingCommandId: pendingCommandId ?? this.pendingCommandId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (place.present) {
+      map['place'] = Variable<String>(place.value);
+    }
+    if (cartJson.present) {
+      map['cart_json'] = Variable<String>(cartJson.value);
+    }
+    if (pendingCommandId.present) {
+      map['pending_command_id'] = Variable<String>(pendingCommandId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldDraftRowsCompanion(')
+          ..write('place: $place, ')
+          ..write('cartJson: $cartJson, ')
+          ..write('pendingCommandId: $pendingCommandId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KassaDatabase extends GeneratedDatabase {
   _$KassaDatabase(QueryExecutor e) : super(e);
   $KassaDatabaseManager get managers => $KassaDatabaseManager(this);
@@ -20610,6 +22099,11 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
   late final $SoldOutItemRowsTable soldOutItemRows = $SoldOutItemRowsTable(
     this,
   );
+  late final $HandheldRowsTable handheldRows = $HandheldRowsTable(this);
+  late final $HandheldCommandRowsTable handheldCommandRows =
+      $HandheldCommandRowsTable(this);
+  late final $HandheldDraftRowsTable handheldDraftRows =
+      $HandheldDraftRowsTable(this);
   late final Index vouchersCode = Index(
     'vouchers_code',
     'CREATE INDEX vouchers_code ON vouchers (code)',
@@ -20665,6 +22159,9 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
     orderPaymentRows,
     kitchenSlipRows,
     soldOutItemRows,
+    handheldRows,
+    handheldCommandRows,
+    handheldDraftRows,
     vouchersCode,
     orderLinesOrderId,
     orderEventsBusinessDayId,
@@ -23150,6 +24647,10 @@ typedef $$SettingsRowsTableCreateCompanionBuilder =
       Value<String> tableAccess,
       Value<bool> logoutAfterOrder,
       Value<bool> tipPayoutCash,
+      Value<String> deviceRole,
+      Value<String?> registerName,
+      Value<String?> registerAddress,
+      Value<int?> handheldNumber,
     });
 typedef $$SettingsRowsTableUpdateCompanionBuilder =
     SettingsRowsCompanion Function({
@@ -23190,6 +24691,10 @@ typedef $$SettingsRowsTableUpdateCompanionBuilder =
       Value<String> tableAccess,
       Value<bool> logoutAfterOrder,
       Value<bool> tipPayoutCash,
+      Value<String> deviceRole,
+      Value<String?> registerName,
+      Value<String?> registerAddress,
+      Value<int?> handheldNumber,
     });
 
 class $$SettingsRowsTableFilterComposer
@@ -23383,6 +24888,26 @@ class $$SettingsRowsTableFilterComposer
 
   ColumnFilters<bool> get tipPayoutCash => $composableBuilder(
     column: $table.tipPayoutCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceRole => $composableBuilder(
+    column: $table.deviceRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get registerName => $composableBuilder(
+    column: $table.registerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get registerAddress => $composableBuilder(
+    column: $table.registerAddress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get handheldNumber => $composableBuilder(
+    column: $table.handheldNumber,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -23580,6 +25105,26 @@ class $$SettingsRowsTableOrderingComposer
     column: $table.tipPayoutCash,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get deviceRole => $composableBuilder(
+    column: $table.deviceRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get registerName => $composableBuilder(
+    column: $table.registerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get registerAddress => $composableBuilder(
+    column: $table.registerAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get handheldNumber => $composableBuilder(
+    column: $table.handheldNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsRowsTableAnnotationComposer
@@ -23757,6 +25302,26 @@ class $$SettingsRowsTableAnnotationComposer
     column: $table.tipPayoutCash,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get deviceRole => $composableBuilder(
+    column: $table.deviceRole,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get registerName => $composableBuilder(
+    column: $table.registerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get registerAddress => $composableBuilder(
+    column: $table.registerAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get handheldNumber => $composableBuilder(
+    column: $table.handheldNumber,
+    builder: (column) => column,
+  );
 }
 
 class $$SettingsRowsTableTableManager
@@ -23827,6 +25392,10 @@ class $$SettingsRowsTableTableManager
                 Value<String> tableAccess = const Value.absent(),
                 Value<bool> logoutAfterOrder = const Value.absent(),
                 Value<bool> tipPayoutCash = const Value.absent(),
+                Value<String> deviceRole = const Value.absent(),
+                Value<String?> registerName = const Value.absent(),
+                Value<String?> registerAddress = const Value.absent(),
+                Value<int?> handheldNumber = const Value.absent(),
               }) => SettingsRowsCompanion(
                 id: id,
                 cashDrawerEnabled: cashDrawerEnabled,
@@ -23865,6 +25434,10 @@ class $$SettingsRowsTableTableManager
                 tableAccess: tableAccess,
                 logoutAfterOrder: logoutAfterOrder,
                 tipPayoutCash: tipPayoutCash,
+                deviceRole: deviceRole,
+                registerName: registerName,
+                registerAddress: registerAddress,
+                handheldNumber: handheldNumber,
               ),
           createCompanionCallback:
               ({
@@ -23905,6 +25478,10 @@ class $$SettingsRowsTableTableManager
                 Value<String> tableAccess = const Value.absent(),
                 Value<bool> logoutAfterOrder = const Value.absent(),
                 Value<bool> tipPayoutCash = const Value.absent(),
+                Value<String> deviceRole = const Value.absent(),
+                Value<String?> registerName = const Value.absent(),
+                Value<String?> registerAddress = const Value.absent(),
+                Value<int?> handheldNumber = const Value.absent(),
               }) => SettingsRowsCompanion.insert(
                 id: id,
                 cashDrawerEnabled: cashDrawerEnabled,
@@ -23943,6 +25520,10 @@ class $$SettingsRowsTableTableManager
                 tableAccess: tableAccess,
                 logoutAfterOrder: logoutAfterOrder,
                 tipPayoutCash: tipPayoutCash,
+                deviceRole: deviceRole,
+                registerName: registerName,
+                registerAddress: registerAddress,
+                handheldNumber: handheldNumber,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -33212,6 +34793,731 @@ typedef $$SoldOutItemRowsTableProcessedTableManager =
       SoldOutItemRow,
       PrefetchHooks Function()
     >;
+typedef $$HandheldRowsTableCreateCompanionBuilder =
+    HandheldRowsCompanion Function({
+      required String id,
+      required int number,
+      Value<String?> installId,
+      required DateTime createdAt,
+      Value<DateTime?> expiresAt,
+      Value<DateTime?> connectedSince,
+      Value<DateTime?> lastSeenAt,
+      Value<DateTime?> removedAt,
+      Value<int> rowid,
+    });
+typedef $$HandheldRowsTableUpdateCompanionBuilder =
+    HandheldRowsCompanion Function({
+      Value<String> id,
+      Value<int> number,
+      Value<String?> installId,
+      Value<DateTime> createdAt,
+      Value<DateTime?> expiresAt,
+      Value<DateTime?> connectedSince,
+      Value<DateTime?> lastSeenAt,
+      Value<DateTime?> removedAt,
+      Value<int> rowid,
+    });
+
+class $$HandheldRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $HandheldRowsTable> {
+  $$HandheldRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get installId => $composableBuilder(
+    column: $table.installId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get connectedSince => $composableBuilder(
+    column: $table.connectedSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get removedAt => $composableBuilder(
+    column: $table.removedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HandheldRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $HandheldRowsTable> {
+  $$HandheldRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get installId => $composableBuilder(
+    column: $table.installId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get connectedSince => $composableBuilder(
+    column: $table.connectedSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get removedAt => $composableBuilder(
+    column: $table.removedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HandheldRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $HandheldRowsTable> {
+  $$HandheldRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<String> get installId =>
+      $composableBuilder(column: $table.installId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get connectedSince => $composableBuilder(
+    column: $table.connectedSince,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get removedAt =>
+      $composableBuilder(column: $table.removedAt, builder: (column) => column);
+}
+
+class $$HandheldRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $HandheldRowsTable,
+          HandheldRow,
+          $$HandheldRowsTableFilterComposer,
+          $$HandheldRowsTableOrderingComposer,
+          $$HandheldRowsTableAnnotationComposer,
+          $$HandheldRowsTableCreateCompanionBuilder,
+          $$HandheldRowsTableUpdateCompanionBuilder,
+          (
+            HandheldRow,
+            BaseReferences<_$KassaDatabase, $HandheldRowsTable, HandheldRow>,
+          ),
+          HandheldRow,
+          PrefetchHooks Function()
+        > {
+  $$HandheldRowsTableTableManager(_$KassaDatabase db, $HandheldRowsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HandheldRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HandheldRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HandheldRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> number = const Value.absent(),
+                Value<String?> installId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<DateTime?> connectedSince = const Value.absent(),
+                Value<DateTime?> lastSeenAt = const Value.absent(),
+                Value<DateTime?> removedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldRowsCompanion(
+                id: id,
+                number: number,
+                installId: installId,
+                createdAt: createdAt,
+                expiresAt: expiresAt,
+                connectedSince: connectedSince,
+                lastSeenAt: lastSeenAt,
+                removedAt: removedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int number,
+                Value<String?> installId = const Value.absent(),
+                required DateTime createdAt,
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<DateTime?> connectedSince = const Value.absent(),
+                Value<DateTime?> lastSeenAt = const Value.absent(),
+                Value<DateTime?> removedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldRowsCompanion.insert(
+                id: id,
+                number: number,
+                installId: installId,
+                createdAt: createdAt,
+                expiresAt: expiresAt,
+                connectedSince: connectedSince,
+                lastSeenAt: lastSeenAt,
+                removedAt: removedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HandheldRowsTable, HandheldRow>(table),
+                  BaseReferences<
+                    _$KassaDatabase,
+                    $HandheldRowsTable,
+                    HandheldRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HandheldRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $HandheldRowsTable,
+      HandheldRow,
+      $$HandheldRowsTableFilterComposer,
+      $$HandheldRowsTableOrderingComposer,
+      $$HandheldRowsTableAnnotationComposer,
+      $$HandheldRowsTableCreateCompanionBuilder,
+      $$HandheldRowsTableUpdateCompanionBuilder,
+      (
+        HandheldRow,
+        BaseReferences<_$KassaDatabase, $HandheldRowsTable, HandheldRow>,
+      ),
+      HandheldRow,
+      PrefetchHooks Function()
+    >;
+typedef $$HandheldCommandRowsTableCreateCompanionBuilder =
+    HandheldCommandRowsCompanion Function({
+      required String id,
+      required String handheldId,
+      required String staffId,
+      required String kind,
+      required DateTime at,
+      required String answerJson,
+      Value<int> rowid,
+    });
+typedef $$HandheldCommandRowsTableUpdateCompanionBuilder =
+    HandheldCommandRowsCompanion Function({
+      Value<String> id,
+      Value<String> handheldId,
+      Value<String> staffId,
+      Value<String> kind,
+      Value<DateTime> at,
+      Value<String> answerJson,
+      Value<int> rowid,
+    });
+
+class $$HandheldCommandRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $HandheldCommandRowsTable> {
+  $$HandheldCommandRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get handheldId => $composableBuilder(
+    column: $table.handheldId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HandheldCommandRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $HandheldCommandRowsTable> {
+  $$HandheldCommandRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get handheldId => $composableBuilder(
+    column: $table.handheldId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HandheldCommandRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $HandheldCommandRowsTable> {
+  $$HandheldCommandRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get handheldId => $composableBuilder(
+    column: $table.handheldId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => column,
+  );
+}
+
+class $$HandheldCommandRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $HandheldCommandRowsTable,
+          HandheldCommandRow,
+          $$HandheldCommandRowsTableFilterComposer,
+          $$HandheldCommandRowsTableOrderingComposer,
+          $$HandheldCommandRowsTableAnnotationComposer,
+          $$HandheldCommandRowsTableCreateCompanionBuilder,
+          $$HandheldCommandRowsTableUpdateCompanionBuilder,
+          (
+            HandheldCommandRow,
+            BaseReferences<
+              _$KassaDatabase,
+              $HandheldCommandRowsTable,
+              HandheldCommandRow
+            >,
+          ),
+          HandheldCommandRow,
+          PrefetchHooks Function()
+        > {
+  $$HandheldCommandRowsTableTableManager(
+    _$KassaDatabase db,
+    $HandheldCommandRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HandheldCommandRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HandheldCommandRowsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HandheldCommandRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> handheldId = const Value.absent(),
+                Value<String> staffId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> answerJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldCommandRowsCompanion(
+                id: id,
+                handheldId: handheldId,
+                staffId: staffId,
+                kind: kind,
+                at: at,
+                answerJson: answerJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String handheldId,
+                required String staffId,
+                required String kind,
+                required DateTime at,
+                required String answerJson,
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldCommandRowsCompanion.insert(
+                id: id,
+                handheldId: handheldId,
+                staffId: staffId,
+                kind: kind,
+                at: at,
+                answerJson: answerJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HandheldCommandRowsTable, HandheldCommandRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$KassaDatabase,
+                    $HandheldCommandRowsTable,
+                    HandheldCommandRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HandheldCommandRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $HandheldCommandRowsTable,
+      HandheldCommandRow,
+      $$HandheldCommandRowsTableFilterComposer,
+      $$HandheldCommandRowsTableOrderingComposer,
+      $$HandheldCommandRowsTableAnnotationComposer,
+      $$HandheldCommandRowsTableCreateCompanionBuilder,
+      $$HandheldCommandRowsTableUpdateCompanionBuilder,
+      (
+        HandheldCommandRow,
+        BaseReferences<
+          _$KassaDatabase,
+          $HandheldCommandRowsTable,
+          HandheldCommandRow
+        >,
+      ),
+      HandheldCommandRow,
+      PrefetchHooks Function()
+    >;
+typedef $$HandheldDraftRowsTableCreateCompanionBuilder =
+    HandheldDraftRowsCompanion Function({
+      required String place,
+      required String cartJson,
+      Value<String?> pendingCommandId,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$HandheldDraftRowsTableUpdateCompanionBuilder =
+    HandheldDraftRowsCompanion Function({
+      Value<String> place,
+      Value<String> cartJson,
+      Value<String?> pendingCommandId,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$HandheldDraftRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $HandheldDraftRowsTable> {
+  $$HandheldDraftRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cartJson => $composableBuilder(
+    column: $table.cartJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pendingCommandId => $composableBuilder(
+    column: $table.pendingCommandId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HandheldDraftRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $HandheldDraftRowsTable> {
+  $$HandheldDraftRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get place => $composableBuilder(
+    column: $table.place,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cartJson => $composableBuilder(
+    column: $table.cartJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingCommandId => $composableBuilder(
+    column: $table.pendingCommandId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HandheldDraftRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $HandheldDraftRowsTable> {
+  $$HandheldDraftRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get place =>
+      $composableBuilder(column: $table.place, builder: (column) => column);
+
+  GeneratedColumn<String> get cartJson =>
+      $composableBuilder(column: $table.cartJson, builder: (column) => column);
+
+  GeneratedColumn<String> get pendingCommandId => $composableBuilder(
+    column: $table.pendingCommandId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$HandheldDraftRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $HandheldDraftRowsTable,
+          HandheldDraftRow,
+          $$HandheldDraftRowsTableFilterComposer,
+          $$HandheldDraftRowsTableOrderingComposer,
+          $$HandheldDraftRowsTableAnnotationComposer,
+          $$HandheldDraftRowsTableCreateCompanionBuilder,
+          $$HandheldDraftRowsTableUpdateCompanionBuilder,
+          (
+            HandheldDraftRow,
+            BaseReferences<
+              _$KassaDatabase,
+              $HandheldDraftRowsTable,
+              HandheldDraftRow
+            >,
+          ),
+          HandheldDraftRow,
+          PrefetchHooks Function()
+        > {
+  $$HandheldDraftRowsTableTableManager(
+    _$KassaDatabase db,
+    $HandheldDraftRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HandheldDraftRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HandheldDraftRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HandheldDraftRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> place = const Value.absent(),
+                Value<String> cartJson = const Value.absent(),
+                Value<String?> pendingCommandId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldDraftRowsCompanion(
+                place: place,
+                cartJson: cartJson,
+                pendingCommandId: pendingCommandId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String place,
+                required String cartJson,
+                Value<String?> pendingCommandId = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldDraftRowsCompanion.insert(
+                place: place,
+                cartJson: cartJson,
+                pendingCommandId: pendingCommandId,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HandheldDraftRowsTable, HandheldDraftRow>(table),
+                  BaseReferences<
+                    _$KassaDatabase,
+                    $HandheldDraftRowsTable,
+                    HandheldDraftRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HandheldDraftRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $HandheldDraftRowsTable,
+      HandheldDraftRow,
+      $$HandheldDraftRowsTableFilterComposer,
+      $$HandheldDraftRowsTableOrderingComposer,
+      $$HandheldDraftRowsTableAnnotationComposer,
+      $$HandheldDraftRowsTableCreateCompanionBuilder,
+      $$HandheldDraftRowsTableUpdateCompanionBuilder,
+      (
+        HandheldDraftRow,
+        BaseReferences<
+          _$KassaDatabase,
+          $HandheldDraftRowsTable,
+          HandheldDraftRow
+        >,
+      ),
+      HandheldDraftRow,
+      PrefetchHooks Function()
+    >;
 
 class $KassaDatabaseManager {
   final _$KassaDatabase _db;
@@ -33287,4 +35593,10 @@ class $KassaDatabaseManager {
       $$KitchenSlipRowsTableTableManager(_db, _db.kitchenSlipRows);
   $$SoldOutItemRowsTableTableManager get soldOutItemRows =>
       $$SoldOutItemRowsTableTableManager(_db, _db.soldOutItemRows);
+  $$HandheldRowsTableTableManager get handheldRows =>
+      $$HandheldRowsTableTableManager(_db, _db.handheldRows);
+  $$HandheldCommandRowsTableTableManager get handheldCommandRows =>
+      $$HandheldCommandRowsTableTableManager(_db, _db.handheldCommandRows);
+  $$HandheldDraftRowsTableTableManager get handheldDraftRows =>
+      $$HandheldDraftRowsTableTableManager(_db, _db.handheldDraftRows);
 }

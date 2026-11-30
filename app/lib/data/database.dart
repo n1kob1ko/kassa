@@ -230,6 +230,16 @@ class SettingsRows extends Table {
   BoolColumn get tipPayoutCash =>
       boolean().withDefault(const Constant(false))();
 
+  /// Stufe 4b-1: die Rolle des Geräts (`register` oder `handheld`, siehe
+  /// `DeviceRole`). Am Handgerät: Name und zuletzt bekannte Adresse der
+  /// Kassa und die eigene Nummer. Der Schlüssel liegt nicht hier, sondern im
+  /// geschützten Speicher.
+  TextColumn get deviceRole =>
+      text().withDefault(const Constant('register'))();
+  TextColumn get registerName => text().nullable()();
+  TextColumn get registerAddress => text().nullable()();
+  IntColumn get handheldNumber => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -940,6 +950,70 @@ class SoldOutItemRows extends Table {
   Set<Column> get primaryKey => {itemId};
 }
 
+/// Ein Handgerät an dieser Kassa (Stufe 4b-1): wartend (noch nicht
+/// gekoppelt, bis [expiresAt]) oder gekoppelt (seit [connectedSince]).
+/// Der Schlüssel liegt nicht hier, sondern im geschützten Speicher.
+class HandheldRows extends Table {
+  @override
+  String get tableName => 'handhelds';
+
+  /// 32 Hex-Zeichen (klein).
+  TextColumn get id => text()();
+
+  /// Die Nummer des Handgeräts, ab 1; jede nur einmal.
+  IntColumn get number => integer().unique()();
+
+  /// Die Installation, an die die erste Begrüßung die Zeile bindet.
+  TextColumn get installId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get expiresAt => dateTime().nullable()();
+  DateTimeColumn get connectedSince => dateTime().nullable()();
+  DateTimeColumn get lastSeenAt => dateTime().nullable()();
+  DateTimeColumn get removedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    "CHECK (length(id) = 32 AND id NOT GLOB '*[^0-9a-f]*')",
+  ];
+}
+
+/// Ein ausgeführter Auftrag eines Handgeräts mit seiner Antwort (Stufe
+/// 4b-1). Derselbe Auftrag bekommt dieselbe Antwort.
+class HandheldCommandRows extends Table {
+  @override
+  String get tableName => 'handheld_commands';
+
+  /// Die Nummer des Auftrags, die das Handgerät vergibt.
+  TextColumn get id => text()();
+  TextColumn get handheldId => text()();
+  TextColumn get staffId => text()();
+  TextColumn get kind => text()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get answerJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Am Handgerät (Stufe 4b-1): der Entwurf je Ort (`table:5`,
+/// `order:<id>`, `counter:new`) und der gesendete Auftrag, solange seine
+/// Antwort fehlt.
+class HandheldDraftRows extends Table {
+  @override
+  String get tableName => 'handheld_drafts';
+
+  TextColumn get place => text()();
+  TextColumn get cartJson => text()();
+  TextColumn get pendingCommandId => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {place};
+}
+
 @DriftDatabase(
   tables: [
     BusinessRows,
@@ -976,13 +1050,16 @@ class SoldOutItemRows extends Table {
     OrderPaymentRows,
     KitchenSlipRows,
     SoldOutItemRows,
+    HandheldRows,
+    HandheldCommandRows,
+    HandheldDraftRows,
   ],
 )
 class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1185,6 +1262,11 @@ class KassaDatabase extends _$KassaDatabase {
         // Ganz oder gar nicht, und wiederholbar: jede Spalte kommt nur dazu,
         // wenn sie fehlt, und nur leere zuständige Personen werden gefüllt.
         await _stepTo13(m);
+      }
+      if (from < 14 && to >= 14) {
+        // Wie Schritt 13: ganz oder gar nicht, und wiederholbar. Jede Spalte
+        // und jede Tabelle kommt nur dazu, wenn sie fehlt.
+        await _stepTo14(m);
       }
     },
     beforeOpen: (details) async {
@@ -1420,6 +1502,44 @@ class KassaDatabase extends _$KassaDatabase {
       }
       if (!settings.contains('tip_payout_cash')) {
         await m.addColumn(settingsRows, settingsRows.tipPayoutCash);
+      }
+    });
+  }
+
+  /// Schritt 14 in einer Transaktion (Stufe 4b-1): die Rolle des Geräts und
+  /// die Verbindung zur Kassa in den Einstellungen (Vorgabe: Kassa), die
+  /// Tabellen der Handgeräte, ihrer Aufträge und der Entwürfe am Handgerät,
+  /// alle leer. Sonst ändert sich nichts.
+  Future<void> _stepTo14(Migrator m) async {
+    await transaction(() async {
+      final settings = {
+        for (final c in await customSelect('PRAGMA table_info(settings)').get())
+          c.read<String>('name'),
+      };
+      if (!settings.contains('device_role')) {
+        await m.addColumn(settingsRows, settingsRows.deviceRole);
+      }
+      if (!settings.contains('register_name')) {
+        await m.addColumn(settingsRows, settingsRows.registerName);
+      }
+      if (!settings.contains('register_address')) {
+        await m.addColumn(settingsRows, settingsRows.registerAddress);
+      }
+      if (!settings.contains('handheld_number')) {
+        await m.addColumn(settingsRows, settingsRows.handheldNumber);
+      }
+      final tables = {
+        for (final t in await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        ).get())
+          t.read<String>('name'),
+      };
+      if (!tables.contains('handhelds')) await m.createTable(handheldRows);
+      if (!tables.contains('handheld_commands')) {
+        await m.createTable(handheldCommandRows);
+      }
+      if (!tables.contains('handheld_drafts')) {
+        await m.createTable(handheldDraftRows);
       }
     });
   }
