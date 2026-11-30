@@ -84,21 +84,26 @@ class _LanguageButton extends StatelessWidget {
               const SizedBox(width: KassaTokens.spaceSm),
             ],
             Flexible(
-              child: Text(
-                language.nativeName,
-                // Der Name steht in seiner eigenen Sprache, auch auf einem
-                // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
-                // nach dieser Sprache.
-                locale: language.locale,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: TextStyle(
-                  fontFamily: KassaTokens.fontFamily,
-                  fontFamilyFallback: KassaTokens.fontFallback,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                  color: ink,
+              // Passt der Name nicht auf die Taste (große Schrift), schrumpft
+              // er; passt er, bleibt alles, wie es war.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  language.nativeName,
+                  // Der Name steht in seiner eigenen Sprache, auch auf einem
+                  // deutschen Bildschirm: Schrift und Zeichen wählt Flutter
+                  // nach dieser Sprache.
+                  locale: language.locale,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontFamily: KassaTokens.fontFamily,
+                    fontFamilyFallback: KassaTokens.fontFallback,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    height: 1.2,
+                    color: ink,
+                  ),
                 ),
               ),
             ),

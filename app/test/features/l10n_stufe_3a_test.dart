@@ -253,10 +253,6 @@ void main() {
             sameAsGerman: _stationScreens.contains(screen)
                 ? _sameName[language] ?? const {}
                 : const {},
-            // Die Sprachwahl ist die von 1.13.0 (`LanguagePicker`); ob ihr
-            // "Deutsch" bei 1024 × 600 und Schrift 1,3 passt, prüft der Test
-            // am Ende dieser Datei für sich.
-            skipClipCheckIn: find.byType(LanguagePicker),
           );
         });
         expect(seen, _screens);
@@ -323,6 +319,32 @@ void main() {
         of: _k('station-block-bar'),
         matching: find.byType(LanguagePicker),
       ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('1024×600 hell 1.3x: die Sprachwahl der Karte "Küche" '
+      'schneidet keinen Namen ab', (t) async {
+    final handle = t.ensureSemantics();
+    await pumpStationScene(
+      t,
+      language: AppLanguage.de,
+      size: const Size(1024, 600),
+      textScale: 1.3,
+    );
+    await _tap(t, 'settings');
+    await _show(t, 'kitchen-language-de');
+    final picker = find.ancestor(
+      of: _k('kitchen-language-de'),
+      matching: find.byType(LanguagePicker),
+    );
+    expect(picker, findsOneWidget);
+    await checkScreen(
+      t,
+      AppLanguage.de,
+      'de 1024×600 hell 1.3x',
+      'Sprachwahl der Karte Küche',
+      picker,
     );
     handle.dispose();
   });
