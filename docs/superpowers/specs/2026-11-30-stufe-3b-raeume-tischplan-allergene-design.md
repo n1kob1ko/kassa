@@ -221,7 +221,7 @@ App 1.15.0, Build 17. Datenbank am Tablet 12. Server-Schritt 0008. **Reihenfolge
   - M: Bilder `artikel_liste_*` (neue Zeile "Allergene" im Detail).
   - S: Bilder `einstellungen_station_*`, soweit sie die Rückfrage "Station entfernen" zeigen (Punkt 2 in 5.4).
   - T: `l10n_orders_test.dart` (Punkt 8 in 5.4).
-  - Tests und Bilder des Abrufs und der Speisekarten-Datei, die die Liste der Felder eines Artikels wörtlich festhalten (bekommen `allergens`).
+  - U: Tests und Bilder des Abrufs und der Speisekarten-Datei, die die Liste der Felder eines Artikels wörtlich festhalten (bekommen `allergens`).
   Keine Erwartung zu einem Betrag ändert sich, und kein Test wird schwächer. Jede geänderte Stelle steht mit alter und neuer Zeile in einer Liste und im Bericht für Niko.
 - **Nur mit Nikos Ja:** Wie in Stufe 3a fragt Claude Niko mit einer Karte nach den oben genannten Stellen. Ohne sein Ja bleibt jede Stelle, wie sie ist: Der alte Test bleibt rot und steht in der Liste, bis das Ja da ist. Was nicht in der Liste steht, braucht eine neue Karte.
 
