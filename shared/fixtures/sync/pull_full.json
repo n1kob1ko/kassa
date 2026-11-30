@@ -42,7 +42,8 @@
       "inSale": true,
       "position": 0,
       "archived": false,
-      "photo": null
+      "photo": null,
+      "allergens": null
     },
     {
       "id": "teigtaschen",
@@ -60,7 +61,8 @@
       "inSale": true,
       "position": 1,
       "archived": false,
-      "photo": null
+      "photo": null,
+      "allergens": null
     },
     {
       "id": "cola",
@@ -76,7 +78,8 @@
       "inSale": true,
       "position": 2,
       "archived": false,
-      "photo": null
+      "photo": null,
+      "allergens": null
     }
   ],
   "templates": [
