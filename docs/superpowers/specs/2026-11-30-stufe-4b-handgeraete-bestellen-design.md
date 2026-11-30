@@ -4,7 +4,7 @@ Stand: 30.11.2026. App 1.17.0 (Build 19). Datenbank am Tablet: Stand 14. Server:
 
 Vorgänger: `2026-11-30-stufe-4a-kellner-an-einer-kassa-design.md` (1.16.0). 4a wird zuerst gebaut und ausgerollt, so wie sie dort steht; erst danach beginnt der Bau von 4b-1. Dieser Entwurf baut darauf auf: Ein Tisch gehört einer Person, "Tisch übergeben", "Nur wer zuständig ist", Filter "Meine".
 
-**Vorbehalt:** Dieser Entwurf geht davon aus, dass Niko bei der Frage "Hauptkassa als Zentrale im WLAN oder alles über den Server" die Zentrale im WLAN wählt (Claudes Empfehlung, Karte vom 30.11.2026, noch ohne Antwort). Wählt er den Server, gilt Abschnitt 9.
+**Entschieden:** Niko hat am 30.11.2026 um 13:47 Uhr auf der Karte "Hauptkassa als Zentrale im WLAN" gewählt. Abschnitt 9 bleibt nur zum Nachlesen stehen.
 
 ## 1. Worum es geht
 
@@ -248,7 +248,7 @@ App 1.17.0 (Build 19). Prüfliste für Niko: `docs/testen/stufe-4b-1-pruefliste.
 8. Die PIN prüft die Hauptkassa; am Handgerät liegt keine.
 9. Die zweite Kassa wird erst gebaut, wenn ein Betrieb sie braucht.
 
-## 9. Wenn Niko "alles über den Server" wählt
+## 9. Der verworfene Weg: alles über den Server
 
 Dann bleibt gleich: die vier Schritte, die Rollen, die Bildschirme am Handgerät, die Regeln in 5.5 (eine Wahrheit, Auftrag mit eigener Nummer, "Neu" gehört dem Gerät), die Prüfungen.
 
@@ -256,7 +256,7 @@ Anders wird: Die eine Wahrheit liegt am Server, nicht an der Hauptkassa. Die Hau
 
 ## 10. Offen (Fragen an Niko)
 
-1. Zentrale im WLAN oder Server (die Karte vom 30.11.2026).
+1. (Erledigt: Zentrale im WLAN, 30.11.2026.)
 2. Welches Handgerät willst du verkaufen oder empfehlen? Ein gewöhnliches Android-Telefon reicht für 4b-1. Ein Handgerät mit eingebautem Bondrucker (zum Beispiel aus der Sunmi-V-Reihe) wäre für 4b-2 gut, weil der Beleg dann am Tisch gedruckt wird. Ungeprüft ist, ob so ein Gerät 64 Bit hat und SumUp darauf läuft.
 3. Hast du ein Android-Telefon zum Testen?
 4. Reicht für den Anfang "kassiert wird an der Hauptkassa", oder braucht dein erstes Restaurant das Kassieren am Tisch vom ersten Tag an? Dann kommen 4b-1 und 4b-2 gemeinsam hinaus.
