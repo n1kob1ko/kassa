@@ -307,12 +307,17 @@ Stand: Version 1.14.0. Die Abschnitte 1 bis 9 bleiben, wie sie waren. Hier steht
 14. **"Tisch wechseln" und Zwischenrechnung (Punkt 3 in 5.5):** Die Taste ist gesperrt, solange die Zwischenrechnung wirklich druckt, auch wenn man die Bestellung inzwischen verlassen und wieder geöffnet hat.
 15. **Probe-Datenbank:** Die Datei `app/test/data/fixtures/kassa_v10.sqlite` entsteht mit `cd app && ~/flutter/bin/flutter test tool/make_kassa_v10_fixture.dart`, nicht mit `dart run`, wie der Plan sagte.
 16. **Probedatei für den Server:** `shared/fixtures/sync/order_events_courses.json` entsteht mit `cd app && ~/flutter/bin/flutter test test/sync/order_event_course_sync_test.dart --dart-define=WRITE_ORDER_EVENTS_COURSES=true`.
+17. **Frage nach der Drucker-Erlaubnis (R26):** Tippt jemand bei der Frage nach dem USB- oder Bluetooth-Drucker "Abbrechen", merkt sich die Kassa das, solange man im Bereich "Kassa" bleibt (Übersicht der Tische, Bestellung, getrennt zahlen, Bezahlen). So fragt das Restaurant nicht öfter als der Imbiss (Punkt 13 in 5.5). Wechselt man oben in der Leiste wieder in den Bereich "Kassa" (von "Bons", "Übersicht", "Artikel", "Abschluss" oder den Einstellungen) oder meldet sich neu an, ist die Ablehnung vergessen, und die Kassa fragt beim nächsten Anlass wieder, wie in 1.13.0.
+18. **"Alles Offene stornieren" sperrt nichts (R27):** In dieser Ansicht gibt es den Schalter "Für heute sperren" nicht, auch nicht beim Grund "Ist aus". Gesperrt wird nur beim Stornieren einer einzelnen bestellten Zeile (wie in 5.3).
+19. **So ist es gebaut, sag, wenn du es anders willst:**
+    - (a) Liegt unter "Neu" noch nichts, ist die erste Trennlinie immer "abgerufener Gang plus eins". Ein Dessert, das dazukommt, während der 2. Gang noch wartet, landet im 2. Gang und wird mit der Hauptspeise abgerufen.
+    - (b) Ein Tisch, der vor dem Dessert gezahlt hat, endet nur durch "Abrufen" (die Küche bekommt den Zettel ABRUF) oder durch Storno des Bons. Gehen die Gäste ohne Dessert, gibt es keinen stillen Weg.
+20. **Reihenfolge beim Ausrollen ist Pflicht:** zuerst der Server (mit Schritt 0007), dann das Tablet. Ein Abruf, den ein alter Server ablehnt, wird nicht noch einmal gesendet.
 
 ### Offen (bald beheben)
 
-Stand vor der Schlussprüfung; die Schlussprüfung kann Punkte streichen.
+Stand nach der Schlussprüfung.
 
-- Storno-Blatt auf Geräten mit 1280 x 720: "Alles Offene stornieren" kann Scrollen brauchen (Schwelle 640 dp). Ein Test bei dieser Höhe und mit großer Schrift fehlt.
 - Die Suche nach Druckern startet schon, wenn man die Einstellungen nur öffnet.
 - In der Rückfrage "Station entfernen" ist "Entfernen" die gefüllte Haupttaste.
 - Der Grund im Hinweis über dem Bon kann bei mehreren fehlenden Zetteln zur falschen Station gehören.
@@ -321,3 +326,5 @@ Stand vor der Schlussprüfung; die Schlussprüfung kann Punkte streichen.
 - Die gewählte Sprachtaste zeigt bei 1024 x 600 und großer Schrift den Namen recht klein.
 - Die Prüfung der Bildschirme in fünf Sprachen steht in zwei fast gleichen Dateien (alt für Stufe 2, neu für Stufe 3a). In Stufe 3b wird daraus eine.
 - Auf der Kachel eines Artikels kann die Stückzahl abgeschnitten sein ("3 Stü…"), schon seit 1.13.0.
+- Das Blatt für Kundendaten (Rechnung an Firma) hat denselben seltenen Fehler beim Schließen wie das Blatt "Ausverkauft" vor der Behebung.
+- Zwei Tests fehlen: Neustart im Imbiss mit offener Bestellung; hängender Drucker einer Station.
