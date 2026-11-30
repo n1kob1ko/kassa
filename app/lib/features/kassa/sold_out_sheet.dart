@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/catalog.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/close_if_current.dart';
 import '../../ui/language_picker.dart' show showKassaSheet;
 import '../../ui/menu_text.dart';
 import '../../ui/primary_button.dart';
@@ -47,14 +48,14 @@ class _SoldOutSheetState extends ConsumerState<SoldOutSheet> {
     if (_busy || staff == null) return;
     setState(() => _busy = true);
     final repo = ref.read(soldOutRepositoryProvider);
-    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     try {
       if (block) {
         await repo.mark(widget.item.id, staff: staff);
       } else {
         await repo.clear(widget.item.id);
       }
-      if (navigator.mounted) navigator.pop();
+      closeIfCurrent(route);
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);

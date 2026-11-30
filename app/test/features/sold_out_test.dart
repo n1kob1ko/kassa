@@ -2,6 +2,8 @@
 // Artikeltaste sperrt den Artikel für heute; die Sperre zeigt sich an der
 // Kachel, in "Artikel", beim Storno und im Abschluss.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/money.dart';
@@ -9,6 +11,7 @@ import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/sold_out_repository.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/staff.dart';
 import 'package:kassa/features/login/session.dart';
 import 'package:kassa/ui/app_toggle.dart';
 import 'package:kassa/ui/tokens.dart';
@@ -85,6 +88,20 @@ void _expectNormalTile(WidgetTester t, String id) {
 bool _toggleOn(WidgetTester t, String key) =>
     t.widget<AppToggle>(_key(key)).value;
 
+/// Schreibt die Sperre erst, wenn [gate] offen ist: die Datenbank ist gerade
+/// beschäftigt.
+class _SlowSoldOut extends SoldOutRepository {
+  _SlowSoldOut(super.db, super.clock, this.gate);
+
+  final Completer<void> gate;
+
+  @override
+  Future<void> mark(String itemId, {required Staff staff}) async {
+    await gate.future;
+    return super.mark(itemId, staff: staff);
+  }
+}
+
 Future<Order> _tisch(WidgetTester t, int n) =>
     tableOrder(ordersOf(t), number: n);
 
@@ -145,6 +162,41 @@ void main() {
     await t.pumpAndSettle();
     expect(cartOf(t).lines, isEmpty);
     expect(_key('builder-huhn-bowl'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Blatt daneben geschlossen, während die Sperre schreibt: die '
+      'Kassa bleibt da, die Sperre gilt', (t) async {
+    final gate = Completer<void>();
+    await pumpKassa(
+      t,
+      overrides: [
+        ...await memoryOverrides(),
+        soldOutRepositoryProvider.overrideWith(
+          (ref) => _SlowSoldOut(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+            gate,
+          ),
+        ),
+      ],
+    );
+    await _longPress(t, 'cola');
+    expect(_key('sold-out-sheet'), findsOneWidget);
+    await t.tap(_key('sold-out-mark'));
+    await t.pump();
+    // Nichts geschieht sichtbar: die Person tippt daneben.
+    await _closeSheet(t);
+    expect(_key('sold-out-sheet'), findsNothing);
+    expect(_key('item-cola'), findsOneWidget);
+
+    // Jetzt ist die Datenbank fertig.
+    gate.complete();
+    await t.pumpAndSettle();
+    expect(_key('item-cola'), findsOneWidget, reason: 'Kassa noch da');
+    expect(_key('item-grid'), findsOneWidget);
+    expect(await _blocked(t), {'cola'});
+    _expectSoldOutTile(t, 'cola');
     expect(t.takeException(), isNull);
   });
 

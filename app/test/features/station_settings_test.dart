@@ -78,6 +78,31 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('zwei Namen im selben Frame getippt: eine Station, das Blatt '
+      'zu, die Einstellungen bleiben da', (t) async {
+    await pumpSettings(t);
+    await _tap(t, 'station-add');
+    // Beide Tipps kommen an, bevor das Blatt neu gezeichnet ist (etwa über
+    // den Bildschirmleser): die Tasten rufen ihr onTap direkt.
+    VoidCallback onTapOf(String key) => t
+        .widget<Pressable>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(Pressable),
+          ),
+        )
+        .onTap!;
+    final bar = onTapOf('station-name-bar');
+    final grill = onTapOf('station-name-grill');
+    bar();
+    grill();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('station-name-sheet')), findsNothing);
+    expect(find.byKey(const Key('kitchen-card')), findsOneWidget);
+    expect((await settingsOf(t)).stations.map((s) => s.key), ['bar']);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('zweite Station: "Bar" im Blatt gesperrt; mit drei weiteren '
       'Stationen ist "Weitere Station" weg', (t) async {
     await pumpSettings(t);

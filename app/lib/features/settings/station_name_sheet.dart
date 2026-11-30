@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/station.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../ui/close_if_current.dart';
 import '../../ui/language_picker.dart' show showKassaSheet;
 import '../../ui/pressable.dart';
 import '../../ui/station_texts.dart';
@@ -75,7 +76,9 @@ class StationNameSheet extends ConsumerWidget {
                           label: stationName(l, key),
                           taken: taken.contains(key),
                           onTap: () {
-                            Navigator.of(context).pop();
+                            if (!closeIfCurrent(ModalRoute.of(context))) {
+                              return;
+                            }
                             onPick(key);
                           },
                         ),

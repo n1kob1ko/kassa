@@ -7,17 +7,21 @@
 // einer anderen Sprache stehen. Es entstehen keine Bilder.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/app.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/features/bons/bons_screen.dart';
 import 'package:kassa/features/kassa/kassa_screen.dart';
+import 'package:kassa/features/login/pin_screen.dart';
 import 'package:kassa/features/orders/tables_screen.dart';
 import 'package:kassa/ui/language_picker.dart' show LanguagePicker;
+import 'package:kassa/ui/pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/demo_fixtures.dart';
 import '../support/kassa_pump.dart';
 import '../support/l10n_check.dart';
 import '../support/orders.dart';
+import '../support/pump.dart' show memoryOverrides, pumpApp;
 import '../support/station_scene.dart';
 
 /// Die Größen, Helligkeiten und Schriftgrößen, die jede Sprache durchläuft.
@@ -347,5 +351,32 @@ void main() {
       picker,
     );
     handle.dispose();
+  });
+
+  // Zwei Sprachen getippt, bevor das Blatt neu gezeichnet ist (etwa über den
+  // Bildschirmleser): das Blatt schließt einmal, das Anmeldebild bleibt.
+  testWidgets('Blatt der Sprachwahl: zwei Tipps im selben Frame lassen das '
+      'Anmeldebild stehen', (t) async {
+    await pumpApp(t, const KassaApp(), overrides: await memoryOverrides());
+    await t.pumpAndSettle();
+    await t.tap(_k('login-language'));
+    await t.pumpAndSettle();
+    VoidCallback onTapOf(String key) => t
+        .widget<Pressable>(
+          find.descendant(of: _k(key), matching: find.byType(Pressable)),
+        )
+        .onTap!;
+    final en = onTapOf('language-en');
+    final zh = onTapOf('language-zh');
+    en();
+    zh();
+    await t.pumpAndSettle();
+    expect(find.byType(LanguagePicker), findsNothing);
+    expect(find.byType(PinScreen), findsOneWidget);
+    expect(
+      Localizations.localeOf(t.element(find.byType(PinScreen))),
+      const Locale('en'),
+    );
+    expect(t.takeException(), isNull);
   });
 }

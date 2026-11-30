@@ -6,6 +6,7 @@ import '../app.dart' show appLanguageProvider;
 import '../core/app_language.dart';
 import '../data/providers.dart';
 import '../l10n/generated/l10n.dart';
+import 'close_if_current.dart';
 import 'pressable.dart';
 import 'tokens.dart';
 
@@ -158,7 +159,7 @@ class _LanguageSheet extends ConsumerWidget {
     AppLanguage language,
   ) async {
     final repo = ref.read(settingsRepositoryProvider);
-    Navigator.of(context).pop();
+    if (!closeIfCurrent(ModalRoute.of(context))) return;
     try {
       await repo.save((await repo.current()).copyWith(language: language));
     } catch (_) {
