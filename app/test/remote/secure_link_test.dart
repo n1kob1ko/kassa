@@ -289,11 +289,145 @@ void main() {
     final plain = gcmOpen(
         _key,
         frame.sublist(1, 13),
-        Uint8List.fromList([...utf8.encode('kassa-hh1-welcome'), ...idBytes]),
+        // Die Antwort ist an die Begrüßung gebunden: deren Nonce steht im aad.
+        Uint8List.fromList(
+            [...utf8.encode('kassa-hh1-welcome'), ...idBytes, ...nonce]),
         frame.sublist(13))!;
     expect(jsonDecode(utf8.decode(plain)),
         {'ok': false, 'reason': 'version', 'app': '1.17.0'});
     expect(await accepted2, isNull);
+  });
+
+  test(
+      'eine aufgezeichnete Antwort der Kassa (ok und Ablehnung wegen Version) '
+      'an eine neue Begrüßung desselben Geräts: openLink wirft LinkRefused '
+      'silent, nicht version', () async {
+    // Antworten der echten Kassa aufzeichnen: einmal ok, einmal Version.
+    Future<Uint8List> recordAnswer(String handApp) async {
+      final (hand, reg) = MemoryFrameChannel.pair();
+      final fromRegister = <Uint8List>[];
+      reg.onSend = (f) {
+        fromRegister.add(Uint8List.fromList(f));
+        return f;
+      };
+      final accepted = _Register().accept(reg, appVersion: '1.17.0');
+      try {
+        final opened =
+            await openLink(hand, identity: _identity(), appVersion: handApp);
+        await opened.link.close();
+      } on LinkRefused catch (e) {
+        expect(e.reason, 'version');
+      }
+      await accepted;
+      expect(fromRegister.length, 1);
+      expect(fromRegister.single.first, 0x02);
+      return fromRegister.single;
+    }
+
+    final recordedOk = await recordAnswer('1.17.0');
+    final recordedVersion = await recordAnswer('1.16.0');
+
+    // Ein Angreifer spielt sie an eine neue Begrüßung desselben Geräts ein.
+    for (final recorded in [recordedOk, recordedVersion]) {
+      final (hand, attacker) = MemoryFrameChannel.pair();
+      attacker.frames.listen((_) => attacker.send(recorded));
+      await expectLater(
+          openLink(hand, identity: _identity(), appVersion: '1.17.0'),
+          throwsA(isA<LinkRefused>()
+              .having((e) => e.reason, 'reason', 'silent')
+              .having((e) => e.requiredApp, 'requiredApp', isNull)));
+    }
+  });
+
+  test(
+      'falscher Schlüssel oder andere Installation zusammen mit anderer '
+      'App-Version: kein Byte von der Kassa, LinkRefused silent (Siegel und '
+      'Installation kommen vor der Version)', () async {
+    for (final otherInstall in [false, true]) {
+      final register = _Register();
+      if (otherInstall) register.installs[_deviceId] = _install;
+      final (hand, reg) = MemoryFrameChannel.pair();
+      final fromRegister = <Uint8List>[];
+      reg.onSend = (f) {
+        fromRegister.add(f);
+        return f;
+      };
+      final accepted = register.accept(reg, appVersion: '1.17.0');
+      final identity = otherInstall
+          ? _identity(install: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+          : _identity(key: _wrongKey);
+      await expectLater(
+          openLink(hand, identity: identity, appVersion: '1.16.0'),
+          throwsA(isA<LinkRefused>()
+              .having((e) => e.reason, 'reason', 'silent')));
+      expect(await accepted, isNull);
+      expect(fromRegister, isEmpty);
+    }
+  });
+
+  test('eine Begrüßung über 1024 Bytes: acceptLink ist null, kein Byte von '
+      'der Kassa', () async {
+    expect(maxHelloBytes, 1024);
+    // Richtig versiegelt, nur zu lang (ein Feld mehr füllt auf).
+    Uint8List hello(int size) {
+      final idBytes = _unhex(_deviceId);
+      final nonce = _filled(12, 9);
+      Map<String, dynamic> body(String pad) => {
+            'proto': 1,
+            'app': '1.17.0',
+            'install': _install,
+            'rnd': base64.encode(_filled(32, 1)),
+            'pad': pad,
+          };
+      // 1 + 16 + 12 + JSON + 16 Siegel.
+      final bare = utf8.encode(jsonEncode(body(''))).length;
+      final json = utf8.encode(jsonEncode(body('x' * (size - 45 - bare))));
+      final out = Uint8List.fromList([
+        0x01,
+        ...idBytes,
+        ...nonce,
+        ...gcmSeal(
+            _key,
+            nonce,
+            Uint8List.fromList(
+                [...utf8.encode('kassa-hh1-hello'), ...idBytes]),
+            Uint8List.fromList(json)),
+      ]);
+      expect(out.length, size);
+      return out;
+    }
+
+    Future<(Object?, List<Uint8List>)> send(Uint8List frame) async {
+      final (hand, reg) = MemoryFrameChannel.pair();
+      final fromRegister = <Uint8List>[];
+      reg.onSend = (f) {
+        fromRegister.add(f);
+        return f;
+      };
+      final handEnded = Completer<void>();
+      hand.frames.listen((_) {}, onDone: handEnded.complete);
+      final accepted = _Register().accept(reg);
+      hand.send(frame);
+      final result = await accepted;
+      if (result == null) {
+        await handEnded.future.timeout(const Duration(seconds: 2));
+      } else {
+        await result.link.close();
+      }
+      return (result, fromRegister);
+    }
+
+    final (tooLong, sentTooLong) = await send(hello(1025));
+    expect(tooLong, isNull);
+    expect(sentTooLong, isEmpty);
+    final (tooLong2, sentTooLong2) = await send(hello(4000));
+    expect(tooLong2, isNull);
+    expect(sentTooLong2, isEmpty);
+
+    // Genau 1024 Bytes nimmt die Kassa noch an.
+    final (exact, sentExact) = await send(hello(1024));
+    expect(exact, isNotNull);
+    expect(sentExact.length, 1);
   });
 
   test(

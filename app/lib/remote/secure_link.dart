@@ -6,11 +6,15 @@
 //       JSON {"proto":1,"app":"1.17.0","install":"<32 Hex>","rnd":"<base64>"})
 // Antwort der Kassa:
 //   0x02 | nonce (12) |
-//   GCM(deviceKey, nonce, aad = "kassa-hh1-welcome" + deviceId,
+//   GCM(deviceKey, nonce,
+//       aad = "kassa-hh1-welcome" + deviceId + nonce der Begrüßung (12),
 //       JSON {"ok":true,"rnd":"<base64>","number":2,"name":"YICHI"}
 //         oder {"ok":false,"reason":"version","app":"1.17.0"})
 // Unbekanntes Gerät, falsches Siegel, entferntes Gerät, andere Installation:
-// Die Kassa schließt, ohne ein Byte zu senden.
+// Die Kassa schließt, ohne ein Byte zu senden. Diese Prüfungen kommen vor
+// der Prüfung der Version. Eine Begrüßung über [maxHelloBytes]: ebenso still.
+// Weil die Nonce der Begrüßung im aad der Antwort steht, passt eine alte
+// Antwort nie zu einer neuen Begrüßung (für das Handgerät: keine Antwort).
 //
 // Schlüssel der Sitzung: HKDF-SHA256, ikm = deviceKey,
 // salt = rnd des Handgeräts + rnd der Kassa, info = "kassa-hh1 c2r"
@@ -48,6 +52,10 @@ const handheldPort = 47816;
 
 /// Größte Nachricht auf der Leitung, ohne die 4 Bytes Länge.
 const maxFrameBytes = 4 * 1024 * 1024;
+
+/// Größte Begrüßung (die ganze erste Nachricht); eine längere lehnt die
+/// Kassa still ab.
+const maxHelloBytes = 1024;
 
 const _helloType = 0x01;
 const _welcomeType = 0x02;
@@ -282,7 +290,7 @@ Future<({SecureLink link, int number, String registerName})> openLink(
   final plain = gcmOpen(
       identity.key,
       Uint8List.sublistView(frame, 1, 1 + _nonceBytes),
-      _aad('kassa-hh1-welcome', id),
+      _aad('kassa-hh1-welcome', id, nonce),
       Uint8List.sublistView(frame, 1 + _nonceBytes));
   final json = plain == null ? null : _decodeObject(plain);
   if (json == null) return refuse(silent);
@@ -310,7 +318,9 @@ Future<({SecureLink link, int number, String registerName})> openLink(
 /// Kassa: nimmt eine Begrüßung an. [lookup] gibt den Schlüssel des Geräts,
 /// null für unbekannt oder entfernt; [bind] bindet die Installation (false:
 /// ablehnen). null: abgelehnt, nichts gesendet, Verbindung zu. Nur bei
-/// anderer Version (nach gültigem Siegel) geht eine Ablehnung zurück.
+/// anderer Version (nach gültigem Siegel, bekanntem Gerät und gebundener
+/// Installation) geht eine Ablehnung zurück. Eine Begrüßung über
+/// [maxHelloBytes] wird still abgelehnt.
 ///
 /// [randomBytesForTesting] ist nur für Tests: feste Werte für Nonce und rnd.
 Future<({SecureLink link, String deviceId})?> acceptLink(
@@ -334,6 +344,7 @@ Future<({SecureLink link, String deviceId})?> acceptLink(
   try {
     if (frame == null ||
         frame.length < 1 + _idBytes + _nonceBytes + _tagBytes ||
+        frame.length > maxHelloBytes ||
         frame[0] != _helloType) {
       return await refuse();
     }
@@ -342,9 +353,11 @@ Future<({SecureLink link, String deviceId})?> acceptLink(
     final key = await lookup(deviceId);
     if (key == null || key.length != _keyBytes) return await refuse();
 
+    final helloNonce = Uint8List.fromList(
+        frame.sublist(1 + _idBytes, 1 + _idBytes + _nonceBytes));
     final plain = gcmOpen(
         key,
-        Uint8List.sublistView(frame, 1 + _idBytes, 1 + _idBytes + _nonceBytes),
+        helloNonce,
         _aad('kassa-hh1-hello', id),
         Uint8List.sublistView(frame, 1 + _idBytes + _nonceBytes));
     final json = plain == null ? null : _decodeObject(plain);
@@ -364,7 +377,8 @@ Future<({SecureLink link, String deviceId})?> acceptLink(
 
     Uint8List answer(Map<String, dynamic> body) {
       final nonce = random(_nonceBytes);
-      final sealed = gcmSeal(key, nonce, _aad('kassa-hh1-welcome', id),
+      final sealed = gcmSeal(
+          key, nonce, _aad('kassa-hh1-welcome', id, helloNonce),
           Uint8List.fromList(utf8.encode(jsonEncode(body))));
       return Uint8List.fromList([_welcomeType, ...nonce, ...sealed]);
     }
@@ -415,8 +429,8 @@ Future<(Uint8List?, StreamSubscription<Uint8List>)> _firstFrame(
   return (frame, sub);
 }
 
-Uint8List _aad(String label, Uint8List id) =>
-    Uint8List.fromList([...utf8.encode(label), ...id]);
+Uint8List _aad(String label, Uint8List id, [Uint8List? helloNonce]) =>
+    Uint8List.fromList([...utf8.encode(label), ...id, ...?helloNonce]);
 
 Uint8List _idToBytes(String deviceId) {
   if (!_hex32.hasMatch(deviceId)) {
