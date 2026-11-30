@@ -33,6 +33,7 @@ import '../../ui/print_problem_text.dart';
 import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
+import '../login/auto_logout.dart';
 import '../login/session.dart';
 import '../orders/cancel_sheet.dart';
 import '../orders/interim_print.dart';
@@ -428,7 +429,10 @@ class _KassaScreenState extends ConsumerState<KassaScreen>
       if (placed.slip case final slip?) {
         unawaited(kitchen.printEvent(slip.orderId, slip.eventSeq));
       }
-      if (mounted) _leaveOrder();
+      if (mounted) {
+        _leaveOrder();
+        logoutAfterOrderIfSet(ref);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => _placing = false);

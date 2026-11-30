@@ -16,6 +16,7 @@ import '../kassa/kassa_screen.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/undo_toast.dart';
 import '../kassa/unclear_card_payment.dart' show unclearCardPaymentsProvider;
+import '../login/auto_logout.dart';
 import '../login/session.dart';
 import 'pay_choice_sheet.dart';
 import 'split_screen.dart';
@@ -405,6 +406,24 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   /// lesen: die Übersicht, mit dem Sofort-Bon ([_reopen]).
   Future<void> _payBack(String orderId) => _reopen(orderId);
 
+  /// Nach dem Kassieren, wenn die Kassa zur Übersicht geht: meldet ab, wenn
+  /// "Nach jeder Bestellung abmelden" an ist. Eine unklare Kartenzahlung
+  /// geht denselben Weg, sperrt aber die Bestellung ([Order.isLocked]); die
+  /// Frage dazu liegt dann über der Übersicht, und es wird nicht abgemeldet
+  /// (ebenso nicht, wenn sich die Bestellung nicht lesen lässt oder die
+  /// Kassa inzwischen nicht mehr bei der Übersicht steht).
+  Future<void> _logoutIfNotLocked(String orderId) async {
+    Order? order;
+    try {
+      order = await ref.read(orderRepositoryProvider).find(orderId);
+    } catch (_) {
+      return;
+    }
+    if (!mounted || _view is! _Tables) return;
+    if (order == null || order.isLocked) return;
+    logoutAfterOrderIfSet(ref);
+  }
+
   /// Nach "Verkauf fertig" (oder einer unklaren Kartenzahlung): der Bon wird
   /// wieder der Sofort-Bon. Mit [orderOpen] "Getrennt" mit dem, was jetzt
   /// noch offen ist (frisch gelesen); sonst, wenn doch nichts mehr offen ist
@@ -412,6 +431,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
   Future<void> _payNext(String orderId, {required bool orderOpen}) async {
     if (!orderOpen) {
       _leaveOrder();
+      unawaited(_logoutIfNotLocked(orderId));
       return;
     }
     final from = _view;
@@ -449,6 +469,7 @@ class _RestaurantKassaState extends ConsumerState<RestaurantKassa> {
         order.state != OrderState.open ||
         !order.hasOpen) {
       _leaveOrder();
+      if (order != null && !order.isLocked) logoutAfterOrderIfSet(ref);
       return;
     }
     _show(_Split(order));
