@@ -40,6 +40,20 @@ import '../support/stations.dart';
 
 Finder _key(String key) => find.byKey(Key(key));
 
+/// Nach dem Neustart steht die Übersicht der Tische da; die Kachel von Tisch
+/// 5 sagt nicht mehr "Küchenbon fehlt…".
+void _expectTileWithoutMissing(WidgetTester t) {
+  expect(_key('tables-screen'), findsOneWidget);
+  expect(_key('table-tile-5'), findsOneWidget);
+  expect(
+    find.descendant(
+      of: _key('table-tile-5'),
+      matching: find.textContaining('Küchenbon fehlt'),
+    ),
+    findsNothing,
+  );
+}
+
 Future<void> _tap(WidgetTester t, String key) async {
   await t.ensureVisible(_key(key));
   await t.pumpAndSettle();
@@ -214,7 +228,7 @@ void main() {
     final again = StationRig();
     await pumpKassa(t, overrides: [...base, ...again.overrides]);
     await t.pumpAndSettle();
-    expect(_key('kitchen-missing'), findsNothing);
+    _expectTileWithoutMissing(t);
     expect(again.kitchen.log, isEmpty);
     expect(again.bar.log, isEmpty);
     expect(t.takeException(), isNull);
@@ -306,7 +320,7 @@ void main() {
     final again = StationRig();
     await pumpKassa(t, overrides: [...base, ...again.overrides]);
     await t.pumpAndSettle();
-    expect(_key('kitchen-missing'), findsNothing);
+    _expectTileWithoutMissing(t);
     expect(again.kitchen.log, isEmpty);
     expect(again.bar.log, isEmpty);
     expect(t.takeException(), isNull);
