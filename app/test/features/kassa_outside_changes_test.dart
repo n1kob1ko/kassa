@@ -6,6 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/data/kitchen_slip_repository.dart';
+import 'package:kassa/data/order_repository.dart' show TableTakenException;
 import 'package:kassa/devices/printer.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
@@ -15,6 +16,8 @@ import 'package:kassa/features/kassa/cart_controller.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
 import 'package:kassa/features/orders/order_kitchen.dart';
 import 'package:kassa/data/providers.dart';
+import 'package:kassa/remote/command.dart';
+import 'package:kassa/remote/command_runner.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/cash_pump.dart' show queryRows;
@@ -123,6 +126,40 @@ Future<void> _cancelAllFromOutside(WidgetTester t, String orderId) async {
     );
   }
 }
+
+/// Ein echter [CommandRunner] auf der Datenbank der laufenden Kassa (Drucke
+/// gehen ins Leere), wie ihn die Kassa für ein Handgerät hat.
+CommandRunner _runner(WidgetTester t) {
+  final c = containerOf(t);
+  return CommandRunner(
+    db: c.read(databaseProvider),
+    orders: c.read(orderRepositoryProvider),
+    settings: c.read(settingsRepositoryProvider),
+    catalog: c.read(catalogRepositoryProvider),
+    soldOut: c.read(soldOutRepositoryProvider),
+    staff: c.read(staffRepositoryProvider),
+    slips: c.read(kitchenSlipRepositoryProvider),
+    handhelds: c.read(handheldRepositoryProvider),
+    clock: c.read(clockProvider),
+    menuStamp: (_) => 'karte-1',
+    printKitchen: (_, _) {},
+    printSlip: (_) {},
+    printInterim: (_, _, _) {},
+  );
+}
+
+/// Wählt die Kategorie der Teigtaschen, ohne sie zu tippen.
+Future<void> _showTeigtaschen(WidgetTester t) async {
+  await t.tap(_key('cat-${teigtaschen.categoryId}'));
+  await t.pumpAndSettle();
+}
+
+/// Die offenen Bestellungen an Tisch [n].
+Future<List<Map<String, Object?>>> _openAt(WidgetTester t, int n) => queryRows(
+  t,
+  "SELECT id, owner_name FROM orders WHERE kind = 'table' AND number = $n "
+  "AND state = 'open'",
+);
 
 void main() {
   testWidgets('Tisch 5 ist an der Kassa offen, zwei Zeilen unter "Neu": eine '
@@ -414,6 +451,126 @@ void main() {
       t,
     ).read(kitchenSlipRepositoryProvider).forOrder(tisch5Id);
     expect([for (final s in slips) s.state], everyElement(isNot(KitchenSlipState.failed)));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Nachbesserung: freier Tisch 5 offen, von außen entsteht die '
+      'Bestellung, ein Tipp auf einen Artikel kommt vor dem nächsten Bild: '
+      'eine Bestellung an Tisch 5, die Zeile einmal unter "Neu"', (t) async {
+    await _pump(t);
+    await _openTable(t, 5);
+    await _showTeigtaschen(t);
+
+    await _remoteRound(
+      t,
+      orderId: 'hand-tisch-5',
+      number: 5,
+      staff: await staffOf(t, '4711'),
+    );
+    await t.tap(_key('item-teigtaschen'));
+    await t.pump();
+    await t.pumpAndSettle();
+
+    expect(await _openAt(t, 5), [
+      {'id': 'hand-tisch-5', 'owner_name': 'Chef'},
+    ]);
+    expect(await _count(t, 'orders'), 1);
+    expect(_key('order-header'), findsOneWidget);
+    expect(_target(t).orderId, 'hand-tisch-5');
+    expect(_in(_key('new-lines'), 'Teigtaschen'), findsOneWidget);
+    expect([for (final l in cartOf(t).lines) l.item.id], ['teigtaschen']);
+    final order = (await ordersOf(t).find('hand-tisch-5'))!;
+    expect([for (final l in order.draft.lines) l.item.id], ['teigtaschen']);
+    expect(order.draft.lines.single.quantity, 1);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Nachbesserung: der Tipp kommt zuerst und ist gespeichert (eine '
+      'Bestellung nur mit Entwurf an Tisch 5), dann bestellt ein Handgerät '
+      'an Tisch 5: Der Runner legt die Runde in diese Bestellung; eine '
+      'Bestellung, die Zeile einmal unter "Neu"', (t) async {
+    await _pump(t);
+    await _openTable(t, 5);
+    await tapItem(t, 'teigtaschen');
+    await t.pumpAndSettle();
+    final mine = _target(t).orderId;
+    expect(await _openAt(t, 5), hasLength(1));
+    // Eine zweite Bestellung an Tisch 5 lässt die Datenbank nicht zu.
+    await expectLater(
+      _remoteRound(
+        t,
+        orderId: 'hand-tisch-5',
+        number: 5,
+        staff: await staffOf(t, '4711'),
+      ),
+      throwsA(isA<TableTakenException>()),
+    );
+
+    final answer = await _runner(t).run(
+      'hand-1',
+      PlaceRound(
+        place: const RemotePlace.table(5),
+        lines: [
+          RemoteLine(
+            lineId: 'l1',
+            itemId: 'huhn-bowl',
+            quantity: 1,
+            optionIds: [xxl.id, nudeln.id],
+          ),
+        ],
+        menuStamp: 'karte-1',
+      ),
+      handheldId: 'h1',
+      staff: await staffOf(t, '4711'),
+    );
+    expect(answer.ok, isTrue, reason: '${answer.refusal}');
+    expect(answer.data['orderId'], mine);
+    await t.pump();
+    await t.pumpAndSettle();
+
+    final open = await _openAt(t, 5);
+    expect(open, hasLength(1));
+    expect(open.single['id'], mine);
+    expect(await _count(t, 'orders'), 1);
+    final order = (await ordersOf(t).find(mine))!;
+    expect(order.rounds, hasLength(1));
+    expect(order.rounds.single.lines.single.snapshot.name, 'Huhn Bowl');
+    expect([for (final l in order.draft.lines) l.item.id], ['teigtaschen']);
+    expect(order.draft.lines.single.quantity, 1);
+    expect(_target(t).orderId, mine);
+    expect(_in(_key('ordered-lines'), 'Huhn Bowl'), findsOneWidget);
+    expect(_in(_key('new-lines'), 'Teigtaschen'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Nachbesserung: "Nur wer zuständig ist", Anna an der Kassa, Chef '
+      'von außen, Annas Tipp kommt vor dem nächsten Bild: Übersicht mit '
+      '"Tisch 5 gehört Chef.", eine Bestellung an Tisch 5, sie gehört dem '
+      'Chef und hat nichts von Anna unter "Neu"', (t) async {
+    await _pump(t);
+    await setSettings(t, (s) => s.copyWith(tableAccess: TableAccess.own));
+    await _openTable(t, 5);
+    await _showTeigtaschen(t);
+
+    await _remoteRound(
+      t,
+      orderId: 'hand-tisch-5',
+      number: 5,
+      staff: await staffOf(t, '4711'),
+    );
+    await t.tap(_key('item-teigtaschen'));
+    await t.pump();
+    await t.pumpAndSettle();
+
+    expect(_key('tables-screen'), findsOneWidget);
+    expect(find.text('Tisch 5 gehört Chef.'), findsOneWidget);
+    expect(containerOf(t).read(cartTargetProvider), isA<InstantTarget>());
+    expect(await _openAt(t, 5), [
+      {'id': 'hand-tisch-5', 'owner_name': 'Chef'},
+    ]);
+    expect(await _count(t, 'orders'), 1);
+    final order = (await ordersOf(t).find('hand-tisch-5'))!;
+    expect(order.draft.isEmpty, isTrue);
     expect(t.takeException(), isNull);
   });
 }
