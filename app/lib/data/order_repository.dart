@@ -1220,6 +1220,13 @@ class OrderRepository {
     String? draftJson,
   }) async {
     if (kind == OrderKind.table) await _requireFreeTable(number);
+    // Stufe 4b-1: Die Kassa nennt die Nummer der Theke schon bei "+ Theke"
+    // und speichert erst beim ersten Tipp. Hat ein Handgerät die Nummer
+    // inzwischen belegt, bekommt die neue Bestellung die nächste freie (der
+    // Bon der Kassa folgt ihr wie nach einem Wechsel von außen).
+    if (kind == OrderKind.counter && await _isOpenAt(kind, number)) {
+      number = await nextCounterNumber();
+    }
     await _db
         .into(_db.orderRows)
         .insert(
