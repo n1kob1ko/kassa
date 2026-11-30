@@ -1,11 +1,11 @@
 // Stufe 4b-1: der Lauscher der Zentrale auf dem TCP-Anschluss der Kassa.
 // Jede Verbindung geht an [HandheldHub.attach]. Höchstens
-// [maxPendingGreetings] Verbindungen zugleich dürfen noch nicht begrüßt
-// haben; jede weitere schließt er sofort, ohne ein Byte.
+// [maxPendingGreetings] Verbindungen zugleich dürfen noch nicht gelten
+// (Begrüßung läuft oder ist fertig, aber noch keine gültige Nachricht);
+// jede weitere schließt er sofort, ohne ein Byte.
 
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -13,7 +13,7 @@ import 'frame_channel.dart';
 import 'hub.dart';
 import 'secure_link.dart' show handheldPort;
 
-/// So viele Verbindungen ohne fertige Begrüßung zugleich.
+/// So viele Verbindungen zugleich, die noch nicht gelten.
 const maxPendingGreetings = 8;
 
 class HubListener {
@@ -65,9 +65,12 @@ class HubListener {
       _pending--;
     }
 
-    final channel = _GreetingChannel(SocketFrameChannel(socket), release);
+    // Der Platz wird frei, wenn die Verbindung gilt oder endet.
     unawaited(
-      _hub.attach(channel).catchError((Object _) {}).whenComplete(release),
+      _hub
+          .attach(SocketFrameChannel(socket), onLive: release)
+          .catchError((Object _) {})
+          .whenComplete(release),
     );
   }
 
@@ -105,28 +108,4 @@ class HubListener {
     await _sub?.cancel();
     await _server?.close();
   }
-}
-
-/// Gibt den Platz frei, sobald die Kassa das erste Mal antwortet (die
-/// Begrüßung ist fertig).
-class _GreetingChannel implements FrameChannel {
-  _GreetingChannel(this._inner, this._greeted);
-
-  final FrameChannel _inner;
-  final void Function() _greeted;
-
-  @override
-  Stream<Uint8List> get frames => _inner.frames;
-
-  @override
-  String? get remoteAddress => _inner.remoteAddress;
-
-  @override
-  void send(Uint8List frame) {
-    _greeted();
-    _inner.send(frame);
-  }
-
-  @override
-  Future<void> close() => _inner.close();
 }

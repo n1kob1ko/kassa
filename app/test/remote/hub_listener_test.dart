@@ -166,32 +166,34 @@ void main() {
       'eine', () async {
     expect(maxPendingGreetings, 8);
     final port = listener!.port;
-    final code = await pair();
+    final codes = [for (var i = 0; i < 9; i++) await pair()];
 
-    final silent = <_Silent>[
-      for (var i = 0; i < 8; i++) await _Silent.open(port),
+    // Acht Geräte begrüßen, schicken aber noch nichts: sie gelten nicht.
+    final waiting = [
+      for (var i = 0; i < 8; i++) await _Device.open(port, codes[i]),
     ];
     final ninth = await _Silent.open(port);
     await ninth.closed.timeout(const Duration(seconds: 1));
     expect(ninth.gotBytes, isFalse);
-    expect(silent.where((s) => s.isClosed), isEmpty);
+    expect(publisher.openFeeds, 0);
 
-    // Eine der acht ist zu: wieder Platz für eine.
-    silent.removeAt(0).socket.destroy();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    // Ein Gerät begrüßt (fertig): sein Platz ist danach wieder frei.
-    final device = await _Device.open(port, code);
-    expect((await device.ask({'t': 'ping'}, 'pong'))['t'], 'pong');
-
-    silent.add(await _Silent.open(port));
+    // Eine gilt (fertig): wieder Platz für eine.
+    expect((await waiting[0].ask({'t': 'ping'}, 'pong'))['t'], 'pong');
+    final device = await _Device.open(port, codes[8]);
     final tenth = await _Silent.open(port);
     await tenth.closed.timeout(const Duration(seconds: 1));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(silent.where((s) => s.isClosed), isEmpty);
 
-    for (final s in silent) {
-      s.socket.destroy();
+    // Eine ist zu: wieder Platz für eine.
+    await waiting[1].link.close();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final eleventh = await _Silent.open(port);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(eleventh.isClosed, isFalse);
+    expect(eleventh.gotBytes, isFalse);
+
+    eleventh.socket.destroy();
+    for (final d in [...waiting, device]) {
+      await d.link.close();
     }
-    await device.link.close();
   });
 }

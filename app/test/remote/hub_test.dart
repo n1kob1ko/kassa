@@ -11,8 +11,10 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/data/handheld_repository.dart';
+import 'package:kassa/data/staff_repository.dart';
 import 'package:kassa/data/translation_repository.dart';
 import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/staff.dart';
 import 'package:kassa/remote/command.dart';
 import 'package:kassa/remote/frame_channel.dart';
 import 'package:kassa/remote/handheld_keys.dart';
@@ -136,13 +138,42 @@ class _Hand {
   }
 }
 
+/// Die Personen der Kassa für die Zentrale: zählt [findByPin]; ist
+/// [gate] gesetzt, wartet der nächste Aufruf von [all] darauf (einmal) und
+/// meldet vorher [entered].
+class _SpyStaff extends StaffRepository {
+  _SpyStaff(super.db);
+
+  int findByPinCalls = 0;
+  Completer<void>? gate;
+  Completer<void> entered = Completer<void>();
+
+  @override
+  Future<Staff?> findByPin(String pin) {
+    findByPinCalls++;
+    return super.findByPin(pin);
+  }
+
+  @override
+  Future<List<Staff>> all() async {
+    final g = gate;
+    if (g != null) {
+      gate = null;
+      entered.complete();
+      await g.future;
+    }
+    return super.all();
+  }
+}
+
 class _Rig {
-  _Rig._(this.r, this.keys, this.publisher, this.hub);
+  _Rig._(this.r, this.keys, this.publisher, this.hub, this.staff);
 
   final RunnerRig r;
   final MemoryHandheldKeys keys;
   final MirrorPublisher publisher;
   final HandheldHub hub;
+  final _SpyStaff staff;
 
   HandheldRepository get handhelds => r.handhelds;
 
@@ -161,17 +192,18 @@ class _Rig {
     final r = await RunnerRig.open();
     final keys = MemoryHandheldKeys();
     final publisher = _publisher(r);
+    final staff = _SpyStaff(r.shop.db);
     final hub = HandheldHub(
       handhelds: r.handhelds,
       keys: keys,
-      staff: r.shop.staffRepo,
+      staff: staff,
       runner: r.runner,
       publisher: publisher,
       businessName: () async => 'YICHI',
       clock: r.shop.clock,
       appVersion: _app,
     );
-    return _Rig._(r, keys, publisher, hub);
+    return _Rig._(r, keys, publisher, hub, staff);
   }
 
   void advance(Duration d) =>
@@ -351,8 +383,13 @@ void main() {
     await tableOrder(rig.r.orders, number: 3, staff: rig.r.anna);
     final code = await rig.pair();
     final h = await rig.connect(code);
+    await _settle();
+    expect(h.inbox, isEmpty, reason: 'vor der ersten Nachricht kein Stand');
+    expect(rig.publisher.openFeeds, 0);
+    h.send({'t': 'ping'});
     final state = await h.take('state');
-    expect(h.inbox, isEmpty, reason: 'state kommt als Erstes');
+    await h.take('pong');
+    expect(rig.publisher.openFeeds, 1);
     expect(
       _content(
         RegisterMirror.fromJson(state['mirror'] as Map<String, dynamic>),
@@ -587,7 +624,32 @@ void main() {
     final real = _Hand(hand, reg, opened.link, 1, 'YICHI', Future.value());
     await real.login('1111');
 
-    // Begrüßung und Anmeldung, noch einmal eingespielt.
+    expect(rig.publisher.openFeeds, 1);
+
+    // Dieselbe Begrüßung 20-mal eingespielt: nie mehr als die kurze
+    // Antwort, kein Stand, kein Strom.
+    final replies = <List<Uint8List>>[];
+    final ends = <Future<void>>[];
+    for (var i = 0; i < 20; i++) {
+      final (fake, fakeReg) = MemoryFrameChannel.pair();
+      ends.add(rig.hub.attach(fakeReg));
+      final got = <Uint8List>[];
+      replies.add(got);
+      fake.frames.listen(got.add);
+      fake.send(recorded[0]);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await _settle();
+    expect(rig.publisher.openFeeds, 1);
+    for (final got in replies) {
+      expect(got, hasLength(1));
+      expect(got.single[0], 0x02, reason: 'nur das welcome');
+    }
+    // Je Gerät höchstens eine wartende: die ersten 19 sind schon zu.
+    for (final e in ends.take(19)) {
+      await e.timeout(_wait);
+    }
+    // Die Anmeldung, noch einmal eingespielt, beendet die letzte.
     final (fake, fakeReg) = MemoryFrameChannel.pair();
     final fakeEnded = rig.hub.attach(fakeReg);
     final answers = <Uint8List>[];
@@ -597,6 +659,8 @@ void main() {
     fake.send(recorded[1]);
     await fakeEnded.timeout(_wait);
     await fakeSub.cancel();
+    expect(answers, hasLength(1));
+    expect(rig.publisher.openFeeds, 1);
 
     real.send({'t': 'ping'});
     await real.take('pong');
@@ -629,28 +693,30 @@ void main() {
     expect(asked['known'], isTrue);
     expect((asked['a'] as Map)['ok'], isTrue);
 
-    // Danach angekommen: der Auftrag hängt im WLAN, bis das Gerät sich
-    // neu verbunden hat.
-    final held = <Uint8List>[];
-    fresh.hand.onSend = (f) {
-      held.add(f);
-      return null;
-    };
-    fresh.send({'t': 'cmd', 'id': 'u-2', 'c': _round(13)});
-    expect(held, hasLength(1));
-    fresh.hand.onSend = null;
+    expect(rig.publisher.openFeeds, 1, reason: 'die ersetzte bestellt ab');
+
+    // Danach angekommen: der cmd ist auf "fresh" schon gelesen und wartet
+    // auf die Personen der Kassa, als die neue Verbindung gilt.
     final counts = await rig.r.orderCounts();
+    final gate = Completer<void>();
+    rig.staff
+      ..entered = Completer<void>()
+      ..gate = gate;
+    fresh.send({'t': 'cmd', 'id': 'u-2', 'c': _round(13)});
+    await rig.staff.entered.future.timeout(_wait);
     final next = await rig.connect(code);
-    next.send({'t': 'resume', 'token': token});
-    await next.take('resumeResult');
+    next.send({'t': 'ping'});
+    await next.take('pong');
     await fresh.untilClosed();
-    fresh.hand.send(held.single); // erreicht die Kassa nicht mehr
+    gate.complete();
+    await _settle();
 
     next.send({'t': 'ask', 'id': 'u-2'});
     expect((await next.take('askResult'))['known'], isFalse);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(await rig.handhelds.answerOf('u-2'), isNull);
     expect(await rig.r.orderCounts(), counts);
+    expect(fresh.has('answer'), isFalse);
+    expect(rig.publisher.openFeeds, 1);
     final tables = (await rig.r.orders.openForHandhelds())
         .map((o) => o.number)
         .toSet();
@@ -662,20 +728,25 @@ void main() {
     final hands = <_Hand>[];
     for (var d = 0; d < 8; d++) {
       final h = await rig.connect(await rig.pair());
+      h.send({'t': 'ping'});
       await h.take('state');
       expect((await h.login(['1111', '2222', '3333'][d % 3]))['ok'], isTrue);
       hands.add(h);
     }
-    for (var i = 0; i < 50; i++) {
-      for (var d = 0; d < 8; d++) {
-        hands[d].send({'t': 'cmd', 'id': 'g-$d-$i', 'c': _round(20 + d)});
+    // In zwei Schüben zu 25 (höchstens 32 offene Nachrichten je
+    // Verbindung).
+    for (final from in [0, 25]) {
+      for (var i = from; i < from + 25; i++) {
+        for (var d = 0; d < 8; d++) {
+          hands[d].send({'t': 'cmd', 'id': 'g-$d-$i', 'c': _round(20 + d)});
+        }
       }
-    }
-    for (var d = 0; d < 8; d++) {
-      for (var i = 0; i < 50; i++) {
-        final a = await hands[d].take('answer');
-        expect(a['id'], 'g-$d-$i');
-        expect((a['a'] as Map)['ok'], isTrue);
+      for (var d = 0; d < 8; d++) {
+        for (var i = from; i < from + 25; i++) {
+          final a = await hands[d].take('answer');
+          expect(a['id'], 'g-$d-$i');
+          expect((a['a'] as Map)['ok'], isTrue);
+        }
       }
     }
     final want = await rig.fresh();
@@ -691,6 +762,12 @@ void main() {
       final cola = o.lines.where((l) => l.snapshot.itemId == 'cola');
       expect(cola.fold<int>(0, (n, l) => n + l.orderedQuantity), 50);
     }
+    expect(rig.publisher.openFeeds, 8);
+    await rig.hub.close();
+    for (final h in hands) {
+      await h.untilClosed();
+    }
+    expect(rig.publisher.openFeeds, 0);
   });
 
   test('interimFailed schickt notice an genau dieses Gerät', () async {
@@ -740,10 +817,62 @@ void main() {
     final three = await rig.online(await rig.pair());
     three.send({'t': 'login'});
     await three.untilClosed();
+    final four = await rig.online(await rig.pair());
+    await four.login('2222');
+    four.send({'t': 'cmd', 'id': 'x-3'});
+    await four.untilClosed();
+    final five = await rig.online(await rig.pair());
+    await five.login('2222');
+    five.send({'t': 'cmd', 'id': 'x-4', 'c': [_round(1)]});
+    await five.untilClosed();
+    expect(four.has('answer') || five.has('answer'), isFalse);
+    expect(await rig.r.orderCounts(), counts);
 
     two.send({'t': 'ping'});
     await two.take('pong');
     expect(two.closed, isFalse);
+    await _settle();
+    expect(rig.publisher.openFeeds, 1, reason: 'nur noch "two" lebt');
+  });
+
+  test('login nimmt nur genau vier Ziffern: alles andere ist wrongPin ohne '
+      'Suche und zählt als falscher Versuch', () async {
+    final h = await rig.online(await rig.pair());
+    for (final pin in ['111', '11111', 'abcd', '', ' 111']) {
+      final r = await h.login(pin);
+      expect(r['ok'], isFalse);
+      expect(r['reason'], pin == ' 111' ? 'paused' : 'wrongPin');
+    }
+    expect(rig.staff.findByPinCalls, 0);
+    expect((await h.login('1111'))['reason'], 'paused');
+    expect(rig.staff.findByPinCalls, 0);
+  });
+
+  test('mehr als 32 offene Nachrichten einer Verbindung beenden sie', () async {
+    expect(maxOpenMessages, 32);
+    final one = await rig.online(await rig.pair());
+    final two = await rig.online(await rig.pair());
+    await one.login('1111');
+    await two.login('1111');
+    final gate = Completer<void>();
+    rig.staff.gate = gate;
+    // Die erste wartet auf die Personen, 31 dahinter: 32 offen.
+    for (var i = 0; i < 32; i++) {
+      one.send({'t': 'cmd', 'id': 'q-$i', 'c': _round(30)});
+    }
+    await rig.staff.entered.future.timeout(_wait);
+    one.send({'t': 'ping'});
+    await one.take('pong');
+    expect(one.closed, isFalse);
+    one.send({'t': 'ask', 'id': 'q-0'});
+    await one.untilClosed();
+    gate.complete();
+    await _settle();
+
+    two.send({'t': 'ping'});
+    await two.take('pong');
+    expect(two.closed, isFalse);
+    expect(rig.publisher.openFeeds, 1);
   });
 
   test('Schlüssel im geschützten Speicher: je Gerät einer; das eigene Gerät '
@@ -787,6 +916,7 @@ void main() {
     expect(h.inbox.where((m) => m['t'] == 'removed'), hasLength(1));
     await _settle();
     expect(rig.hub.presence.value, isEmpty);
+    expect(rig.publisher.openFeeds, 0);
 
     final (sent, refused) = await rig.tryConnect(code);
     expect(refused?.reason, 'silent');
@@ -800,6 +930,8 @@ void main() {
 
     await rig.hub.remove(id);
     await back.untilClosed();
+    await _settle();
+    expect(rig.publisher.openFeeds, 0);
     rig.advance(const Duration(seconds: 30));
     await _settle();
     expect(rig.keys.deviceIds, contains(id));
@@ -841,5 +973,6 @@ void main() {
     expect(p.lastSeenAt, seen);
     expect(p.staffName, isNull);
     expect(p.number, 1);
+    expect(rig.publisher.openFeeds, 0);
   });
 }

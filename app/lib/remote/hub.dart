@@ -39,6 +39,10 @@ const hubSilenceLimit = Duration(seconds: 6);
 /// Sie läuft nur, solange es eine Verbindung oder eine Frist gibt.
 const _tickEvery = Duration(milliseconds: 250);
 
+/// Mehr offene (noch nicht fertig bearbeitete) Nachrichten einer
+/// Verbindung beenden sie.
+const maxOpenMessages = 32;
+
 /// Länge des token in Bytes.
 const _tokenBytes = 16;
 
@@ -159,8 +163,9 @@ class HandheldHub {
   }
 
   /// Eine neue Verbindung (vom Lauscher oder aus einem Test). Kehrt zurück,
-  /// wenn sie zu Ende ist.
-  Future<void> attach(FrameChannel channel) async {
+  /// wenn sie zu Ende ist. [onLive] kommt einmal, sobald sie gilt (erste
+  /// gültige Nachricht nach der Begrüßung).
+  Future<void> attach(FrameChannel channel, {void Function()? onLive}) async {
     if (_closed) {
       await channel.close();
       return;
@@ -191,7 +196,12 @@ class HandheldHub {
       await accepted.link.close();
       return;
     }
-    final conn = _Connection(this, accepted.link, accepted.deviceId);
+    final conn = _Connection(this, accepted.link, accepted.deviceId, onLive);
+    // Je Gerät höchstens eine Verbindung, die noch nicht gilt: eine neue
+    // Begrüßung schließt die alte wartende (eine geltende bleibt).
+    for (final other in [..._conns]) {
+      if (other.deviceId == conn.deviceId && !other.live) other.end();
+    }
     _conns.add(conn);
     _wake();
     await conn.run();
@@ -331,6 +341,7 @@ class HandheldHub {
     final old = _active[id];
     _active[id] = conn;
     if (old != null && !identical(old, conn)) old.end();
+    conn.onLive?.call();
     unawaited(_handhelds.touch(id).catchError((Object _) {}));
     _refresh();
     final pairing = _pairings[id];
@@ -409,8 +420,10 @@ class HandheldHub {
 /// Eine begrüßte Verbindung. Nachrichten außer `ping` laufen eine nach der
 /// anderen.
 class _Connection {
-  _Connection(this.hub, this.link, this.deviceId)
+  _Connection(this.hub, this.link, this.deviceId, this.onLive)
     : lastHeard = hub._clock.now();
+
+  final void Function()? onLive;
 
   final HandheldHub hub;
   final SecureLink link;
@@ -419,7 +432,11 @@ class _Connection {
   /// Wer auf dieser Verbindung angemeldet ist.
   Staff? staff;
 
-  bool _active = false;
+  /// Gilt: die erste gültige Nachricht ist da.
+  bool live = false;
+
+  /// Nachrichten in der Reihe, noch nicht fertig bearbeitet.
+  int _open = 0;
   bool _ended = false;
 
   /// Wann zuletzt etwas kam (Uhr der Kassa); ab der Begrüßung.
@@ -429,30 +446,34 @@ class _Connection {
   Future<void> _queue = Future.value();
   final _done = Completer<void>();
 
-  Future<void> run() async {
-    try {
-      final row = await hub._handhelds.find(deviceId);
-      if (_ended || row == null || row.removedAt != null) {
-        end();
-      } else {
-        final opened = await hub._publisher.open();
-        if (_ended) {
-          // Den eigenen Strom abbestellen, sonst sammelt der Publisher.
-          await opened.changes.listen(null).cancel();
-        } else {
-          // Ohne await dazwischen: der Stand, dann jede Änderung danach.
-          link.send({'t': 'state', 'mirror': opened.mirror.toJson()});
-          _feed = opened.changes.listen(
-            (c) => link.send({'t': 'change', 'change': c.toJson()}),
-            onError: (Object _) {},
-          );
-          _messages = link.messages.listen(_onMessage, onDone: end);
-        }
-      }
-    } on Object {
-      end();
-    }
+  /// Liest Nachrichten bis zum Ende. Stand und Strom erst, wenn die
+  /// Verbindung gilt ([_openMirror]).
+  Future<void> run() {
+    _messages = link.messages.listen(_onMessage, onDone: end);
     return _done.future;
+  }
+
+  /// Der Stand, dann jede Änderung danach. Nur für eine geltende
+  /// Verbindung, als Erstes in ihrer Reihe.
+  Future<void> _openMirror() async {
+    final row = await hub._handhelds.find(deviceId);
+    if (_ended) return;
+    if (row == null || row.removedAt != null) {
+      end();
+      return;
+    }
+    final opened = await hub._publisher.open();
+    if (_ended) {
+      // Den eigenen Strom abbestellen, sonst sammelt der Publisher.
+      await opened.changes.listen(null).cancel();
+      return;
+    }
+    // Ohne await dazwischen: der Stand, dann jede Änderung danach.
+    link.send({'t': 'state', 'mirror': opened.mirror.toJson()});
+    _feed = opened.changes.listen(
+      (c) => link.send({'t': 'change', 'change': c.toJson()}),
+      onError: (Object _) {},
+    );
   }
 
   /// Zu Ende oder ersetzt: nichts mehr lesen, nichts mehr ausführen.
@@ -466,15 +487,31 @@ class _Connection {
       return;
     }
     hub._lastSeen[deviceId] = lastHeard;
-    if (!_active) {
-      _active = true;
+    if (!live) {
+      live = true;
       hub._activate(this);
+      _enqueue(_openMirror);
     }
     if (m['t'] == 'ping') {
       link.send({'t': 'pong'});
       return;
     }
-    _queue = _queue.then((_) => _handle(m)).catchError((Object _) => end());
+    if (_open >= maxOpenMessages) {
+      end();
+      return;
+    }
+    _open++;
+    _enqueue(() async {
+      try {
+        await _handle(m);
+      } finally {
+        _open--;
+      }
+    });
+  }
+
+  void _enqueue(Future<void> Function() job) {
+    _queue = _queue.then((_) => job()).catchError((Object _) => end());
   }
 
   /// Die Form der Nachricht; ein Auftrag `c` wird erst beim Ausführen
@@ -485,7 +522,8 @@ class _Connection {
       'ping' || 'logout' => true,
       'login' => m['pin'] is String,
       'resume' => m['token'] is String,
-      'cmd' || 'ask' => id(m['id']),
+      'cmd' => id(m['id']) && m['c'] is Map<String, dynamic>,
+      'ask' => id(m['id']),
       _ => false,
     };
   }
@@ -502,7 +540,7 @@ class _Connection {
         staff = null;
         hub._refresh();
       case 'cmd':
-        await _command(m['id'] as String, m['c']);
+        await _command(m['id'] as String, m['c'] as Map<String, dynamic>);
       case 'ask':
         final id = m['id'] as String;
         final answer = await hub._runner.known(id);
@@ -523,7 +561,10 @@ class _Connection {
       link.send(_paused(paused));
       return;
     }
-    final person = await hub._staff.findByPin(pin);
+    // Nur genau vier Ziffern werden gesucht; alles andere ist falsch.
+    final person = _pinPattern.hasMatch(pin)
+        ? await hub._staff.findByPin(pin)
+        : null;
     if (_dead) return;
     if (person == null) {
       pins.fails++;
@@ -593,7 +634,7 @@ class _Connection {
     });
   }
 
-  Future<void> _command(String id, Object? body) async {
+  Future<void> _command(String id, Map<String, dynamic> body) async {
     final me = staff;
     if (me == null) {
       _answer(id, const RemoteAnswer.refused(Refusal.notAllowed));
@@ -601,9 +642,6 @@ class _Connection {
     }
     final RemoteCommand command;
     try {
-      if (body is! Map<String, dynamic>) {
-        throw const FormatException('Auftrag fehlt');
-      }
       command = RemoteCommand.fromJson(body);
     } on Object {
       _answer(id, const RemoteAnswer.refused(Refusal.failed));
@@ -611,6 +649,8 @@ class _Connection {
     }
     // Die Person frisch von der Kassa.
     final people = await hub._staff.all();
+    // Ohne await zwischen dieser Prüfung und dem Einreihen beim Runner: ein
+    // Auftrag einer ersetzten Verbindung kommt nie an.
     if (_dead) return;
     final fresh = people.where((p) => p.id == me.id).firstOrNull;
     if (fresh == null) {
@@ -621,9 +661,6 @@ class _Connection {
       return;
     }
     staff = fresh;
-    // Ohne await zwischen dieser Prüfung und dem Einreihen beim Runner: ein
-    // Auftrag einer ersetzten Verbindung kommt nie an.
-    if (_dead) return;
     final answer = await hub._runner.run(
       id,
       command,
@@ -659,6 +696,8 @@ Map<String, dynamic> _staffJson(Staff s) => {
 
 String _hex(List<int> bytes) =>
     bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
+final _pinPattern = RegExp(r'^[0-9]{4}$');
 
 final _tokenPattern = RegExp('^[0-9a-f]{${_tokenBytes * 2}}\$');
 
