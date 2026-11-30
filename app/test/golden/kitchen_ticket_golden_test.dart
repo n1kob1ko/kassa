@@ -7,6 +7,7 @@ import 'package:kassa/devices/kitchen_ticket_image.dart';
 import 'package:kassa/devices/mono_image.dart';
 import 'package:kassa/domain/kitchen_ticket.dart';
 
+import '../support/golden_image.dart';
 import '../support/pump.dart';
 
 // Bildvergleich des Küchenbons, so wie er aus dem Drucker kommt: nach der
@@ -126,7 +127,7 @@ Future<ui.Image> _toImage(MonoImage mono) async {
 Future<void> _expectGolden(KitchenTicket ticket, int width, String file) async {
   final mono = await renderKitchenTicket(ticket, widthDots: width);
   final image = await _toImage(mono);
-  await expectLater(image, matchesGoldenFile('goldens/$file.png'));
+  await expectGoldenImage(image, 'goldens/$file.png');
   image.dispose();
 }
 
