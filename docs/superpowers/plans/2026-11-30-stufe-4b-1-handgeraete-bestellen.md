@@ -600,7 +600,7 @@ class HandheldClient {
       Duration ping = pingEvery, Duration silence = silenceLimit, Duration answer = answerTimeout});
   ValueListenable<ClientState> get state;
   /// Beginnt zu verbinden und hört nicht auf, es wieder zu versuchen (alle 2 s die bekannte Adresse, alle 10 s suchen),
-  /// außer bei `removed`, `unknownDevice`, `versionMismatch`.
+  /// bei `removed`, `unknownDevice`, `versionMismatch` nur noch still alle 10 s (die Phase bleibt, bis es gelingt).
   void start({String? lastAddress});
   void searchAgain();
   Future<LoginResult> login(String pin);
@@ -632,7 +632,7 @@ class HandheldDrafts {
 sealed class PlaceOutcome {}   // Placed(orderId, kind, number) | Refused(Refusal, data) | NoAnswer() | Blocked(soldOutNames, droppedNames)
 ```
 
-Regeln des Handgeräts: Gleich nach der Begrüßung schickt es ein `ping`; erst darauf schickt die Kassa `state`. Die Kopie ändert sich nur durch `state` und `change`. Eine Lücke in `seq` trennt und verbindet neu. Ohne Nachricht für `silence`: Verbindung zu, Phase `offline`; der Stand bleibt stehen (er trägt `at`, die Uhr der Kassa). Nach neuem Verbinden: `resume` mit dem Token, dann `resolveDoubts`. Lehnt die Kassa `resume` ab oder kommt `sessionEnded`: `staff` ist null (zur PIN), "Neu" bleibt. Schließt die Kassa bei der Begrüßung ohne Antwort: `unknownDevice`. `place` prüft vor dem Senden: Verbindung da, kein Artikel in "Neu" ausverkauft (laut Stand), keine weggefallenen Artikel, die noch nicht gezeigt wurden; sonst `Blocked` oder `NoAnswer`, ohne zu senden. Die Nummer des Auftrags entsteht beim Tipp auf "Bestellen" (`uuid.v4()`).
+Regeln des Handgeräts: Gleich nach der Begrüßung schickt es ein `ping`; erst darauf schickt die Kassa `state`. Die Kopie ändert sich nur durch `state` und `change`. Eine Lücke in `seq` trennt und verbindet neu. Ohne Nachricht für `silence`: Verbindung zu, Phase `offline`; der Stand bleibt stehen (er trägt `at`, die Uhr der Kassa). Nach neuem Verbinden: `resume` mit dem Token, dann `resolveDoubts`. Lehnt die Kassa `resume` ab oder kommt `sessionEnded`: `staff` ist null (zur PIN), "Neu" bleibt. Schließt die Kassa bei der Begrüßung ohne Antwort, versucht es das Handgerät im Abstand von 2 s noch zweimal; erst das dritte stille Schließen hintereinander ist `unknownDevice` (ein stilles Schließen sieht das Handgerät auch, wenn die Kassa gerade neu startet oder viele Geräte zugleich kommen). In `unknownDevice`, `removed` und `versionMismatch` versucht es das Handgerät still alle 10 s weiter; gelingt es ("Rückgängig" an der Kassa, neue Version), ist es wieder `online`. Findet die Suche die Kassa in zehn Sekunden nicht, ist die Phase `notFound`, auch nach einem Abriss (der Stand bleibt stehen); es sucht weiter. Ein Platz in Zweifel wird geklärt, sobald es geht: gleich nach einem "Bestellen" ohne Antwort auf derselben Verbindung (`ask`), nach `ask` ohne Antwort alle 2 s wieder, beim Laden, wenn die Verbindung schon steht, und nach jedem neuen Verbinden. `known` ohne Antwort dazu lässt den Platz in Zweifel. Jeder Versuch zu verbinden hat eine Frist (`answer`). `place` prüft vor dem Senden: Verbindung da, kein Artikel in "Neu" ausverkauft (laut Stand), keine weggefallenen Artikel, die noch nicht gezeigt wurden; sonst `Blocked` oder `NoAnswer`, ohne zu senden. Die Nummer des Auftrags entsteht beim Tipp auf "Bestellen" (`uuid.v4()`).
 
 - [ ] **Step 1: Tests schreiben, die scheitern** (die Kassa ist im Test die echte `HandheldHub` mit einer Datenbank im Speicher, verbunden über `MemoryFrameChannel`)
 
@@ -645,8 +645,13 @@ test('login, logout; falsche PIN; Pause mit Sekunden; ohne Verbindung LoginNoLin
 test('Verbindung reißt: nach 5 s Phase offline, der Stand und at bleiben; sie kommt wieder: online, dieselbe Person ohne PIN', ...);
 test('die Kassa startet neu (neue Zentrale, dieselbe Datenbank): online, aber staff null', ...);
 test('die Adresse der Kassa hat sich geändert: der Finder liefert die neue, onAddress merkt sie', ...);
-test('entfernt, während verbunden: Phase removed, kein neuer Versuch; entfernt, während getrennt: unknownDevice', ...);
-test('andere Version: Phase versionMismatch mit der Version der Kassa, kein neuer Versuch', ...);
+test('entfernt, während verbunden: Phase removed; entfernt, während getrennt: unknownDevice erst nach dem dritten stillen Schließen; nach restore an der Kassa kommt das Gerät von selbst wieder online', ...);
+test('die Kassa schließt einmal still (Zentrale gerade zu, Lauscher offen): das Handgerät bleibt nicht hängen, der nächste Versuch gelingt', ...);
+test('andere Version: Phase versionMismatch mit der Version der Kassa; hat die Kassa später dieselbe Version, kommt das Gerät von selbst online', ...);
+test('nach einem Abriss findet die Suche die Kassa nicht: Phase notFound, der Stand bleibt; die Kassa ist wieder da: online', ...);
+test('die Antwort kommt zu spät, die Verbindung bleibt: der Platz wird ohne neues Verbinden geklärt, die Kassa hat genau eine Runde; ask ohne Antwort: wieder fragen; known ohne Antwort: bleibt in Zweifel', ...);
+test('die App endet zwischen dem Merken des Auftrags und dem Senden: nach dem Start klärt ask (unbekannt), "Neu" ist frei und unverändert', ...);
+test('eine Lücke in seq: das Handgerät trennt, verbindet neu und hat danach den Stand der Kassa', ...);
 test('send: Antwort kommt; Verbindung weg oder 5 s still: null; es wird nie von selbst noch einmal gesendet (die Kassa sieht genau eine Nachricht cmd)', ...);
 test('Entwurf: update speichert; nach neuem Aufbau aus der Datenbank ist "Neu" wieder da', ...);
 test('place ok: "Neu" ist leer, die Bestellung steht im Stand; Ablehnung menuChanged: "Neu" bleibt mit den neuen Preisen, der nächste Tipp hat eine neue Nummer', ...);
