@@ -294,6 +294,67 @@ void main() {
     }
   });
 
+  test('die zuständige Person gibt es nicht mehr: handOver und handOverAll '
+      'gehen, von wem steht aus der Bestellung im Eintrag', () async {
+    for (final n in [1, 2, 3]) {
+      await tableOrder(orders, number: n, staff: shop.anna);
+    }
+    // Die Verwaltung löscht Anna; der Abgleich nimmt ihre Zeile weg.
+    await (shop.db.delete(
+      shop.db.staffRows,
+    )..where((t) => t.id.equals(shop.anna.id))).go();
+    expect(
+      [for (final s in await shop.staffRepo.all()) s.id],
+      isNot(contains(shop.anna.id)),
+    );
+    // Die Bestellungen behalten ihren Namen.
+    for (final s in await orders.watchOpen().first) {
+      expect((s.ownerId, s.ownerName), (shop.anna.id, 'Anna'));
+    }
+
+    final one = await orders.handOver(
+      'bestellung-tisch-1',
+      to: ben,
+      by: ben,
+    );
+    expect((one.ownerId, one.ownerName), (ben.id, 'Ben'));
+    final all = await orders.handOverAll(
+      fromId: shop.anna.id,
+      to: shop.chef,
+      by: shop.chef,
+    );
+    expect(all.handed, ['bestellung-tisch-2', 'bestellung-tisch-3']);
+    expect(all.skippedLocked, 0);
+
+    final expected = {
+      1: (ben, 'Ben'),
+      2: (shop.chef, 'Chef'),
+      3: (shop.chef, 'Chef'),
+    };
+    for (final MapEntry(key: n, value: (to, name)) in expected.entries) {
+      final id = 'bestellung-tisch-$n';
+      final row = await rowOf(id);
+      expect(
+        (
+          row['owner_id'],
+          row['owner_name'],
+          row['opened_by_id'],
+          row['opened_by_name'],
+        ),
+        (to.id, name, shop.anna.id, 'Anna'),
+        reason: 'Tisch $n',
+      );
+      final e = (await handedEvents(id)).single;
+      expect((e.staffId, e.staffName), (to.id, name), reason: 'Tisch $n');
+      expect(jsonEncode(e.details), jsonEncode({
+        'fromId': shop.anna.id,
+        'fromName': 'Anna',
+        'toId': to.id,
+        'toName': name,
+      }), reason: 'Tisch $n');
+    }
+  });
+
   test('handBack an eine Person, die es nicht mehr gibt: Id und Name stehen '
       'trotzdem an der Bestellung', () async {
     await tableOrder(orders, number: 6, staff: shop.anna);
