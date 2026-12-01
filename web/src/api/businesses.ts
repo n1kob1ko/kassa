@@ -5,7 +5,15 @@ import { isAbort, uploadImage, type Picture, type UploadedFile, type UploadOptio
 import { itemsKey } from './items';
 import { translationsKey } from './translations';
 
-export type BusinessSummary = { id: string; name: string; counts: { items: number; staff: number; registers: number } };
+/** Das Angebot des Betriebs. `null`: noch nicht festgelegt, dann wählt der Chef am Tablet selbst. */
+export type Plan = 'imbiss' | 'restaurant';
+
+export type BusinessSummary = {
+  id: string;
+  name: string;
+  plan: Plan | null;
+  counts: { items: number; staff: number; registers: number };
+};
 
 export type Business = {
   id: string;
@@ -13,6 +21,7 @@ export type Business = {
   addressLines: string[];
   vatId: string | null;
   receiptFooter: string | null;
+  plan: Plan | null;
   /** Das Logo des Betriebs, oder keines. */
   logo: Picture | null;
   counts: { categories: number; items: number; templates: number; staff: number; registers: number };
@@ -45,8 +54,8 @@ export function useBusiness(id: string) {
 /** Speisekarten-Datei als Text an die Schnittstelle: so nimmt der Server sie an. */
 export function useCreateBusiness() {
   const queryClient = useQueryClient();
-  return useMutation<{ business: { id: string; name: string } }, ApiError, string>({
-    mutationFn: (menuFile) => api.post('/api/admin/businesses', { menuFile }),
+  return useMutation<{ business: { id: string; name: string } }, ApiError, { menuFile: string; plan: Plan }>({
+    mutationFn: ({ menuFile, plan }) => api.post('/api/admin/businesses', { menuFile, plan }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: BUSINESSES_KEY }),
   });
 }
@@ -73,6 +82,30 @@ export function summaryText(s: ImportSummary): string {
   const sum = (key: keyof Counts) => s.categories[key] + s.items[key] + s.templates[key];
   const text = `${sum('added')} neu, ${sum('changed')} geändert, ${sum('archived')} stillgelegt`;
   return s.translations > 0 ? `${text}, ${count(s.translations, 'Name', 'Namen')} übersetzt` : text;
+}
+
+function patchPlan(queryClient: ReturnType<typeof useQueryClient>, id: string, plan: Plan | null) {
+  queryClient.setQueryData<BusinessDetail>(businessKey(id), (d) => (d ? { ...d, business: { ...d.business, plan } } : d));
+  queryClient.setQueryData<BusinessSummary[]>(BUSINESSES_KEY, (l) => l?.map((b) => (b.id === id ? { ...b, plan } : b)));
+}
+
+/** Das Angebot festlegen (nur der Anbieter). Die Seite zeigt es sofort; scheitert es, kommt der alte Wert zurück. */
+export function useSetPlan(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation<{ plan: Plan }, ApiError, Plan, { previous: Plan | null }>({
+    mutationFn: (plan) => api.put(`/api/admin/businesses/${encodeURIComponent(id)}/plan`, { plan }),
+    onMutate: async (plan) => {
+      await queryClient.cancelQueries({ queryKey: businessKey(id) });
+      const previous = queryClient.getQueryData<BusinessDetail>(businessKey(id))?.business.plan ?? null;
+      patchPlan(queryClient, id, plan);
+      return { previous };
+    },
+    onError: (_err, _plan, context) => {
+      patchPlan(queryClient, id, context?.previous ?? null);
+      void queryClient.invalidateQueries({ queryKey: businessKey(id) });
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: BUSINESSES_KEY }),
+  });
 }
 
 const logoPath = (id: string) => `/api/admin/businesses/${encodeURIComponent(id)}/logo`;

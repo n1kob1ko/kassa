@@ -390,6 +390,8 @@ for (const size of sizes) {
 
         await page.getByRole('button', { name: 'Betrieb anlegen' }).click();
         await shoot(page, `betriebe-dialog-${suffix}`);
+        await page.getByRole('dialog').getByRole('radio', { name: /^Restaurant/ }).check();
+        await shoot(page, `betriebe-dialog-angebot-${suffix}`);
         await page.getByRole('dialog').locator('input[type=file]').setInputFiles(INVALID_FILE);
         await expect(page.getByRole('alert')).toBeVisible();
         await shoot(page, `betriebe-dialog-fehler-${suffix}`);

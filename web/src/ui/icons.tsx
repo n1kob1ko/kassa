@@ -284,3 +284,34 @@ export const CopyIcon = icon(
 );
 
 export const ChevronDownIcon = icon(<path d="m6 9 6 6 6-6" />);
+
+/** Tüte zum Mitnehmen: Angebot Imbiss. */
+export const BagIcon = icon(
+  <>
+    <path d="M6 7h12l1 13H5z" />
+    <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+  </>,
+);
+
+/** Gabel und Messer: Angebot Restaurant. */
+export const UtensilsIcon = icon(
+  <>
+    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+    <path d="M7 2v20" />
+    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+  </>,
+);
+
+/** Strichcode: Angebot Handel. */
+export const BarcodeIcon = icon(
+  <>
+    <path d="M3 5v14" />
+    <path d="M8 5v14" />
+    <path d="M12 5v14" />
+    <path d="M17 5v14" />
+    <path d="M21 5v14" />
+  </>,
+);
+
+/** Häkchen allein: die gewählte Fläche. */
+export const CheckIcon = icon(<path d="M20 6 9 17l-5-5" />, 2.4);

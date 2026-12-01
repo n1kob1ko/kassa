@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { useRemoveLogo, useSetLogo } from '../api/businesses';
+import { useState, type ReactNode } from 'react';
+import { useRemoveLogo, useSetLogo, useSetPlan, type Plan } from '../api/businesses';
 import { fileUrl, type UploadOptions } from '../api/files';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -8,6 +8,7 @@ import { PhotoButton } from '../ui/PhotoButton';
 import { useDialogState } from '../ui/useDialogState';
 import { BusinessName, useBusinessContext } from './BusinessLayout';
 import { PhotoDialog } from './PhotoDialog';
+import { PLAN_LABEL, PlanChoice } from './PlanChoice';
 import { removeWithUndo, useSyncHint, useUploadMemory } from './useSyncHint';
 import styles from './BusinessPage.module.css';
 
@@ -25,7 +26,62 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Seite "Betrieb": das Logo (hochladen, ersetzen, entfernen) und die Angaben des Betriebs zum Lesen. */
+/**
+ * Karte "Angebot": Imbiss oder Restaurant. Der Anbieter tippt um, ein Chef sieht nur, was gilt. Ein Wechsel gilt
+ * sofort auf der Seite; "Rückgängig" stellt den vorigen Wert wieder her (nicht festgelegt gibt es danach nicht mehr).
+ */
+function PlanCard({ businessId, plan, isProvider }: { businessId: string; plan: Plan | null; isProvider: boolean }) {
+  const setPlan = useSetPlan(businessId);
+  const hint = useSyncHint();
+  // Die Wahl steht im selben Augenblick da, nicht erst, wenn die Anfrage unterwegs ist.
+  const [chosen, setChosen] = useState<Plan | null>(null);
+  const shown = chosen ?? plan;
+
+  const choose = (next: Plan) => {
+    if (next === shown) return;
+    const previous = shown;
+    setChosen(next);
+    setPlan.mutate(next, {
+      onSettled: () => setChosen(null),
+      onSuccess: () => {
+        const stays = previous === 'restaurant' && next === 'imbiss' ? ' Offene Bestellungen am Tablet bleiben, bis sie bezahlt sind.' : '';
+        hint(`Angebot: ${PLAN_LABEL[next]}.${stays}`, previous ? { undo: () => setPlan.mutate(previous) } : {});
+      },
+    });
+  };
+
+  let note: string;
+  if (shown === null) {
+    note = isProvider
+      ? 'Noch nicht festgelegt. Bis dahin wählt der Chef am Tablet selbst, ob die Kassa Imbiss oder Restaurant ist.'
+      : 'Noch nicht festgelegt. Bis dahin wählst du am Tablet, ob die Kassa Imbiss oder Restaurant ist.';
+  } else {
+    note = isProvider
+      ? 'Die Kassen des Betriebs richten sich danach. Im Restaurant darf der Chef einzelne Kassen auf Imbiss stellen, etwa eine Abholtheke.'
+      : 'Das Angebot legt dein Anbieter fest. Im Restaurant kannst du einzelne Kassen auf Imbiss stellen, etwa eine Abholtheke.';
+  }
+
+  return (
+    <Card className={[styles.card, styles.planCard].join(' ')} aria-labelledby="betrieb-angebot">
+      <div className={styles.planHead}>
+        <h2 id="betrieb-angebot" className={styles.cardTitle}>
+          Angebot
+        </h2>
+        <p className={plan === null ? styles.warn : styles.note} role={plan === null ? 'status' : undefined}>
+          {note}
+        </p>
+      </div>
+      <PlanChoice label="Angebot" value={plan} onChange={isProvider ? choose : undefined} />
+      {setPlan.error && (
+        <p className={styles.error} role="alert">
+          {setPlan.error.message}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+/** Seite "Betrieb": das Angebot, das Logo (hochladen, ersetzen, entfernen) und die Angaben des Betriebs zum Lesen. */
 export function BusinessPage() {
   const { detail, isProvider } = useBusinessContext();
   const { business } = detail;
@@ -50,6 +106,8 @@ export function BusinessPage() {
       <PageHeader title="Betrieb" subtitle={<BusinessName />} />
 
       <div className={styles.layout}>
+        <PlanCard businessId={business.id} plan={business.plan} isProvider={isProvider} />
+
         <Card className={styles.card} aria-labelledby="betrieb-logo">
           <h2 id="betrieb-logo" className={styles.cardTitle}>
             Logo

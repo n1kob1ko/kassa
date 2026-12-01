@@ -105,6 +105,40 @@
   }
 }
 
+/* Das Angebot über die ganze Breite: es entscheidet, was die Kassen können. */
+.planCard {
+  grid-column: 1 / -1;
+}
+
+.planHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.planHead .note {
+  margin-top: 0;
+  max-width: 68ch;
+}
+
+.warn {
+  align-self: flex-start;
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  max-width: 68ch;
+}
+
+.error {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--red);
+}
+
 @media (min-width: 1024px) {
   .layout {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

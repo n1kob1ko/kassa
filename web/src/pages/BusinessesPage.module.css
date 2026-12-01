@@ -64,3 +64,40 @@
   flex-direction: column;
   gap: var(--space-xxl);
 }
+
+.plan {
+  display: flex;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.stepNumber {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--solid);
+  color: var(--solid-ink);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepText {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink2);
+}

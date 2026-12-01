@@ -68,6 +68,10 @@ test('Betrieb anlegen, Chef anlegen, Kassa koppeln', async ({ page }) => {
   await page.getByRole('button', { name: 'Betrieb anlegen' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Speisekarten-Datei hierher ziehen oder auswählen')).toBeVisible();
+  // Zuerst das Angebot: ohne es lässt sich keine Datei wählen.
+  await expect(dialog.getByText('Wähle zuerst das Angebot.')).toBeVisible();
+  await expect(dialog.locator('input[type=file]')).toBeDisabled();
+  await dialog.getByRole('radio', { name: /^Imbiss/ }).check();
   await dialog.locator('input[type=file]').setInputFiles(MENU_FILE);
 
   // Ohne Chef kann sich am Tablet niemand anmelden: nach dem Anlegen geht es zuerst zu den Mitarbeitern.
@@ -145,6 +149,7 @@ test('ungültige Datei zeigt die Zahl und den Wortlaut der Probleme', async ({ p
   await page.goto('/betriebe');
   await page.getByRole('button', { name: 'Betrieb anlegen' }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: /^Restaurant/ }).check();
   await dialog.locator('input[type=file]').setInputFiles(INVALID_FILE);
   await expect(dialog.getByText(`Die Datei hat ${problems.length} Probleme`)).toBeVisible();
   for (const p of problems) await expect(dialog.getByText(p, { exact: true })).toBeVisible();
