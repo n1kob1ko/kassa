@@ -8,7 +8,7 @@ import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/domain/table_access.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show copyFixture;
+import 'migration_test.dart' show afterStep16, copyFixture;
 
 /// Version 13 (Stufe 4a: zuständige Person, drei Einstellungen) nach
 /// Version 12 (1.15.0). Die Datei `kassa_v12.sqlite` entsteht mit
@@ -128,7 +128,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       await rows(
         db,
@@ -164,7 +164,7 @@ void main() {
     }
     expect(after.keys, before.keys);
     for (final table in before.keys) {
-      expect(after[table], before[table], reason: table);
+      expect(after[table], afterStep16(table, before[table]!), reason: table);
     }
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
@@ -199,8 +199,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v12.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 15);
-    expect(await userVersion(migrated), 15);
+    expect(await userVersion(fresh), 16);
+    expect(await userVersion(migrated), 16);
     final tables = await rows(fresh, tablesSql);
     expect(await rows(migrated, tablesSql), tables);
     for (final t in tables) {
@@ -245,7 +245,7 @@ void main() {
     // Ein zweites Mal: Version zurück auf 12, gesetzte Werte bleiben.
     final file = await copyFixture('kassa_v12.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 15);
+    expect(await userVersion(first), 16);
     await first.customStatement(
       "UPDATE orders SET owner_id = 'staff-x', owner_name = 'Xaver' "
       "WHERE id = 'bestellung-tisch-3'",
@@ -270,7 +270,7 @@ void main() {
     raw.close();
 
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 15);
+    expect(await userVersion(again), 16);
     expect(await everything((sql) => rows(again, sql)), everythingFirst);
     expect(
       await rows(
@@ -308,7 +308,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [
@@ -351,7 +351,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [

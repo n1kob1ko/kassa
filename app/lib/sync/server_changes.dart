@@ -8,6 +8,7 @@
 
 import 'package:drift/drift.dart';
 
+import '../core/app_language.dart' show RegisterKind;
 import '../core/clock.dart';
 import '../data/catalog_repository.dart';
 import '../data/customer_repository.dart';
@@ -17,6 +18,7 @@ import '../data/settings_repository.dart';
 import '../data/translation_repository.dart';
 import '../data/voucher_repository.dart';
 import '../domain/allergen.dart';
+import '../domain/business_plan.dart';
 import '../domain/catalog.dart';
 import '../domain/staff.dart';
 import 'wire.dart';
@@ -202,11 +204,41 @@ class ServerChanges {
   /// Firmenkunden, Gutscheine und ihre Bewegungen. Das Nachholen spielt nur
   /// sie ein. `true`, wenn ein Gutschein oder eine Bewegung neu war.
   Future<bool> _applyNewLists(_Changes c) async {
+    // Ab Version 16 auch das Angebot, das 1.18.0 überlesen hat.
+    if (c.business != null) await _writePlan(c.plan);
     await _customers.applyServer(c.customers.values.toList());
     return _vouchers.mergeFromServer(
       c.vouchers.values.toList(),
       c.voucherMovements.values.toList(),
     );
+  }
+
+  /// Schreibt das Angebot des Betriebs, wenn es sich geändert hat. Kommt
+  /// "Restaurant" neu (vorher kein Angebot oder Imbiss), stellt sich die
+  /// Kassa einmal selbst auf Restaurant; danach darf der Chef sie wieder auf
+  /// Imbiss stellen. Den Weg zurück auf Imbiss geht `planGuardProvider`,
+  /// sobald keine Bestellung mehr offen ist. Läuft in der Transaktion des
+  /// Aufrufers.
+  Future<void> _writePlan(String? plan) async {
+    final row = await (_db.select(
+      _db.businessRows,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
+    if (row == null || row.plan == plan) return;
+    await (_db.update(_db.businessRows)..where((t) => t.id.equals(1))).write(
+      BusinessRowsCompanion(plan: Value(plan)),
+    );
+    if (BusinessPlan.fromWire(plan) == BusinessPlan.restaurant) {
+      // Auch ohne Zeile der Einstellungen (alle anderen Werte haben eine
+      // Vorgabe).
+      await _db
+          .into(_db.settingsRows)
+          .insertOnConflictUpdate(
+            SettingsRowsCompanion(
+              id: const Value(1),
+              registerKind: Value(RegisterKind.restaurant.name),
+            ),
+          );
+    }
   }
 
   /// Ein Artikel kann auf einer früheren Seite kommen als seine neue
@@ -271,6 +303,7 @@ class ServerChanges {
                   : const Value.absent(),
             ),
           );
+      await _writePlan(c.plan);
     }
     for (final k in c.categories.values) {
       await _db
@@ -479,7 +512,10 @@ class _Changes {
   factory _Changes.merge(List<PullResponse> pages) {
     final c = _Changes._();
     for (final p in pages) {
-      c.business = p.business ?? c.business;
+      if (p.business != null) {
+        c.business = p.business;
+        c.plan = p.plan;
+      }
       for (final k in p.categories) {
         c.categories[k.id] = k;
       }
@@ -509,6 +545,9 @@ class _Changes {
   }
 
   BusinessInfo? business;
+
+  /// Das Angebot aus derselben Zeile wie [business].
+  String? plan;
   final categories = <String, WireCategory>{};
   final templates = <String, WireTemplate>{};
   final items = <String, WireItem>{};

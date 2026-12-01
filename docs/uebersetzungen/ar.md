@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 918 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 921 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -544,6 +544,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Restaurant | مطعم | Einstellungen: `settingsKindRestaurant` |
 | Tische und offene Bestellungen | الطاولات والطلبات المفتوحة | Einstellungen: `settingsKindRestaurantHelp` |
 | {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, zero{لا طلبات مفتوحة.} one{طلب واحد مفتوح. ادفعه أو ألغِه أولًا.} two{طلبان مفتوحان. ادفعهما أو ألغِهما أولًا.} few{{count} طلبات مفتوحة. ادفعها أو ألغِها أولًا.} many{{count} طلبًا مفتوحًا. ادفعها أو ألغِها أولًا.} other{{count} طلب مفتوح. ادفعها أو ألغِها أولًا.}} | Einstellungen: `settingsKindBlocked` |
+| Restaurant ist ein eigenes Angebot. Frag deinen Anbieter. | المطعم باقة منفصلة. اسأل مزوّد الخدمة. | Einstellungen: `settingsKindPlanLocked` |
+| {count, plural, one{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die offene Bestellung bezahlt oder storniert ist.} other{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die {count} offenen Bestellungen bezahlt oder storniert sind.}} | {count, plural, zero{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة.} one{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع الطلب المفتوح أو إلغائه.} two{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع الطلبين المفتوحين أو إلغائهما.} few{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع {count} طلبات مفتوحة أو إلغائها.} many{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع {count} طلبًا مفتوحًا أو إلغائها.} other{باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع {count} طلب مفتوح أو إلغائها.}} | Einstellungen: `settingsKindPlanPending` |
+| Dein Angebot ist Restaurant. Eine einzelne Kassa kannst du auf Imbiss stellen, zum Beispiel an der Abholtheke. | باقتك هي المطعم. يمكنك ضبط صندوق واحد على الوجبات السريعة، مثلًا عند منضدة الاستلام. | Einstellungen: `settingsKindPlanRestaurant` |
 | Tische | الطاولات | Einstellungen: `settingsTables` |
 | Anzahl Tische | عدد الطاولات | Einstellungen: `settingsTableCount` |
 | Bestelltes stornieren | إلغاء المطلوب | Einstellungen: `settingsOrderCancel` |

@@ -6,7 +6,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:kassa/data/database.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show copyFixture;
+import 'migration_test.dart' show afterStep16, copyFixture;
 
 /// Version 15 (Stufe 4b-2a: Zahlungen am Handgerät) nach Version 14
 /// (1.17.0). Die Datei `kassa_v14.sqlite` entsteht mit
@@ -101,12 +101,12 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(await rows(db, 'SELECT * FROM "$newTable"'), isEmpty);
     final after = await everything((sql) => rows(db, sql));
     expect(after.keys, before.keys);
     for (final table in before.keys) {
-      expect(after[table], before[table], reason: table);
+      expect(after[table], afterStep16(table, before[table]!), reason: table);
     }
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
@@ -119,8 +119,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v14.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 15);
-    expect(await userVersion(migrated), 15);
+    expect(await userVersion(fresh), 16);
+    expect(await userVersion(migrated), 16);
     expect(await schema(migrated), await schema(fresh));
     // Die neue Tabelle, wie der Auftrag sie will.
     expect(await rows(fresh, columnsSql(newTable)), [
@@ -164,7 +164,7 @@ void main() {
     // bleiben.
     final file = await copyFixture('kassa_v14.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 15);
+    expect(await userVersion(first), 16);
     await first.customStatement(
       'INSERT INTO handheld_payments (receipt_id, command_id, order_id, '
       'order_kind, order_number, units_json, due_cents, given_cents, '
@@ -186,7 +186,7 @@ void main() {
     raw.close();
 
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 15);
+    expect(await userVersion(again), 16);
     expect(await all(again), firstAll);
     await again.close();
 
@@ -199,7 +199,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(await rows(db, 'SELECT * FROM "$newTable"'), isEmpty);
     final fresh = KassaDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
@@ -213,7 +213,7 @@ void main() {
     raw.close();
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     for (final table in const [
       'handhelds',
       'handheld_commands',

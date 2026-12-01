@@ -6,7 +6,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:kassa/data/database.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show copyFixture;
+import 'migration_test.dart' show afterStep16, copyFixture;
 
 /// Version 12 (Stufe 3b: Räume, Allergene) nach Version 11 (1.14.0). Die
 /// Datei `kassa_v11.sqlite` entsteht mit `tool/make_kassa_v11_fixture.dart`
@@ -110,7 +110,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(await rows(db, 'SELECT rooms FROM settings'), [
       {'rooms': '[]'},
     ]);
@@ -119,7 +119,11 @@ void main() {
     ]);
     // Alles andere bleibt, wie es war.
     for (final e in keptQueries.entries) {
-      expect(await rows(db, e.value), before[e.key], reason: e.key);
+      expect(
+        await rows(db, e.value),
+        afterStep16(e.key, before[e.key]!),
+        reason: e.key,
+      );
     }
     expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
@@ -131,7 +135,7 @@ void main() {
     raw.close();
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(await rows(db, guardsSql), before);
     // Darunter die Trigger für "noch zu senden".
     expect(
@@ -148,8 +152,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v11.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 15);
-    expect(await userVersion(migrated), 15);
+    expect(await userVersion(fresh), 16);
+    expect(await userVersion(migrated), 16);
     expect(await rows(migrated, guardsSql), await rows(fresh, guardsSql));
     for (final table in const ['settings', 'items']) {
       expect(
@@ -184,7 +188,7 @@ void main() {
       'auf Version 12, gesetzte Werte bleiben', () async {
     final file = await copyFixture('kassa_v11.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 15);
+    expect(await userVersion(first), 16);
     await first.customStatement(
       "UPDATE settings SET rooms = '[{\"key\":\"lokal\",\"first\":1,"
       "\"count\":12,\"plan\":{}}]'",
@@ -198,7 +202,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       (await rows(db, 'SELECT rooms FROM settings')).single['rooms'],
       contains('lokal'),

@@ -21,6 +21,21 @@ Future<File> copyFixture(String name) async {
   return File('test/data/fixtures/$name').copy('${dir.path}/$name');
 }
 
+/// Was Schritt 16 (1.19.0, Angebote) an Zeilen älterer Versionen ändert:
+/// `business` bekommt die leere Spalte `plan`, und eine gekoppelte Kassa
+/// (erstes Laden erledigt) holt einmal alles nach (`catch_up_pending`).
+List<Map<String, Object?>> afterStep16(
+  String table,
+  List<Map<String, Object?>> rows,
+) => switch (table) {
+  'business' => [for (final r in rows) {...r, 'plan': null}],
+  'sync_state' || 'sync' => [
+    for (final r in rows)
+      {...r, if (r['initial_pull_done'] == 1) 'catch_up_pending': 1},
+  ],
+  _ => rows,
+};
+
 Future<int> count(KassaDatabase db, String table) async =>
     (await db.customSelect('SELECT COUNT(*) c FROM $table').getSingle())
         .read<int>('c');
@@ -409,7 +424,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      15,
+      16,
     );
     expect(await count(db, 'business_days'), 2);
     expect(await count(db, 'cash_movements'), 1);
@@ -643,7 +658,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      15,
+      16,
     );
     await db.close();
   });

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 918 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 921 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -544,6 +544,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Restaurant | Restaurant | Einstellungen: `settingsKindRestaurant` |
 | Tische und offene Bestellungen | Tables and open orders | Einstellungen: `settingsKindRestaurantHelp` |
 | {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, one{1 order is open. Pay or cancel it first.} other{{count} orders are open. Pay or cancel them first.}} | Einstellungen: `settingsKindBlocked` |
+| Restaurant ist ein eigenes Angebot. Frag deinen Anbieter. | Restaurant is a separate plan. Ask your provider. | Einstellungen: `settingsKindPlanLocked` |
+| {count, plural, one{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die offene Bestellung bezahlt oder storniert ist.} other{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die {count} offenen Bestellungen bezahlt oder storniert sind.}} | {count, plural, one{Your plan is Snack bar. The register switches to Snack bar once the open order is paid or cancelled.} other{Your plan is Snack bar. The register switches to Snack bar once the {count} open orders are paid or cancelled.}} | Einstellungen: `settingsKindPlanPending` |
+| Dein Angebot ist Restaurant. Eine einzelne Kassa kannst du auf Imbiss stellen, zum Beispiel an der Abholtheke. | Your plan is Restaurant. You can set a single register to Snack bar, for example at the pick-up counter. | Einstellungen: `settingsKindPlanRestaurant` |
 | Tische | Tables | Einstellungen: `settingsTables` |
 | Anzahl Tische | Number of tables | Einstellungen: `settingsTableCount` |
 | Bestelltes stornieren | Cancel ordered items | Einstellungen: `settingsOrderCancel` |

@@ -62,7 +62,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       await rows(
         db,
@@ -178,7 +178,7 @@ void main() {
       );
       addTearDown(migrated.close);
       expect(await guards(migrated), await guards(fresh));
-      expect(await userVersion(fresh), 15);
+      expect(await userVersion(fresh), 16);
     },
   );
 
@@ -188,7 +188,7 @@ void main() {
     () async {
       final file = await copyFixture('kassa_v8.sqlite');
       final first = KassaDatabase(NativeDatabase(file));
-      expect(await userVersion(first), 15);
+      expect(await userVersion(first), 16);
       await first.customStatement(
         'UPDATE sync_state SET pull_cursor = 12, catch_up_pending = 0',
       );
@@ -200,9 +200,11 @@ void main() {
 
       final db = KassaDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      expect(await userVersion(db), 15);
+      expect(await userVersion(db), 16);
       final sync = await db.select(db.syncStateRows).getSingle();
-      expect((sync.pullCursor, sync.catchUpPending), (12, false));
+      // Schritt 16 (1.19.0) setzt das Nachholen wieder: die Kassa holt das
+      // Angebot des Betriebs.
+      expect((sync.pullCursor, sync.catchUpPending), (12, true));
     },
   );
 
@@ -261,7 +263,7 @@ void main() {
 
       final db = KassaDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      expect(await userVersion(db), 15);
+      expect(await userVersion(db), 16);
       expect(
         await rows(
           db,

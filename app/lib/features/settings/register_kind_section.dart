@@ -6,6 +6,7 @@ import '../../core/app_language.dart';
 import '../../data/providers.dart';
 import '../../data/room_settings.dart';
 import '../../data/settings_repository.dart';
+import '../../domain/business_plan.dart';
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
@@ -19,6 +20,11 @@ import 'settings_rows.dart';
 /// Die Karte "Art der Kassa" (Imbiss oder Restaurant) ganz oben in den
 /// Einstellungen und, beim Restaurant, darunter die Karte "Tische" mit der
 /// Zahl der Tische und der Wahl, wer Bestelltes stornieren darf.
+///
+/// Hat der Betrieb das Angebot Imbiss (vom Anbieter festgelegt), ist
+/// "Restaurant" gesperrt (Schloss und ein Satz dazu); steht die Kassa noch auf
+/// Restaurant, sagt die Karte, wie viele Bestellungen noch offen sind. Beim
+/// Angebot Restaurant sind beide Wahlen frei, mit einem Satz dazu.
 ///
 /// Nur der Chef stellt um; für andere ist alles zu sehen, aber gesperrt. Zurück
 /// auf Imbiss geht nicht, solange Bestellungen offen sind; die Zahl der Tische
@@ -48,6 +54,10 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
   /// ohne Hinweis.
   int? _blocked;
 
+  /// Offene Bestellungen, solange das Angebot Imbiss ist und die Kassa noch
+  /// auf Restaurant steht.
+  int _open = 0;
+
   /// So viele Bestellungen mit wartendem Gang gab es, als "Gänge" nicht
   /// ausgeschaltet werden durfte; `null` ohne Hinweis.
   int? _coursesBlocked;
@@ -70,6 +80,7 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
     if (mounted) {
       setState(() {
         _highestOpen = highest;
+        _open = open;
         if (open == 0) _blocked = null;
         if (_blocked != null) _blocked = open;
         if (waiting == 0) _coursesBlocked = null;
@@ -131,6 +142,8 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
     final s = widget.settings;
     final isChef = ref.watch(sessionProvider)?.isChef ?? false;
     final restaurant = s.registerKind == RegisterKind.restaurant;
+    final plan = ref.watch(planProvider);
+    final planImbiss = plan == BusinessPlan.imbiss;
     final minusOn =
         isChef &&
         s.tableCount >
@@ -159,12 +172,30 @@ class _RegisterKindSectionState extends ConsumerState<RegisterKindSection> {
                 key: const Key('register-kind-restaurant'),
                 icon: LucideIcons.utensils,
                 title: l.settingsKindRestaurant,
-                help: l.settingsKindRestaurantHelp,
+                help: planImbiss && !restaurant
+                    ? l.settingsKindPlanLocked
+                    : l.settingsKindRestaurantHelp,
                 selected: restaurant,
-                onTap: isChef
+                locked: planImbiss && !restaurant,
+                // Gewählt bleibt sie hell, auch beim Angebot Imbiss: die
+                // Kassa steht noch darauf, bis nichts mehr offen ist.
+                onTap: isChef && (!planImbiss || restaurant)
                     ? () => _chooseKind(RegisterKind.restaurant)
                     : null,
               ),
+              if (planImbiss && restaurant && _open > 0) ...[
+                const SizedBox(height: KassaTokens.spaceXl),
+                _BlockedNote(
+                  key: const Key('register-kind-plan-pending'),
+                  text: l.settingsKindPlanPending(_open),
+                ),
+              ] else if (plan == BusinessPlan.restaurant) ...[
+                const SizedBox(height: KassaTokens.spaceXl),
+                _PlanNote(
+                  key: const Key('register-kind-plan-restaurant'),
+                  text: l.settingsKindPlanRestaurant,
+                ),
+              ],
               if (_blocked case final open?) ...[
                 const SizedBox(height: KassaTokens.spaceXl),
                 _BlockedNote(
@@ -323,6 +354,40 @@ class _BlockedNote extends StatelessWidget {
   }
 }
 
+/// Ein ruhiger Satz zum Angebot des Betriebs (Zeichen und Text in der
+/// zweiten Schriftfarbe).
+class _PlanNote extends StatelessWidget {
+  const _PlanNote({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 1),
+          child: Icon(LucideIcons.info, size: 18, color: c.ink2),
+        ),
+        const SizedBox(width: KassaTokens.spaceMd),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              height: 1.3,
+              color: c.ink2,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Eine große Wahl-Taste: Zeichen, Name und (wahlfrei) eine Zeile Hilfe. Die
 /// gewählte trägt den Rahmen der Akzentfarbe und ein Häkchen, nicht nur die
 /// Farbe. Auch für die Karte "Mitarbeiter".
@@ -334,6 +399,7 @@ class ChoiceTile extends StatelessWidget {
     this.help,
     required this.selected,
     required this.onTap,
+    this.locked = false,
   });
 
   final IconData icon;
@@ -341,6 +407,10 @@ class ChoiceTile extends StatelessWidget {
   final String? help;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// Gesperrt, weil es nicht zum Angebot des Betriebs gehört: ein Schloss
+  /// an der Stelle des Häkchens, Zeichen und Name gedämpft.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -381,6 +451,7 @@ class ChoiceTile extends StatelessWidget {
                     style: text.bodyMedium!.copyWith(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
+                      color: locked ? c.ink2 : null,
                     ),
                   ),
                   if (help case final help?) ...[
@@ -404,6 +475,13 @@ class ChoiceTile extends StatelessWidget {
               width: 24,
               child: selected
                   ? Icon(LucideIcons.check, size: 24, color: c.accentInk)
+                  : locked
+                  ? Icon(
+                      LucideIcons.lock,
+                      key: const Key('choice-locked'),
+                      size: 20,
+                      color: c.ink2,
+                    )
                   : null,
             ),
           ],

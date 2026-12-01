@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/app_info.dart';
 import '../core/clock.dart';
+import '../domain/business_plan.dart';
 import '../domain/catalog.dart';
 import '../domain/customer.dart';
 import '../domain/day.dart';
@@ -92,10 +93,8 @@ final deviceRoleProvider = StreamProvider<DeviceRole>(
 
 /// An der Kassa: die Handgeräte und die Antworten auf ihre Aufträge.
 final handheldRepositoryProvider = Provider(
-  (ref) => HandheldRepository(
-    ref.watch(databaseProvider),
-    ref.watch(clockProvider),
-  ),
+  (ref) =>
+      HandheldRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 /// Am Handgerät: die Entwürfe je Ort.
@@ -266,6 +265,27 @@ final syncStateProvider = StreamProvider<SyncState>(
   (ref) => ref.watch(syncStateRepositoryProvider).watch(),
 );
 
+/// Das gespeicherte Angebot des Betriebs (`business.plan`), `null` ohne.
+final storedPlanProvider = StreamProvider<BusinessPlan?>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.businessRows)..where((t) => t.id.equals(1)))
+      .watchSingleOrNull()
+      .map((r) => BusinessPlan.fromWire(r?.plan))
+      .distinct();
+});
+
+/// Das Angebot, nach dem sich diese Kassa richtet: nur an einer gekoppelten
+/// Kassa (nicht an einem Handgerät, das folgt seiner Kassa). Sonst `null`,
+/// und alles bleibt wie in 1.17.0: der Chef wählt die Art der Kassa selbst.
+final planProvider = Provider<BusinessPlan?>((ref) {
+  final paired = ref.watch(
+    syncStateProvider.select((s) => s.value?.paired ?? false),
+  );
+  if (!paired) return null;
+  if (ref.watch(deviceRoleProvider).value != DeviceRole.register) return null;
+  return ref.watch(storedPlanProvider).value;
+});
+
 /// Android-Version und Gerätemodell dieses Tablets. `main` liest sie beim
 /// Start und setzt sie ein; ohne sie bleiben beide leer.
 class DeviceInfo {
@@ -374,10 +394,8 @@ final setupCompleteProvider = FutureProvider<bool>((ref) async {
 
 /// Ausverkauft (Stufe 3a): die gesperrten Artikel von heute.
 final soldOutRepositoryProvider = Provider(
-  (ref) => SoldOutRepository(
-    ref.watch(databaseProvider),
-    ref.watch(clockProvider),
-  ),
+  (ref) =>
+      SoldOutRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
 );
 
 /// Die Kennungen der gesperrten Artikel als Strom.

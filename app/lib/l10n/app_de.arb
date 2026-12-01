@@ -1966,6 +1966,23 @@
       }
     }
   },
+  "settingsKindPlanLocked": "Restaurant ist ein eigenes Angebot. Frag deinen Anbieter.",
+  "@settingsKindPlanLocked": {
+    "description": "Hilfe unter der gesperrten Wahl Restaurant, wenn der Betrieb das Angebot Imbiss hat (festgelegt vom Anbieter in der Verwaltung)."
+  },
+  "settingsKindPlanPending": "{count, plural, one{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die offene Bestellung bezahlt oder storniert ist.} other{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die {count} offenen Bestellungen bezahlt oder storniert sind.}}",
+  "@settingsKindPlanPending": {
+    "description": "Hinweis, wenn der Betrieb das Angebot Imbiss hat, die Kassa aber noch auf Restaurant steht, weil Bestellungen offen sind; count ist die Zahl der offenen Bestellungen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKindPlanRestaurant": "Dein Angebot ist Restaurant. Eine einzelne Kassa kannst du auf Imbiss stellen, zum Beispiel an der Abholtheke.",
+  "@settingsKindPlanRestaurant": {
+    "description": "Hinweis unter den Wahlen, wenn der Betrieb das Angebot Restaurant hat."
+  },
   "settingsTables": "Tische",
   "@settingsTables": {
     "description": "Titel der Karte mit Anzahl der Tische und wer stornieren darf (nur im Restaurant)."

@@ -2,7 +2,6 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -402,8 +401,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get unclearUnreadable =>
-      '菜单已更改，小票无法再重建。请选择“否”。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
+  String get unclearUnreadable => '菜单已更改，小票无法再重建。请选择“否”。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
 
   @override
   String get unclearFailed => '未成功，请重试。';
@@ -1327,6 +1325,22 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get settingsKindPlanLocked => '餐厅是单独的套餐。请联系您的服务商。';
+
+  @override
+  String settingsKindPlanPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '您的套餐是快餐。$count 个未结订单结账或取消后，收银将切换为快餐。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsKindPlanRestaurant => '您的套餐是餐厅。您可以将单个收银设为快餐，例如自取柜台。';
+
+  @override
   String get settingsTables => '桌台';
 
   @override
@@ -2169,13 +2183,7 @@ class L10nZh extends L10n {
   String get orderSplitBillEmpty => '点一下桌上的菜品，放到这里。';
 
   @override
-  String orderSplitRow(
-    int quantity,
-    String details,
-    String amount,
-    String column,
-    String target,
-  ) {
+  String orderSplitRow(int quantity, String details, String amount, String column, String target) {
     return '$quantity份$details，$amount欧元，$column，点按移到$target';
   }
 

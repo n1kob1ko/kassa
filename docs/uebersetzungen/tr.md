@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 918 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 921 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -544,6 +544,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Restaurant | Restoran | Einstellungen: `settingsKindRestaurant` |
 | Tische und offene Bestellungen | Masalar ve açık siparişler | Einstellungen: `settingsKindRestaurantHelp` |
 | {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, one{1 sipariş açık. Önce ödeme alın veya iptal edin.} other{{count} sipariş açık. Önce ödeme alın veya iptal edin.}} | Einstellungen: `settingsKindBlocked` |
+| Restaurant ist ein eigenes Angebot. Frag deinen Anbieter. | Restoran ayrı bir pakettir. Sağlayıcınıza sorun. | Einstellungen: `settingsKindPlanLocked` |
+| {count, plural, one{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die offene Bestellung bezahlt oder storniert ist.} other{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die {count} offenen Bestellungen bezahlt oder storniert sind.}} | {count, plural, one{Paketiniz Büfe. Açık sipariş ödenince veya iptal edilince kasa Büfe'ye geçer.} other{Paketiniz Büfe. {count} açık sipariş ödenince veya iptal edilince kasa Büfe'ye geçer.}} | Einstellungen: `settingsKindPlanPending` |
+| Dein Angebot ist Restaurant. Eine einzelne Kassa kannst du auf Imbiss stellen, zum Beispiel an der Abholtheke. | Paketiniz Restoran. Tek bir kasayı Büfe olarak ayarlayabilirsiniz, örneğin paket servis tezgâhında. | Einstellungen: `settingsKindPlanRestaurant` |
 | Tische | Masalar | Einstellungen: `settingsTables` |
 | Anzahl Tische | Masa sayısı | Einstellungen: `settingsTableCount` |
 | Bestelltes stornieren | Verilen siparişi iptal etme | Einstellungen: `settingsOrderCancel` |

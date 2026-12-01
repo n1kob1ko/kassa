@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 918 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 921 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -544,6 +544,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Restaurant | 餐厅 | Einstellungen: `settingsKindRestaurant` |
 | Tische und offene Bestellungen | 桌台和未结订单 | Einstellungen: `settingsKindRestaurantHelp` |
 | {count, plural, one{1 Bestellung ist offen. Zuerst bezahlen oder stornieren.} other{{count} Bestellungen sind offen. Zuerst bezahlen oder stornieren.}} | {count, plural, other{有 {count} 个订单未结。请先结账或取消。}} | Einstellungen: `settingsKindBlocked` |
+| Restaurant ist ein eigenes Angebot. Frag deinen Anbieter. | 餐厅是单独的套餐。请联系您的服务商。 | Einstellungen: `settingsKindPlanLocked` |
+| {count, plural, one{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die offene Bestellung bezahlt oder storniert ist.} other{Dein Angebot ist Imbiss. Die Kassa stellt auf Imbiss um, sobald die {count} offenen Bestellungen bezahlt oder storniert sind.}} | {count, plural, other{您的套餐是快餐。{count} 个未结订单结账或取消后，收银将切换为快餐。}} | Einstellungen: `settingsKindPlanPending` |
+| Dein Angebot ist Restaurant. Eine einzelne Kassa kannst du auf Imbiss stellen, zum Beispiel an der Abholtheke. | 您的套餐是餐厅。您可以将单个收银设为快餐，例如自取柜台。 | Einstellungen: `settingsKindPlanRestaurant` |
 | Tische | 桌台 | Einstellungen: `settingsTables` |
 | Anzahl Tische | 桌台数量 | Einstellungen: `settingsTableCount` |
 | Bestelltes stornieren | 取消已点菜品 | Einstellungen: `settingsOrderCancel` |

@@ -9,7 +9,7 @@ import 'package:kassa/data/database.dart';
 import 'package:kassa/data/settings_repository.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show copyFixture;
+import 'migration_test.dart' show afterStep16, copyFixture;
 
 /// Version 10 (Stufe 2: offene Bestellungen, Tische) nach Version 9 (1.12.0).
 /// Die Datei `kassa_v9.sqlite` entsteht mit `tool/make_kassa_v9_fixture.dart`
@@ -89,7 +89,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect(
       await rows(
         db,
@@ -165,7 +165,7 @@ void main() {
     );
     expect(
       await rows(db, 'SELECT * FROM sync_state'),
-      syncBefore,
+      afterStep16('sync_state', syncBefore),
       reason: 'Kopplung und Stand des Abgleichs bleiben',
     );
     // Die Liste "noch zu senden" bleibt, wie sie war.
@@ -186,8 +186,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v9.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 15);
-    expect(await userVersion(migrated), 15);
+    expect(await userVersion(fresh), 16);
+    expect(await userVersion(migrated), 16);
 
     // Trigger und Indizes mit ihrem SQL, darunter der eindeutige Teil-Index.
     final freshGuards = await guards(fresh);
@@ -235,7 +235,7 @@ void main() {
       'auf Version 10, Stand des Abholens bleibt', () async {
     final file = await copyFixture('kassa_v9.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 15);
+    expect(await userVersion(first), 16);
     await first.customStatement('UPDATE sync_state SET pull_cursor = 12');
     await first.close();
 
@@ -245,7 +245,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 15);
+    expect(await userVersion(db), 16);
     expect((await db.select(db.syncStateRows).getSingle()).pullCursor, 12);
   });
 

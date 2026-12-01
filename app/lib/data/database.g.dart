@@ -92,6 +92,15 @@ class $BusinessRowsTable extends BusinessRows
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _planMeta = const VerificationMeta('plan');
+  @override
+  late final GeneratedColumn<String> plan = GeneratedColumn<String>(
+    'plan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -102,6 +111,7 @@ class $BusinessRowsTable extends BusinessRows
     logoFileId,
     logoPath,
     logoColor,
+    plan,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -171,6 +181,12 @@ class $BusinessRowsTable extends BusinessRows
         logoColor.isAcceptableOrUnknown(data['logo_color']!, _logoColorMeta),
       );
     }
+    if (data.containsKey('plan')) {
+      context.handle(
+        _planMeta,
+        plan.isAcceptableOrUnknown(data['plan']!, _planMeta),
+      );
+    }
     return context;
   }
 
@@ -212,6 +228,10 @@ class $BusinessRowsTable extends BusinessRows
         DriftSqlType.string,
         data['${effectivePrefix}logo_color'],
       ),
+      plan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan'],
+      ),
     );
   }
 
@@ -235,6 +255,11 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
   final String? logoFileId;
   final String? logoPath;
   final String? logoColor;
+
+  /// Das Angebot des Betriebs, vom Anbieter in der Verwaltung festgelegt
+  /// (`imbiss`, `restaurant`); `null`, solange keines festgelegt ist oder die
+  /// Kassa nie gekoppelt war. Ab Version 16.
+  final String? plan;
   const BusinessRow({
     required this.id,
     required this.name,
@@ -244,6 +269,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     this.logoFileId,
     this.logoPath,
     this.logoColor,
+    this.plan,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -265,6 +291,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     }
     if (!nullToAbsent || logoColor != null) {
       map['logo_color'] = Variable<String>(logoColor);
+    }
+    if (!nullToAbsent || plan != null) {
+      map['plan'] = Variable<String>(plan);
     }
     return map;
   }
@@ -289,6 +318,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       logoColor: logoColor == null && nullToAbsent
           ? const Value.absent()
           : Value(logoColor),
+      plan: plan == null && nullToAbsent ? const Value.absent() : Value(plan),
     );
   }
 
@@ -306,6 +336,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       logoFileId: serializer.fromJson<String?>(json['logoFileId']),
       logoPath: serializer.fromJson<String?>(json['logoPath']),
       logoColor: serializer.fromJson<String?>(json['logoColor']),
+      plan: serializer.fromJson<String?>(json['plan']),
     );
   }
   @override
@@ -320,6 +351,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       'logoFileId': serializer.toJson<String?>(logoFileId),
       'logoPath': serializer.toJson<String?>(logoPath),
       'logoColor': serializer.toJson<String?>(logoColor),
+      'plan': serializer.toJson<String?>(plan),
     };
   }
 
@@ -332,6 +364,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     Value<String?> logoFileId = const Value.absent(),
     Value<String?> logoPath = const Value.absent(),
     Value<String?> logoColor = const Value.absent(),
+    Value<String?> plan = const Value.absent(),
   }) => BusinessRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -343,6 +376,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     logoFileId: logoFileId.present ? logoFileId.value : this.logoFileId,
     logoPath: logoPath.present ? logoPath.value : this.logoPath,
     logoColor: logoColor.present ? logoColor.value : this.logoColor,
+    plan: plan.present ? plan.value : this.plan,
   );
   BusinessRow copyWithCompanion(BusinessRowsCompanion data) {
     return BusinessRow(
@@ -360,6 +394,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           : this.logoFileId,
       logoPath: data.logoPath.present ? data.logoPath.value : this.logoPath,
       logoColor: data.logoColor.present ? data.logoColor.value : this.logoColor,
+      plan: data.plan.present ? data.plan.value : this.plan,
     );
   }
 
@@ -373,7 +408,8 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           ..write('receiptFooter: $receiptFooter, ')
           ..write('logoFileId: $logoFileId, ')
           ..write('logoPath: $logoPath, ')
-          ..write('logoColor: $logoColor')
+          ..write('logoColor: $logoColor, ')
+          ..write('plan: $plan')
           ..write(')'))
         .toString();
   }
@@ -388,6 +424,7 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     logoFileId,
     logoPath,
     logoColor,
+    plan,
   );
   @override
   bool operator ==(Object other) =>
@@ -400,7 +437,8 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           other.receiptFooter == this.receiptFooter &&
           other.logoFileId == this.logoFileId &&
           other.logoPath == this.logoPath &&
-          other.logoColor == this.logoColor);
+          other.logoColor == this.logoColor &&
+          other.plan == this.plan);
 }
 
 class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
@@ -412,6 +450,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
   final Value<String?> logoFileId;
   final Value<String?> logoPath;
   final Value<String?> logoColor;
+  final Value<String?> plan;
   const BusinessRowsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -421,6 +460,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
     this.logoFileId = const Value.absent(),
     this.logoPath = const Value.absent(),
     this.logoColor = const Value.absent(),
+    this.plan = const Value.absent(),
   });
   BusinessRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -431,6 +471,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
     this.logoFileId = const Value.absent(),
     this.logoPath = const Value.absent(),
     this.logoColor = const Value.absent(),
+    this.plan = const Value.absent(),
   }) : name = Value(name);
   static Insertable<BusinessRow> custom({
     Expression<int>? id,
@@ -441,6 +482,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
     Expression<String>? logoFileId,
     Expression<String>? logoPath,
     Expression<String>? logoColor,
+    Expression<String>? plan,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -451,6 +493,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
       if (logoFileId != null) 'logo_file_id': logoFileId,
       if (logoPath != null) 'logo_path': logoPath,
       if (logoColor != null) 'logo_color': logoColor,
+      if (plan != null) 'plan': plan,
     });
   }
 
@@ -463,6 +506,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
     Value<String?>? logoFileId,
     Value<String?>? logoPath,
     Value<String?>? logoColor,
+    Value<String?>? plan,
   }) {
     return BusinessRowsCompanion(
       id: id ?? this.id,
@@ -473,6 +517,7 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
       logoFileId: logoFileId ?? this.logoFileId,
       logoPath: logoPath ?? this.logoPath,
       logoColor: logoColor ?? this.logoColor,
+      plan: plan ?? this.plan,
     );
   }
 
@@ -503,6 +548,9 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
     if (logoColor.present) {
       map['logo_color'] = Variable<String>(logoColor.value);
     }
+    if (plan.present) {
+      map['plan'] = Variable<String>(plan.value);
+    }
     return map;
   }
 
@@ -516,7 +564,8 @@ class BusinessRowsCompanion extends UpdateCompanion<BusinessRow> {
           ..write('receiptFooter: $receiptFooter, ')
           ..write('logoFileId: $logoFileId, ')
           ..write('logoPath: $logoPath, ')
-          ..write('logoColor: $logoColor')
+          ..write('logoColor: $logoColor, ')
+          ..write('plan: $plan')
           ..write(')'))
         .toString();
   }
@@ -22911,6 +22960,7 @@ typedef $$BusinessRowsTableCreateCompanionBuilder =
       Value<String?> logoFileId,
       Value<String?> logoPath,
       Value<String?> logoColor,
+      Value<String?> plan,
     });
 typedef $$BusinessRowsTableUpdateCompanionBuilder =
     BusinessRowsCompanion Function({
@@ -22922,6 +22972,7 @@ typedef $$BusinessRowsTableUpdateCompanionBuilder =
       Value<String?> logoFileId,
       Value<String?> logoPath,
       Value<String?> logoColor,
+      Value<String?> plan,
     });
 
 class $$BusinessRowsTableFilterComposer
@@ -22970,6 +23021,11 @@ class $$BusinessRowsTableFilterComposer
 
   ColumnFilters<String> get logoColor => $composableBuilder(
     column: $table.logoColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plan => $composableBuilder(
+    column: $table.plan,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -23022,6 +23078,11 @@ class $$BusinessRowsTableOrderingComposer
     column: $table.logoColor,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get plan => $composableBuilder(
+    column: $table.plan,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BusinessRowsTableAnnotationComposer
@@ -23062,6 +23123,9 @@ class $$BusinessRowsTableAnnotationComposer
 
   GeneratedColumn<String> get logoColor =>
       $composableBuilder(column: $table.logoColor, builder: (column) => column);
+
+  GeneratedColumn<String> get plan =>
+      $composableBuilder(column: $table.plan, builder: (column) => column);
 }
 
 class $$BusinessRowsTableTableManager
@@ -23103,6 +23167,7 @@ class $$BusinessRowsTableTableManager
                 Value<String?> logoFileId = const Value.absent(),
                 Value<String?> logoPath = const Value.absent(),
                 Value<String?> logoColor = const Value.absent(),
+                Value<String?> plan = const Value.absent(),
               }) => BusinessRowsCompanion(
                 id: id,
                 name: name,
@@ -23112,6 +23177,7 @@ class $$BusinessRowsTableTableManager
                 logoFileId: logoFileId,
                 logoPath: logoPath,
                 logoColor: logoColor,
+                plan: plan,
               ),
           createCompanionCallback:
               ({
@@ -23123,6 +23189,7 @@ class $$BusinessRowsTableTableManager
                 Value<String?> logoFileId = const Value.absent(),
                 Value<String?> logoPath = const Value.absent(),
                 Value<String?> logoColor = const Value.absent(),
+                Value<String?> plan = const Value.absent(),
               }) => BusinessRowsCompanion.insert(
                 id: id,
                 name: name,
@@ -23132,6 +23199,7 @@ class $$BusinessRowsTableTableManager
                 logoFileId: logoFileId,
                 logoPath: logoPath,
                 logoColor: logoColor,
+                plan: plan,
               ),
           withReferenceMapper: (p0) => p0
               .map(

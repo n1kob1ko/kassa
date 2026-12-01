@@ -373,6 +373,7 @@ class PullResponse {
     required this.items,
     required this.templates,
     required this.staff,
+    this.plan,
     this.translations = const [],
     this.customers = const [],
     this.vouchers = const [],
@@ -399,6 +400,8 @@ class PullResponse {
               receiptFooter: _optional(business, 'receiptFooter'),
               logo: _file(business, 'logo'),
             ),
+      // Das Angebot fehlt, solange der Anbieter keines festgelegt hat.
+      plan: business == null ? null : _optional<String>(business, 'plan'),
       categories: _list(json, 'categories', WireCategory.fromJson),
       items: _list(json, 'items', WireItem.fromJson),
       templates: _list(json, 'templates', WireTemplate.fromJson),
@@ -429,6 +432,11 @@ class PullResponse {
 
   /// Fehlt, wenn sich die Betriebsdaten seit der Anfrage nicht geändert haben.
   final BusinessInfo? business;
+
+  /// Das Angebot des Betriebs (`imbiss`, `restaurant`), so wie es in der
+  /// Zeile `business` steht. Nur zusammen mit [business] aussagekräftig:
+  /// fehlt der Schlüssel dort, ist kein Angebot festgelegt.
+  final String? plan;
   final List<WireCategory> categories;
   final List<WireItem> items;
   final List<WireTemplate> templates;

@@ -26,6 +26,11 @@ class BusinessRows extends Table {
   TextColumn get logoPath => text().nullable()();
   TextColumn get logoColor => text().nullable()();
 
+  /// Das Angebot des Betriebs, vom Anbieter in der Verwaltung festgelegt
+  /// (`imbiss`, `restaurant`); `null`, solange keines festgelegt ist oder die
+  /// Kassa nie gekoppelt war. Ab Version 16.
+  TextColumn get plan => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -234,8 +239,7 @@ class SettingsRows extends Table {
   /// `DeviceRole`). Am Handgerät: Name und zuletzt bekannte Adresse der
   /// Kassa und die eigene Nummer. Der Schlüssel liegt nicht hier, sondern im
   /// geschützten Speicher.
-  TextColumn get deviceRole =>
-      text().withDefault(const Constant('register'))();
+  TextColumn get deviceRole => text().withDefault(const Constant('register'))();
   TextColumn get registerName => text().nullable()();
   TextColumn get registerAddress => text().nullable()();
   IntColumn get handheldNumber => integer().nullable()();
@@ -1099,7 +1103,7 @@ class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1311,6 +1315,10 @@ class KassaDatabase extends _$KassaDatabase {
       if (from < 15 && to >= 15) {
         // Wiederholbar: die Tabelle kommt nur dazu, wenn sie fehlt.
         await _stepTo15(m);
+      }
+      if (from < 16 && to >= 16) {
+        // Wiederholbar: die Spalte kommt nur dazu, wenn sie fehlt.
+        await _stepTo16(m);
       }
     },
     beforeOpen: (details) async {
@@ -1590,6 +1598,25 @@ class KassaDatabase extends _$KassaDatabase {
 
   /// Schritt 15 in einer Transaktion (Stufe 4b-2a): die Tabelle der
   /// Zahlungen am Handgerät, leer. Sonst ändert sich nichts.
+  /// Schritt 16 (Angebote): die Spalte `business.plan`. Eine gekoppelte
+  /// Kassa holt danach einmal alles ab 0 nach (wie nach Schritt 9), damit sie
+  /// ein Angebot kennt, das der Anbieter schon vor dem Update festgelegt hat:
+  /// 1.18.0 hat den Schlüssel `plan` überlesen und den Cursor weiter gerückt.
+  Future<void> _stepTo16(Migrator m) async {
+    await transaction(() async {
+      final business = {
+        for (final c in await customSelect('PRAGMA table_info(business)').get())
+          c.read<String>('name'),
+      };
+      if (!business.contains('plan')) {
+        await m.addColumn(businessRows, businessRows.plan);
+      }
+      await customStatement(
+        'UPDATE sync_state SET catch_up_pending = 1 WHERE initial_pull_done = 1',
+      );
+    });
+  }
+
   Future<void> _stepTo15(Migrator m) async {
     await transaction(() async {
       final tables = {
