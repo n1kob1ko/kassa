@@ -3161,6 +3161,11 @@ class L10nEn extends L10n {
   }
 
   @override
+  String handheldCheckIfPlaced(String name) {
+    return 'Please check at the register whether $name is ordered.';
+  }
+
+  @override
   String get handheldNotFound =>
       'Register not found. Is the register on and on the same Wi-Fi?';
 

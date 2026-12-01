@@ -3084,6 +3084,11 @@ class L10nZh extends L10n {
   }
 
   @override
+  String handheldCheckIfPlaced(String name) {
+    return '请在收银机上查看 $name 是否已下单。';
+  }
+
+  @override
   String get handheldNotFound => '未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？';
 
   @override

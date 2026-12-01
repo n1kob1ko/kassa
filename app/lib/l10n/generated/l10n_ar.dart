@@ -3196,6 +3196,11 @@ class L10nAr extends L10n {
   }
 
   @override
+  String handheldCheckIfPlaced(String name) {
+    return 'يرجى التحقق لدى الكاشير مما إذا كان $name قد طُلب.';
+  }
+
+  @override
   String get handheldNotFound =>
       'لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟';
 

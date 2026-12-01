@@ -159,6 +159,7 @@ final Provider<HandheldDrafts> handheldDraftsProvider = Provider((ref) {
     repo: ref.watch(handheldDraftRepositoryProvider),
     client: ref.watch(handheldClientProvider),
     uuid: const Uuid(),
+    clock: ref.watch(clockProvider),
   );
   ref.onDispose(drafts.dispose);
   return drafts;

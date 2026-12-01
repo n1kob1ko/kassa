@@ -3169,6 +3169,11 @@ class L10nDe extends L10n {
   }
 
   @override
+  String handheldCheckIfPlaced(String name) {
+    return 'Bitte an der Kassa nachsehen, ob $name bestellt ist.';
+  }
+
+  @override
   String get handheldNotFound =>
       'Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?';
 

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 886 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 887 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1032,6 +1032,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch nicht in der Küche. Warte auf die Kassa … | Not in the kitchen yet. Waiting for the register … | Handgerät: `handheldPlaceWaiting` |
 | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | Whether the order arrived will show as soon as the register answers. | Handgerät: `handheldInDoubt` |
 | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} is not ordered yet. Please tap Send order again. | Handgerät: `handheldNotPlacedYet` |
+| Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Please check at the register whether {name} is ordered. | Handgerät: `handheldCheckIfPlaced` |
 | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Register not found. Is the register on and on the same Wi-Fi? | Handgerät: `handheldNotFound` |
 | Noch einmal suchen | Search again | Handgerät: `handheldSearchAgain` |
 | Neu scannen | Scan again | Handgerät: `handheldRescan` |
@@ -1147,5 +1148,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Register not found. Is the register on and on the same Wi-Fi? | Zweiter Satz nach "Register not found." (nicht in der Wortliste): "Is the register on and on the same Wi-Fi?". Passt das? |
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | This handheld is no longer signed in at the register. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Please log in again. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das? |
+| Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Please check at the register whether {name} is ordered. | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Please check at the register whether Table 5 is ordered.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

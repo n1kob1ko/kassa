@@ -185,6 +185,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldNotFound': 'Zweiter Satz nach "Register not found." (nicht in der Wortliste): "Is the register on and on the same Wi-Fi?". Passt das?',
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das?',
+    'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Please check at the register whether Table 5 is ordered.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -326,6 +327,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldNotFound': 'Zweiter Satz nach "未找到收银机。" (nicht in der Wortliste): "收银机是否已开启并连接在同一 Wi-Fi？". Passt das?',
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "此手持设备已不再登记在收银机上。". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das?',
+    'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "请在收银机上查看 桌 5 是否已下单。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -470,6 +472,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldNotFound': 'Zweiter Satz nach "Kasa bulunamadı." (nicht in der Wortliste): "Kasa açık ve aynı Wi-Fi ağında mı?". Passt das?',
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das?',
+    'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -614,6 +617,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldNotFound': 'Zweiter Satz nach "لم يُعثر على الكاشير." (nicht in der Wortliste): "هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟". Passt das?',
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das?',
+    'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "يرجى التحقق لدى الكاشير مما إذا كان طاولة 5 قد طُلب.". Auch für die Theke? Passt das?',
   },
 };
 

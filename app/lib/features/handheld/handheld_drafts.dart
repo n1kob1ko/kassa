@@ -27,6 +27,7 @@ import 'package:flutter/foundation.dart'
         ValueNotifier;
 import 'package:uuid/uuid.dart';
 
+import '../../core/clock.dart';
 import '../../data/handheld_draft_repository.dart';
 import '../../domain/cart.dart';
 import '../../domain/catalog.dart';
@@ -38,6 +39,13 @@ import '../../remote/mirror_wire.dart' show menuStampOf;
 /// Ein `ask` ohne Antwort, während die Verbindung steht: so bald wieder
 /// fragen.
 const draftsAskAgain = Duration(seconds: 2);
+
+/// Ab diesem Alter eines "Bestellen" (Uhr des Handgeräts) ist ein Zweifel
+/// alt: Sagt die Kassa dann "unbekannt", kann sie den Auftrag beim
+/// Tagesabschluss gelöscht haben (Spec 5.6). Das Handgerät sagt dann nicht
+/// "noch nicht bestellt", sondern bittet, an der Kassa nachzusehen
+/// (Festlegung P26).
+const draftsStaleDoubt = Duration(hours: 6);
 
 /// "Neu" an einem Platz.
 class HandheldDraft {
@@ -105,14 +113,22 @@ class Blocked extends PlaceOutcome {
 
 /// Ein Platz in Zweifel ist mit der Kassa geklärt ([HandheldDrafts.resolved]):
 /// [placed] heißt, die Runde ist an der Kassa ("Neu" ist leer; [data] ist die
-/// Antwort der Kassa mit `orderId`, `kind`, `number`); sonst ist sie nicht
-/// ausgeführt, und "Neu" ist wieder frei.
+/// Antwort der Kassa mit `orderId`, `kind`, `number`); sonst ist "Neu" wieder
+/// frei. [stale]: Die Kassa kennt den Auftrag nicht, und das "Bestellen" ist
+/// älter als [draftsStaleDoubt]; ob die Runde in der Küche ist, weiß dann
+/// nur die Kassa (sie kann den Auftrag beim Tagesabschluss gelöscht haben).
 class DoubtResolved {
-  const DoubtResolved(this.place, {required this.placed, this.data = const {}});
+  const DoubtResolved(
+    this.place, {
+    required this.placed,
+    this.data = const {},
+    this.stale = false,
+  });
 
   final String place;
   final bool placed;
   final Map<String, dynamic> data;
+  final bool stale;
 }
 
 /// "Neu" je Platz am Handgerät: im Speicher und in handheld_drafts.
@@ -122,6 +138,8 @@ class HandheldDrafts {
     required this._client,
     required this._uuid,
     this._askAgain = draftsAskAgain,
+    this._clock = const SystemClock(),
+    this._staleDoubt = draftsStaleDoubt,
   }) {
     _lastPhase = _client.state.value.phase;
     _client.state.addListener(_onClient);
@@ -135,8 +153,20 @@ class HandheldDrafts {
   final Duration _askAgain;
   Timer? _askTimer;
 
+  /// Die Uhr des Geräts (für das Alter eines Zweifels).
+  final Clock _clock;
+
+  /// Ab diesem Alter ist ein Zweifel alt ([DoubtResolved.stale]).
+  final Duration _staleDoubt;
+
   final _drafts = ValueNotifier<Map<String, HandheldDraft>>(const {});
-  final _resolved = StreamController<DoubtResolved>.broadcast();
+  late final _resolved = StreamController<DoubtResolved>.broadcast(
+    onListen: _flushUnheard,
+  );
+
+  /// Geklärt, als noch niemand zuhörte (etwa nach einem Neustart, bevor die
+  /// Wurzel zuhört): geht beim nächsten Abo einmal hinaus.
+  final _unheard = <DoubtResolved>[];
 
   /// Gelesen, aber noch ohne Speisekarte (der Stand fehlt noch).
   List<StoredDraft>? _unbound;
@@ -148,6 +178,10 @@ class HandheldDrafts {
 
   /// Der gemerkte Auftrag je Platz in Zweifel.
   final _pending = <String, String>{};
+
+  /// Wann "Bestellen" getippt wurde, je Platz in Zweifel (nach einem
+  /// Neustart aus der Zeile in handheld_drafts).
+  final _pendingSince = <String, DateTime>{};
 
   /// Plätze, deren Auftrag gerade unterwegs ist.
   final _inFlight = <String>{};
@@ -248,6 +282,7 @@ class HandheldDrafts {
 
     // Die Nummer entsteht beim Tipp; gemerkt wird sie vor dem Senden.
     final commandId = _uuid.v4();
+    final at = _clock.now();
     final cart = d.cart;
     _inFlight.add(place);
     var unanswered = false;
@@ -257,6 +292,7 @@ class HandheldDrafts {
         await _repo.setPending(place, commandId: commandId);
       });
       _pending[place] = commandId;
+      _pendingSince[place] = at;
       _put(d._with(inDoubt: true));
       final answer = await _client.send(
         commandId,
@@ -302,7 +338,10 @@ class HandheldDrafts {
 
   /// Klärt jeden Platz, der inDoubt ist, mit client.ask: bekannt und ok
   /// leert "Neu", bekannt und abgelehnt oder unbekannt gibt "Neu" wieder
-  /// frei. Sendet nie den Auftrag selbst noch einmal.
+  /// frei. "Unbekannt" heißt nur bei einem jungen Zweifel "nicht
+  /// ausgeführt": Die Kassa löscht Aufträge beim Tagesabschluss (Spec 5.6).
+  /// Ist das "Bestellen" älter als [draftsStaleDoubt], meldet die Klärung
+  /// [DoubtResolved.stale]. Sendet nie den Auftrag selbst noch einmal.
   Future<void> resolveDoubts() {
     final run = _resolving.then((_) => _resolve());
     _resolving = run.catchError((Object _) {});
@@ -332,8 +371,13 @@ class HandheldDrafts {
         await _cleared(place);
         _tell(DoubtResolved(place, placed: true, data: answer.data));
       } else {
+        final since = _pendingSince[place];
+        final stale =
+            !result.known &&
+            since != null &&
+            _clock.now().difference(since) > _staleDoubt;
         await _freed(place);
-        _tell(DoubtResolved(place, placed: false));
+        _tell(DoubtResolved(place, placed: false, stale: stale));
       }
     }
     if (again &&
@@ -361,7 +405,21 @@ class HandheldDrafts {
   }
 
   void _tell(DoubtResolved r) {
-    if (!_disposed && !_resolved.isClosed) _resolved.add(r);
+    if (_disposed || _resolved.isClosed) return;
+    if (!_resolved.hasListener) {
+      _unheard.add(r);
+      return;
+    }
+    _resolved.add(r);
+  }
+
+  void _flushUnheard() {
+    if (_disposed || _resolved.isClosed || _unheard.isEmpty) return;
+    final waiting = [..._unheard];
+    _unheard.clear();
+    for (final r in waiting) {
+      _resolved.add(r);
+    }
   }
 
   // --- intern ---
@@ -400,6 +458,8 @@ class HandheldDrafts {
         ];
         if (row.pendingCommandId != null) {
           _pending[row.place] = row.pendingCommandId!;
+          final since = row.pendingSince;
+          if (since != null) _pendingSince[row.place] = since;
         }
         next[row.place] = HandheldDraft(
           place: row.place,
@@ -445,6 +505,7 @@ class HandheldDrafts {
   /// Der Auftrag ist an der Kassa: "Neu" ist leer.
   Future<void> _cleared(String place) async {
     _pending.remove(place);
+    _pendingSince.remove(place);
     _remove(place);
     await _write(() async {
       try {
@@ -475,6 +536,7 @@ class HandheldDrafts {
   /// Der Auftrag ist nicht ausgeführt: "Neu" ist wieder frei.
   Future<void> _freed(String place) async {
     _pending.remove(place);
+    _pendingSince.remove(place);
     final d = _drafts.value[place];
     if (d != null) _put(d._with(inDoubt: false));
     await _write(() async {

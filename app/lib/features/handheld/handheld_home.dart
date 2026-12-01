@@ -53,8 +53,10 @@ import 'link_status.dart';
 /// ([HandheldNotFoundView]). Entfernt oder unbekannt:
 /// [HandheldRemovedScreen]; eine andere Version: [HandheldVersionScreen].
 /// Klärt sich ein "Bestellen" ohne Antwort, sagt die Wurzel es einmal:
-/// "Tisch 5: bestellt." oder "Tisch 5 ist noch nicht bestellt. …" (ist
-/// niemand angemeldet, nach der Anmeldung). Beendet die Kassa die Anmeldung
+/// "Tisch 5: bestellt." oder "Tisch 5 ist noch nicht bestellt. …", bei
+/// einem alten Zweifel, den die Kassa nicht mehr kennt, "Bitte an der Kassa
+/// nachsehen, ob Tisch 5 bestellt ist." (ist niemand angemeldet, nach der
+/// Anmeldung). Beendet die Kassa die Anmeldung
 /// (nicht das Gerät selbst), steht an der PIN "Bitte neu anmelden.".
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
@@ -115,12 +117,16 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// "Noch einmal suchen" und "Noch einmal versuchen": sofort.
   void _retry() => ref.read(handheldClientProvider).searchAgain();
 
-  /// "Neu scannen": die Kamera. Ein neuer Code ersetzt Kennung und Schlüssel
-  /// (der Bildschirm schreibt sie); danach gleich neu verbinden.
+  /// "Neu scannen": die Kamera. Ein neuer Code ersetzt Kennung, Schlüssel und
+  /// Adresse der Kassa (der Bildschirm schreibt sie); danach entsteht der
+  /// Client neu und verbindet sich mit Kennung und Adresse aus dem Code.
+  /// "Neu" entsteht dabei auch neu und liest seine Plätze samt gemerkten
+  /// Aufträgen aus der Datenbank; gesendet wird nichts, ein Zweifel klärt
+  /// sich nur über `ask`.
   Future<void> _rescan() async {
     await Navigator.of(context).push(handheldScanRoute(context));
     if (!mounted) return;
-    _retry();
+    ref.invalidate(handheldClientProvider);
   }
 
   /// Hört auf geklärte Zweifel ([HandheldDrafts.resolved]), einmal je
@@ -154,6 +160,8 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     final name = _nameOf(l, r);
     final message = r.placed
         ? l.handheldPlaced(name)
+        : r.stale
+        ? l.handheldCheckIfPlaced(name)
         : l.handheldNotPlacedYet(name);
     if (staff == null) {
       _afterLogin = message;

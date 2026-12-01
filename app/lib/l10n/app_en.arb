@@ -880,6 +880,7 @@
   "handheldPlaceWaiting": "Not in the kitchen yet. Waiting for the register …",
   "handheldInDoubt": "Whether the order arrived will show as soon as the register answers.",
   "handheldNotPlacedYet": "{name} is not ordered yet. Please tap Send order again.",
+  "handheldCheckIfPlaced": "Please check at the register whether {name} is ordered.",
   "handheldNotFound": "Register not found. Is the register on and on the same Wi-Fi?",
   "handheldSearchAgain": "Search again",
   "handheldRescan": "Scan again",

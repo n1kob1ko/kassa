@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 886 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 887 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1032,6 +1032,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch nicht in der Küche. Warte auf die Kassa … | Henüz mutfakta değil. Kasa bekleniyor … | Handgerät: `handheldPlaceWaiting` |
 | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek. | Handgerät: `handheldInDoubt` |
 | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} henüz sipariş edilmedi. Lütfen tekrar “Sipariş ver”e dokunun. | Handgerät: `handheldNotPlacedYet` |
+| Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Lütfen kasada kontrol edin: {name} sipariş edildi mi? | Handgerät: `handheldCheckIfPlaced` |
 | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı? | Handgerät: `handheldNotFound` |
 | Noch einmal suchen | Yeniden ara | Handgerät: `handheldSearchAgain` |
 | Neu scannen | Yeniden tara | Handgerät: `handheldRescan` |
@@ -1157,5 +1158,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı? | Zweiter Satz nach "Kasa bulunamadı." (nicht in der Wortliste): "Kasa açık ve aynı Wi-Fi ağında mı?". Passt das? |
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | Bu el terminali artık kasada kayıtlı değil. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Lütfen yeniden giriş yapın. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das? |
+| Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Lütfen kasada kontrol edin: {name} sipariş edildi mi? | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

@@ -4570,6 +4570,16 @@
       }
     }
   },
+  "handheldCheckIfPlaced": "Bitte an der Kassa nachsehen, ob {name} bestellt ist.",
+  "@handheldCheckIfPlaced": {
+    "description": "Hinweis am Handgerät nach dem Klären eines alten \"Bestellen\" ohne Antwort (älter als sechs Stunden): Die Kassa kennt den Auftrag nicht mehr, er kann trotzdem in der Küche sein. \"Neu\" ist wieder frei. name ist \"Tisch 5\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
   "handheldNotFound": "Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?",
   "@handheldNotFound": {
     "description": "Am Handgerät, wenn niemand angemeldet ist und es die Kassa nach zehn Sekunden Suche im WLAN nicht findet."

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 886 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 887 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1032,6 +1032,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch nicht in der Küche. Warte auf die Kassa … | 尚未送到厨房。正在等待收银机… | Handgerät: `handheldPlaceWaiting` |
 | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | 订单是否已送达，将在收银机回应后显示。 | Handgerät: `handheldInDoubt` |
 | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} 尚未下单。请再次点击“下单”。 | Handgerät: `handheldNotPlacedYet` |
+| Bitte an der Kassa nachsehen, ob {name} bestellt ist. | 请在收银机上查看 {name} 是否已下单。 | Handgerät: `handheldCheckIfPlaced` |
 | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | 未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？ | Handgerät: `handheldNotFound` |
 | Noch einmal suchen | 重新搜索 | Handgerät: `handheldSearchAgain` |
 | Neu scannen | 重新扫描 | Handgerät: `handheldRescan` |
@@ -1159,3 +1160,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | 未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？ | Zweiter Satz nach "未找到收银机。" (nicht in der Wortliste): "收银机是否已开启并连接在同一 Wi-Fi？". Passt das? |
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | 此手持设备已不再登记在收银机上。 | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "此手持设备已不再登记在收银机上。". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | 请重新登录。 | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das? |
+| Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | 请在收银机上查看 {name} 是否已下单。 | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "请在收银机上查看 桌 5 是否已下单。". Passt das? |

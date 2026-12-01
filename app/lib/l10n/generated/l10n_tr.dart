@@ -3144,6 +3144,11 @@ class L10nTr extends L10n {
   }
 
   @override
+  String handheldCheckIfPlaced(String name) {
+    return 'Lütfen kasada kontrol edin: $name sipariş edildi mi?';
+  }
+
+  @override
   String get handheldNotFound =>
       'Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?';
 

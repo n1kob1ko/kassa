@@ -5390,6 +5390,12 @@ abstract class L10n {
   /// **'{name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen.'**
   String handheldNotPlacedYet(String name);
 
+  /// Hinweis am Handgerät nach dem Klären eines alten "Bestellen" ohne Antwort (älter als sechs Stunden): Die Kassa kennt den Auftrag nicht mehr, er kann trotzdem in der Küche sein. "Neu" ist wieder frei. name ist "Tisch 5".
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte an der Kassa nachsehen, ob {name} bestellt ist.'**
+  String handheldCheckIfPlaced(String name);
+
   /// Am Handgerät, wenn niemand angemeldet ist und es die Kassa nach zehn Sekunden Suche im WLAN nicht findet.
   ///
   /// In de, this message translates to:

@@ -880,6 +880,7 @@
   "handheldPlaceWaiting": "Henüz mutfakta değil. Kasa bekleniyor …",
   "handheldInDoubt": "Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.",
   "handheldNotPlacedYet": "{name} henüz sipariş edilmedi. Lütfen tekrar “Sipariş ver”e dokunun.",
+  "handheldCheckIfPlaced": "Lütfen kasada kontrol edin: {name} sipariş edildi mi?",
   "handheldNotFound": "Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?",
   "handheldSearchAgain": "Yeniden ara",
   "handheldRescan": "Yeniden tara",

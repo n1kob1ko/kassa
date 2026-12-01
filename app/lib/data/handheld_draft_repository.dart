@@ -15,6 +15,7 @@ class StoredDraft {
     required this.place,
     required this.cartJson,
     this.pendingCommandId,
+    this.pendingSince,
   });
 
   final String place;
@@ -24,6 +25,10 @@ class StoredDraft {
 
   /// Der gesendete Auftrag, dessen Antwort noch fehlt.
   final String? pendingCommandId;
+
+  /// Wann [pendingCommandId] gemerkt wurde ("Bestellen" getippt, Uhr des
+  /// Geräts); null ohne offenen Auftrag.
+  final DateTime? pendingSince;
 }
 
 class HandheldDraftRepository {
@@ -59,7 +64,13 @@ class HandheldDraftRepository {
               HandheldDraftRowsCompanion(
                 place: Value(place),
                 cartJson: Value(cartJson),
-                updatedAt: Value(_clock.now()),
+                // Ist ein Auftrag offen, bleibt die Zeit des "Bestellen"
+                // ([StoredDraft.pendingSince]).
+                updatedAt: Value(
+                  row?.pendingCommandId != null
+                      ? row!.updatedAt
+                      : _clock.now(),
+                ),
               ),
             );
       });
@@ -139,5 +150,6 @@ class HandheldDraftRepository {
     place: r.place,
     cartJson: r.cartJson,
     pendingCommandId: r.pendingCommandId,
+    pendingSince: r.pendingCommandId == null ? null : r.updatedAt,
   );
 }

@@ -880,6 +880,7 @@
   "handheldPlaceWaiting": "尚未送到厨房。正在等待收银机…",
   "handheldInDoubt": "订单是否已送达，将在收银机回应后显示。",
   "handheldNotPlacedYet": "{name} 尚未下单。请再次点击“下单”。",
+  "handheldCheckIfPlaced": "请在收银机上查看 {name} 是否已下单。",
   "handheldNotFound": "未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？",
   "handheldSearchAgain": "重新搜索",
   "handheldRescan": "重新扫描",

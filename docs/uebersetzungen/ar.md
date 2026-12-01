@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 886 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 887 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1032,6 +1032,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch nicht in der Küche. Warte auf die Kassa … | لم يصل إلى المطبخ بعد. بانتظار الكاشير … | Handgerät: `handheldPlaceWaiting` |
 | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير. | Handgerät: `handheldInDoubt` |
 | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى. | Handgerät: `handheldNotPlacedYet` |
+| Bitte an der Kassa nachsehen, ob {name} bestellt ist. | يرجى التحقق لدى الكاشير مما إذا كان {name} قد طُلب. | Handgerät: `handheldCheckIfPlaced` |
 | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟ | Handgerät: `handheldNotFound` |
 | Noch einmal suchen | البحث مرة أخرى | Handgerät: `handheldSearchAgain` |
 | Neu scannen | المسح من جديد | Handgerät: `handheldRescan` |
@@ -1160,3 +1161,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟ | Zweiter Satz nach "لم يُعثر على الكاشير." (nicht in der Wortliste): "هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟". Passt das? |
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | يرجى تسجيل الدخول من جديد. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das? |
+| Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | يرجى التحقق لدى الكاشير مما إذا كان {name} قد طُلب. | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "يرجى التحقق لدى الكاشير مما إذا كان طاولة 5 قد طُلب.". Auch für die Theke? Passt das? |

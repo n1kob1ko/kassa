@@ -226,7 +226,11 @@ class HandheldRepository {
         mode: InsertMode.insert,
       );
 
-  /// Löscht die Aufträge vor [before]. Ergebnis: wie viele.
+  /// Löscht die Aufträge vor [before]. Ergebnis: wie viele. Wird heute
+  /// nirgends gerufen: Beim Tagesabschluss löscht `DayRepository.close` die
+  /// alten Aufträge selbst, in seiner Transaktion (Spec 5.6). Ein
+  /// Handgerät, das danach nach so einem Auftrag fragt, bekommt "unbekannt"
+  /// (siehe `HandheldDrafts.resolveDoubts`).
   Future<int> pruneCommands({required DateTime before}) => (_db.delete(
     _db.handheldCommandRows,
   )..where((t) => t.at.isSmallerThanValue(before))).go();
