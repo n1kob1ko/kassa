@@ -37,6 +37,10 @@ import 'kitchen_service.dart';
 /// der Server den Bon bestätigt; dann druckt sie ihn von selbst.
 const receiptFallbackDelay = Duration(seconds: 3);
 
+/// So lange wartet die Kassa nach einem Bon vom Handgerät bei "Digital, Druck
+/// auf Wunsch" auf "Code gezeigt" oder "Bon drucken".
+const remoteReceiptWatch = Duration(seconds: 20);
+
 /// Was nach [receiptFallbackDelay] geschah: nichts (der Server hat den Bon
 /// bestätigt, oder sein Druck war schon gestartet), der Bon wird gedruckt,
 /// oder es gibt keinen Drucker.
@@ -262,6 +266,11 @@ class SaleService {
       if (!done.isCompleted) done.complete(ReceiptFallback.none);
     }
     _fallbacks.clear();
+    // Stufe 4b-2a: die Wachen der Bons vom Handgerät.
+    for (final r in _remote.values) {
+      r.watch?.cancel();
+      r.watch = null;
+    }
   }
 
   /// Barverkäufe, bei denen der Befehl für die Lade nicht beim Drucker
@@ -1442,6 +1451,223 @@ class SaleService {
       return const PrintOutcome.failed(PrintProblem.unreachable);
     }
   }
+
+  // --- Stufe 4b-2a: der Beleg zu einem Bon vom Handgerät (Spec 5.3) ---
+  //
+  // Eigene Felder: Was die Kassa für ihren eigenen Verkauf hält ("Verkauf
+  // fertig", "Nochmal drucken", die Lade nachholen, die Uhr über
+  // [receiptFallbackDelay]), bleibt von einem Bon vom Handgerät unberührt.
+  // Die Lade geht für ihn nie auf; einen Küchenbon gibt es zu einem Bon aus
+  // einer Bestellung nicht.
+
+  /// Je Bon vom Handgerät, was die Kassa für seinen Beleg weiß, in der
+  /// Reihenfolge des ersten Aufrufs.
+  final Map<String, _RemoteReceipt> _remote = {};
+
+  /// So viele Bons vom Handgerät merkt sich der Dienst höchstens; ältere ohne
+  /// laufende Wache und ohne laufenden Druck vergisst er.
+  static const _remoteKept = 100;
+
+  /// Was mit dem Beleg eines Bons vom Handgerät geschieht: `mode` (der Wert
+  /// von "Kundenbon", wie er wirklich gilt; ein Bon ohne Schlüssel der Seite
+  /// geht wie bei [_printSale] als [ReceiptMode.alwaysPrint]), `printing`
+  /// (die Kassa druckt von selbst: ein Bondrucker ist eingerichtet und der
+  /// Wert ist nicht "Digital, Druck auf Wunsch"), `printer` (ein Bondrucker
+  /// ist eingerichtet). Liest nur: kein Druck, keine Wache, kein Senden.
+  Future<({ReceiptMode mode, bool printing, bool printer})> remoteReceiptPlan(
+    Receipt receipt,
+  ) async {
+    final settings = await _settings();
+    final mode = await _remoteMode(receipt, settings);
+    final printer = settings.printerKind != PrinterKind.none;
+    return (
+      mode: mode,
+      printing: printer && mode != ReceiptMode.digitalOnRequest,
+      printer: printer,
+    );
+  }
+
+  /// Der Wert von "Kundenbon" für den Bon [receipt] vom Handgerät, wie bei
+  /// [_printSale]. Wirft nie.
+  Future<ReceiptMode> _remoteMode(
+    Receipt receipt,
+    RegisterSettings settings,
+  ) async {
+    if (settings.receiptMode == ReceiptMode.alwaysPrint ||
+        receipt.publicToken == null) {
+      return ReceiptMode.alwaysPrint;
+    }
+    return effectiveReceiptMode(settings, paired: await _paired());
+  }
+
+  /// Gibt den Bon [receipt] vom Handgerät aus: bei "Immer drucken" und
+  /// "Drucken und digital" der Druck ohne Lade (ein Jahresbeleg direkt davor
+  /// zuerst); bei einem digitalen Wert geht der Bon sofort zum Server; bei
+  /// "Digital, Druck auf Wunsch" beginnt die Wache über [remoteReceiptWatch]
+  /// (der Jahresbeleg druckt gleich). Je Bon nur einmal. Wirft nie.
+  void outputRemoteSale(Receipt receipt) {
+    try {
+      if (_disposed) return;
+      final state = _remoteOf(receipt.id);
+      if (state.output) return;
+      state.output = true;
+      unawaited(_outputRemote(receipt, state).catchError((Object _) {}));
+    } catch (_) {
+      // Der Bon steht; er lässt sich unter "Bons" drucken.
+    }
+  }
+
+  Future<void> _outputRemote(Receipt receipt, _RemoteReceipt state) async {
+    final settings = await _settings();
+    final mode = await _remoteMode(receipt, settings);
+    if (_disposed) return;
+    if (mode != ReceiptMode.alwaysPrint) _pushNow();
+    switch (mode) {
+      case ReceiptMode.alwaysPrint:
+      case ReceiptMode.printAndDigital:
+        unawaited(_remotePrint(receipt, state, yearFirst: true));
+      case ReceiptMode.digitalOnRequest:
+        unawaited(_yearBefore(receipt, settings));
+        // Kam "Code gezeigt" oder "Bon drucken" schon, braucht es keine.
+        if (state.settled) return;
+        state.watch = Timer(
+          remoteReceiptWatch,
+          () => unawaited(_remoteWatchDue(receipt, state)),
+        );
+    }
+  }
+
+  /// Die Wache ist abgelaufen, ohne dass "Code gezeigt" oder "Bon drucken"
+  /// kam: Ist für den Bon kein Beleg festgehalten (weder "digital" noch
+  /// "gedruckt", etwa aus "Bons"), druckt die Kassa ihn genau einmal; ohne
+  /// Drucker nichts, wie an der Kassa. Lässt sich die Belegerteilung nicht
+  /// lesen, gilt sie als nicht festgehalten. Wirft nie.
+  Future<void> _remoteWatchDue(Receipt receipt, _RemoteReceipt state) async {
+    state.watch = null;
+    try {
+      if (state.settled || _disposed) return;
+      var delivered = false;
+      try {
+        delivered = (await _ref
+                .read(deliveryRepositoryProvider)
+                .of(receipt.id))
+            .isNotEmpty;
+      } catch (_) {
+        delivered = false;
+      }
+      if (delivered || state.settled || _disposed) return;
+      final settings = await _settings();
+      if (state.settled || _disposed) return;
+      if (settings.printerKind == PrinterKind.none) return;
+      state.settled = true;
+      unawaited(_remotePrint(receipt, state));
+    } catch (_) {}
+  }
+
+  /// "Code gezeigt" vom Handgerät: "digital" ist für den Bon [receiptId]
+  /// festgehalten, die Wache endet. Wirft nie.
+  Future<void> remoteShown(String receiptId) async {
+    try {
+      _settle(_remoteOf(receiptId));
+      await _ref
+          .read(deliveryRepositoryProvider)
+          .record(
+            receiptId,
+            DeliveryKind.digital,
+            at: _ref.read(clockProvider).now(),
+          );
+    } catch (_) {
+      // Ein Vermerk; der Code stand am Handgerät trotzdem da.
+    }
+  }
+
+  /// "Bon drucken" vom Handgerät: druckt [receipt] ohne Lade; die Wache
+  /// endet. Läuft für den Bon schon ein Druck, kommt dessen Ergebnis; danach
+  /// druckt ein Aufruf wieder. Ohne Drucker `notSetUp`. Wirft nie.
+  Future<PrintOutcome> printRemote(Receipt receipt) {
+    try {
+      final state = _remoteOf(receipt.id);
+      _settle(state);
+      return _remotePrint(receipt, state);
+    } catch (_) {
+      return Future.value(const PrintOutcome.failed(PrintProblem.unreachable));
+    }
+  }
+
+  /// Die Wache des Bons endet für immer.
+  void _settle(_RemoteReceipt state) {
+    state.settled = true;
+    state.watch?.cancel();
+    state.watch = null;
+  }
+
+  /// Der Druck eines Bons vom Handgerät, ohne Lade, mit [yearFirst] nach
+  /// einem Jahresbeleg direkt davor; "gedruckt" nach einem Druck ohne
+  /// Fehler. Läuft für den Bon schon einer, dessen Ergebnis. Wirft nie.
+  Future<PrintOutcome> _remotePrint(
+    Receipt receipt,
+    _RemoteReceipt state, {
+    bool yearFirst = false,
+  }) {
+    final running = state.printing;
+    if (running != null) return running;
+    final job = () async {
+      try {
+        final settings = await _settings();
+        if (yearFirst) await _yearBefore(receipt, settings);
+        final outcome = await _send(receipt, settings, openDrawer: false);
+        if (outcome.ok) await _recordPrinted(receipt);
+        return outcome;
+      } catch (_) {
+        return const PrintOutcome.failed(PrintProblem.unreachable);
+      }
+    }();
+    state.printing = job;
+    unawaited(
+      job.whenComplete(() {
+        if (identical(state.printing, job)) state.printing = null;
+      }),
+    );
+    return job;
+  }
+
+  /// Der Stand des Bons [receiptId] vom Handgerät, neu angelegt, wenn der
+  /// Dienst ihn nicht kennt. Sind es dann mehr als [_remoteKept], vergisst er
+  /// die ältesten ohne laufende Wache und ohne laufenden Druck.
+  _RemoteReceipt _remoteOf(String receiptId) {
+    final known = _remote[receiptId];
+    if (known != null) return known;
+    final state = _remote[receiptId] = _RemoteReceipt();
+    if (_remote.length > _remoteKept) {
+      final idle = [
+        for (final e in _remote.entries)
+          if (e.key != receiptId &&
+              e.value.watch == null &&
+              e.value.printing == null)
+            e.key,
+      ];
+      for (final id in idle.take(_remote.length - _remoteKept)) {
+        _remote.remove(id);
+      }
+    }
+    return state;
+  }
+}
+
+/// Was [SaleService] für den Beleg eines Bons vom Handgerät weiß.
+class _RemoteReceipt {
+  /// [SaleService.outputRemoteSale] lief schon.
+  bool output = false;
+
+  /// "Code gezeigt" oder "Bon drucken" kam, oder die Wache hat gedruckt: Die
+  /// Wache druckt nicht (mehr).
+  bool settled = false;
+
+  /// Die laufende Wache über [remoteReceiptWatch].
+  Timer? watch;
+
+  /// Der Druck, der gerade läuft.
+  Future<PrintOutcome>? printing;
 }
 
 final saleServiceProvider = Provider<SaleService>((ref) {

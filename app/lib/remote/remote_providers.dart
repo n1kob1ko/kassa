@@ -28,6 +28,7 @@ import '../data/providers.dart';
 import '../devices/screen_on.dart';
 import '../domain/device_role.dart';
 import '../features/handheld/handheld_drafts.dart';
+import '../features/kassa/sale_service.dart';
 import '../features/orders/interim_print.dart';
 import '../features/orders/order_kitchen.dart';
 import 'client.dart';
@@ -239,6 +240,10 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
   final kitchen = ref.watch(orderKitchenProvider);
   final interim = ref.watch(interimPrintProvider);
   final hubSlot = ref.watch(_hubSlotProvider);
+  // Stufe 4b-2a: Bar kassieren mit denselben Bons (Signatur, Journal) und
+  // demselben Dienst für Druck und Beleg wie an der Kassa.
+  final sales = ref.watch(saleServiceProvider);
+  final outbox = ref.watch(outboxRepositoryProvider);
   var disposed = false;
   ref.onDispose(() => disposed = true);
   return CommandRunner(
@@ -269,6 +274,20 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
       }
       if (!ok && !disposed) hubSlot.hub?.interimFailed(handheldId, orderId);
     }()),
+    receipts: ref.watch(receiptRepositoryProvider),
+    receiptPlan: (receipt) async {
+      final plan = await sales.remoteReceiptPlan(receipt);
+      return {
+        'mode': plan.mode.name,
+        'printing': plan.printing,
+        'printer': plan.printer,
+      };
+    },
+    outputRemoteSale: sales.outputRemoteSale,
+    printRemote: (receipt) => unawaited(sales.printRemote(receipt)),
+    remoteShown: (receiptId) => unawaited(sales.remoteShown(receiptId)),
+    // Dieselbe Abfrage wie receiptSentProvider, einmal gelesen.
+    receiptSent: (receiptId) => outbox.isSent(kind: 'receipt', ref: receiptId),
   );
 });
 

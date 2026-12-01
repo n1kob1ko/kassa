@@ -9,7 +9,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:drift/drift.dart' show BooleanExpressionOperators, OrderingTerm;
 import 'package:uuid/uuid.dart';
 
 import '../core/app_language.dart' show KitchenMode, RegisterKind;
@@ -44,6 +44,12 @@ class CommandRunner {
   /// gezählt wird (ohne: nie). [receiptPlan] gibt die Angaben zum Beleg für
   /// die Antwort (ohne: keine). [outputRemoteSale] läuft nach der
   /// Transaktion mit dem neuen Bon (Druck und Senden; ohne: nichts).
+  ///
+  /// Stufe 4b-2a, Beleg: [printRemote] ("Bon drucken") und [remoteShown]
+  /// ("Code gezeigt") laufen nach der Transaktion, nur für einen Bon, den
+  /// dasselbe Handgerät an diesem oder dem vorigen Geschäftstag kassiert hat;
+  /// [receiptSent] sagt, ob der Server einen Bon hat. Ohne sie (und ohne
+  /// [receipts]) enden diese Aufträge mit `notAllowed`.
   CommandRunner({
     required this._db,
     required this._orders,
@@ -62,6 +68,9 @@ class CommandRunner {
     this._countingDrawer,
     this._receiptPlan,
     this._outputRemoteSale,
+    this._printRemote,
+    this._remoteShown,
+    this._receiptSent,
   });
 
   final KassaDatabase _db;
@@ -80,6 +89,9 @@ class CommandRunner {
   final bool Function()? _countingDrawer;
   final Future<Map<String, dynamic>> Function(Receipt receipt)? _receiptPlan;
   final void Function(Receipt receipt)? _outputRemoteSale;
+  final void Function(Receipt receipt)? _printRemote;
+  final void Function(String receiptId)? _remoteShown;
+  final Future<bool> Function(String receiptId)? _receiptSent;
 
   /// Das Ende der Warteschlange: jeder Auftrag wartet auf den vorigen.
   Future<void> _tail = Future.value();
@@ -308,12 +320,37 @@ class CommandRunner {
           return const RemoteAnswer.ok();
         case PayCash():
           return await _payCash(command, ctx, after);
-        // Ausgeführt werden diese Aufträge erst in den nächsten Aufgaben.
-        case PrintReceipt() ||
-            ReceiptShown() ||
-            ReceiptReady() ||
-            GetSettlement() ||
-            PrintSettlement():
+        case PrintReceipt(:final receiptId):
+          final print = _printRemote;
+          final receipt = print == null
+              ? null
+              : await _ownReceipt(receiptId, handheldId);
+          if (print == null || receipt == null) return _notAllowed;
+          if (settings.printerKind == PrinterKind.none) {
+            return const RemoteAnswer.refused(Refusal.noPrinter);
+          }
+          // Läuft der Druck dieses Bons schon, druckt SaleService ihn nicht
+          // noch einmal.
+          after.add(() => print(receipt));
+          return const RemoteAnswer.ok();
+        case ReceiptShown(:final receiptId):
+          final shown = _remoteShown;
+          if (shown == null ||
+              await _ownReceipt(receiptId, handheldId) == null) {
+            return _notAllowed;
+          }
+          after.add(() => shown(receiptId));
+          return const RemoteAnswer.ok();
+        case ReceiptReady(:final receiptId):
+          final sent = _receiptSent;
+          if (sent == null) return _notAllowed;
+          // Ohne Bondrucker steht der Code wie an der Kassa sofort da.
+          if (settings.printerKind == PrinterKind.none) {
+            return const RemoteAnswer.ok({'ready': true});
+          }
+          return RemoteAnswer.ok({'ready': await sent(receiptId)});
+        // Ausgeführt werden diese Aufträge erst in der nächsten Aufgabe.
+        case GetSettlement() || PrintSettlement():
           return _notAllowed;
       }
     } on OrderLockedException {
@@ -498,6 +535,40 @@ class CommandRunner {
     if (output != null) after.add(() => output(receipt));
     return answer;
   }
+
+  /// Der Bon [receiptId], wenn das Handgerät [handheldId] ihn an diesem
+  /// oder dem vorigen Geschäftstag kassiert hat: Es gibt eine gemerkte
+  /// Antwort `ok` auf einen Auftrag `payCash` dieses Geräts mit dieser
+  /// Kennung, nicht älter als der Beginn des vorletzten Geschäftstags (die
+  /// zwei jüngsten Tage, offen oder abgeschlossen; der Tagesabschluss löscht
+  /// erst, was davor liegt). Sonst null.
+  Future<Receipt?> _ownReceipt(String receiptId, String handheldId) async {
+    final receipts = _receipts;
+    if (receipts == null) return null;
+    final days =
+        await (_db.select(_db.businessDayRows)
+              ..orderBy([(t) => OrderingTerm.desc(t.openedAt)])
+              ..limit(2))
+            .get();
+    final since = days.length < 2 ? null : days[1].openedAt;
+    final rows = await (_db.select(_db.handheldCommandRows)..where(
+          (t) => t.handheldId.equals(handheldId) & t.kind.equals(_payCashKind),
+        ))
+        .get();
+    final paid = rows.any((row) {
+      if (since != null && row.at.isBefore(since)) return false;
+      final answer = RemoteAnswer.fromJson(
+        jsonDecode(row.answerJson) as Map<String, dynamic>,
+      );
+      return answer.ok && answer.data['receiptId'] == receiptId;
+    });
+    if (!paid) return null;
+    final receipt = await receipts.find(receiptId);
+    return receipt != null && receipt.kind == ReceiptKind.sale ? receipt : null;
+  }
+
+  /// Wie `PayCash.kind`.
+  static const _payCashKind = 'payCash';
 
   /// [_paidAnswer]; jeder Fehler darin gilt als unerwarteter Fehler
   /// ([_AfterReceiptError]): Der Bon steht schon (in der Transaktion), eine

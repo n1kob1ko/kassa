@@ -139,6 +139,46 @@ class RunnerRig {
     outputRemoteSale: remoteSales.add,
   );
 
+  // Stufe 4b-2a, Task 6: ein dritter Runner, der dazu die Aufträge zum Beleg
+  // ausführt.
+
+  /// Die Bons, für die [receiptRunner] nach der Transaktion "Bon drucken"
+  /// gerufen hat.
+  final remotePrints = <Receipt>[];
+
+  /// Die Bons, für die [receiptRunner] nach der Transaktion "Code gezeigt"
+  /// gemeldet hat.
+  final remoteShownIds = <String>[];
+
+  /// Die Bons, die der Server schon hat (für `receiptSent`).
+  final sentReceipts = <String>{};
+
+  /// Wie [payRunner], dazu mit [remotePrints], [remoteShownIds] und
+  /// [sentReceipts]. Eine eigene Warteschlange: ein Test nimmt nur einen.
+  late final CommandRunner receiptRunner = CommandRunner(
+    db: shop.db,
+    orders: orders,
+    settings: settings,
+    catalog: shop.catalogRepo,
+    soldOut: soldOut,
+    staff: shop.staffRepo,
+    slips: slips,
+    handhelds: handhelds,
+    clock: shop.clock,
+    menuStamp: (_) => stamp,
+    printKitchen: (orderId, seq) => kitchen.add((orderId, seq)),
+    printSlip: slipPrints.add,
+    printInterim: (orderId, staff, handheldId) =>
+        interims.add((orderId, staff.id, handheldId)),
+    receipts: payReceipts,
+    countingDrawer: () => counting,
+    receiptPlan: (r) => plan(r),
+    outputRemoteSale: remoteSales.add,
+    printRemote: remotePrints.add,
+    remoteShown: remoteShownIds.add,
+    receiptSent: (id) async => sentReceipts.contains(id),
+  );
+
   /// Die Attrappe der Signatur nach [startSignature].
   final FakeSignatureUnit fake = FakeSignatureUnit();
 
