@@ -6,7 +6,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,24 +105,11 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   _NotYours? _notYours;
   Timer? _notYoursTimer;
 
-  /// Die fehlenden Küchenbons, die schon da waren (für das Brummen).
-  Set<String> _knownSlips = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    _knownSlips = _slipIds(ref.read(mirrorProvider)?.missingSlips);
-  }
-
   @override
   void dispose() {
     _notYoursTimer?.cancel();
     super.dispose();
   }
-
-  static Set<String> _slipIds(List<MissingSlip>? slips) => {
-    for (final s in slips ?? const <MissingSlip>[]) s.slipId,
-  };
 
   void _showNotYours(_NotYours n) {
     _notYoursTimer?.cancel();
@@ -144,14 +130,6 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Ein Küchenbon fehlt neu: einmal kurz brummen (der Kellner steht nicht
-    // bei der Kassa).
-    ref.listen(mirrorProvider.select((m) => m?.missingSlips), (_, next) {
-      final ids = _slipIds(next);
-      final fresh = ids.difference(_knownSlips);
-      _knownSlips = ids;
-      if (fresh.isNotEmpty) unawaited(HapticFeedback.vibrate());
-    });
     final c = KassaColors.of(context);
     final mirror = ref.watch(mirrorProvider);
     final me = ref.watch(clientStateProvider.select((s) => s.staff));

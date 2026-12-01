@@ -550,4 +550,181 @@ void main() {
       await endHandheldApp(t, register);
     },
   );
+
+  testWidgets(
+    'ein Tisch ist offen und ein Küchenbon scheitert: es brummt genau '
+    'einmal; zurück bei den Tischen kein zweites Brummen, die Zeile steht; '
+    'derselbe Bon über weitere Stände: still; druckt er und fehlt später ein '
+    'anderer: wieder genau einmal',
+    (t) async {
+      final buzz = _countBuzz(t);
+      final register = await startRegister(t);
+      await startLoggedInHandheld(t, register);
+      await t.pumpAndSettle();
+      await t.tap(_key('hh-table-1'));
+      await t.pumpAndSettle();
+      expect(_key('handheld-order'), findsOneWidget);
+      expect(_key('handheld-tables'), findsNothing);
+
+      // (a) An der Kassa scheitert der Küchenbon für Tisch 5.
+      register.printer.next = const PrintOutcome.failed(PrintProblem.timeout);
+      await _round(
+        t,
+        register,
+        5,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      for (var i = 0; i < 200; i++) {
+        if (buzz() > 0) break;
+        await handheldTick(t);
+      }
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 1);
+      expect(_key('handheld-order'), findsOneWidget);
+      await _back(t);
+      await handheldUntil(t, _key('hh-slip-missing'));
+      expect(find.text('Küchenbon fehlt: Tisch 5'), findsOneWidget);
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 1);
+
+      // (b) Weitere Stände, derselbe Bon fehlt weiter: kein Brummen.
+      register.printer.next = const PrintOutcome.ok();
+      await _round(
+        t,
+        register,
+        6,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      await handheldUntil(t, _in('hh-table-6', 'Chef'));
+      await t.tap(_key('hh-table-2'));
+      await t.pumpAndSettle();
+      await _round(
+        t,
+        register,
+        7,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      for (var i = 0; i < 20; i++) {
+        await handheldTick(t);
+      }
+      await _back(t);
+      await handheldUntil(t, _in('hh-table-7', 'Chef'));
+      expect(_key('hh-slip-missing'), findsOneWidget);
+      expect(buzz(), 1);
+
+      // (c) Der Bon druckt; später fehlt ein anderer: wieder einmal.
+      await t.tap(
+        find.descendant(
+          of: _key('hh-slip-missing'),
+          matching: _key('hh-slip-print'),
+        ),
+      );
+      for (var i = 0; i < 200; i++) {
+        if (_key('hh-slip-missing').evaluate().isEmpty) break;
+        await handheldTick(t);
+      }
+      expect(_key('hh-slip-missing'), findsNothing);
+      expect(buzz(), 1);
+      await t.tap(_key('hh-table-1'));
+      await t.pumpAndSettle();
+      register.printer.next = const PrintOutcome.failed(PrintProblem.timeout);
+      await _round(
+        t,
+        register,
+        8,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      for (var i = 0; i < 200; i++) {
+        if (buzz() > 1) break;
+        await handheldTick(t);
+      }
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 2);
+      await _back(t);
+      await handheldUntil(t, _key('hh-slip-missing'));
+      expect(find.text('Küchenbon fehlt: Tisch 8'), findsOneWidget);
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 2);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'abgemeldet brummt nichts; ein Bon, der beim Anmelden schon fehlt, '
+    'brummt nicht (die Zeile steht); ein danach neu fehlender einmal',
+    (t) async {
+      final buzz = _countBuzz(t);
+      final register = await startRegister(t);
+      await startLoggedInHandheld(t, register);
+      await t.pumpAndSettle();
+      await t.tap(_key('hh-logout'));
+      await handheldUntil(t, _key('handheld-pin'));
+      await t.pumpAndSettle();
+
+      register.printer.next = const PrintOutcome.failed(PrintProblem.timeout);
+      await _round(
+        t,
+        register,
+        5,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      for (var i = 0; i < 30; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 0);
+
+      await enterHandheldPin(t, annaPin);
+      await handheldUntil(t, _key('hh-slip-missing'));
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(find.text('Küchenbon fehlt: Tisch 5'), findsOneWidget);
+      expect(buzz(), 0);
+
+      await _round(
+        t,
+        register,
+        6,
+        lines: const Cart.empty().add(demo.teigtaschen),
+      );
+      await handheldUntil(t, find.text('Küchenbon fehlt: Tisch 6'));
+      for (var i = 0; i < 10; i++) {
+        await handheldTick(t);
+      }
+      expect(buzz(), 1);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+}
+
+/// Zählt das kurze Brummen (`HapticFeedback.vibrate`) bis zum Ende des
+/// Tests.
+int Function() _countBuzz(WidgetTester t) {
+  var buzz = 0;
+  t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      if (call.method == 'HapticFeedback.vibrate' && call.arguments == null) {
+        buzz++;
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return () => buzz;
 }

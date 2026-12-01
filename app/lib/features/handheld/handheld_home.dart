@@ -2,12 +2,16 @@
 // statt Einrichtung, Anmeldung und Kassa, sobald die Rolle des Geräts
 // "Handgerät" ist.
 
+import 'dart:async';
+
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/order.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
 import '../../ui/kassa_logo.dart';
 import '../../ui/ltr.dart';
@@ -37,6 +41,15 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// Der Tisch (oder die Theke), der gerade offen ist.
   HandheldTarget? _target;
 
+  /// Die fehlenden Küchenbons, die das Gerät schon kennt (für das Brummen);
+  /// null, solange niemand angemeldet ist. Steht hier über den Tischen und
+  /// der Bestellung, damit ein Bon auch brummt, während ein Tisch offen ist.
+  Set<String>? _knownSlips;
+
+  static Set<String> _slipIds(List<MissingSlip>? slips) => {
+    for (final s in slips ?? const <MissingSlip>[]) s.slipId,
+  };
+
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
@@ -44,11 +57,31 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     // aus): zurück zur PIN.
     ref.listen(clientStateProvider.select((s) => s.staff), (_, staff) {
       ref.read(sessionProvider.notifier).adopt(staff);
-      if (staff == null && _target != null) setState(() => _target = null);
+      if (staff == null) {
+        _knownSlips = null;
+        if (_target != null) setState(() => _target = null);
+      }
+    });
+    // Ein Küchenbon fehlt neu, während jemand angemeldet ist: einmal kurz
+    // brummen (der Kellner steht nicht bei der Kassa). Was beim Anmelden
+    // schon fehlt, brummt nicht.
+    ref.listen(mirrorProvider.select((m) => m?.missingSlips), (_, next) {
+      final known = _knownSlips;
+      if (known == null) return;
+      final ids = _slipIds(next);
+      _knownSlips = ids;
+      if (ids.difference(known).isNotEmpty) {
+        unawaited(HapticFeedback.vibrate());
+      }
     });
     // Bis der erste Stand der Kassa da ist: Verbinden.
     final hasMirror = ref.watch(mirrorProvider.select((m) => m != null));
     final staff = ref.watch(clientStateProvider.select((s) => s.staff));
+    if (staff == null) {
+      _knownSlips = null;
+    } else {
+      _knownSlips ??= _slipIds(ref.read(mirrorProvider)?.missingSlips);
+    }
     final target = _target;
     final instant = MediaQuery.disableAnimationsOf(context);
     final duration = instant ? Duration.zero : KassaTokens.motionFade;
