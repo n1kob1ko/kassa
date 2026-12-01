@@ -21,6 +21,7 @@ import 'package:kassa/data/staff_repository.dart';
 import 'package:kassa/devices/device_providers.dart';
 import 'package:kassa/devices/printer.dart';
 import 'package:kassa/devices/screen_on.dart';
+import 'package:kassa/domain/device_role.dart';
 import 'package:kassa/domain/staff.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
 import 'package:kassa/remote/client.dart';
@@ -64,7 +65,14 @@ class _Register {
   late final KassaDatabase db;
   late final ProviderContainer c;
 
-  static Future<_Register> start({bool restaurant = true}) async {
+  /// [realResumed]: appResumedProvider bleibt der echte (dann lässt sich
+  /// mit `.exists` prüfen, dass er nicht entsteht). [handheld]: das Gerät
+  /// hat die Rolle Handgerät.
+  static Future<_Register> start({
+    bool restaurant = true,
+    bool realResumed = false,
+    bool handheld = false,
+  }) async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final r = _Register();
     r.db = KassaDatabase(NativeDatabase.memory());
@@ -79,7 +87,7 @@ class _Register {
         handheldKeysProvider.overrideWithValue(r.keys),
         hubPortsProvider.overrideWithValue((tcp: 0, udp: 0)),
         screenOnProvider.overrideWithValue(r.screen),
-        appResumedProvider.overrideWithValue(r.resumed.stream),
+        if (!realResumed) appResumedProvider.overrideWithValue(r.resumed.stream),
         kitchenServiceProvider.overrideWithValue(r.kitchen),
         receiptPrinterProvider.overrideWithValue(r.receipt),
       ],
@@ -96,6 +104,13 @@ class _Register {
             tableCount: 12,
           ),
     );
+    if (handheld) {
+      await settings.becomeHandheld(
+        registerName: 'YICHI',
+        registerAddress: '192.0.2.30',
+        number: 1,
+      );
+    }
     // Wie app.dart: die App hört dem Lauscher immer zu.
     r.c.listen(hubListeningProvider, (_, _) {});
     addTearDown(r.stop);
@@ -250,13 +265,16 @@ Future<void> until(
 Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 200));
 
 void main() {
+  // Der echte appResumedProvider braucht die Bindung von Flutter.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test(
     'ohne Zeile in handhelds lauscht nichts (ein Verbindungsversuch an '
     'handheldPort wird abgewiesen, finderPort ist frei); mit dem ersten '
     'startPairing lauscht die Kassa; nach dem Entfernen des letzten Geräts '
     'und purge nicht mehr',
     () async {
-      final r = await _Register.start();
+      final r = await _Register.start(realResumed: true);
       await _settle();
       expect(r.c.read(hubListeningProvider).hasValue, isTrue);
       expect(r.listening, isNull);
@@ -266,11 +284,15 @@ void main() {
       expect(r.c.read(handheldHubProvider.exists), isFalse);
       expect(r.c.read(mirrorPublisherProvider.exists), isFalse);
       expect(r.c.read(commandRunnerProvider.exists), isFalse);
+      // Kein Zuhörer für den Hintergrund.
+      expect(r.c.read(appResumedProvider.exists), isFalse);
       expect(r.keys.deviceIds, isEmpty);
       expect(r.screen.calls, isEmpty);
 
       final code = await r.pair();
       await r.untilListening();
+      // Erst jetzt, mit einem Handgerät.
+      expect(r.c.read(appResumedProvider.exists), isTrue);
       final port = r.tcpPort;
       expect(await _accepts(port), isTrue);
       expect(r.listening!.responder, isNotNull);
@@ -282,6 +304,7 @@ void main() {
       await r.c.read(handheldHubProvider).remove(code.deviceId);
       await r.untilNotListening();
       expect(await _accepts(port), isFalse);
+      expect(r.c.read(appResumedProvider.exists), isFalse);
       await until(() => !h.online, what: 'Handgerät getrennt');
       // Nach der Frist ist die Zeile weg; es bleibt still.
       r.clock.value = r.clock.value.add(const Duration(minutes: 2));
@@ -297,7 +320,7 @@ void main() {
   );
 
   test('bei "Imbiss" lauscht nichts, auch nicht mit einer Zeile', () async {
-    final r = await _Register.start(restaurant: false);
+    final r = await _Register.start(restaurant: false, realResumed: true);
     final hubSub = r.c.listen(handheldHubProvider, (_, _) {});
     await hubSub.read().startPairing(
       addresses: const ['127.0.0.1'],
@@ -307,8 +330,41 @@ void main() {
     await _settle();
     expect(r.listening, isNull);
     expect(r.c.read(handheldLiveCountProvider.exists), isFalse);
+    expect(r.c.read(handheldsWantedProvider), isFalse);
+    expect(r.c.read(appResumedProvider.exists), isFalse);
+    expect(await _udpFree(finderPort), isTrue);
     expect(r.screen.calls, isEmpty);
   });
+
+  test(
+    'in der Rolle Handgerät lauscht nichts, auch mit einer Zeile in '
+    'handhelds bei "Restaurant": keine Zahl (kein Zeitgeber), keine '
+    'Zentrale, kein Publisher, kein Runner, kein Zuhörer für den '
+    'Hintergrund, ScreenOn nie gerufen',
+    () async {
+      final r = await _Register.start(realResumed: true, handheld: true);
+      // Eine wartende Zeile: an einer Kassa liefe dafür ein Zeitgeber.
+      await r.c.read(handheldRepositoryProvider).createPending(
+        id: 'c' * 32,
+        expiresAt: r.clock.value.add(const Duration(minutes: 5)),
+      );
+      await _settle();
+      expect(await r.c.read(settingsRepositoryProvider).deviceRole(),
+          DeviceRole.handheld);
+      expect(r.c.read(hubListeningProvider).hasValue, isTrue);
+      expect(r.listening, isNull);
+      expect(r.c.read(handheldsWantedProvider), isFalse);
+      expect(r.c.read(handheldLiveCountProvider.exists), isFalse);
+      expect(r.c.read(handheldHubProvider.exists), isFalse);
+      expect(r.c.read(mirrorPublisherProvider.exists), isFalse);
+      expect(r.c.read(commandRunnerProvider.exists), isFalse);
+      expect(r.c.read(appResumedProvider.exists), isFalse);
+      expect(await _accepts(handheldPort), isFalse);
+      expect(await _udpFree(finderPort), isTrue);
+      expect(r.keys.deviceIds, isEmpty);
+      expect(r.screen.calls, isEmpty);
+    },
+  );
 
   test(
     'Art wechselt auf "Imbiss": der Lauscher schließt, die Zeilen in '
