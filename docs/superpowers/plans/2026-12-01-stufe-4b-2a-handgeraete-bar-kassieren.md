@@ -81,25 +81,29 @@ Spec 5.8 Punkte 1 bis 3. Hintergrund (aus der Schlussprüfung von 4b-1): Die Suc
 **Interfaces:**
 - Produces: `const finderAsksPerSecond = 5` (je Absender-Adresse) und `const finderAsksPerSecondTotal = 40` in `finder.dart`; mehr wird ungelesen verworfen, vor `_lookup`. `FinderResponder.bind` bekommt den benannten Parameter `Duration Function()? elapsed` (Vorgabe: eine `Stopwatch`), damit Tests die Zeit stellen.
 - Produces: `const maxPendingPerAddress = 2` in `hub_listener.dart`: Von den `maxPendingGreetings` Plätzen bekommt eine Absender-Adresse (`Socket.remoteAddress`) höchstens zwei.
-- Produces: Die Zentrale merkt sich die Zufallswerte der Begrüßungen der letzten 10 Minuten (höchstens 4096, die ältesten fallen heraus). Eine Begrüßung mit einem schon gesehenen Zufallswert bekommt kein Byte, und `bind` wird nicht gerufen. Der Name der Stelle in `secure_link.dart`/`hub.dart` ist frei; ein neuer benannter Parameter an `acceptLink` hat eine Vorgabe.
+- Die Grenzen je Absender (`finderAsksPerSecond`, `maxPendingPerAddress`) gelten nicht für die Loopback-Adresse: Von dort kommt nur das Gerät selbst, und die vorhandenen Tests und Gerüste verbinden alle über `127.0.0.1`. Die Grenzen über alle (`maxPendingGreetings`, `finderAsksPerSecondTotal`) gelten auch dort. Damit neue Tests einen fremden Absender stellen können, bekommen `HubListener.bind` und `FinderResponder.bind` den benannten Parameter `InternetAddress Function(InternetAddress real)? senderOf` (Vorgabe: die echte Adresse); Tests geben Adressen aus `192.0.2.0/24`.
+- Produces: Die Zentrale merkt sich die Zufallswerte der Begrüßungen der letzten 10 Minuten (höchstens 4096, die ältesten fallen heraus). Gemerkt wird nur eine Begrüßung, die die Prüfung mit dem Schlüssel des Geräts bestanden hat (ein Fremder kann den Speicher also nicht füllen). Eine Begrüßung mit einem schon gesehenen Zufallswert bekommt kein Byte, und `bind` wird nicht gerufen. Der Name der Stelle in `secure_link.dart`/`hub.dart` ist frei; ein neuer benannter Parameter an `acceptLink` hat eine Vorgabe.
 - Produces: Stille (`hub.dart`) und die Frist wartender Verbindungen messen mit einer Zeitquelle, die nicht springt (`Stopwatch` oder eine eingereichte Funktion `Duration Function() elapsed`), nicht mit `DateTime.now()`. Die PIN-Pause ist nach einem Sprung der Uhr zurück nie länger als `pinPause`.
 
 - [ ] **Step 1: Tests schreiben, die scheitern**
 
 ```dart
 // finder_limit_test.dart
-test('sechs Anfragen eines Absenders in einer Sekunde: fünf Antworten, lookup fünfmal gerufen', ...);
+test('sechs Anfragen eines Absenders (192.0.2.1 über senderOf) in einer Sekunde: fünf Antworten, lookup fünfmal gerufen', ...);
 test('nach einer Sekunde antwortet die Kassa demselben Absender wieder', ...);
 test('100 Anfragen von 20 Absendern in einer Sekunde: höchstens 40 Antworten', ...);
 test('ein gekoppeltes Handgerät bekommt seine Antwort, während ein fremder Absender 1000 Anfragen schickt', ...);
 // hub_listener_limit_test.dart
-test('acht stumme Verbindungen von 127.0.0.1: die dritte wird sofort geschlossen', ...);
+test('acht stumme Verbindungen von 192.0.2.1 (über senderOf): die dritte wird sofort geschlossen', ...);
+test('acht stumme Verbindungen von 127.0.0.1: alle acht warten, die neunte wird geschlossen (wie in 1.17.0)', ...);
 test('zwei stumme Verbindungen eines Absenders belegen zwei Plätze; ein anderer Absender verbindet sich und wird angenommen', ...);
 test('die Uhr der Kassa springt eine Stunde zurück: wartende Verbindungen laufen trotzdem nach der Frist ab', ...);
 // greeting_replay_test.dart
 test('eine aufgezeichnete Begrüßung, noch einmal geschickt: kein Byte zurück, bind nicht gerufen', ...);
 test('eine neue Begrüßung desselben Geräts wird angenommen', ...);
-test('nach 4097 Begrüßungen ist die erste wieder unbekannt, ihre Zeit (10 Minuten) ist aber die Grenze: innerhalb von 10 Minuten bleibt sie abgelehnt, solange sie unter den letzten 4096 ist', ...);
+test('eine Begrüßung von vor 9 Minuten bleibt abgelehnt; nach 10 Minuten ist sie vergessen', ...);
+test('nach 4097 verschiedenen gültigen Begrüßungen ist die erste vergessen, die zweite noch nicht', ...);
+test('eine Begrüßung mit falschem Schlüssel wird nicht gemerkt', ...);
 test('die Uhr springt zurück: die PIN-Pause dauert höchstens pinPause', ...);
 ```
 
@@ -275,12 +279,12 @@ void Function(Receipt receipt)? outputRemoteSale,  // nach der Transaktion (Task
 - Produces: Antwort auf `PayCash` bei Erfolg, `RemoteAnswer.ok(data)` mit genau diesen Feldern: `receiptId` (String), `number` (int, Belegnummer), `totalCents`, `givenCents`, `changeCents` (int), `publicToken` (String oder fehlt), `orderOpen` (bool: an der Bestellung ist danach noch etwas offen), dazu die Felder aus `receiptPlan` (Task 6: `mode`, `printing`, `printer`).
 - Lesende Aufträge (`readOnly`): `run` führt sie aus, ohne die Antwort zu speichern und ohne nach einer gespeicherten zu suchen.
 - Ablauf von `PayCash` in der Transaktion von `run`, in dieser Reihenfolge:
-  1. `receipts == null` → `notAllowed`.
+  1. `receipts == null` → `notAllowed`. Danach zuerst nachsehen, ob es zu `receiptId` schon einen Bon gibt: Gehört er zu dieser Bestellung und ist seine Summe `expectDueCents`, ist die Antwort ok mit den Angaben dieses Bons (kein zweiter Bon, `outputRemoteSale` nicht noch einmal); sonst `changed`. Erst wenn es keinen gibt, folgen die Schritte 2 bis 7.
   2. `countingDrawer()` → `counting`.
   3. `_changeable(orderId)`: `closed`, `locked`, `notYours` wie bei den anderen Aufträgen.
   4. Jede `lineId` ist eine Zeile dieser Bestellung, und `quantity` ist höchstens ihre offene Menge; sonst `changed`.
   5. `cart = Cart.forOrder(CartOrderRef(orderId: order.id, name: order.nameDe), units)`; `due = cart.pricing.dueCents`. `due <= 0` → `payAtRegister`. `due != expectDueCents` → `changed` mit `data: {'dueCents': due}`. `givenCents < due` → `tooLittle`.
-  6. `receipt = await receipts.finalizeCashSale(saleId: receiptId, cart: cart, givenCents: givenCents, staff: staff)`. `OrderPaymentConflictException`, `OrderClosedException`, `OrderLockedException` → `changed` (nichts geschrieben). Gibt es zu `receiptId` schon einen Bon einer anderen Bestellung oder mit anderer Summe → `changed`, nichts geschrieben.
+  6. `receipt = await receipts.finalizeCashSale(saleId: receiptId, cart: cart, givenCents: givenCents, staff: staff)`. `OrderPaymentConflictException`, `OrderClosedException`, `OrderLockedException` → `changed` (nichts geschrieben).
   7. Antwort bauen (mit `receiptPlan`), `after.add(() => outputRemoteSale(receipt))`.
 - Jede andere Ausnahme: wie bisher `failed`, nichts gespeichert, nichts geschrieben (die Transaktion rollt zurück, auch der Bon).
 
@@ -418,9 +422,10 @@ Spec 5.2.
 ```dart
 /// Eine Zahlung, die dieses Handgerät abgeschickt hat und die der Kellner noch nicht mit "Fertig" bestätigt hat.
 class HandheldPayment {
-  final String receiptId, orderId;
+  final String receiptId, orderId, staffId;
   final OrderKind orderKind;
   final int orderNumber, dueCents, givenCents;
+  final DateTime sentAt;
   final HandheldPaymentState state;       // sent = im Zweifel oder unterwegs
   final int? number, changeCents;         // bei paid
   final String? publicToken;              // bei paid, wenn es eine Seite gibt
@@ -542,7 +547,7 @@ Spec 5.1 "Bar" und "Bezahlt".
 - Consumes: `HandheldPayments.payCash`, `PayOutcome`, `acknowledge` (Task 8); `sendOnce` mit `PrintReceipt`, `ReceiptShown`, `ReceiptReady` (Task 4, 6); `receiptPageUrl` und `serverUrlProvider`; `QrView`; die Vorschläge und das Zahlenfeld der Kassa (`features/kassa/cash_inputs.dart`: `Suggestions`, `GivenKey`, `TypedAmount`, `ChangeField`), soweit sie hochkant mit 56 dp passen, sonst eigene Widgets mit derselben Rechnung für die Vorschläge.
 - Produces: `HandheldCashScreen` (`hh-cash`): `hh-cash-due`, `hh-cash-given`, `hh-cash-change`; `hh-cash-exact` "Passend" und Vorschläge `hh-cash-suggest-<cents>`; Zahlenfeld `hh-key-0` bis `hh-key-9`, `hh-key-comma`, `hh-key-back`; darüber klein `hh-cash-card-hint` "Karte bitte an der Kassa."; Haupttaste `hh-cash-done` (Text wie die Haupttaste des Bar-Blatts der Kassa), gesperrt bei Gegeben unter dem Betrag oder ohne Verbindung (dann mit "Warte auf die Kassa …"); während des Wegs "Wird gebucht …" und gesperrt; `hh-cash-back`.
 - Ergebnis von `payCash`: `PayDone` → `HandheldPaidScreen`. `PayRefused` → zurück zur Bestellung (bei `changed`/`closed`/`notYours`/`locked`) oder bleiben (bei `tooLittle`, `counting`, `failed`), je mit dem Satz aus `refusalText` in `hh-cash-message`. `PayNoAnswer` → zu den Tischen (Task 12 zeigt den Zweifel). `PayBlocked` → bleiben, Satz.
-- Produces: `HandheldPaidScreen` (`hh-paid`): `hh-paid-title` ("Tisch 5 · Bon 1042"), `hh-paid-total`, `hh-paid-change` (groß; fehlt bei Rückgeld 0 nicht, sondern zeigt 0,00 €). Beleg nach den Angaben der Antwort: `printing` → Satz `hh-paid-printing` "Der Bon wird an der Kassa gedruckt."; `mode` digital und `publicToken` da → `hh-paid-qr` (mit Platzhalter `hh-paid-qr-wait`, bis `ReceiptReady` wahr sagt: gefragt wird gleich und dann jede Sekunde, höchstens fünf Sekunden), darunter "Der Gast scannt den Code."; steht der Code das erste Mal da, schickt das Handgerät einmal `ReceiptShown`. Kommt der Code bei `digitalOnRequest` nach fünf Sekunden nicht, schickt das Handgerät einmal `PrintReceipt` und zeigt `hh-paid-printing` mit "Kein Internet. Der Bon wird an der Kassa gedruckt." `hh-paid-print` "Bon drucken" (bei `printer` wahr und nicht `printing`; nach dem Tipp gesperrt und "Wird gedruckt"; Absage `noPrinter` mit Satz). Ohne Drucker und ohne Code: der vorhandene Satz der Kassa "Kein Bondrucker eingerichtet." `hh-paid-done` "Fertig": `acknowledge`, dann zu "Getrennt" mit dem Rest (`orderOpen`), sonst zu den Tischen mit dem Hinweis `hh-paid-toast` "Tisch 5: bezahlt." Bei "Nach jeder Bestellung abmelden" und nichts mehr offen: abmelden wie nach dem Bestellen.
+- Produces: `HandheldPaidScreen` (`hh-paid`): `hh-paid-title` ("Tisch 5 · Bon 1042"), `hh-paid-total`, `hh-paid-change` (groß; fehlt bei Rückgeld 0 nicht, sondern zeigt 0,00 €). Beleg nach den Angaben der Antwort: `printing` → Satz `hh-paid-printing` "Der Bon wird an der Kassa gedruckt."; `mode` digital und `publicToken` da → `hh-paid-qr` (mit Platzhalter `hh-paid-qr-wait`, bis `ReceiptReady` wahr sagt: gefragt wird gleich und dann jede Sekunde, höchstens fünf Sekunden), darunter "Der Gast scannt den Code." (bei `printAndDigital` steht dazu `hh-paid-printing`; kommt der Code dort nach fünf Sekunden nicht, verschwindet der Platzhalter, der gedruckte Bon ist der Beleg); steht der Code das erste Mal da, schickt das Handgerät einmal `ReceiptShown`. Kommt der Code bei `digitalOnRequest` nach fünf Sekunden nicht, schickt das Handgerät einmal `PrintReceipt` und zeigt `hh-paid-printing` mit "Kein Internet. Der Bon wird an der Kassa gedruckt." `hh-paid-print` "Bon drucken" (bei `printer` wahr und nicht `printing`; nach dem Tipp gesperrt und "Wird gedruckt"; Absage `noPrinter` mit Satz). Ohne Drucker und ohne Code: der vorhandene Satz der Kassa "Kein Bondrucker eingerichtet." `hh-paid-done` "Fertig": `acknowledge`, dann zu "Getrennt" mit dem Rest (`orderOpen`), sonst zu den Tischen mit dem Hinweis `hh-paid-toast` "Tisch 5: bezahlt." Bei "Nach jeder Bestellung abmelden" und nichts mehr offen: abmelden wie nach dem Bestellen.
 - "Zurück" (System und Taste) tut auf `hh-paid` dasselbe wie "Fertig" nicht: Der Bildschirm lässt sich nur mit "Fertig" verlassen.
 
 - [ ] **Step 1: Tests schreiben, die scheitern**
@@ -671,8 +676,8 @@ test('jeder neue Schlüssel steht in allen fünf Sprachen, keiner ist leer, Plat
 
 - [ ] **Step 1: Prüfliste schreiben**, für Niko, in einfachen Worten, nach dem Muster von `docs/testen/stufe-4b-1-pruefliste.md`: was er braucht; Teile A bis H (bar alles, getrennt, Theke, Beleg bei jedem der drei Werte von "Kundenbon", WLAN aus mitten im Abschließen, Lade zählen, Meine Abrechnung, Karte "Handgeräte" mit belegtem Anschluss nur wenn leicht nachzustellen). Bei jedem Schritt: was er tut, was er sehen soll.
 - [ ] **Step 2: Nachträge** in die Spec: jede Festlegung aus dem Bau, die den Entwurf ergänzt oder von ihm abweicht (aus dem Protokoll des Baus, das der Auftrag nennt).
-- [ ] **Step 3: Version** `1.18.0+20`, wenn das Ja vorliegt; `test/core/` laufen lassen.
-- [ ] **Step 4: Commit** `Stufe 4b-2a Task 15: Prüfliste, Nachträge` (und `Version 1.18.0 (Build 20)` als eigener Commit, wenn das Ja vorliegt).
+- [ ] **Step 3: Version** `1.18.0+20`: Diesen Schritt macht nicht die Aufgabe, sondern wer den Bau leitet, als eigenen Commit, und nur wenn das Ja vorliegt; danach `test/core/` laufen lassen.
+- [ ] **Step 4: Commit** `Stufe 4b-2a Task 15: Prüfliste, Nachträge`.
 
 ### Task 16: Alte Tests und Bilder (nur mit Nikos Ja für 1.18.0)
 
