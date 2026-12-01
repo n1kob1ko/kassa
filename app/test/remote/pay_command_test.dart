@@ -101,6 +101,14 @@ void main() {
       fails,
     );
     expect(() => RemoteCommand.fromJson(_pay()..['expectDueCents'] = 0), fails);
+    expect(
+      RemoteCommand.fromJson(_pay()..['expectDueCents'] = 9999999),
+      isA<PayCash>(),
+    );
+    expect(
+      () => RemoteCommand.fromJson(_pay()..['expectDueCents'] = 10000000),
+      fails,
+    );
     expect(() => RemoteCommand.fromJson(_pay()..['receiptId'] = ''), fails);
     expect(() => RemoteCommand.fromJson(_pay()..['orderId'] = ''), fails);
     expect(() => RemoteCommand.fromJson(_pay()..remove('units')), fails);
@@ -197,5 +205,27 @@ void main() {
       refusalText(de, Refusal.tooLittle, place: 'x'),
       'Gegeben ist weniger als der Betrag.',
     );
+  });
+
+  test('die drei neuen Absagegründe überstehen toJson und fromJson', () {
+    for (final r in [
+      Refusal.counting,
+      Refusal.payAtRegister,
+      Refusal.tooLittle,
+    ]) {
+      for (final data in [
+        const <String, dynamic>{},
+        const <String, dynamic>{'dueCents': 1850},
+      ]) {
+        final a = RemoteAnswer.refused(r, data);
+        final back = RemoteAnswer.fromJson(
+          jsonDecode(jsonEncode(a.toJson())) as Map<String, dynamic>,
+        );
+        expect(back.refusal, r);
+        expect(back.ok, isFalse);
+        expect(back.data, data);
+        expect(back, a);
+      }
+    }
   });
 }
