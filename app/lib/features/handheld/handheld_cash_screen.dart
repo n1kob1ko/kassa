@@ -258,6 +258,7 @@ class _HandheldCashScreenState extends ConsumerState<HandheldCashScreen> {
                                   : formatEuro(
                                       suggestions[i],
                                     ).replaceFirst(',00', ''),
+                              amount: i > 0,
                               selected:
                                   _typing == null && _given == suggestions[i],
                               onTap: () => _suggest(suggestions[i]),
@@ -434,17 +435,32 @@ class _SuggestKey extends StatelessWidget {
   const _SuggestKey({
     super.key,
     required this.label,
+    required this.amount,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+
+  /// true: [label] ist ein Betrag und steht von links nach rechts; sonst
+  /// ("Passend") in der Richtung der Sprache.
+  final bool amount;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
+    final text = Text(
+      label,
+      maxLines: 1,
+      style: Theme.of(context).textTheme.titleLarge!.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: selected ? c.onAccent : c.ink,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
     return Pressable(
       onTap: onTap,
       selected: selected,
@@ -465,18 +481,7 @@ class _SuggestKey extends StatelessWidget {
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Ltr(
-            child: Text(
-              label,
-              maxLines: 1,
-              style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: selected ? c.onAccent : c.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
+          child: amount ? Ltr(child: text) : text,
         ),
       ),
     );

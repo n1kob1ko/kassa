@@ -9,7 +9,11 @@
 // (KassaApp) mit eigener Datenbank, verbunden über Leitungen im Speicher.
 // Task 12 (im Zweifel): [CashHandheldApp] startet das Handgerät neu, mit
 // eigener Uhr und vorab festgehaltenen Zahlungen, und lässt über
-// [AskSwitch] jede Nachfrage der Zahlungen ohne Antwort. Keine Erwartungen.
+// [AskSwitch] jede Nachfrage der Zahlungen ohne Antwort. Task 14 (Abläufe
+// im Ganzen): Mit `screens: true` trägt der Container der Kassa auch ihre
+// echten Bildschirme (wie `RegisterUnderTest` mit `screens: true`), und
+// [cashHandheldContainer] gibt ein Handgerät als Container für
+// `pumpDevices`. Keine Erwartungen.
 
 import 'dart:async';
 import 'dart:io' show SocketException;
@@ -30,6 +34,8 @@ import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart' show PrinterKind;
 import 'package:kassa/devices/device_providers.dart';
+import 'package:kassa/devices/printer_discovery.dart'
+    show printerDiscoveryProvider;
 import 'package:kassa/devices/qr_scanner.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
@@ -121,11 +127,20 @@ class CashRunner extends RelayRunner {
 /// Die Kassa im Test: Restaurant, ohne Küchenbon, mit oder ohne Bondrucker
 /// (Lade an), "Kundenbon" [mode].
 class CashRegister {
-  CashRegister._(this.mode, this.printer, this.logoutAfterOrder);
+  CashRegister._(
+    this.mode,
+    this.printer,
+    this.logoutAfterOrder, {
+    this.screens = false,
+  });
 
   final ReceiptMode mode;
   final bool printer;
   final bool logoutAfterOrder;
+
+  /// true: [container] trägt auch die echten Bildschirme der Kassa (Task
+  /// 14). Die App lauscht dann nicht selbst; die Zentrale ist [hub].
+  final bool screens;
 
   final clock = FixedClock(DateTime(2026, 12, 1, 17));
   final keys = MemoryHandheldKeys();
@@ -154,8 +169,14 @@ class CashRegister {
     ReceiptMode mode = ReceiptMode.alwaysPrint,
     bool printer = true,
     bool logoutAfterOrder = false,
+    bool screens = false,
   }) async {
-    final r = CashRegister._(mode, printer, logoutAfterOrder);
+    final r = CashRegister._(
+      mode,
+      printer,
+      logoutAfterOrder,
+      screens: screens,
+    );
     await r._open();
     return r;
   }
@@ -175,6 +196,14 @@ class CashRegister {
         handheldKeysProvider.overrideWithValue(keys),
         remoteAppVersionProvider.overrideWithValue(rigApp),
         if (_digital) hasServerProvider.overrideWithValue(true),
+        // Die Bildschirme der Kassa: keine Sockets (die Zentrale des Tests
+        // statt einer eigenen, kein Lauschen, keine Druckersuche), Internet.
+        if (screens) ...[
+          hubListeningProvider.overrideWith((ref) async => null),
+          handheldHubProvider.overrideWith((ref) => hub),
+          printerDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+          internetProvider.overrideWith((ref) => Stream.value(true)),
+        ],
       ],
     );
     final staffRepo = container.read(staffRepositoryProvider);
@@ -337,13 +366,32 @@ Future<CashRegister> startCashRegister(
   ReceiptMode mode = ReceiptMode.alwaysPrint,
   bool printer = true,
   bool logoutAfterOrder = false,
+  bool screens = false,
 }) async => (await t.runAsync(
   () => CashRegister.start(
     mode: mode,
     printer: printer,
     logoutAfterOrder: logoutAfterOrder,
+    screens: screens,
   ),
 ))!;
+
+/// Ein neues Handgerät an [register] als Container (für `pumpDevices`,
+/// Task 14): gekoppelt, Rolle Handgerät, eigene Datenbank im Speicher. Jedes
+/// Handgerät braucht seine eigene [installId] (32 Zeichen).
+Future<ProviderContainer> cashHandheldContainer(
+  WidgetTester t,
+  CashRegister register, {
+  required String installId,
+  AppLanguage? language,
+}) async => ProviderContainer(
+  overrides: await _pairedOverrides(
+    t,
+    register,
+    language: language,
+    installId: installId,
+  ),
+);
 
 /// Startet die App als gekoppeltes Handgerät an [register] und meldet Anna
 /// an; danach stehen die Tische.
@@ -390,6 +438,7 @@ Future<List<Override>> _pairedOverrides(
   AppLanguage? language,
   Clock? clock,
   List<Override> extra = const [],
+  String? installId,
 }) async {
   final code = await handheldRun(
     t,
@@ -400,7 +449,7 @@ Future<List<Override>> _pairedOverrides(
     DeviceIdentity(
       deviceId: code.deviceId,
       key: code.key,
-      installId: 'b2' * 16,
+      installId: installId ?? 'b2' * 16,
     ),
   );
   final camera = FakeCamera();
