@@ -330,6 +330,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "请在收银机上查看 桌 5 是否已下单。". Passt das?',
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。". Passt "监听" für "lauschen"?',
+    'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "收银机正在日结。请稍等。". Passt das?',
+    'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "收款金额少于应付金额。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -476,6 +478,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das?',
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"?',
+    'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.". Passt das?',
+    'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "Verilen tutar ödenecek tutardan az.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -622,6 +626,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "يرجى التحقق لدى الكاشير مما إذا كان طاولة 5 قد طُلب.". Auch für die Theke? Passt das?',
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.". Passt "الاستماع" für "lauschen"?',
+    'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.". Passt das?',
+    'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "المبلغ المدفوع أقل من المستحق.". Passt das?',
   },
 };
 

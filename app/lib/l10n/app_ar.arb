@@ -887,5 +887,8 @@
   "handheldRescan": "المسح من جديد",
   "handheldRemoved": "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.",
   "handheldTryAgain": "حاول مرة أخرى",
-  "handheldSignInAgain": "يرجى تسجيل الدخول من جديد."
+  "handheldSignInAgain": "يرجى تسجيل الدخول من جديد.",
+  "handheldRefusedCounting": "الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.",
+  "handheldPayAtRegister": "الرجاء التحصيل عند الكاشير.",
+  "handheldPayTooLittle": "المبلغ المدفوع أقل من المستحق."
 }

@@ -3196,4 +3196,14 @@ class L10nDe extends L10n {
 
   @override
   String get handheldSignInAgain => 'Bitte neu anmelden.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.';
+
+  @override
+  String get handheldPayAtRegister => 'Bitte an der Kassa kassieren.';
+
+  @override
+  String get handheldPayTooLittle => 'Gegeben ist weniger als der Betrag.';
 }

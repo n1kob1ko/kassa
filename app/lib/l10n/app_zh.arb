@@ -887,5 +887,8 @@
   "handheldRescan": "重新扫描",
   "handheldRemoved": "此手持设备已不再登记在收银机上。",
   "handheldTryAgain": "重试",
-  "handheldSignInAgain": "请重新登录。"
+  "handheldSignInAgain": "请重新登录。",
+  "handheldRefusedCounting": "收银机正在日结。请稍等。",
+  "handheldPayAtRegister": "请在收银机收款。",
+  "handheldPayTooLittle": "收款金额少于应付金额。"
 }

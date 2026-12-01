@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 888 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 891 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1040,6 +1040,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | This handheld is no longer signed in at the register. | Handgerät: `handheldRemoved` |
 | Noch einmal versuchen | Try again | Handgerät: `handheldTryAgain` |
 | Bitte neu anmelden. | Please log in again. | Handgerät: `handheldSignInAgain` |
+| Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | The register is closing the day. Please wait a moment. | Handgerät: `handheldRefusedCounting` |
+| Bitte an der Kassa kassieren. | Please take payment at the register. | Handgerät: `handheldPayAtRegister` |
+| Gegeben ist weniger als der Betrag. | Given is less than the amount due. | Handgerät: `handheldPayTooLittle` |
 
 ## Verbindung zur Kassa
 

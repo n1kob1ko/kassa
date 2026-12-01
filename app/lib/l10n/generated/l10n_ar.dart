@@ -3223,4 +3223,14 @@ class L10nAr extends L10n {
 
   @override
   String get handheldSignInAgain => 'يرجى تسجيل الدخول من جديد.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.';
+
+  @override
+  String get handheldPayAtRegister => 'الرجاء التحصيل عند الكاشير.';
+
+  @override
+  String get handheldPayTooLittle => 'المبلغ المدفوع أقل من المستحق.';
 }

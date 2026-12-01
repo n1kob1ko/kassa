@@ -121,6 +121,9 @@ String refusalText(
   },
   Refusal.noPrinter => l.handheldRefusedNoPrinter,
   Refusal.nothingToOrder => l.handheldRefusedNothing,
+  Refusal.counting => l.handheldRefusedCounting,
+  Refusal.payAtRegister => l.handheldPayAtRegister,
+  Refusal.tooLittle => l.handheldPayTooLittle,
 };
 
 /// Der Satz, wenn "Bestellen" nicht gesendet wurde ([Blocked]): "Ausverkauft:

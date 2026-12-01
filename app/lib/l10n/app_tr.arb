@@ -887,5 +887,8 @@
   "handheldRescan": "Yeniden tara",
   "handheldRemoved": "Bu el terminali artık kasada kayıtlı değil.",
   "handheldTryAgain": "Tekrar dene",
-  "handheldSignInAgain": "Lütfen yeniden giriş yapın."
+  "handheldSignInAgain": "Lütfen yeniden giriş yapın.",
+  "handheldRefusedCounting": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.",
+  "handheldPayAtRegister": "Lütfen kasada tahsil edin.",
+  "handheldPayTooLittle": "Verilen tutar ödenecek tutardan az."
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 888 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 891 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1040,6 +1040,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير. | Handgerät: `handheldRemoved` |
 | Noch einmal versuchen | حاول مرة أخرى | Handgerät: `handheldTryAgain` |
 | Bitte neu anmelden. | يرجى تسجيل الدخول من جديد. | Handgerät: `handheldSignInAgain` |
+| Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً. | Handgerät: `handheldRefusedCounting` |
+| Bitte an der Kassa kassieren. | الرجاء التحصيل عند الكاشير. | Handgerät: `handheldPayAtRegister` |
+| Gegeben ist weniger als der Betrag. | المبلغ المدفوع أقل من المستحق. | Handgerät: `handheldPayTooLittle` |
 
 ## Verbindung zur Kassa
 
@@ -1164,3 +1167,5 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | يرجى تسجيل الدخول من جديد. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das? |
 | Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | يرجى التحقق لدى الكاشير مما إذا كان {name} قد طُلب. | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "يرجى التحقق لدى الكاشير مما إذا كان طاولة 5 قد طُلب.". Auch für die Theke? Passt das? |
 | Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا. | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.". Passt "الاستماع" für "lauschen"? |
+| Handgerät: `handheldRefusedCounting` | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً. | Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.". Passt das? |
+| Handgerät: `handheldPayTooLittle` | Gegeben ist weniger als der Betrag. | المبلغ المدفوع أقل من المستحق. | Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "المبلغ المدفوع أقل من المستحق.". Passt das? |

@@ -5437,6 +5437,24 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Bitte neu anmelden.'**
   String get handheldSignInAgain;
+
+  /// Satz am Handgerät: Die Kassa zählt gerade die Lade (Tagesabschluss) und bucht nichts.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.'**
+  String get handheldRefusedCounting;
+
+  /// Satz am Handgerät: Die Summe ist 0 oder darunter; kassiert wird an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte an der Kassa kassieren.'**
+  String get handheldPayAtRegister;
+
+  /// Satz am Handgerät beim Barzahlen: Der Betrag Gegeben liegt unter der Summe.
+  ///
+  /// In de, this message translates to:
+  /// **'Gegeben ist weniger als der Betrag.'**
+  String get handheldPayTooLittle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

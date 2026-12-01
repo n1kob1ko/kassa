@@ -3170,4 +3170,14 @@ class L10nTr extends L10n {
 
   @override
   String get handheldSignInAgain => 'Lütfen yeniden giriş yapın.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.';
+
+  @override
+  String get handheldPayAtRegister => 'Lütfen kasada tahsil edin.';
+
+  @override
+  String get handheldPayTooLittle => 'Verilen tutar ödenecek tutardan az.';
 }

@@ -285,6 +285,14 @@ class CommandRunner {
             after.add(() => _printSlip(slipId));
           }
           return const RemoteAnswer.ok();
+        // Ausgeführt werden diese Aufträge erst in den nächsten Aufgaben.
+        case PayCash() ||
+            PrintReceipt() ||
+            ReceiptShown() ||
+            ReceiptReady() ||
+            GetSettlement() ||
+            PrintSettlement():
+          return _notAllowed;
       }
     } on OrderLockedException {
       return _locked;

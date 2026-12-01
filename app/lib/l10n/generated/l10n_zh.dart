@@ -3108,4 +3108,13 @@ class L10nZh extends L10n {
 
   @override
   String get handheldSignInAgain => '请重新登录。';
+
+  @override
+  String get handheldRefusedCounting => '收银机正在日结。请稍等。';
+
+  @override
+  String get handheldPayAtRegister => '请在收银机收款。';
+
+  @override
+  String get handheldPayTooLittle => '收款金额少于应付金额。';
 }

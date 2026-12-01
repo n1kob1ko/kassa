@@ -3188,4 +3188,14 @@ class L10nEn extends L10n {
 
   @override
   String get handheldSignInAgain => 'Please log in again.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'The register is closing the day. Please wait a moment.';
+
+  @override
+  String get handheldPayAtRegister => 'Please take payment at the register.';
+
+  @override
+  String get handheldPayTooLittle => 'Given is less than the amount due.';
 }

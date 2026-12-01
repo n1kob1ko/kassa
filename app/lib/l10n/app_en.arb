@@ -887,5 +887,8 @@
   "handheldRescan": "Scan again",
   "handheldRemoved": "This handheld is no longer signed in at the register.",
   "handheldTryAgain": "Try again",
-  "handheldSignInAgain": "Please log in again."
+  "handheldSignInAgain": "Please log in again.",
+  "handheldRefusedCounting": "The register is closing the day. Please wait a moment.",
+  "handheldPayAtRegister": "Please take payment at the register.",
+  "handheldPayTooLittle": "Given is less than the amount due."
 }

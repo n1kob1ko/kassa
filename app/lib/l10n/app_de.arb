@@ -4607,5 +4607,17 @@
   "handheldSignInAgain": "Bitte neu anmelden.",
   "@handheldSignInAgain": {
     "description": "Hinweis an der PIN-Eingabe des Handgeräts, wenn die Kassa die Anmeldung beendet hat (zum Beispiel nach einem Neustart der Kassa)."
+  },
+  "handheldRefusedCounting": "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.",
+  "@handheldRefusedCounting": {
+    "description": "Satz am Handgerät: Die Kassa zählt gerade die Lade (Tagesabschluss) und bucht nichts."
+  },
+  "handheldPayAtRegister": "Bitte an der Kassa kassieren.",
+  "@handheldPayAtRegister": {
+    "description": "Satz am Handgerät: Die Summe ist 0 oder darunter; kassiert wird an der Kassa."
+  },
+  "handheldPayTooLittle": "Gegeben ist weniger als der Betrag.",
+  "@handheldPayTooLittle": {
+    "description": "Satz am Handgerät beim Barzahlen: Der Betrag Gegeben liegt unter der Summe."
   }
 }
