@@ -2998,4 +2998,63 @@ class L10nAr extends L10n {
 
   @override
   String get linkOffline => 'لا يوجد اتصال بالكاشير';
+
+  @override
+  String get handheldCardTitle => 'الأجهزة المحمولة';
+
+  @override
+  String get handheldCardHelp =>
+      'يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.';
+
+  @override
+  String get handheldCardPair => 'ربط جهاز محمول';
+
+  @override
+  String get handheldCardConnected => 'متصل';
+
+  @override
+  String handheldCardLastSeen(String time) {
+    return 'آخر ظهور الساعة $time';
+  }
+
+  @override
+  String get handheldCardNeverSeen => 'غير متصل';
+
+  @override
+  String get handheldCardRemove => 'إزالة';
+
+  @override
+  String handheldCardRemoved(int number) {
+    return 'تمت إزالة الجهاز المحمول $number.';
+  }
+
+  @override
+  String handheldCardNowConnected(int number) {
+    return 'الجهاز المحمول $number متصل الآن.';
+  }
+
+  @override
+  String get handheldPairHint =>
+      'على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.';
+
+  @override
+  String get handheldPairValid => 'الرمز صالح لمدة خمس دقائق ولجهاز واحد فقط.';
+
+  @override
+  String get handheldPairClose => 'إغلاق';
+
+  @override
+  String get handheldPairNoWifi => 'الكاشير غير متصل بأي شبكة Wi-Fi.';
+
+  @override
+  String get handheldPairExpired => 'انتهت صلاحية الرمز.';
+
+  @override
+  String get handheldPairNewCode => 'رمز جديد';
+
+  @override
+  String get handheldPairFailed => 'تعذّر إنشاء الرمز.';
+
+  @override
+  String get handheldPairQr => 'رمز QR لربط جهاز محمول';
 }

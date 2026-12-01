@@ -834,5 +834,22 @@
   "handheldNumber": "Handheld {number}",
   "linkOnline": "Connected to {name}",
   "linkConnecting": "Connecting …",
-  "linkOffline": "No connection to the register"
+  "linkOffline": "No connection to the register",
+  "handheldCardTitle": "Handhelds",
+  "handheldCardHelp": "Waiters order at the table with a phone. The register must stay on.",
+  "handheldCardPair": "Connect handheld",
+  "handheldCardConnected": "connected",
+  "handheldCardLastSeen": "last seen at {time}",
+  "handheldCardNeverSeen": "not connected",
+  "handheldCardRemove": "Remove",
+  "handheldCardRemoved": "Handheld {number} removed.",
+  "handheldCardNowConnected": "Handheld {number} is connected.",
+  "handheldPairHint": "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.",
+  "handheldPairValid": "The code is valid for five minutes and for one device.",
+  "handheldPairClose": "Close",
+  "handheldPairNoWifi": "The register is not on any Wi-Fi.",
+  "handheldPairExpired": "The code has expired.",
+  "handheldPairNewCode": "New code",
+  "handheldPairFailed": "The code could not be created.",
+  "handheldPairQr": "QR code for connecting a handheld"
 }

@@ -5119,6 +5119,108 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Keine Verbindung zur Kassa'**
   String get linkOffline;
+
+  /// Überschrift der Karte in den Einstellungen der Kassa (nur Restaurant, nur Chef), unter der Karte "Mitarbeiter".
+  ///
+  /// In de, this message translates to:
+  /// **'Handgeräte'**
+  String get handheldCardTitle;
+
+  /// Satz oben in der Karte "Handgeräte": wozu Handgeräte da sind und dass die Kassa dafür eingeschaltet bleiben muss.
+  ///
+  /// In de, this message translates to:
+  /// **'Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.'**
+  String get handheldCardHelp;
+
+  /// Taste in der Karte "Handgeräte" und Überschrift des Blatts mit dem QR-Code: koppelt ein neues Handgerät.
+  ///
+  /// In de, this message translates to:
+  /// **'Handgerät verbinden'**
+  String get handheldCardPair;
+
+  /// Kleine Zeile neben einem grünen Punkt bei einem Handgerät in der Karte "Handgeräte": es ist gerade mit der Kassa verbunden.
+  ///
+  /// In de, this message translates to:
+  /// **'verbunden'**
+  String get handheldCardConnected;
+
+  /// Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das gerade nicht verbunden ist. {time} ist die Uhrzeit der Kassa ("19:42").
+  ///
+  /// In de, this message translates to:
+  /// **'zuletzt gesehen um {time}'**
+  String handheldCardLastSeen(String time);
+
+  /// Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das noch nie ganz verbunden war.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht verbunden'**
+  String get handheldCardNeverSeen;
+
+  /// Taste bei einem Handgerät in der Karte "Handgeräte": sperrt es sofort aus (mit "Rückgängig").
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get handheldCardRemove;
+
+  /// Hinweis unten mit "Rückgängig", nachdem ein Handgerät entfernt wurde. {number} ist seine Nummer.
+  ///
+  /// In de, this message translates to:
+  /// **'Handgerät {number} entfernt.'**
+  String handheldCardRemoved(int number);
+
+  /// Hinweis unten, sobald ein neues Handgerät mit dem QR-Code verbunden ist und das Blatt schließt. {number} ist seine Nummer.
+  ///
+  /// In de, this message translates to:
+  /// **'Handgerät {number} ist verbunden.'**
+  String handheldCardNowConnected(int number);
+
+  /// Satz im Blatt mit dem QR-Code. "Kassa" ist hier die App am Handgerät; „Als Handgerät verbinden“ ist die Taste am ersten Bildschirm dort (setupHandheld).
+  ///
+  /// In de, this message translates to:
+  /// **'Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen.'**
+  String get handheldPairHint;
+
+  /// Zweiter Satz im Blatt mit dem QR-Code.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code gilt fünf Minuten und für ein Gerät.'**
+  String get handheldPairValid;
+
+  /// Taste unten im Blatt mit dem QR-Code: schließt es; ein Code, mit dem sich noch kein Gerät verbunden hat, gilt danach nicht mehr.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get handheldPairClose;
+
+  /// Im Blatt statt des QR-Codes, wenn die Kassa keine Adresse im WLAN hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa ist in keinem WLAN.'**
+  String get handheldPairNoWifi;
+
+  /// Im Blatt statt des QR-Codes nach fünf Minuten ohne Verbinden.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code ist abgelaufen.'**
+  String get handheldPairExpired;
+
+  /// Taste im Blatt nach "Der Code ist abgelaufen.": zeigt einen neuen QR-Code.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Code'**
+  String get handheldPairNewCode;
+
+  /// Im Blatt statt des QR-Codes, wenn die Kassa keinen Code anlegen konnte (Speicher). Darunter "Neuer Code".
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code ließ sich nicht anlegen.'**
+  String get handheldPairFailed;
+
+  /// Für den Bildschirmleser: der QR-Code im Blatt "Handgerät verbinden".
+  ///
+  /// In de, this message translates to:
+  /// **'QR-Code zum Verbinden eines Handgeräts'**
+  String get handheldPairQr;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

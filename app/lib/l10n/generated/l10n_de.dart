@@ -2977,4 +2977,64 @@ class L10nDe extends L10n {
 
   @override
   String get linkOffline => 'Keine Verbindung zur Kassa';
+
+  @override
+  String get handheldCardTitle => 'Handgeräte';
+
+  @override
+  String get handheldCardHelp =>
+      'Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.';
+
+  @override
+  String get handheldCardPair => 'Handgerät verbinden';
+
+  @override
+  String get handheldCardConnected => 'verbunden';
+
+  @override
+  String handheldCardLastSeen(String time) {
+    return 'zuletzt gesehen um $time';
+  }
+
+  @override
+  String get handheldCardNeverSeen => 'nicht verbunden';
+
+  @override
+  String get handheldCardRemove => 'Entfernen';
+
+  @override
+  String handheldCardRemoved(int number) {
+    return 'Handgerät $number entfernt.';
+  }
+
+  @override
+  String handheldCardNowConnected(int number) {
+    return 'Handgerät $number ist verbunden.';
+  }
+
+  @override
+  String get handheldPairHint =>
+      'Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen.';
+
+  @override
+  String get handheldPairValid =>
+      'Der Code gilt fünf Minuten und für ein Gerät.';
+
+  @override
+  String get handheldPairClose => 'Schließen';
+
+  @override
+  String get handheldPairNoWifi => 'Die Kassa ist in keinem WLAN.';
+
+  @override
+  String get handheldPairExpired => 'Der Code ist abgelaufen.';
+
+  @override
+  String get handheldPairNewCode => 'Neuer Code';
+
+  @override
+  String get handheldPairFailed => 'Der Code ließ sich nicht anlegen.';
+
+  @override
+  String get handheldPairQr => 'QR-Code zum Verbinden eines Handgeräts';
 }

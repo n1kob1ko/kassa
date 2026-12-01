@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 835 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 852 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -987,6 +987,23 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch einmal | Try again | Handgerät: `handheldCameraRetry` |
 | Noch einmal scannen | Scan again | Handgerät: `handheldScanAgain` |
 | Handgerät {number} | Handheld {number} | Handgerät: `handheldNumber` |
+| Handgeräte | Handhelds | Handgerät: `handheldCardTitle` |
+| Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | Waiters order at the table with a phone. The register must stay on. | Handgerät: `handheldCardHelp` |
+| Handgerät verbinden | Connect handheld | Handgerät: `handheldCardPair` |
+| verbunden | connected | Handgerät: `handheldCardConnected` |
+| zuletzt gesehen um {time} | last seen at {time} | Handgerät: `handheldCardLastSeen` |
+| nicht verbunden | not connected | Handgerät: `handheldCardNeverSeen` |
+| Entfernen | Remove | Handgerät: `handheldCardRemove` |
+| Handgerät {number} entfernt. | Handheld {number} removed. | Handgerät: `handheldCardRemoved` |
+| Handgerät {number} ist verbunden. | Handheld {number} is connected. | Handgerät: `handheldCardNowConnected` |
+| Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | On the handheld, open Kassa, tap “Connect as handheld” and scan this code. | Handgerät: `handheldPairHint` |
+| Der Code gilt fünf Minuten und für ein Gerät. | The code is valid for five minutes and for one device. | Handgerät: `handheldPairValid` |
+| Schließen | Close | Handgerät: `handheldPairClose` |
+| Die Kassa ist in keinem WLAN. | The register is not on any Wi-Fi. | Handgerät: `handheldPairNoWifi` |
+| Der Code ist abgelaufen. | The code has expired. | Handgerät: `handheldPairExpired` |
+| Neuer Code | New code | Handgerät: `handheldPairNewCode` |
+| Der Code ließ sich nicht anlegen. | The code could not be created. | Handgerät: `handheldPairFailed` |
+| QR-Code zum Verbinden eines Handgeräts | QR code for connecting a handheld | Handgerät: `handheldPairQr` |
 
 ## Verbindung zur Kassa
 
@@ -1079,5 +1096,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Einstellungen: `settingsAccessAll` | Alle | Everyone | Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen. |
 | Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | Kassa is not allowed to use the camera. | Satz, wenn die App die Kamera nicht verwenden darf; "Kassa" ist der Name der App: "Kassa is not allowed to use the camera.". Passt das? |
 | Handgerät: `handheldScanAgain` | Noch einmal scannen | Scan again | Taste "Noch einmal scannen" (nicht in der Wortliste; wie "Neu scannen"): "Scan again". Passt das? |
+| Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | Waiters order at the table with a phone. The register must stay on. | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.": "Waiters order at the table with a phone. The register must stay on.". Passt das? |
+| Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | On the handheld, open Kassa, tap “Connect as handheld” and scan this code. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App am Handgerät: "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

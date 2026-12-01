@@ -834,5 +834,22 @@
   "handheldNumber": "El terminali {number}",
   "linkOnline": "{name} ile bağlı",
   "linkConnecting": "Bağlanıyor …",
-  "linkOffline": "Kasaya bağlantı yok"
+  "linkOffline": "Kasaya bağlantı yok",
+  "handheldCardTitle": "El terminalleri",
+  "handheldCardHelp": "Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.",
+  "handheldCardPair": "El terminali bağla",
+  "handheldCardConnected": "bağlı",
+  "handheldCardLastSeen": "son görülme {time}",
+  "handheldCardNeverSeen": "bağlı değil",
+  "handheldCardRemove": "Kaldır",
+  "handheldCardRemoved": "El terminali {number} kaldırıldı.",
+  "handheldCardNowConnected": "El terminali {number} bağlandı.",
+  "handheldPairHint": "El terminalinde Kassa'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.",
+  "handheldPairValid": "Kod beş dakika ve tek bir cihaz için geçerlidir.",
+  "handheldPairClose": "Kapat",
+  "handheldPairNoWifi": "Kasa hiçbir Wi-Fi ağına bağlı değil.",
+  "handheldPairExpired": "Kodun süresi doldu.",
+  "handheldPairNewCode": "Yeni kod",
+  "handheldPairFailed": "Kod oluşturulamadı.",
+  "handheldPairQr": "El terminali bağlamak için QR kodu"
 }

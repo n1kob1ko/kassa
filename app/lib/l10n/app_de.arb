@@ -4294,5 +4294,88 @@
   "linkOffline": "Keine Verbindung zur Kassa",
   "@linkOffline": {
     "description": "Kleine Zeile mit rotem Punkt am Handgerät: die Verbindung zur Kassa ist weg."
+  },
+  "handheldCardTitle": "Handgeräte",
+  "@handheldCardTitle": {
+    "description": "Überschrift der Karte in den Einstellungen der Kassa (nur Restaurant, nur Chef), unter der Karte \"Mitarbeiter\"."
+  },
+  "handheldCardHelp": "Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.",
+  "@handheldCardHelp": {
+    "description": "Satz oben in der Karte \"Handgeräte\": wozu Handgeräte da sind und dass die Kassa dafür eingeschaltet bleiben muss."
+  },
+  "handheldCardPair": "Handgerät verbinden",
+  "@handheldCardPair": {
+    "description": "Taste in der Karte \"Handgeräte\" und Überschrift des Blatts mit dem QR-Code: koppelt ein neues Handgerät."
+  },
+  "handheldCardConnected": "verbunden",
+  "@handheldCardConnected": {
+    "description": "Kleine Zeile neben einem grünen Punkt bei einem Handgerät in der Karte \"Handgeräte\": es ist gerade mit der Kassa verbunden."
+  },
+  "handheldCardLastSeen": "zuletzt gesehen um {time}",
+  "@handheldCardLastSeen": {
+    "description": "Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das gerade nicht verbunden ist. {time} ist die Uhrzeit der Kassa (\"19:42\").",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "handheldCardNeverSeen": "nicht verbunden",
+  "@handheldCardNeverSeen": {
+    "description": "Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das noch nie ganz verbunden war."
+  },
+  "handheldCardRemove": "Entfernen",
+  "@handheldCardRemove": {
+    "description": "Taste bei einem Handgerät in der Karte \"Handgeräte\": sperrt es sofort aus (mit \"Rückgängig\")."
+  },
+  "handheldCardRemoved": "Handgerät {number} entfernt.",
+  "@handheldCardRemoved": {
+    "description": "Hinweis unten mit \"Rückgängig\", nachdem ein Handgerät entfernt wurde. {number} ist seine Nummer.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "handheldCardNowConnected": "Handgerät {number} ist verbunden.",
+  "@handheldCardNowConnected": {
+    "description": "Hinweis unten, sobald ein neues Handgerät mit dem QR-Code verbunden ist und das Blatt schließt. {number} ist seine Nummer.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "handheldPairHint": "Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen.",
+  "@handheldPairHint": {
+    "description": "Satz im Blatt mit dem QR-Code. \"Kassa\" ist hier die App am Handgerät; „Als Handgerät verbinden“ ist die Taste am ersten Bildschirm dort (setupHandheld)."
+  },
+  "handheldPairValid": "Der Code gilt fünf Minuten und für ein Gerät.",
+  "@handheldPairValid": {
+    "description": "Zweiter Satz im Blatt mit dem QR-Code."
+  },
+  "handheldPairClose": "Schließen",
+  "@handheldPairClose": {
+    "description": "Taste unten im Blatt mit dem QR-Code: schließt es; ein Code, mit dem sich noch kein Gerät verbunden hat, gilt danach nicht mehr."
+  },
+  "handheldPairNoWifi": "Die Kassa ist in keinem WLAN.",
+  "@handheldPairNoWifi": {
+    "description": "Im Blatt statt des QR-Codes, wenn die Kassa keine Adresse im WLAN hat."
+  },
+  "handheldPairExpired": "Der Code ist abgelaufen.",
+  "@handheldPairExpired": {
+    "description": "Im Blatt statt des QR-Codes nach fünf Minuten ohne Verbinden."
+  },
+  "handheldPairNewCode": "Neuer Code",
+  "@handheldPairNewCode": {
+    "description": "Taste im Blatt nach \"Der Code ist abgelaufen.\": zeigt einen neuen QR-Code."
+  },
+  "handheldPairFailed": "Der Code ließ sich nicht anlegen.",
+  "@handheldPairFailed": {
+    "description": "Im Blatt statt des QR-Codes, wenn die Kassa keinen Code anlegen konnte (Speicher). Darunter \"Neuer Code\"."
+  },
+  "handheldPairQr": "QR-Code zum Verbinden eines Handgeräts",
+  "@handheldPairQr": {
+    "description": "Für den Bildschirmleser: der QR-Code im Blatt \"Handgerät verbinden\"."
   }
 }

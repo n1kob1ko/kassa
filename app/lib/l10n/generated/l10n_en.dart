@@ -2969,4 +2969,64 @@ class L10nEn extends L10n {
 
   @override
   String get linkOffline => 'No connection to the register';
+
+  @override
+  String get handheldCardTitle => 'Handhelds';
+
+  @override
+  String get handheldCardHelp =>
+      'Waiters order at the table with a phone. The register must stay on.';
+
+  @override
+  String get handheldCardPair => 'Connect handheld';
+
+  @override
+  String get handheldCardConnected => 'connected';
+
+  @override
+  String handheldCardLastSeen(String time) {
+    return 'last seen at $time';
+  }
+
+  @override
+  String get handheldCardNeverSeen => 'not connected';
+
+  @override
+  String get handheldCardRemove => 'Remove';
+
+  @override
+  String handheldCardRemoved(int number) {
+    return 'Handheld $number removed.';
+  }
+
+  @override
+  String handheldCardNowConnected(int number) {
+    return 'Handheld $number is connected.';
+  }
+
+  @override
+  String get handheldPairHint =>
+      'On the handheld, open Kassa, tap “Connect as handheld” and scan this code.';
+
+  @override
+  String get handheldPairValid =>
+      'The code is valid for five minutes and for one device.';
+
+  @override
+  String get handheldPairClose => 'Close';
+
+  @override
+  String get handheldPairNoWifi => 'The register is not on any Wi-Fi.';
+
+  @override
+  String get handheldPairExpired => 'The code has expired.';
+
+  @override
+  String get handheldPairNewCode => 'New code';
+
+  @override
+  String get handheldPairFailed => 'The code could not be created.';
+
+  @override
+  String get handheldPairQr => 'QR code for connecting a handheld';
 }

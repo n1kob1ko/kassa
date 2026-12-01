@@ -1,25 +1,45 @@
-// Stufe 4b-1: die Provider des Handgeräts. Sie hängen den Client, den
-// Stand der Kassa und "Neu" in die App.
+// Stufe 4b-1: die Provider des Handgeräts (Client, Stand der Kassa, "Neu")
+// und unten die der Kassa (Zentrale, Lauscher, Schlüssel).
 //
-// Eine Kassa (Rolle register) liest keinen dieser Provider: Es entsteht
-// dort kein Client, kein Sucher und kein Zeitgeber. Auch am Handgerät
-// startet der Client erst, wenn die Rolle in der Datenbank "Handgerät" ist.
+// Eine Kassa (Rolle register) liest keinen Provider des Handgeräts: Es
+// entsteht dort kein Client, kein Sucher und kein Zeitgeber. Auch am
+// Handgerät startet der Client erst, wenn die Rolle in der Datenbank
+// "Handgerät" ist.
+//
+// Ohne Handgerät nichts anders: Die Zentrale, ihr Publisher und ihr Runner
+// entstehen an der Kassa erst, wenn es bei "Restaurant" eine Zeile in
+// `handhelds` gibt (oder das Blatt "Handgerät verbinden" einen Code anlegt).
+// Erst dann lauscht die Kassa im WLAN, und erst mit einem verbundenen
+// Handgerät bleibt ihr Bildschirm an.
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' show Random;
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/app_info.dart' as info;
+import '../core/app_language.dart' show RegisterKind;
 import '../data/providers.dart';
+import '../devices/screen_on.dart';
 import '../domain/device_role.dart';
 import '../features/handheld/handheld_drafts.dart';
+import '../features/orders/interim_print.dart';
+import '../features/orders/order_kitchen.dart';
 import 'client.dart';
+import 'command_runner.dart';
 import 'finder.dart';
 import 'frame_channel.dart';
 import 'handheld_keys.dart';
+import 'hub.dart';
+import 'hub_listener.dart';
 import 'mirror.dart';
+import 'mirror_publisher.dart';
+import 'mirror_wire.dart' show menuStampOf;
 import 'secure_link.dart';
 
 /// So lange darf ein Verbinden mit der Kassa (TCP) dauern.
@@ -124,4 +144,298 @@ final Provider<HandheldDrafts> handheldDraftsProvider = Provider((ref) {
   );
   ref.onDispose(drafts.dispose);
   return drafts;
+});
+
+// --- An der Kassa ---
+
+/// Die Schlüssel der Handgeräte im geschützten Speicher.
+final handheldKeysProvider = Provider<HandheldKeys>(
+  (ref) => const SecureHandheldKeys(),
+);
+
+/// Der Zufall der Zentrale für Kennungen und Schlüssel. null:
+/// `Random.secure()` (so an der Kassa); nur Bild-Tests setzen einen festen.
+final hubRandomProvider = Provider<Random?>((ref) => null);
+
+/// Die Anschlüsse der Zentrale: TCP für die Verbindungen, UDP für die
+/// Suche. Tests nehmen 0 (irgendein freier).
+final hubPortsProvider = Provider<({int tcp, int udp})>(
+  (ref) => (tcp: handheldPort, udp: finderPort),
+);
+
+/// Die eigenen IPv4-Adressen im WLAN (ohne 127.0.0.1), höchstens drei.
+final ownAddressesProvider = Provider<Future<List<String>> Function()>(
+  (ref) => () async {
+    try {
+      final interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+      );
+      return [
+        for (final i in interfaces)
+          for (final a in i.addresses)
+            if (!a.isLoopback && !a.isLinkLocal) a.address,
+      ].take(3).toList();
+    } on Object {
+      return const [];
+    }
+  },
+);
+
+/// Wie viele Handgeräte nicht entfernt sind (gekoppelt oder mit einem
+/// gültigen Code). Wird nur bei "Restaurant" an der Kassa gelesen.
+final handheldLiveCountProvider = StreamProvider.autoDispose<int>(
+  (ref) => ref.watch(handheldRepositoryProvider).watchLiveCount(),
+);
+
+/// Ob die Kassa ihre Zentrale braucht: Rolle Kassa, "Restaurant" und
+/// mindestens ein Handgerät (oder ein gültiger Code). Sonst entsteht keine
+/// Zentrale, und nichts lauscht.
+final handheldsWantedProvider = Provider.autoDispose<bool>((ref) {
+  final register = ref.watch(
+    deviceRoleProvider.select((r) => r.value == DeviceRole.register),
+  );
+  if (!register) return false;
+  final restaurant = ref.watch(
+    settingsStreamProvider.select(
+      (s) => s.value?.registerKind == RegisterKind.restaurant,
+    ),
+  );
+  if (!restaurant) return false;
+  return ref.watch(handheldLiveCountProvider.select((c) => (c.value ?? 0) > 0));
+});
+
+/// Die Zentrale, die gerade läuft, für den Runner (der sie nicht selbst
+/// lesen kann: sie hängt von ihm ab).
+class _HubSlot {
+  HandheldHub? hub;
+}
+
+final _hubSlotProvider = Provider.autoDispose<_HubSlot>((ref) => _HubSlot());
+
+/// Führt die Aufträge der Handgeräte aus. Küchenbons und Zwischenrechnungen
+/// drucken im Hintergrund, ohne dass ein Bildschirm der Kassa offen ist.
+final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
+  ref,
+) {
+  final kitchen = ref.watch(orderKitchenProvider);
+  final interim = ref.watch(interimPrintProvider);
+  final hubSlot = ref.watch(_hubSlotProvider);
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  return CommandRunner(
+    db: ref.watch(databaseProvider),
+    orders: ref.watch(orderRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    catalog: ref.watch(catalogRepositoryProvider),
+    soldOut: ref.watch(soldOutRepositoryProvider),
+    staff: ref.watch(staffRepositoryProvider),
+    slips: ref.watch(kitchenSlipRepositoryProvider),
+    handhelds: ref.watch(handheldRepositoryProvider),
+    clock: ref.watch(clockProvider),
+    // Dieselbe Quelle wie der Publisher: der Stempel der gelesenen Karte.
+    menuStamp: menuStampOf,
+    printKitchen: (orderId, seq) => unawaited(kitchen.printEvent(orderId, seq)),
+    // Läuft der Druck dieses Zettels schon, druckt OrderKitchen ihn nicht
+    // noch einmal.
+    printSlip: (slipId) => unawaited(kitchen.printSlip(slipId)),
+    printInterim: (orderId, staff, handheldId) => unawaited(() async {
+      var ok = false;
+      try {
+        ok = (await interim.print(orderId, staff: staff)).ok;
+      } on InterimNotRecordedException {
+        // Gedruckt ist sie: für das Handgerät kein Fehler.
+        ok = true;
+      } on Object {
+        ok = false;
+      }
+      if (!ok && !disposed) hubSlot.hub?.interimFailed(handheldId, orderId);
+    }()),
+  );
+});
+
+/// Der Stand für die Handgeräte. "Küchenbon fehlt" kennt die Zettel, die
+/// gerade drucken (printingSlipsProvider).
+final mirrorPublisherProvider = Provider.autoDispose<MirrorPublisher>((ref) {
+  final printing = ValueNotifier<Set<String>>(ref.read(printingSlipsProvider));
+  ref.listen(printingSlipsProvider, (_, next) => printing.value = next);
+  final publisher = MirrorPublisher(
+    catalog: ref.watch(catalogRepositoryProvider),
+    translations: ref.watch(translationRepositoryProvider),
+    staff: ref.watch(staffRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    soldOut: ref.watch(soldOutRepositoryProvider),
+    orders: ref.watch(orderRepositoryProvider),
+    slips: ref.watch(kitchenSlipRepositoryProvider),
+    clock: ref.watch(clockProvider),
+    printing: printing,
+  );
+  ref.onDispose(() {
+    // close nimmt den Zuhörer von printing sofort weg.
+    unawaited(publisher.close());
+    printing.dispose();
+  });
+  return publisher;
+});
+
+/// Die Zentrale. Sie lebt, solange jemand sie hält (der Lauscher, die Karte
+/// "Handgeräte" oder das Blatt mit dem Code), und schließt danach.
+final Provider<HandheldHub> handheldHubProvider = Provider.autoDispose((ref) {
+  final catalog = ref.watch(catalogRepositoryProvider);
+  final hub = HandheldHub(
+    handhelds: ref.watch(handheldRepositoryProvider),
+    keys: ref.watch(handheldKeysProvider),
+    staff: ref.watch(staffRepositoryProvider),
+    runner: ref.watch(commandRunnerProvider),
+    publisher: ref.watch(mirrorPublisherProvider),
+    businessName: () async => (await catalog.current())?.businessName ?? '',
+    clock: ref.watch(clockProvider),
+    appVersion: ref.watch(remoteAppVersionProvider),
+    random: ref.watch(hubRandomProvider),
+  );
+  final slot = ref.watch(_hubSlotProvider)..hub = hub;
+  ref.onDispose(() {
+    if (identical(slot.hub, hub)) slot.hub = null;
+    unawaited(hub.close());
+  });
+  return hub;
+});
+
+/// Die Liste der Handgeräte für die Karte "Handgeräte"; leer ohne Zentrale
+/// (dann entsteht auch keine).
+final handheldPresenceProvider = Provider.autoDispose<List<HubPresence>>((ref) {
+  if (!ref.watch(handheldsWantedProvider)) return const [];
+  final hub = ref.watch(handheldHubProvider);
+  void changed() => ref.invalidateSelf();
+  hub.presence.addListener(changed);
+  ref.onDispose(() => hub.presence.removeListener(changed));
+  return hub.presence.value;
+});
+
+/// Meldet, wenn die App aus dem Hintergrund zurückkommt.
+final appResumedProvider = Provider.autoDispose<Stream<void>>((ref) {
+  final out = StreamController<void>.broadcast();
+  final listener = AppLifecycleListener(onResume: () => out.add(null));
+  ref.onDispose(() {
+    listener.dispose();
+    unawaited(out.close());
+  });
+  return out.stream;
+});
+
+/// Was an der Kassa lauscht: TCP (die Zentrale) und UDP (die Suche). Eines
+/// davon kann fehlen, wenn sein Anschluss belegt war.
+class HubListening {
+  HubListening({this.listener, this.responder});
+
+  final HubListener? listener;
+
+  /// Nach dem Hintergrund neu gebunden.
+  FinderResponder? responder;
+}
+
+/// Lauscht (TCP und UDP), solange die Rolle Kassa ist, die Art "Restaurant"
+/// und handhelds.watchLiveCount() über 0. Sonst ist nichts offen (Wert
+/// null). Bei AppLifecycleState.resumed: ensureAlive. Solange mindestens ein
+/// Handgerät verbunden ist, bleibt der Bildschirm an (ScreenOn).
+final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
+  ref,
+) async {
+  if (!ref.watch(handheldsWantedProvider)) return null;
+  final hub = ref.watch(handheldHubProvider);
+  final ports = ref.watch(hubPortsProvider);
+  final screen = ref.watch(screenOnProvider);
+  final handhelds = ref.watch(handheldRepositoryProvider);
+  final keys = ref.watch(handheldKeysProvider);
+  final resumed = ref.watch(appResumedProvider);
+
+  // Bildschirm an, solange ein Handgerät verbunden ist.
+  var screenOn = false;
+  void followScreen() {
+    final any = hub.presence.value.any((p) => p.connected);
+    if (any == screenOn) return;
+    screenOn = any;
+    unawaited(screen.set(any));
+  }
+
+  hub.presence.addListener(followScreen);
+  followScreen();
+
+  var disposed = false;
+  HubListener? listener;
+  HubListening? result;
+  FinderResponder? responder;
+  StreamSubscription<void>? resumes;
+  ref.onDispose(() {
+    disposed = true;
+    hub.presence.removeListener(followScreen);
+    if (screenOn) unawaited(screen.set(false));
+    unawaited(resumes?.cancel());
+    unawaited(listener?.close());
+    unawaited((result?.responder ?? responder)?.close());
+  });
+
+  // Die Suche antwortet nur gekoppelten, nicht entfernten Geräten.
+  Future<Uint8List?> lookup(String id) async {
+    final row = await handhelds.find(id);
+    if (row == null || !row.isPaired || row.removedAt != null) return null;
+    return keys.keyOf(id);
+  }
+
+  Future<FinderResponder?> bindResponder(int tcpPort) async {
+    try {
+      return await FinderResponder.bind(
+        lookup: lookup,
+        tcpPort: tcpPort,
+        port: ports.udp,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  try {
+    listener = await HubListener.bind(hub, port: ports.tcp);
+  } on Object {
+    listener = null;
+  }
+  if (disposed) {
+    await listener?.close();
+    return null;
+  }
+  responder = await bindResponder(listener?.port ?? ports.tcp);
+  if (disposed) {
+    await listener?.close();
+    await responder?.close();
+    return null;
+  }
+
+  final out = result = HubListening(listener: listener, responder: responder);
+  resumes = resumed.listen((_) async {
+    if (disposed) return;
+    final l = listener;
+    if (l == null) {
+      // Der Anschluss war belegt: noch einmal von vorn.
+      ref.invalidateSelf();
+      return;
+    }
+    try {
+      await l.ensureAlive();
+    } on Object {
+      if (!disposed) ref.invalidateSelf();
+      return;
+    }
+    // Auch die Suche neu: Android kann den UDP-Anschluss im Hintergrund
+    // geschlossen haben.
+    final old = out.responder;
+    out.responder = null;
+    await old?.close();
+    if (disposed) return;
+    final fresh = await bindResponder(l.port);
+    if (disposed) {
+      await fresh?.close();
+      return;
+    }
+    out.responder = fresh;
+  });
+  return out;
 });

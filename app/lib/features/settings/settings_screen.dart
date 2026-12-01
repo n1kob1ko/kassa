@@ -15,12 +15,14 @@ import '../../ui/pressable.dart';
 import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
 import '../items/item_detail.dart' show FailedHint;
+import '../login/session.dart';
 import 'card_check_screen.dart';
 import 'card_panel.dart';
 import 'card_setup_screen.dart';
 import 'connection_check_screen.dart';
 import 'credentials_screen.dart';
 import 'device_test_screen.dart';
+import 'handheld_section.dart';
 import 'kitchen_section.dart';
 import 'payment_section.dart';
 import 'printer_panel.dart';
@@ -423,10 +425,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                     ),
-                    // Die Karte "Mitarbeiter" unter der Karte "Räume".
+                    // Die Karte "Mitarbeiter" unter der Karte "Räume", darunter
+                    // für den Chef die Karte "Handgeräte".
                     if (s.registerKind == RegisterKind.restaurant) ...[
                       gap,
                       StaffSection(settings: s),
+                      if (ref.watch(sessionProvider)?.isChef ?? false) ...[
+                        gap,
+                        const HandheldSection(),
+                      ],
                     ],
                     gap,
                     language,

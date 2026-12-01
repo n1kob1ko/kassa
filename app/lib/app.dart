@@ -15,6 +15,7 @@ import 'features/login/session.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/shell/shell_screen.dart';
 import 'l10n/generated/l10n.dart';
+import 'remote/remote_providers.dart';
 import 'ui/ltr.dart';
 import 'ui/primary_button.dart';
 import 'ui/system_bars.dart';
@@ -41,6 +42,9 @@ class KassaApp extends ConsumerWidget {
         ref.watch(syncStateProvider.select((s) => s.value?.paired ?? false))) {
       ref.watch(syncServiceProvider);
     }
+    // Die Zentrale für Handgeräte: lauscht nur bei "Restaurant" mit einem
+    // Handgerät an einer Kassa; sonst ist nichts offen.
+    ref.watch(hubListeningProvider);
     // Solange die Einstellungen nicht geladen sind: wie das Tablet.
     final mode = ref.watch(
       settingsStreamProvider.select((s) => s.value?.themeMode),

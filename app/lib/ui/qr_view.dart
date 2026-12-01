@@ -10,13 +10,15 @@ const _quietModules = 4;
 /// Zeichnet [data] als QR-Code (Fehlerkorrektur M, wie am gedruckten Bon):
 /// dunkle Module in der Tinte der hellen Ansicht auf Weiß, mit feinem Rand.
 /// Auch im dunklen Modus bleibt die Fläche weiß, damit jede Kamera den Code
-/// liest. Quadratisch, [size] dp.
+/// liest. Quadratisch, [size] dp. [label] ist der Satz für den
+/// Bildschirmleser (ohne: der des Belegs).
 class QrView extends StatelessWidget {
-  const QrView({super.key, required this.data, this.size = 180});
+  const QrView({super.key, required this.data, this.size = 180, this.label});
 
   /// Der Text im Code, genau der des gedruckten Bons.
   final String data;
   final double size;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class QrView extends StatelessWidget {
       image = null;
     }
     return Semantics(
-      label: L10n.of(context).uiReceiptQr,
+      label: label ?? L10n.of(context).uiReceiptQr,
       image: true,
       child: Container(
         width: size,

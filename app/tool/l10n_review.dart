@@ -168,6 +168,8 @@ const _unsure = <String, Map<String, String>>{
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
     'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf; "Kassa" ist der Name der App: "Kassa is not allowed to use the camera.". Passt das?',
     'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste; wie "Neu scannen"): "Scan again". Passt das?',
+    'handheldCardHelp': 'Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.": "Waiters order at the table with a phone. The register must stay on.". Passt das?',
+    'handheldPairHint': 'Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App am Handgerät: "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -289,6 +291,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldUnreachable': 'Satz "Die Kassa ist in diesem WLAN nicht erreichbar." (abgeleitet): "在此 Wi-Fi 网络中无法连接到收银机。". Passt das?',
     'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "再扫描一次". Passt das?',
     'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa 无权使用相机。". Passt das?',
+    'handheldCardHelp': 'Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "服务员用手机在桌边点单。收银机必须保持开启。". Passt das?',
+    'handheldCardLastSeen': 'Graue Zeile bei einem getrennten Handgerät, "zuletzt gesehen um 19:42": "最后在线时间 {time}". Passt das?',
+    'handheldPairHint': 'Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App: "在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -414,6 +419,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldNeedsVersion': 'Satz "Dieses Handgerät braucht Version {version}.": "Bu el terminali {version} sürümüne ihtiyaç duyuyor." (Endung nach der Versionsnummer). Passt das?',
     'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa\'nın kamerayı kullanma izni yok.". Passt das?',
     'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "Tekrar tara". Passt das?',
+    'handheldCardHelp': 'Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.". Passt das?',
+    'handheldCardLastSeen': 'Graue Zeile bei einem getrennten Handgerät, "zuletzt gesehen um 19:42": "son görülme {time}". Passt das?',
+    'handheldPairHint': 'Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App (Endung nach dem Namen der Taste): "El terminalinde Kassa\'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -537,6 +545,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldPaired': 'Satz nach dem Scannen mit Namen in lateinischer Schrift und Zahl: "تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}." Bitte lesen.',
     'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "لا يُسمح لتطبيق Kassa باستخدام الكاميرا.". Passt das?',
     'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "امسح مرة أخرى". Passt das?',
+    'handheldCardHelp': 'Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.". Passt das?',
+    'handheldCardLastSeen': 'Graue Zeile bei einem getrennten Handgerät mit Uhrzeit in lateinischen Ziffern: "آخر ظهور الساعة {time}". Bitte lesen.',
+    'handheldPairHint': 'Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App in lateinischer Schrift: "على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.". Passt das?',
   },
 };
 

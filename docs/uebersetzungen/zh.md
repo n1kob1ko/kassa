@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 835 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 852 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -987,6 +987,23 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch einmal | 再试一次 | Handgerät: `handheldCameraRetry` |
 | Noch einmal scannen | 再扫描一次 | Handgerät: `handheldScanAgain` |
 | Handgerät {number} | 手持设备 {number} | Handgerät: `handheldNumber` |
+| Handgeräte | 手持设备 | Handgerät: `handheldCardTitle` |
+| Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | 服务员用手机在桌边点单。收银机必须保持开启。 | Handgerät: `handheldCardHelp` |
+| Handgerät verbinden | 连接手持设备 | Handgerät: `handheldCardPair` |
+| verbunden | 已连接 | Handgerät: `handheldCardConnected` |
+| zuletzt gesehen um {time} | 最后在线时间 {time} | Handgerät: `handheldCardLastSeen` |
+| nicht verbunden | 未连接 | Handgerät: `handheldCardNeverSeen` |
+| Entfernen | 移除 | Handgerät: `handheldCardRemove` |
+| Handgerät {number} entfernt. | 手持设备 {number} 已移除。 | Handgerät: `handheldCardRemoved` |
+| Handgerät {number} ist verbunden. | 手持设备 {number} 已连接。 | Handgerät: `handheldCardNowConnected` |
+| Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | 在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。 | Handgerät: `handheldPairHint` |
+| Der Code gilt fünf Minuten und für ein Gerät. | 此二维码五分钟内有效，仅限一台设备使用。 | Handgerät: `handheldPairValid` |
+| Schließen | 关闭 | Handgerät: `handheldPairClose` |
+| Die Kassa ist in keinem WLAN. | 收银机未连接任何 Wi-Fi 网络。 | Handgerät: `handheldPairNoWifi` |
+| Der Code ist abgelaufen. | 二维码已过期。 | Handgerät: `handheldPairExpired` |
+| Neuer Code | 新二维码 | Handgerät: `handheldPairNewCode` |
+| Der Code ließ sich nicht anlegen. | 无法生成二维码。 | Handgerät: `handheldPairFailed` |
+| QR-Code zum Verbinden eines Handgeräts | 用于连接手持设备的二维码 | Handgerät: `handheldPairQr` |
 
 ## Verbindung zur Kassa
 
@@ -1088,3 +1105,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldUnreachable` | Die Kassa ist in diesem WLAN nicht erreichbar. | 在此 Wi-Fi 网络中无法连接到收银机。 | Satz "Die Kassa ist in diesem WLAN nicht erreichbar." (abgeleitet): "在此 Wi-Fi 网络中无法连接到收银机。". Passt das? |
 | Handgerät: `handheldScanAgain` | Noch einmal scannen | 再扫描一次 | Taste "Noch einmal scannen" (nicht in der Wortliste): "再扫描一次". Passt das? |
 | Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | Kassa 无权使用相机。 | Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa 无权使用相机。". Passt das? |
+| Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | 服务员用手机在桌边点单。收银机必须保持开启。 | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "服务员用手机在桌边点单。收银机必须保持开启。". Passt das? |
+| Handgerät: `handheldCardLastSeen` | zuletzt gesehen um {time} | 最后在线时间 {time} | Graue Zeile bei einem getrennten Handgerät, "zuletzt gesehen um 19:42": "最后在线时间 {time}". Passt das? |
+| Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | 在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。 | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App: "在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。". Passt das? |

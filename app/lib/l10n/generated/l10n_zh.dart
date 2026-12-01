@@ -2903,4 +2903,61 @@ class L10nZh extends L10n {
 
   @override
   String get linkOffline => '未连接到收银机';
+
+  @override
+  String get handheldCardTitle => '手持设备';
+
+  @override
+  String get handheldCardHelp => '服务员用手机在桌边点单。收银机必须保持开启。';
+
+  @override
+  String get handheldCardPair => '连接手持设备';
+
+  @override
+  String get handheldCardConnected => '已连接';
+
+  @override
+  String handheldCardLastSeen(String time) {
+    return '最后在线时间 $time';
+  }
+
+  @override
+  String get handheldCardNeverSeen => '未连接';
+
+  @override
+  String get handheldCardRemove => '移除';
+
+  @override
+  String handheldCardRemoved(int number) {
+    return '手持设备 $number 已移除。';
+  }
+
+  @override
+  String handheldCardNowConnected(int number) {
+    return '手持设备 $number 已连接。';
+  }
+
+  @override
+  String get handheldPairHint => '在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。';
+
+  @override
+  String get handheldPairValid => '此二维码五分钟内有效，仅限一台设备使用。';
+
+  @override
+  String get handheldPairClose => '关闭';
+
+  @override
+  String get handheldPairNoWifi => '收银机未连接任何 Wi-Fi 网络。';
+
+  @override
+  String get handheldPairExpired => '二维码已过期。';
+
+  @override
+  String get handheldPairNewCode => '新二维码';
+
+  @override
+  String get handheldPairFailed => '无法生成二维码。';
+
+  @override
+  String get handheldPairQr => '用于连接手持设备的二维码';
 }

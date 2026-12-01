@@ -834,5 +834,22 @@
   "handheldNumber": "الجهاز المحمول {number}",
   "linkOnline": "متصل بـ {name}",
   "linkConnecting": "جارٍ الاتصال …",
-  "linkOffline": "لا يوجد اتصال بالكاشير"
+  "linkOffline": "لا يوجد اتصال بالكاشير",
+  "handheldCardTitle": "الأجهزة المحمولة",
+  "handheldCardHelp": "يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.",
+  "handheldCardPair": "ربط جهاز محمول",
+  "handheldCardConnected": "متصل",
+  "handheldCardLastSeen": "آخر ظهور الساعة {time}",
+  "handheldCardNeverSeen": "غير متصل",
+  "handheldCardRemove": "إزالة",
+  "handheldCardRemoved": "تمت إزالة الجهاز المحمول {number}.",
+  "handheldCardNowConnected": "الجهاز المحمول {number} متصل الآن.",
+  "handheldPairHint": "على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.",
+  "handheldPairValid": "الرمز صالح لمدة خمس دقائق ولجهاز واحد فقط.",
+  "handheldPairClose": "إغلاق",
+  "handheldPairNoWifi": "الكاشير غير متصل بأي شبكة Wi-Fi.",
+  "handheldPairExpired": "انتهت صلاحية الرمز.",
+  "handheldPairNewCode": "رمز جديد",
+  "handheldPairFailed": "تعذّر إنشاء الرمز.",
+  "handheldPairQr": "رمز QR لربط جهاز محمول"
 }

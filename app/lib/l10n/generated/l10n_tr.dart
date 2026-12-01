@@ -2954,4 +2954,64 @@ class L10nTr extends L10n {
 
   @override
   String get linkOffline => 'Kasaya bağlantı yok';
+
+  @override
+  String get handheldCardTitle => 'El terminalleri';
+
+  @override
+  String get handheldCardHelp =>
+      'Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.';
+
+  @override
+  String get handheldCardPair => 'El terminali bağla';
+
+  @override
+  String get handheldCardConnected => 'bağlı';
+
+  @override
+  String handheldCardLastSeen(String time) {
+    return 'son görülme $time';
+  }
+
+  @override
+  String get handheldCardNeverSeen => 'bağlı değil';
+
+  @override
+  String get handheldCardRemove => 'Kaldır';
+
+  @override
+  String handheldCardRemoved(int number) {
+    return 'El terminali $number kaldırıldı.';
+  }
+
+  @override
+  String handheldCardNowConnected(int number) {
+    return 'El terminali $number bağlandı.';
+  }
+
+  @override
+  String get handheldPairHint =>
+      'El terminalinde Kassa\'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.';
+
+  @override
+  String get handheldPairValid =>
+      'Kod beş dakika ve tek bir cihaz için geçerlidir.';
+
+  @override
+  String get handheldPairClose => 'Kapat';
+
+  @override
+  String get handheldPairNoWifi => 'Kasa hiçbir Wi-Fi ağına bağlı değil.';
+
+  @override
+  String get handheldPairExpired => 'Kodun süresi doldu.';
+
+  @override
+  String get handheldPairNewCode => 'Yeni kod';
+
+  @override
+  String get handheldPairFailed => 'Kod oluşturulamadı.';
+
+  @override
+  String get handheldPairQr => 'El terminali bağlamak için QR kodu';
 }

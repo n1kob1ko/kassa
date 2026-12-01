@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 835 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 852 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -987,6 +987,23 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Noch einmal | حاول مرة أخرى | Handgerät: `handheldCameraRetry` |
 | Noch einmal scannen | امسح مرة أخرى | Handgerät: `handheldScanAgain` |
 | Handgerät {number} | الجهاز المحمول {number} | Handgerät: `handheldNumber` |
+| Handgeräte | الأجهزة المحمولة | Handgerät: `handheldCardTitle` |
+| Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل. | Handgerät: `handheldCardHelp` |
+| Handgerät verbinden | ربط جهاز محمول | Handgerät: `handheldCardPair` |
+| verbunden | متصل | Handgerät: `handheldCardConnected` |
+| zuletzt gesehen um {time} | آخر ظهور الساعة {time} | Handgerät: `handheldCardLastSeen` |
+| nicht verbunden | غير متصل | Handgerät: `handheldCardNeverSeen` |
+| Entfernen | إزالة | Handgerät: `handheldCardRemove` |
+| Handgerät {number} entfernt. | تمت إزالة الجهاز المحمول {number}. | Handgerät: `handheldCardRemoved` |
+| Handgerät {number} ist verbunden. | الجهاز المحمول {number} متصل الآن. | Handgerät: `handheldCardNowConnected` |
+| Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز. | Handgerät: `handheldPairHint` |
+| Der Code gilt fünf Minuten und für ein Gerät. | الرمز صالح لمدة خمس دقائق ولجهاز واحد فقط. | Handgerät: `handheldPairValid` |
+| Schließen | إغلاق | Handgerät: `handheldPairClose` |
+| Die Kassa ist in keinem WLAN. | الكاشير غير متصل بأي شبكة Wi-Fi. | Handgerät: `handheldPairNoWifi` |
+| Der Code ist abgelaufen. | انتهت صلاحية الرمز. | Handgerät: `handheldPairExpired` |
+| Neuer Code | رمز جديد | Handgerät: `handheldPairNewCode` |
+| Der Code ließ sich nicht anlegen. | تعذّر إنشاء الرمز. | Handgerät: `handheldPairFailed` |
+| QR-Code zum Verbinden eines Handgeräts | رمز QR لربط جهاز محمول | Handgerät: `handheldPairQr` |
 
 ## Verbindung zur Kassa
 
@@ -1088,3 +1105,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPaired` | Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}. | Satz nach dem Scannen mit Namen in lateinischer Schrift und Zahl: "تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}." Bitte lesen. |
 | Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | لا يُسمح لتطبيق Kassa باستخدام الكاميرا. | Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "لا يُسمح لتطبيق Kassa باستخدام الكاميرا.". Passt das? |
 | Handgerät: `handheldScanAgain` | Noch einmal scannen | امسح مرة أخرى | Taste "Noch einmal scannen" (nicht in der Wortliste): "امسح مرة أخرى". Passt das? |
+| Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل. | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.". Passt das? |
+| Handgerät: `handheldCardLastSeen` | zuletzt gesehen um {time} | آخر ظهور الساعة {time} | Graue Zeile bei einem getrennten Handgerät mit Uhrzeit in lateinischen Ziffern: "آخر ظهور الساعة {time}". Bitte lesen. |
+| Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App in lateinischer Schrift: "على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.". Passt das? |
