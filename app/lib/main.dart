@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core/error_capture.dart';
+import 'core/orientation_policy.dart';
 import 'data/providers.dart';
 
 /// Gerätemodell und Android-Version für die Berichte. Geht etwas schief,
@@ -28,11 +29,9 @@ Future<void> main() => runGuarded(() async {
     overrides: [deviceInfoProvider.overrideWithValue(await _readDeviceInfo())],
   );
   installErrorCapture(() => container.read(reportRepositoryProvider));
-  // Nur Querformat.
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  // Querformat wie das Tablet. Sobald die Rolle des Geräts bekannt ist,
+  // setzt `KassaApp` die Lage nach `orientationsFor` (Handgerät: hochkant).
+  await SystemChrome.setPreferredOrientations(kassaStartOrientations);
   runApp(
     UncontrolledProviderScope(container: container, child: const KassaApp()),
   );

@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_sync_providers.dart';
 import 'core/app_language.dart';
+import 'core/orientation_policy.dart';
 import 'data/providers.dart';
 import 'data/settings_repository.dart';
 import 'features/login/pin_screen.dart';
@@ -64,11 +67,55 @@ class KassaApp extends ConsumerWidget {
         // Systemweite Textvergrößerung höchstens bis 1,3.
         return MediaQuery.withClampedTextScaling(
           maxScaleFactor: KassaTokens.maxTextScale,
-          child: SystemBarsFrame(child: child!),
+          child: _Orientation(child: SystemBarsFrame(child: child!)),
         );
       },
       home: const _Home(),
     );
+  }
+}
+
+/// Setzt Hoch- oder Querformat nach [orientationsFor], sobald Rolle,
+/// Einrichtung und Größe bekannt sind, und bei jeder Änderung. `main.dart`
+/// hat beim Start quer gesetzt; solange das gilt, ruft dieses Widget nichts
+/// auf (eine Kassa bleibt also genau wie bisher).
+class _Orientation extends ConsumerStatefulWidget {
+  const _Orientation({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_Orientation> createState() => _OrientationState();
+}
+
+class _OrientationState extends ConsumerState<_Orientation> {
+  List<DeviceOrientation> _applied = kassaStartOrientations;
+
+  Future<void> _apply(List<DeviceOrientation> orientations) async {
+    try {
+      await SystemChrome.setPreferredOrientations(orientations);
+    } catch (_) {
+      // Ohne Android (Tests, andere Plattformen) bleibt die Lage, wie sie ist.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final role = ref.watch(deviceRoleProvider).value;
+    final setUp = ref.watch(setupCompleteProvider).value;
+    final shortestSide = MediaQuery.sizeOf(context).shortestSide;
+    if (role != null && setUp != null) {
+      final wanted = orientationsFor(
+        role: role,
+        setUp: setUp,
+        shortestSideDp: shortestSide,
+      );
+      if (!listEquals(wanted, _applied)) {
+        _applied = wanted;
+        _apply(wanted);
+      }
+    }
+    return widget.child;
   }
 }
 

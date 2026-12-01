@@ -8,6 +8,11 @@
          selbst mit. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Das Handgerät liest den QR-Code der Kassa mit der Kamera
+         (mobile_scanner). Ein Tablet ohne Kamera kann die App weiter
+         installieren. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <!-- Keine Sicherung und keine Übertragung der App-Daten durch Android:
          Eine zurückgespielte Datenbank ohne ihre Schlüssel im Keystore wäre
          eine Kassa, die nicht verkaufen kann. Ein neues Tablet bekommt seine

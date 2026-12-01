@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
     private var internetChannel: InternetChannel? = null
     private var cardReaderChannel: CardReaderChannel? = null
     private var shareChannel: ShareChannel? = null
+    private var screenChannel: ScreenChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -20,6 +21,7 @@ class MainActivity : FlutterActivity() {
         internetChannel = InternetChannel(applicationContext, messenger)
         cardReaderChannel = CardReaderChannel(this, messenger)
         shareChannel = ShareChannel(this, messenger)
+        screenChannel = ScreenChannel(this, messenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -38,6 +40,8 @@ class MainActivity : FlutterActivity() {
         cardReaderChannel = null
         shareChannel?.dispose()
         shareChannel = null
+        screenChannel?.dispose()
+        screenChannel = null
     }
 
     override fun onRequestPermissionsResult(
