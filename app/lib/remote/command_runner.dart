@@ -319,7 +319,7 @@ class CommandRunner {
           }
           return const RemoteAnswer.ok();
         case PayCash():
-          return await _payCash(command, ctx, after);
+          return await _payCash(command, ctx, after, handheldId);
         case PrintReceipt(:final receiptId):
           final print = _printRemote;
           final receipt = print == null
@@ -453,7 +453,8 @@ class CommandRunner {
 
   /// Bar kassieren (Spec 5.3, 5.4), in dieser Reihenfolge: ohne Bons
   /// `notAllowed`; gibt es den Bon [PayCash.receiptId] schon, ist die Antwort
-  /// die zu ihm (gleiche Bestellung und Summe) oder `changed`; sonst Lade
+  /// die zu ihm (gleiche Bestellung und Summe, und [handheldId] hat ihn
+  /// selbst gebucht) oder `changed`; sonst Lade
   /// wird gezählt, Bestellung änderbar, Stück offen, Summe der Kassa gleich
   /// der des Handgeräts, Gegeben reicht; dann der Bon wie an der Kassa
   /// ([ReceiptRepository.finalizeCashSale]) in der Transaktion von [run].
@@ -462,16 +463,21 @@ class CommandRunner {
     PayCash command,
     _Context ctx,
     List<void Function()> after,
+    String handheldId,
   ) async {
     final receipts = _receipts;
     if (receipts == null) return _notAllowed;
     // Dieselbe Kennung schreibt nie zwei Bons (auch unter neuer Nummer).
     final existing = await receipts.find(command.receiptId);
     if (existing != null) {
+      // Den Bon der Kassa oder eines anderen Handgeräts übernimmt niemand.
+      // Ohne Grenze des Geschäftstags: dasselbe Handgerät fragt nach seinem
+      // eigenen Bon, solange seine Antwort gespeichert ist.
       if (existing.kind != ReceiptKind.sale ||
           existing.orderId != command.orderId ||
           existing.totalCents != command.expectDueCents ||
-          existing.cashPayment == null) {
+          existing.cashPayment == null ||
+          !await _paidBy(command.receiptId, handheldId, recentOnly: false)) {
         return _changed;
       }
       return _answerAfterReceipt(existing);
@@ -545,26 +551,40 @@ class CommandRunner {
   Future<Receipt?> _ownReceipt(String receiptId, String handheldId) async {
     final receipts = _receipts;
     if (receipts == null) return null;
-    final days =
-        await (_db.select(_db.businessDayRows)
-              ..orderBy([(t) => OrderingTerm.desc(t.openedAt)])
-              ..limit(2))
-            .get();
-    final since = days.length < 2 ? null : days[1].openedAt;
+    if (!await _paidBy(receiptId, handheldId, recentOnly: true)) return null;
+    final receipt = await receipts.find(receiptId);
+    return receipt != null && receipt.kind == ReceiptKind.sale ? receipt : null;
+  }
+
+  /// Ob es eine gemerkte Antwort `ok` auf einen Auftrag `payCash` des
+  /// Handgeräts [handheldId] mit der Kennung [receiptId] gibt; mit
+  /// [recentOnly] nur eine vom Beginn des vorletzten Geschäftstags an (siehe
+  /// [_ownReceipt]).
+  Future<bool> _paidBy(
+    String receiptId,
+    String handheldId, {
+    required bool recentOnly,
+  }) async {
+    DateTime? since;
+    if (recentOnly) {
+      final days =
+          await (_db.select(_db.businessDayRows)
+                ..orderBy([(t) => OrderingTerm.desc(t.openedAt)])
+                ..limit(2))
+              .get();
+      since = days.length < 2 ? null : days[1].openedAt;
+    }
     final rows = await (_db.select(_db.handheldCommandRows)..where(
           (t) => t.handheldId.equals(handheldId) & t.kind.equals(_payCashKind),
         ))
         .get();
-    final paid = rows.any((row) {
+    return rows.any((row) {
       if (since != null && row.at.isBefore(since)) return false;
       final answer = RemoteAnswer.fromJson(
         jsonDecode(row.answerJson) as Map<String, dynamic>,
       );
       return answer.ok && answer.data['receiptId'] == receiptId;
     });
-    if (!paid) return null;
-    final receipt = await receipts.find(receiptId);
-    return receipt != null && receipt.kind == ReceiptKind.sale ? receipt : null;
   }
 
   /// Wie `PayCash.kind`.

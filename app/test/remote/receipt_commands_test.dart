@@ -122,6 +122,77 @@ void main() {
     expect(rig.remoteShownIds, isEmpty);
   });
 
+  test('payCash mit der receiptId eines Bons von Handgerät A, von Handgerät B '
+      'geschickt (gleiche Bestellung, gleiche Summe): changed; B kann den Bon '
+      'danach nicht drucken', () async {
+    final o = await tableOrder(rig.orders, number: 1, staff: rig.ben);
+    final c = _payAll(o, 'bon-a');
+    final a = await run('zahlung-a', c);
+    expect(a.ok, isTrue);
+    final commands = await rig.count('handheld_commands');
+
+    expect(
+      await run('zahlung-b', c, handheld: 'h2'),
+      const RemoteAnswer.refused(Refusal.changed),
+    );
+    // Gemerkt ist nur die Absage.
+    expect(
+      await rig.receiptRunner.known('zahlung-b'),
+      const RemoteAnswer.refused(Refusal.changed),
+    );
+    expect(await rig.count('handheld_commands'), commands + 1);
+    expect(await rig.count('receipts'), 1);
+    expect([for (final r in rig.remoteSales) r.id], ['bon-a']);
+
+    expect(
+      await run(
+        'druck-b',
+        const PrintReceipt(receiptId: 'bon-a'),
+        handheld: 'h2',
+      ),
+      const RemoteAnswer.refused(Refusal.notAllowed),
+    );
+    expect(
+      await run(
+        'code-b',
+        const ReceiptShown(receiptId: 'bon-a'),
+        handheld: 'h2',
+      ),
+      const RemoteAnswer.refused(Refusal.notAllowed),
+    );
+    expect(rig.remotePrints, isEmpty);
+    expect(rig.remoteShownIds, isEmpty);
+
+    // Handgerät A selbst bekommt unter neuer Nummer weiter seinen Bon.
+    expect(await run('zahlung-a-2', c), a);
+    expect(rig.remoteSales, hasLength(1));
+  });
+
+  test('payCash mit der receiptId eines Bons, den die Kassa selbst kassiert '
+      'hat: changed', () async {
+    final o = await tableOrder(rig.orders, number: 1, staff: rig.ben);
+    final c = _payAll(o, 'bon-kassa');
+    await rig.payReceipts.finalizeCashSale(
+      saleId: 'bon-kassa',
+      cart: billOf(o),
+      givenCents: o.openCents,
+      staff: rig.anna,
+    );
+    final commands = await rig.count('handheld_commands');
+
+    expect(
+      await run('zahlung-1', c),
+      const RemoteAnswer.refused(Refusal.changed),
+    );
+    expect(await rig.count('handheld_commands'), commands + 1);
+    expect(await rig.count('receipts'), 1);
+    expect(rig.remoteSales, isEmpty);
+    expect(
+      await run('druck-1', const PrintReceipt(receiptId: 'bon-kassa')),
+      const RemoteAnswer.refused(Refusal.notAllowed),
+    );
+  });
+
   test('printReceipt ohne Bondrucker: noPrinter, nichts gerufen', () async {
     await paid(1, 'bon-h1');
     await rig.configure((s) => s.copyWith(printerKind: PrinterKind.none));
