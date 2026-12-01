@@ -3257,4 +3257,44 @@ class L10nDe extends L10n {
   String handheldPaidDone(String name) {
     return '$name: bezahlt.';
   }
+
+  @override
+  String get handheldPayInDoubt =>
+      'Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: bezahlt. Rückgeld $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name ist noch nicht bezahlt. Bitte noch einmal abschließen.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'Bitte an der Kassa nachsehen, ob $name bezahlt ist.';
+  }
+
+  @override
+  String get handheldPayLineShow => 'Beleg zeigen';
+
+  @override
+  String get handheldPayLineOk => 'Verstanden';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count weitere',
+    );
+    return '$_temp0';
+  }
 }

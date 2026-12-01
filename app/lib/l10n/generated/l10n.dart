@@ -5527,6 +5527,54 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name}: bezahlt.'**
   String handheldPaidDone(String name);
+
+  /// Satz über dem Balken der Bestellung am Handgerät: "Bar abschließen" ging hinaus, die Antwort fehlt. "Zahlen", "Bestellen" und "Neu" sind an dieser Bestellung gesperrt, bis die Kassa es sagt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.'**
+  String get handheldPayInDoubt;
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung ist im Zweifel (die Antwort der Kassa fehlt). name ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.'**
+  String handheldPayLineSent(String name);
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist gebucht. name ist der Tisch oder die Theke, change das Rückgeld ("1,60 €"). Daneben "Beleg zeigen".
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: bezahlt. Rückgeld {change}'**
+  String handheldPayLinePaid(String name, String change);
+
+  /// Zeile über den Tischen am Handgerät: die Kassa hat die Zahlung im Zweifel nicht gebucht. "abschließen" meint die Taste "Abschließen" auf "Bar". name ist der Tisch oder die Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist noch nicht bezahlt. Bitte noch einmal abschließen.'**
+  String handheldPayLineNotPaid(String name);
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist älter als sechs Stunden, und die Kassa kennt sie nicht mehr. name ist der Tisch oder die Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte an der Kassa nachsehen, ob {name} bezahlt ist.'**
+  String handheldPayLineCheck(String name);
+
+  /// Taste in der Zeile "Tisch 5: bezahlt. Rückgeld …" über den Tischen am Handgerät: öffnet "Bezahlt" mit Bon, Rückgeld und Beleg.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleg zeigen'**
+  String get handheldPayLineShow;
+
+  /// Taste in der Zeile "… ist noch nicht bezahlt." oder "Bitte an der Kassa nachsehen, …" über den Tischen am Handgerät: die Zeile ist gelesen und geht weg.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden'**
+  String get handheldPayLineOk;
+
+  /// Taste unter den Zeilen zu Zahlungen über den Tischen am Handgerät, wenn mehr als drei da sind: so viele Zeilen sind noch nicht zu sehen; ein Tipp zeigt alle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, other{+ {count} weitere}}'**
+  String handheldPayLineMore(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -3288,4 +3288,49 @@ class L10nAr extends L10n {
   String handheldPaidDone(String name) {
     return '$name: تم الدفع.';
   }
+
+  @override
+  String get handheldPayInDoubt =>
+      'سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: تم الدفع. الباقي $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'يرجى التحقق لدى الكاشير مما إذا كان $name قد دُفع.';
+  }
+
+  @override
+  String get handheldPayLineShow => 'عرض الإيصال';
+
+  @override
+  String get handheldPayLineOk => 'حسنًا';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count سطر آخر',
+      many: '+ $count سطرًا آخر',
+      few: '+ $count أسطر أخرى',
+      two: '+ سطران آخران',
+      one: '+ سطر آخر',
+      zero: '+ $count أسطر أخرى',
+    );
+    return '$_temp0';
+  }
 }

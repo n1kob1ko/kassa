@@ -199,6 +199,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "The guest scans the code.". Passt das?',
     'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Receipt {number}". Passt das?',
     'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: paid.". Passt das?',
+    'handheldPayInDoubt': 'Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "Whether the payment was booked will show as soon as the register answers.". Passt das?',
+    'handheldPayLineSent': 'Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: Whether the payment was booked will show as soon as the register answers.". Passt das?',
+    'handheldPayLinePaid': 'Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: paid. Change {change}". Passt das?',
+    'handheldPayLineNotPaid': 'Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} is not paid yet. Please tap Complete again.". Passt das?',
+    'handheldPayLineCheck': 'Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "Please check at the register whether {name} is paid.". Passt das?',
+    'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Show receipt". Passt das?',
+    'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Got it". Passt das?',
+    'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} more}}". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -356,6 +364,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "请客人扫描二维码。". Passt das?',
     'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · 小票 {number}". Passt das?',
     'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}：已付款。". Passt das?',
+    'handheldPayInDoubt': 'Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "付款是否已入账，将在收银机回应后显示。". Passt das?',
+    'handheldPayLineSent': 'Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}：付款是否已入账，将在收银机回应后显示。". Passt das?',
+    'handheldPayLinePaid': 'Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}：已付款。找零 {change}". Passt das?',
+    'handheldPayLineNotPaid': 'Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} 尚未付款。请再次点击“完成”。". Passt das?',
+    'handheldPayLineCheck': 'Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "请在收银机上查看 {name} 是否已付款。". Passt das?',
+    'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "显示小票". Passt das?',
+    'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "知道了". Passt das?',
+    'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{还有 {count} 条}}". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -516,6 +532,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "Misafir kodu okutur.". Passt das?',
     'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Fiş {number}". Passt das?',
     'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: ödendi.". Passt das?',
+    'handheldPayInDoubt': 'Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das?',
+    'handheldPayLineSent': 'Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das?',
+    'handheldPayLinePaid': 'Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: ödendi. Para üstü {change}". Passt das?',
+    'handheldPayLineNotPaid': 'Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.". Passt das?',
+    'handheldPayLineCheck': 'Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "Lütfen kasada kontrol edin: {name} ödendi mi?". Passt das?',
+    'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Fişi göster". Passt das?',
+    'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Anladım". Passt das?',
+    'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} tane daha}}". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -676,6 +700,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "يمسح الضيف الرمز.". Passt das?',
     'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · الإيصال {number}". Passt das?',
     'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: تم الدفع.". Passt das?',
+    'handheldPayInDoubt': 'Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.". Passt das?',
+    'handheldPayLineSent': 'Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.". Passt das?',
+    'handheldPayLinePaid': 'Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: تم الدفع. الباقي {change}". Passt das?',
+    'handheldPayLineNotPaid': 'Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى.". Passt das?',
+    'handheldPayLineCheck': 'Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع.". Passt das?',
+    'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "عرض الإيصال". Passt das?',
+    'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "حسنًا". Passt das?',
+    'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}". Passt das?',
   },
 };
 

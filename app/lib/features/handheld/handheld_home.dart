@@ -30,7 +30,7 @@ import 'handheld_drafts.dart' show DoubtResolved, HandheldDrafts, Placed;
 import 'handheld_order_screen.dart';
 import 'handheld_pay_choice.dart';
 import 'handheld_paid_screen.dart';
-import 'handheld_payments.dart' show HandheldPayment;
+import 'handheld_payments.dart' show HandheldPayment, HandheldPayments;
 import 'handheld_pin_screen.dart';
 import 'handheld_scan_screen.dart';
 import 'handheld_tables_screen.dart';
@@ -74,6 +74,12 @@ import 'link_status.dart';
 /// die Kassa ab, weil sich der Tisch geändert hat (oder er zu ist, jemand
 /// anderem gehört, gesperrt ist), geht es mit dem Satz zur Bestellung; ohne
 /// Antwort zu den Tischen (die Zahlung ist im Zweifel).
+///
+/// Im Zweifel (Spec 5.2): Über den Tischen steht je Zahlung eine Zeile
+/// ([HandheldTablesScreen]); "Beleg zeigen" öffnet "Bezahlt" für diese
+/// Zahlung, "Fertig" bestätigt sie (zu den Tischen, nie zu "Getrennt").
+/// Klärt sich eine Zahlung der angemeldeten Person, brummt das Gerät einmal
+/// kurz, wie bei "Küchenbon fehlt".
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -128,6 +134,8 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   StreamSubscription<HandheldNotice>? _notices;
   StreamSubscription<DoubtResolved>? _resolved;
   HandheldDrafts? _resolvedOf;
+  StreamSubscription<HandheldPayment>? _payResolved;
+  HandheldPayments? _payResolvedOf;
 
   /// Der Satz zu einem geklärten Zweifel, der auf die Anmeldung wartet.
   String? _afterLogin;
@@ -191,6 +199,26 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     _resolvedOf = drafts;
     unawaited(_resolved?.cancel());
     _resolved = drafts.resolved.listen(_onResolved);
+  }
+
+  /// Hört auf geklärte Zahlungen ([HandheldPayments.resolved]), einmal je
+  /// Zahlungen.
+  void _listenPayments() {
+    final payments = ref.read(handheldPaymentsProvider);
+    if (identical(payments, _payResolvedOf)) return;
+    _payResolvedOf = payments;
+    unawaited(_payResolved?.cancel());
+    _payResolved = payments.resolved.listen(_onPaymentResolved);
+  }
+
+  /// Eine Zahlung im Zweifel ist geklärt (gebucht, nicht gebucht oder "an
+  /// der Kassa nachsehen"): Ist die Person angemeldet, die kassiert hat,
+  /// brummt das Gerät einmal kurz; die Zeile über den Tischen sagt den Rest.
+  void _onPaymentResolved(HandheldPayment p) {
+    if (!mounted) return;
+    final staff = ref.read(clientStateProvider).staff;
+    if (staff == null || staff.id != p.staffId) return;
+    unawaited(HapticFeedback.vibrate());
   }
 
   /// Ein "Bestellen" ohne Antwort ist geklärt. Ist die Bestellung dieses
@@ -353,6 +381,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     _toastTimer?.cancel();
     unawaited(_notices?.cancel());
     unawaited(_resolved?.cancel());
+    unawaited(_payResolved?.cancel());
     super.dispose();
   }
 
@@ -365,7 +394,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     ref.listenManual(
       clientStateProvider.select((s) => s.phase == LinkPhase.online),
       (_, online) {
-        if (online) _listenResolved();
+        if (online) {
+          _listenResolved();
+          _listenPayments();
+        }
       },
       fireImmediately: true,
     );
@@ -408,12 +440,19 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// Bestellung noch etwas offen (sagt die Kassa, und der Stand zeigt es),
   /// geht es zu "Getrennt" mit dem Rest; sonst zu den Tischen mit "Tisch 5:
   /// bezahlt.", oder, wenn "Nach jeder Bestellung abmelden" gilt, zur PIN.
+  /// Kam "Bezahlt" aus einer Zeile über den Tischen (kein Tisch offen), geht
+  /// es immer zu den Tischen.
   void _onPaidDone(HandheldPayment p) {
-    unawaited(ref.read(handheldPaymentsProvider).acknowledge(p.receiptId));
+    unawaited(
+      ref
+          .read(handheldPaymentsProvider)
+          .acknowledge(p.receiptId)
+          .catchError((Object _) {}),
+    );
     final l = L10n.of(context);
     final mirror = ref.read(mirrorProvider);
     final order = mirror?.orders.where((o) => o.id == p.orderId).firstOrNull;
-    if (p.orderOpen && order != null && order.hasOpen) {
+    if (_target != null && p.orderOpen && order != null && order.hasOpen) {
       setState(() {
         _paid = null;
         _cash = null;
@@ -465,7 +504,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         _placed = null;
         _splitNext = false;
         _orderMessage = null;
-        if (_target != null || _toast != null) {
+        if (_target != null || _toast != null || _paid != null) {
           setState(() {
             _target = null;
             _cash = null;
@@ -613,7 +652,8 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
       _splitNext = false;
       _orderMessage = null;
     }
-    final Widget body = target != null && paid != null
+    // "Bezahlt" auch ohne offenen Tisch: aus der Zeile über den Tischen.
+    final Widget body = paid != null
         ? HandheldPaidScreen(
             key: const Key('hh-paid'),
             payment: paid,
@@ -663,6 +703,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             placedKey: _placedKey,
             toast: toast,
             onLogout: _logout,
+            onShowPaid: (p) => setState(() {
+              _paid = p;
+              _placed = null;
+            }),
             onOpen: (t) => setState(() {
               _target = t;
               _cash = null;

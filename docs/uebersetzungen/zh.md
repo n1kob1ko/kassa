@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 903 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 911 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1055,6 +1055,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Der Gast scannt den Code. | 请客人扫描二维码。 | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · 小票 {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}：已付款。 | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | 付款是否已入账，将在收银机回应后显示。 | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}：付款是否已入账，将在收银机回应后显示。 | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}：已付款。找零 {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} 尚未付款。请再次点击“完成”。 | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | 请在收银机上查看 {name} 是否已付款。 | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | 显示小票 | Handgerät: `handheldPayLineShow` |
+| Verstanden | 知道了 | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Handgerät: `handheldPayLineMore` |
 
 ## Verbindung zur Kassa
 
@@ -1192,3 +1200,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | 请客人扫描二维码。 | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "请客人扫描二维码。". Passt das? |
 | Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · 小票 {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · 小票 {number}". Passt das? |
 | Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}：已付款。 | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}：已付款。". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | 付款是否已入账，将在收银机回应后显示。 | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "付款是否已入账，将在收银机回应后显示。". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}：付款是否已入账，将在收银机回应后显示。 | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}：付款是否已入账，将在收银机回应后显示。". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}：已付款。找零 {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}：已付款。找零 {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} 尚未付款。请再次点击“完成”。 | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} 尚未付款。请再次点击“完成”。". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | 请在收银机上查看 {name} 是否已付款。 | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "请在收银机上查看 {name} 是否已付款。". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | 显示小票 | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "显示小票". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | 知道了 | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "知道了". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{还有 {count} 条}}". Passt das? |

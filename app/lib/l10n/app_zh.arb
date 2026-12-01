@@ -902,5 +902,13 @@
   "handheldPaidOfflinePrinting": "无网络。小票正在收银机打印。",
   "handheldPaidScan": "请客人扫描二维码。",
   "handheldPaidTitle": "{name} · 小票 {number}",
-  "handheldPaidDone": "{name}：已付款。"
+  "handheldPaidDone": "{name}：已付款。",
+  "handheldPayInDoubt": "付款是否已入账，将在收银机回应后显示。",
+  "handheldPayLineSent": "{name}：付款是否已入账，将在收银机回应后显示。",
+  "handheldPayLinePaid": "{name}：已付款。找零 {change}",
+  "handheldPayLineNotPaid": "{name} 尚未付款。请再次点击“完成”。",
+  "handheldPayLineCheck": "请在收银机上查看 {name} 是否已付款。",
+  "handheldPayLineShow": "显示小票",
+  "handheldPayLineOk": "知道了",
+  "handheldPayLineMore": "{count, plural, other{还有 {count} 条}}"
 }

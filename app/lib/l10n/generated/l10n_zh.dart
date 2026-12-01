@@ -3161,4 +3161,43 @@ class L10nZh extends L10n {
   String handheldPaidDone(String name) {
     return '$name：已付款。';
   }
+
+  @override
+  String get handheldPayInDoubt => '付款是否已入账，将在收银机回应后显示。';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name：付款是否已入账，将在收银机回应后显示。';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name：已付款。找零 $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name 尚未付款。请再次点击“完成”。';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return '请在收银机上查看 $name 是否已付款。';
+  }
+
+  @override
+  String get handheldPayLineShow => '显示小票';
+
+  @override
+  String get handheldPayLineOk => '知道了';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 条',
+    );
+    return '$_temp0';
+  }
 }

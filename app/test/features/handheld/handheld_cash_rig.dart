@@ -7,20 +7,25 @@
 // Abgleich läuft: Was der Server hat, nimmt der Test selbst aus "noch zu
 // senden" ([CashRegister.serverHas]). Das Handgerät ist die ganze App
 // (KassaApp) mit eigener Datenbank, verbunden über Leitungen im Speicher.
-// Keine Erwartungen.
+// Task 12 (im Zweifel): [CashHandheldApp] startet das Handgerät neu, mit
+// eigener Uhr und vorab festgehaltenen Zahlungen, und lässt über
+// [AskSwitch] jede Nachfrage der Zahlungen ohne Antwort. Keine Erwartungen.
 
 import 'dart:async';
 import 'dart:io' show SocketException;
 
 import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/app.dart';
 import 'package:kassa/app_sync_providers.dart' show hasServerProvider;
 import 'package:kassa/core/app_language.dart';
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/database.dart';
+import 'package:kassa/data/handheld_payment_repository.dart';
 import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart' show PrinterKind;
@@ -30,8 +35,10 @@ import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/receipt.dart';
 import 'package:kassa/domain/staff.dart';
+import 'package:kassa/features/handheld/handheld_payments.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
-import 'package:kassa/remote/client.dart' show LinkPhase;
+import 'package:kassa/remote/client.dart'
+    show ClientState, HandheldClient, LinkPhase;
 import 'package:kassa/remote/command.dart';
 import 'package:kassa/remote/command_runner.dart';
 import 'package:kassa/remote/finder.dart';
@@ -349,42 +356,7 @@ Future<void> startCashHandheld(
   AppLanguage? language,
   String pin = '1111',
 }) async {
-  final code = await handheldRun(
-    t,
-    register.hub.startPairing(addresses: [cashAddress], port: handheldPort),
-  );
-  final ids = MemoryIdentityStore();
-  await ids.write(
-    DeviceIdentity(
-      deviceId: code.deviceId,
-      key: code.key,
-      installId: 'b2' * 16,
-    ),
-  );
-  final camera = FakeCamera();
-  final overrides = [
-    ...await memoryOverrides(seeded: false),
-    qrScanBuilderProvider.overrideWithValue(camera.build),
-    identityStoreProvider.overrideWithValue(ids),
-    dialProvider.overrideWithValue((address) async {
-      final (hand, _) = await register.connect(address);
-      return hand;
-    }),
-    registerFinderProvider.overrideWithValue(_CashFinder(register)),
-    remoteAppVersionProvider.overrideWith((ref) => rigApp),
-    serverUrlProvider.overrideWithValue(cashServerUrl),
-  ];
-  final c = ProviderContainer(overrides: overrides);
-  final settings = c.read(settingsRepositoryProvider);
-  await settings.becomeHandheld(
-    registerName: 'YICHI',
-    registerAddress: cashAddress,
-    number: code.number,
-  );
-  if (language != null) {
-    await settings.save((await settings.current()).copyWith(language: language));
-  }
-  c.dispose();
+  final overrides = await _pairedOverrides(t, register, language: language);
   await pumpApp(
     t,
     const KassaApp(),
@@ -406,6 +378,212 @@ Future<void> startCashHandheld(
   await t.pumpAndSettle();
   await enterHandheldPin(t, pin);
   await handheldUntil(t, find.byKey(const Key('handheld-tables')));
+}
+
+/// Koppelt ein neues Handgerät an [register] und gibt die Überschreibungen
+/// seiner App zurück (eigene Datenbank im Speicher, Leitungen zur Kassa); die
+/// Rolle ist schon "Handgerät". [extra] kommt dazu (Task 12: Uhr und
+/// Zahlungen).
+Future<List<Override>> _pairedOverrides(
+  WidgetTester t,
+  CashRegister register, {
+  AppLanguage? language,
+  Clock? clock,
+  List<Override> extra = const [],
+}) async {
+  final code = await handheldRun(
+    t,
+    register.hub.startPairing(addresses: [cashAddress], port: handheldPort),
+  );
+  final ids = MemoryIdentityStore();
+  await ids.write(
+    DeviceIdentity(
+      deviceId: code.deviceId,
+      key: code.key,
+      installId: 'b2' * 16,
+    ),
+  );
+  final camera = FakeCamera();
+  final overrides = [
+    ...await memoryOverrides(seeded: false, clock: clock),
+    qrScanBuilderProvider.overrideWithValue(camera.build),
+    identityStoreProvider.overrideWithValue(ids),
+    dialProvider.overrideWithValue((address) async {
+      final (hand, _) = await register.connect(address);
+      return hand;
+    }),
+    registerFinderProvider.overrideWithValue(_CashFinder(register)),
+    remoteAppVersionProvider.overrideWith((ref) => rigApp),
+    serverUrlProvider.overrideWithValue(cashServerUrl),
+    ...extra,
+  ];
+  final c = ProviderContainer(overrides: overrides);
+  final settings = c.read(settingsRepositoryProvider);
+  await settings.becomeHandheld(
+    registerName: 'YICHI',
+    registerAddress: cashAddress,
+    number: code.number,
+  );
+  if (language != null) {
+    await settings.save((await settings.current()).copyWith(language: language));
+  }
+  c.dispose();
+  return overrides;
+}
+
+/// Der Client für [HandheldPayments] im Test (Task 12): wie der echte, nur
+/// dass `ask` mit [muted] ohne Antwort bleibt (die Antwort auf die Frage
+/// geht verloren). So bleibt eine Zahlung im Zweifel, während die
+/// Verbindung steht. Gesendet wird dann nichts.
+class AskSwitch implements HandheldClient {
+  AskSwitch(this._inner);
+
+  final HandheldClient _inner;
+
+  /// true: jede Frage bleibt ohne Antwort.
+  bool muted = false;
+
+  /// Wie oft gefragt wurde, auch stumm.
+  int asks = 0;
+
+  @override
+  ValueListenable<ClientState> get state => _inner.state;
+
+  @override
+  Future<RemoteAnswer?> send(String commandId, RemoteCommand command) =>
+      _inner.send(commandId, command);
+
+  @override
+  Future<({bool known, RemoteAnswer? answer})?> ask(String commandId) async {
+    asks++;
+    if (muted) return null;
+    return _inner.ask(commandId);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
+}
+
+/// Ein Handgerät als App, das sich abmelden, neu starten (dieselbe
+/// Datenbank, dieselbe Uhr [clock]) und Zahlungen vorab in seiner Tabelle
+/// haben kann (Task 12). Die Zahlungen fragen über [asks].
+class CashHandheldApp {
+  CashHandheldApp._(this.t, this.register, this.overrides, this.clock);
+
+  final WidgetTester t;
+  final CashRegister register;
+  final List<Override> overrides;
+
+  /// Die Uhr des Handgeräts (sie bestimmt das Alter einer Frage).
+  final FixedClock clock;
+
+  /// Der Client der Zahlungen; nach jedem Start der App neu.
+  AskSwitch? asks;
+
+  /// Bleibt über einen Neustart: [asks] entsteht mit diesem Wert.
+  bool _muted = false;
+
+  /// Jede Frage der Zahlungen bleibt ohne Antwort (auch nach einem Neustart).
+  bool get muted => _muted;
+  set muted(bool value) {
+    _muted = value;
+    asks?.muted = value;
+  }
+
+  static Future<CashHandheldApp> pair(
+    WidgetTester t,
+    CashRegister register, {
+    FixedClock? clock,
+    AppLanguage? language,
+  }) async {
+    final uhr = clock ?? FixedClock(DateTime(2026, 12, 1, 17));
+    late final CashHandheldApp app;
+    final overrides = await _pairedOverrides(
+      t,
+      register,
+      language: language,
+      clock: uhr,
+      extra: [
+        handheldPaymentsProvider.overrideWith((ref) {
+          final client = AskSwitch(ref.watch(handheldClientProvider))
+            ..muted = app._muted;
+          app.asks = client;
+          final payments = HandheldPayments(
+            client: client,
+            store: ref.watch(handheldPaymentRepositoryProvider),
+            now: ref.watch(clockProvider).now,
+          );
+          ref.onDispose(payments.dispose);
+          return payments;
+        }),
+      ],
+    );
+    app = CashHandheldApp._(t, register, overrides, uhr);
+    return app;
+  }
+
+  /// Schreibt eine Zahlung in die Tabelle des Handgeräts, bevor die App
+  /// startet; mit [state] und [answer] wie nach einer Antwort der Kassa.
+  Future<void> seed(
+    HandheldPaymentRecord record, {
+    HandheldPaymentState state = HandheldPaymentState.sent,
+    Map<String, dynamic>? answer,
+  }) async {
+    final c = ProviderContainer(overrides: overrides);
+    try {
+      final store = c.read(handheldPaymentRepositoryProvider);
+      await handheldRun(t, store.insert(record));
+      if (state != HandheldPaymentState.sent || answer != null) {
+        await handheldRun(
+          t,
+          store.setState(record.receiptId, state, answer: answer),
+        );
+      }
+    } finally {
+      c.dispose();
+    }
+  }
+
+  /// Startet die App; danach steht die PIN, verbunden.
+  Future<void> start({
+    Size size = const Size(360, 640),
+    Brightness brightness = Brightness.light,
+    double textScale = 1.0,
+  }) async {
+    await pumpApp(
+      t,
+      const KassaApp(),
+      overrides: overrides,
+      size: size,
+      brightness: brightness,
+      textScale: textScale,
+    );
+    await t.pump();
+    await t.pump();
+    await handheldUntil(t, find.byKey(const Key('handheld-pin')));
+    for (var i = 0; i < 200; i++) {
+      if (cashContainer(t).read(clientStateProvider).phase ==
+          LinkPhase.online) {
+        break;
+      }
+      await handheldTick(t);
+    }
+    expect(cashContainer(t).read(clientStateProvider).phase, LinkPhase.online);
+    await t.pumpAndSettle();
+  }
+
+  /// PIN eingeben; danach stehen die Tische.
+  Future<void> login([String pin = '1111']) async {
+    await enterHandheldPin(t, pin);
+    await handheldUntil(t, find.byKey(const Key('handheld-tables')));
+  }
+
+  /// Die App endet (ihre Datenbank bleibt).
+  Future<void> end() async {
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(milliseconds: 10));
+  }
 }
 
 /// Der Container der App am Handgerät.

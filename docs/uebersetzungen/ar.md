@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 903 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 911 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1055,6 +1055,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Der Gast scannt den Code. | يمسح الضيف الرمز. | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · الإيصال {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}: تم الدفع. | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير. | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير. | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}: تم الدفع. الباقي {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى. | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع. | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | عرض الإيصال | Handgerät: `handheldPayLineShow` |
+| Verstanden | حسنًا | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}} | Handgerät: `handheldPayLineMore` |
 
 ## Verbindung zur Kassa
 
@@ -1193,3 +1201,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | يمسح الضيف الرمز. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "يمسح الضيف الرمز.". Passt das? |
 | Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · الإيصال {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · الإيصال {number}". Passt das? |
 | Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: تم الدفع. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: تم الدفع.". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير. | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير. | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}: تم الدفع. الباقي {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: تم الدفع. الباقي {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى. | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى.". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع. | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع.". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | عرض الإيصال | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "عرض الإيصال". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | حسنًا | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "حسنًا". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}". Passt das? |

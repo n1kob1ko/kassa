@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 903 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 911 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1055,6 +1055,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Der Gast scannt den Code. | The guest scans the code. | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · Receipt {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}: paid. | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Whether the payment was booked will show as soon as the register answers. | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Whether the payment was booked will show as soon as the register answers. | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}: paid. Change {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} is not paid yet. Please tap Complete again. | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Please check at the register whether {name} is paid. | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | Show receipt | Handgerät: `handheldPayLineShow` |
+| Verstanden | Got it | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} more}} | Handgerät: `handheldPayLineMore` |
 
 ## Verbindung zur Kassa
 
@@ -1178,5 +1186,13 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | The guest scans the code. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "The guest scans the code.". Passt das? |
 | Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · Receipt {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Receipt {number}". Passt das? |
 | Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: paid. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: paid.". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Whether the payment was booked will show as soon as the register answers. | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "Whether the payment was booked will show as soon as the register answers.". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Whether the payment was booked will show as soon as the register answers. | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: Whether the payment was booked will show as soon as the register answers.". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}: paid. Change {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: paid. Change {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} is not paid yet. Please tap Complete again. | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} is not paid yet. Please tap Complete again.". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Please check at the register whether {name} is paid. | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "Please check at the register whether {name} is paid.". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | Show receipt | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Show receipt". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | Got it | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Got it". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} more}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} more}}". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

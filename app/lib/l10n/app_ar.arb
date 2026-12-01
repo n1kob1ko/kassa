@@ -902,5 +902,13 @@
   "handheldPaidOfflinePrinting": "لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.",
   "handheldPaidScan": "يمسح الضيف الرمز.",
   "handheldPaidTitle": "{name} · الإيصال {number}",
-  "handheldPaidDone": "{name}: تم الدفع."
+  "handheldPaidDone": "{name}: تم الدفع.",
+  "handheldPayInDoubt": "سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.",
+  "handheldPayLineSent": "{name}: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.",
+  "handheldPayLinePaid": "{name}: تم الدفع. الباقي {change}",
+  "handheldPayLineNotPaid": "{name} لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى.",
+  "handheldPayLineCheck": "يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع.",
+  "handheldPayLineShow": "عرض الإيصال",
+  "handheldPayLineOk": "حسنًا",
+  "handheldPayLineMore": "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}"
 }

@@ -3225,4 +3225,44 @@ class L10nTr extends L10n {
   String handheldPaidDone(String name) {
     return '$name: ödendi.';
   }
+
+  @override
+  String get handheldPayInDoubt =>
+      'Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: ödendi. Para üstü $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'Lütfen kasada kontrol edin: $name ödendi mi?';
+  }
+
+  @override
+  String get handheldPayLineShow => 'Fişi göster';
+
+  @override
+  String get handheldPayLineOk => 'Anladım';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count tane daha',
+    );
+    return '$_temp0';
+  }
 }

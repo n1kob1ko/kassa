@@ -29,6 +29,8 @@ import '../orders/tables_filter.dart';
 import 'connection_bar.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart';
+import 'handheld_paid_line.dart';
+import 'handheld_payments.dart' show HandheldPayment;
 import 'handheld_table_tile.dart';
 
 /// Wohin ein Tipp auf den Tischen führt (für den Bildschirm der Bestellung).
@@ -95,6 +97,13 @@ class HandheldTarget {
 /// Ohne Verbindung (der rote Balken steht darüber) ist der Stand
 /// abgeblendet ([StaleDim]); die Tische lassen sich öffnen ("Neu" geht
 /// weiter), "Drucken" ist gesperrt.
+///
+/// Zahlungen (Stufe 4b-2a, Spec 5.2): Ganz oben steht je Zahlung der
+/// angemeldeten Person, die dieses Gerät festgehalten hat, eine Zeile
+/// ([HandheldPaidLines], `hh-pay-line-<receiptId>`), die älteste zuerst,
+/// höchstens drei und "+ n weitere". "Beleg zeigen" ruft [onShowPaid];
+/// "Verstanden" bestätigt die Zahlung, und die Zeile geht weg. Die Zeilen
+/// anderer Personen bleiben gespeichert, stehen aber nicht da.
 class HandheldTablesScreen extends ConsumerStatefulWidget {
   const HandheldTablesScreen({
     super.key,
@@ -103,9 +112,13 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
     this.placedKey = const Key('hh-placed'),
     this.toast,
     this.onLogout,
+    this.onShowPaid,
   });
 
   final void Function(HandheldTarget target) onOpen;
+
+  /// "Beleg zeigen" in der Zeile einer gebuchten Zahlung.
+  final void Function(HandheldPayment payment)? onShowPaid;
 
   /// "Tisch 5: bestellt." nach "Bestellen" (Task 13).
   final String? placed;
@@ -216,12 +229,18 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     final mirror = ref.watch(mirrorProvider);
     final me = ref.watch(clientStateProvider.select((s) => s.staff));
     final drafts = ref.watch(handheldDraftsProvider).drafts;
+    final payments = ref.watch(handheldPaymentsProvider).open;
     if (mirror == null || me == null) {
       return ColoredBox(color: c.ground, child: const SizedBox.expand());
     }
-    return ValueListenableBuilder<Map<String, HandheldDraft>>(
-      valueListenable: drafts,
-      builder: (context, draftMap, _) => _build(context, mirror, draftMap),
+    return ValueListenableBuilder<List<HandheldPayment>>(
+      valueListenable: payments,
+      builder: (context, paymentList, _) =>
+          ValueListenableBuilder<Map<String, HandheldDraft>>(
+            valueListenable: drafts,
+            builder: (context, draftMap, _) =>
+                _build(context, mirror, draftMap, paymentList),
+          ),
     );
   }
 
@@ -229,6 +248,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     BuildContext context,
     RegisterMirror mirror,
     Map<String, HandheldDraft> draftMap,
+    List<HandheldPayment> paymentList,
   ) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
@@ -363,6 +383,13 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     );
     final stale = ref.watch(handheldOfflineProvider);
 
+    // Nur die Zahlungen der angemeldeten Person; die anderen bleiben
+    // gespeichert.
+    final mine = [
+      for (final p in paymentList)
+        if (p.staffId == me.id) p,
+    ];
+
     final filterButtons = hasFilter
         ? TablesFilterButtons(
             key: const Key('tables-filter'),
@@ -393,6 +420,22 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (mine.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: KassaTokens.gridGap,
+                            ),
+                            child: HandheldPaidLines(
+                              payments: mine,
+                              onShow: (p) => widget.onShowPaid?.call(p),
+                              onOk: (p) => unawaited(
+                                ref
+                                    .read(handheldPaymentsProvider)
+                                    .acknowledge(p.receiptId)
+                                    .catchError((Object _) {}),
+                              ),
+                            ),
+                          ),
                         if (mirror.missingSlips.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(

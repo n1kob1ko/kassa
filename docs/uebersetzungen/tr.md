@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 903 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 911 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1055,6 +1055,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Der Gast scannt den Code. | Misafir kodu okutur. | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · Fiş {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}: ödendi. | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}: ödendi. Para üstü {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun. | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Lütfen kasada kontrol edin: {name} ödendi mi? | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | Fişi göster | Handgerät: `handheldPayLineShow` |
+| Verstanden | Anladım | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} tane daha}} | Handgerät: `handheldPayLineMore` |
 
 ## Verbindung zur Kassa
 
@@ -1190,5 +1198,13 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | Misafir kodu okutur. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "Misafir kodu okutur.". Passt das? |
 | Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · Fiş {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Fiş {number}". Passt das? |
 | Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: ödendi. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: ödendi.". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}: ödendi. Para üstü {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: ödendi. Para üstü {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun. | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Lütfen kasada kontrol edin: {name} ödendi mi? | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "Lütfen kasada kontrol edin: {name} ödendi mi?". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | Fişi göster | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Fişi göster". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | Anladım | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Anladım". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} tane daha}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} tane daha}}". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

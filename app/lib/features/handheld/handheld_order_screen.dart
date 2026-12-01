@@ -35,6 +35,7 @@ import 'handheld_modifier_screen.dart';
 import 'handheld_more_sheet.dart';
 import 'handheld_new_sheet.dart';
 import 'handheld_order_bar.dart';
+import 'handheld_paid_line.dart';
 import 'handheld_ordered_tab.dart';
 import 'handheld_pay_choice.dart';
 import 'handheld_split_screen.dart';
@@ -368,7 +369,9 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
 
   /// Warum "Zahlen" für [order] gerade nicht geht, ohne die Summe: die
   /// Bestellung ist gesperrt, die Person darf den Tisch nicht öffnen, oder
-  /// an ihr ist eine Zahlung dieses Geräts im Zweifel (noch ohne Satz).
+  /// an ihr ist eine Zahlung dieses Geräts im Zweifel ("Ob die Zahlung
+  /// gebucht ist, …") oder alt und der Kassa unbekannt ("Bitte an der Kassa
+  /// nachsehen, …", bis "Verstanden" über den Tischen).
   ({bool blocked, String? message}) _payBlock(
     L10n l,
     RegisterMirror mirror,
@@ -394,10 +397,22 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
         ),
       );
     }
-    if (ref.read(handheldPaymentsProvider).inDoubt(order.id)) {
-      return (blocked: true, message: null);
+    final lock = _payLock(order);
+    if (lock != HandheldPayLock.none) {
+      return (blocked: true, message: handheldPayLockText(l, lock, place));
     }
     return (blocked: false, message: null);
+  }
+
+  /// Was eine Zahlung dieses Geräts an [order] oder an diesem Tisch sperrt
+  /// (auch an einem Tisch, der frei aussieht).
+  HandheldPayLock _payLock(Order? order) {
+    final t = widget.target;
+    return handheldPayLockOf(
+      ref.read(handheldPaymentsProvider),
+      orderId: order?.id ?? _orderId,
+      table: t.kind == OrderKind.table ? order?.number ?? t.number : null,
+    );
   }
 
   /// "Zahlen": die Wahl "Alles" oder "Getrennt"; mit genau einem offenen
@@ -768,13 +783,18 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     );
     final offline = ref.watch(handheldOfflineProvider);
     final inDoubt = draft?.inDoubt ?? false;
-    final locked = _sending || inDoubt;
+    // Eine Zahlung im Zweifel an dieser Bestellung sperrt wie ein
+    // "Bestellen" im Zweifel: "Neu", "Bestellen" und "Zahlen" (Spec 5.2).
+    final payLock = _payLock(order);
+    final locked = _sending || inDoubt || payLock != HandheldPayLock.none;
     final canPlace = !cart.isEmpty && !locked && online;
     // Im Zweifel nie "noch nicht in der Küche": vielleicht ist sie es.
     final waiting = offline && !locked && !cart.isEmpty
         ? l.handheldPlaceWaiting
         : null;
-    final barMessage = inDoubt && !_sending ? l.handheldInDoubt : _message;
+    final barMessage = inDoubt && !_sending
+        ? l.handheldInDoubt
+        : handheldPayLockText(l, payLock, _placeName(l, mirror)) ?? _message;
     final ordered =
         order?.lines.fold<int>(
           0,

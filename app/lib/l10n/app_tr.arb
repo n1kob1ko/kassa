@@ -902,5 +902,13 @@
   "handheldPaidOfflinePrinting": "İnternet yok. Fiş kasada yazdırılıyor.",
   "handheldPaidScan": "Misafir kodu okutur.",
   "handheldPaidTitle": "{name} · Fiş {number}",
-  "handheldPaidDone": "{name}: ödendi."
+  "handheldPaidDone": "{name}: ödendi.",
+  "handheldPayInDoubt": "Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.",
+  "handheldPayLineSent": "{name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.",
+  "handheldPayLinePaid": "{name}: ödendi. Para üstü {change}",
+  "handheldPayLineNotPaid": "{name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.",
+  "handheldPayLineCheck": "Lütfen kasada kontrol edin: {name} ödendi mi?",
+  "handheldPayLineShow": "Fişi göster",
+  "handheldPayLineOk": "Anladım",
+  "handheldPayLineMore": "{count, plural, other{+ {count} tane daha}}"
 }

@@ -902,5 +902,13 @@
   "handheldPaidOfflinePrinting": "No internet. The receipt is printing at the register.",
   "handheldPaidScan": "The guest scans the code.",
   "handheldPaidTitle": "{name} · Receipt {number}",
-  "handheldPaidDone": "{name}: paid."
+  "handheldPaidDone": "{name}: paid.",
+  "handheldPayInDoubt": "Whether the payment was booked will show as soon as the register answers.",
+  "handheldPayLineSent": "{name}: Whether the payment was booked will show as soon as the register answers.",
+  "handheldPayLinePaid": "{name}: paid. Change {change}",
+  "handheldPayLineNotPaid": "{name} is not paid yet. Please tap Complete again.",
+  "handheldPayLineCheck": "Please check at the register whether {name} is paid.",
+  "handheldPayLineShow": "Show receipt",
+  "handheldPayLineOk": "Got it",
+  "handheldPayLineMore": "{count, plural, other{+ {count} more}}"
 }
