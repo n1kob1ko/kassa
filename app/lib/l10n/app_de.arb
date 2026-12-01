@@ -4207,5 +4207,92 @@
         "type": "int"
       }
     }
+  },
+  "setupHandheld": "Als Handgerät verbinden",
+  "@setupHandheld": {
+    "description": "Vierte Taste am ersten Bildschirm einer frischen Installation: macht dieses Gerät (meist ein Telefon) zum Handgerät einer Kassa im WLAN."
+  },
+  "setupHandheldHint": "Mit dem Code von der Kassa",
+  "@setupHandheldHint": {
+    "description": "Kleine Zeile unter \"Als Handgerät verbinden\" am ersten Bildschirm."
+  },
+  "handheldScanHint": "Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden.",
+  "@handheldScanHint": {
+    "description": "Satz über dem Bild der Kamera beim Scannen am Handgerät. Nennt den Weg an der Kassa zum QR-Code."
+  },
+  "handheldBack": "Zurück",
+  "@handheldBack": {
+    "description": "Taste unten beim Scannen: zurück zum ersten Bildschirm."
+  },
+  "handheldConnecting": "Verbinde …",
+  "@handheldConnecting": {
+    "description": "Steht über dem Bild der Kamera, während das Handgerät nach dem Scannen die Kassa begrüßt."
+  },
+  "handheldPaired": "Verbunden mit {name}. Dieses Gerät ist Handgerät {number}.",
+  "@handheldPaired": {
+    "description": "Drei Sekunden nach dem erfolgreichen Scannen. {name} ist der Name des Betriebs an der Kassa (\"YICHI\"), {number} die Nummer, die die Kassa diesem Handgerät gab.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "handheldUnreachable": "Die Kassa ist in diesem WLAN nicht erreichbar.",
+  "@handheldUnreachable": {
+    "description": "Nach dem Scannen: keine Adresse aus dem Code nimmt an (meist ein anderes WLAN)."
+  },
+  "handheldCodeExpired": "Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen.",
+  "@handheldCodeExpired": {
+    "description": "Nach dem Scannen: die Kassa schloss ohne Antwort (Code abgelaufen, schon benutzt oder entfernt)."
+  },
+  "handheldNeedsVersion": "Dieses Handgerät braucht Version {version}.",
+  "@handheldNeedsVersion": {
+    "description": "Nach dem Scannen: die Kassa hat eine andere Version der App. {version} ist die Version an der Kassa (\"1.17.0\").",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "handheldCameraDenied": "Die Kassa darf die Kamera nicht verwenden.",
+  "@handheldCameraDenied": {
+    "description": "Statt des Bilds der Kamera, wenn die App die Kamera nicht verwenden darf (oder sie nicht startet). \"Kassa\" ist hier der Name der App."
+  },
+  "handheldCameraRetry": "Noch einmal",
+  "@handheldCameraRetry": {
+    "description": "Taste unter \"Die Kassa darf die Kamera nicht verwenden.\": startet die Kamera noch einmal."
+  },
+  "handheldScanAgain": "Noch einmal scannen",
+  "@handheldScanAgain": {
+    "description": "Taste nach einem gescheiterten Verbinden: zurück zum Bild der Kamera."
+  },
+  "handheldNumber": "Handgerät {number}",
+  "@handheldNumber": {
+    "description": "Name dieses Handgeräts, wie die Kassa es zählt (\"Handgerät 2\"). Steht am Handgerät unter dem Namen des Betriebs.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "linkOnline": "Verbunden mit {name}",
+  "@linkOnline": {
+    "description": "Kleine Zeile mit grünem Punkt am Handgerät: die Verbindung zur Kassa steht. {name} ist der Name des Betriebs (\"YICHI\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkConnecting": "Verbinde …",
+  "@linkConnecting": {
+    "description": "Kleine Zeile am Handgerät, solange es die Kassa begrüßt."
+  },
+  "linkOffline": "Keine Verbindung zur Kassa",
+  "@linkOffline": {
+    "description": "Kleine Zeile mit rotem Punkt am Handgerät: die Verbindung zur Kassa ist weg."
   }
 }

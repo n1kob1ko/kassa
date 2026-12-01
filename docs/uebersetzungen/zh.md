@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 819 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 835 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -965,6 +965,37 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} bekommt noch {amount} Trinkgeld. | {name}还可拿到 {amount} 小费。 | Abrechnung: `settlementTipOwedFor` |
 | Mitarbeiter heute | 今日员工 | Abrechnung: `settlementStaffToday` |
 
+## Einrichtung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Als Handgerät verbinden | 作为手持设备连接 | Einrichtung: `setupHandheld` |
+| Mit dem Code von der Kassa | 使用收银机上的二维码 | Einrichtung: `setupHandheldHint` |
+
+## Handgerät
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden. | 扫描收银机上的二维码：设置、手持设备、连接手持设备。 | Handgerät: `handheldScanHint` |
+| Zurück | 返回 | Handgerät: `handheldBack` |
+| Verbinde … | 正在连接… | Handgerät: `handheldConnecting` |
+| Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | 已连接到 {name}。此设备是手持设备 {number}。 | Handgerät: `handheldPaired` |
+| Die Kassa ist in diesem WLAN nicht erreichbar. | 在此 Wi-Fi 网络中无法连接到收银机。 | Handgerät: `handheldUnreachable` |
+| Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen. | 此二维码已失效。请在收银机上显示新的二维码。 | Handgerät: `handheldCodeExpired` |
+| Dieses Handgerät braucht Version {version}. | 此手持设备需要版本 {version}。 | Handgerät: `handheldNeedsVersion` |
+| Die Kassa darf die Kamera nicht verwenden. | Kassa 无权使用相机。 | Handgerät: `handheldCameraDenied` |
+| Noch einmal | 再试一次 | Handgerät: `handheldCameraRetry` |
+| Noch einmal scannen | 再扫描一次 | Handgerät: `handheldScanAgain` |
+| Handgerät {number} | 手持设备 {number} | Handgerät: `handheldNumber` |
+
+## Verbindung zur Kassa
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Verbunden mit {name} | 已连接到 {name} | Verbindung zur Kassa: `linkOnline` |
+| Verbinde … | 正在连接… | Verbindung zur Kassa: `linkConnecting` |
+| Keine Verbindung zur Kassa | 未连接到收银机 | Verbindung zur Kassa: `linkOffline` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1053,3 +1084,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, other{{count} 张桌现在归 {to} 负责。}} | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, other{{count} 张桌现在归 {to} 负责。}}". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} 张未转交：刷卡付款未完成。 | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} 张未转交：刷卡付款未完成。". Passt das? |
 | Einstellungen: `settingsAccessAll` | Alle | 所有人 | Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "所有人", die Wortliste nennt für "Alle" aber "全部". Soll die Taste "全部" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen. |
+| Einrichtung: `setupHandheldHint` | Mit dem Code von der Kassa | 使用收银机上的二维码 | Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "使用收银机上的二维码". Passt das? |
+| Handgerät: `handheldUnreachable` | Die Kassa ist in diesem WLAN nicht erreichbar. | 在此 Wi-Fi 网络中无法连接到收银机。 | Satz "Die Kassa ist in diesem WLAN nicht erreichbar." (abgeleitet): "在此 Wi-Fi 网络中无法连接到收银机。". Passt das? |
+| Handgerät: `handheldScanAgain` | Noch einmal scannen | 再扫描一次 | Taste "Noch einmal scannen" (nicht in der Wortliste): "再扫描一次". Passt das? |
+| Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | Kassa 无权使用相机。 | Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa 无权使用相机。". Passt das? |

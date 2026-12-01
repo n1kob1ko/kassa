@@ -2917,4 +2917,64 @@ class L10nDe extends L10n {
   String handOverAllSkipped(int n) {
     return '$n nicht: Kartenzahlung offen.';
   }
+
+  @override
+  String get setupHandheld => 'Als Handgerät verbinden';
+
+  @override
+  String get setupHandheldHint => 'Mit dem Code von der Kassa';
+
+  @override
+  String get handheldScanHint =>
+      'Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden.';
+
+  @override
+  String get handheldBack => 'Zurück';
+
+  @override
+  String get handheldConnecting => 'Verbinde …';
+
+  @override
+  String handheldPaired(String name, int number) {
+    return 'Verbunden mit $name. Dieses Gerät ist Handgerät $number.';
+  }
+
+  @override
+  String get handheldUnreachable =>
+      'Die Kassa ist in diesem WLAN nicht erreichbar.';
+
+  @override
+  String get handheldCodeExpired =>
+      'Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen.';
+
+  @override
+  String handheldNeedsVersion(String version) {
+    return 'Dieses Handgerät braucht Version $version.';
+  }
+
+  @override
+  String get handheldCameraDenied =>
+      'Die Kassa darf die Kamera nicht verwenden.';
+
+  @override
+  String get handheldCameraRetry => 'Noch einmal';
+
+  @override
+  String get handheldScanAgain => 'Noch einmal scannen';
+
+  @override
+  String handheldNumber(int number) {
+    return 'Handgerät $number';
+  }
+
+  @override
+  String linkOnline(String name) {
+    return 'Verbunden mit $name';
+  }
+
+  @override
+  String get linkConnecting => 'Verbinde …';
+
+  @override
+  String get linkOffline => 'Keine Verbindung zur Kassa';
 }

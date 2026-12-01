@@ -818,5 +818,21 @@
   "settlementTipOwedFor": "ما زال لـ{name} مبلغ {amount} من البقشيش.",
   "settlementStaffToday": "الموظفون اليوم",
   "handOverAllDone": "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}",
-  "handOverAllSkipped": "{n} لم تُسلَّم: دفع البطاقة مفتوح."
+  "handOverAllSkipped": "{n} لم تُسلَّم: دفع البطاقة مفتوح.",
+  "setupHandheld": "الاتصال كجهاز محمول",
+  "setupHandheldHint": "باستخدام الرمز من الكاشير",
+  "handheldScanHint": "امسح الرمز على الكاشير: الإعدادات، الأجهزة المحمولة، ربط جهاز محمول.",
+  "handheldBack": "رجوع",
+  "handheldConnecting": "جارٍ الاتصال …",
+  "handheldPaired": "تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}.",
+  "handheldUnreachable": "لا يمكن الوصول إلى الكاشير عبر شبكة Wi-Fi هذه.",
+  "handheldCodeExpired": "لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الكاشير.",
+  "handheldNeedsVersion": "يحتاج هذا الجهاز المحمول إلى الإصدار {version}.",
+  "handheldCameraDenied": "لا يُسمح لتطبيق Kassa باستخدام الكاميرا.",
+  "handheldCameraRetry": "حاول مرة أخرى",
+  "handheldScanAgain": "امسح مرة أخرى",
+  "handheldNumber": "الجهاز المحمول {number}",
+  "linkOnline": "متصل بـ {name}",
+  "linkConnecting": "جارٍ الاتصال …",
+  "linkOffline": "لا يوجد اتصال بالكاشير"
 }

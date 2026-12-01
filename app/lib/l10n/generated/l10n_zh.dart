@@ -2847,4 +2847,60 @@ class L10nZh extends L10n {
   String handOverAllSkipped(int n) {
     return '$n 张未转交：刷卡付款未完成。';
   }
+
+  @override
+  String get setupHandheld => '作为手持设备连接';
+
+  @override
+  String get setupHandheldHint => '使用收银机上的二维码';
+
+  @override
+  String get handheldScanHint => '扫描收银机上的二维码：设置、手持设备、连接手持设备。';
+
+  @override
+  String get handheldBack => '返回';
+
+  @override
+  String get handheldConnecting => '正在连接…';
+
+  @override
+  String handheldPaired(String name, int number) {
+    return '已连接到 $name。此设备是手持设备 $number。';
+  }
+
+  @override
+  String get handheldUnreachable => '在此 Wi-Fi 网络中无法连接到收银机。';
+
+  @override
+  String get handheldCodeExpired => '此二维码已失效。请在收银机上显示新的二维码。';
+
+  @override
+  String handheldNeedsVersion(String version) {
+    return '此手持设备需要版本 $version。';
+  }
+
+  @override
+  String get handheldCameraDenied => 'Kassa 无权使用相机。';
+
+  @override
+  String get handheldCameraRetry => '再试一次';
+
+  @override
+  String get handheldScanAgain => '再扫描一次';
+
+  @override
+  String handheldNumber(int number) {
+    return '手持设备 $number';
+  }
+
+  @override
+  String linkOnline(String name) {
+    return '已连接到 $name';
+  }
+
+  @override
+  String get linkConnecting => '正在连接…';
+
+  @override
+  String get linkOffline => '未连接到收银机';
 }

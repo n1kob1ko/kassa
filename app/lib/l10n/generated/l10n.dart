@@ -5023,6 +5023,102 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{n} nicht: Kartenzahlung offen.'**
   String handOverAllSkipped(int n);
+
+  /// Vierte Taste am ersten Bildschirm einer frischen Installation: macht dieses Gerät (meist ein Telefon) zum Handgerät einer Kassa im WLAN.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Handgerät verbinden'**
+  String get setupHandheld;
+
+  /// Kleine Zeile unter "Als Handgerät verbinden" am ersten Bildschirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit dem Code von der Kassa'**
+  String get setupHandheldHint;
+
+  /// Satz über dem Bild der Kamera beim Scannen am Handgerät. Nennt den Weg an der Kassa zum QR-Code.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden.'**
+  String get handheldScanHint;
+
+  /// Taste unten beim Scannen: zurück zum ersten Bildschirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get handheldBack;
+
+  /// Steht über dem Bild der Kamera, während das Handgerät nach dem Scannen die Kassa begrüßt.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinde …'**
+  String get handheldConnecting;
+
+  /// Drei Sekunden nach dem erfolgreichen Scannen. {name} ist der Name des Betriebs an der Kassa ("YICHI"), {number} die Nummer, die die Kassa diesem Handgerät gab.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden mit {name}. Dieses Gerät ist Handgerät {number}.'**
+  String handheldPaired(String name, int number);
+
+  /// Nach dem Scannen: keine Adresse aus dem Code nimmt an (meist ein anderes WLAN).
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa ist in diesem WLAN nicht erreichbar.'**
+  String get handheldUnreachable;
+
+  /// Nach dem Scannen: die Kassa schloss ohne Antwort (Code abgelaufen, schon benutzt oder entfernt).
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen.'**
+  String get handheldCodeExpired;
+
+  /// Nach dem Scannen: die Kassa hat eine andere Version der App. {version} ist die Version an der Kassa ("1.17.0").
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Handgerät braucht Version {version}.'**
+  String handheldNeedsVersion(String version);
+
+  /// Statt des Bilds der Kamera, wenn die App die Kamera nicht verwenden darf (oder sie nicht startet). "Kassa" ist hier der Name der App.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa darf die Kamera nicht verwenden.'**
+  String get handheldCameraDenied;
+
+  /// Taste unter "Die Kassa darf die Kamera nicht verwenden.": startet die Kamera noch einmal.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch einmal'**
+  String get handheldCameraRetry;
+
+  /// Taste nach einem gescheiterten Verbinden: zurück zum Bild der Kamera.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch einmal scannen'**
+  String get handheldScanAgain;
+
+  /// Name dieses Handgeräts, wie die Kassa es zählt ("Handgerät 2"). Steht am Handgerät unter dem Namen des Betriebs.
+  ///
+  /// In de, this message translates to:
+  /// **'Handgerät {number}'**
+  String handheldNumber(int number);
+
+  /// Kleine Zeile mit grünem Punkt am Handgerät: die Verbindung zur Kassa steht. {name} ist der Name des Betriebs ("YICHI").
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden mit {name}'**
+  String linkOnline(String name);
+
+  /// Kleine Zeile am Handgerät, solange es die Kassa begrüßt.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinde …'**
+  String get linkConnecting;
+
+  /// Kleine Zeile mit rotem Punkt am Handgerät: die Verbindung zur Kassa ist weg.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung zur Kassa'**
+  String get linkOffline;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

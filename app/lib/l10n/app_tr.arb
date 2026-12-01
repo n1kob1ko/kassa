@@ -818,5 +818,21 @@
   "settlementTipOwedFor": "{name} hâlâ {amount} bahşiş alacak.",
   "settlementStaffToday": "Bugün personel",
   "handOverAllDone": "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.",
-  "handOverAllSkipped": "{n} tane değil: Kartla ödeme açık."
+  "handOverAllSkipped": "{n} tane değil: Kartla ödeme açık.",
+  "setupHandheld": "El terminali olarak bağla",
+  "setupHandheldHint": "Kasadaki kodla",
+  "handheldScanHint": "Kasadaki kodu tarayın: Ayarlar, El terminalleri, El terminali bağla.",
+  "handheldBack": "Geri",
+  "handheldConnecting": "Bağlanıyor …",
+  "handheldPaired": "{name} ile bağlandı. Bu cihaz El terminali {number}.",
+  "handheldUnreachable": "Kasaya bu Wi-Fi ağında ulaşılamıyor.",
+  "handheldCodeExpired": "Bu kod artık geçerli değil. Kasada yeni bir kod gösterin.",
+  "handheldNeedsVersion": "Bu el terminali {version} sürümüne ihtiyaç duyuyor.",
+  "handheldCameraDenied": "Kassa'nın kamerayı kullanma izni yok.",
+  "handheldCameraRetry": "Tekrar dene",
+  "handheldScanAgain": "Tekrar tara",
+  "handheldNumber": "El terminali {number}",
+  "linkOnline": "{name} ile bağlı",
+  "linkConnecting": "Bağlanıyor …",
+  "linkOffline": "Kasaya bağlantı yok"
 }

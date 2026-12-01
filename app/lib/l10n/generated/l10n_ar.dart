@@ -2939,4 +2939,63 @@ class L10nAr extends L10n {
   String handOverAllSkipped(int n) {
     return '$n لم تُسلَّم: دفع البطاقة مفتوح.';
   }
+
+  @override
+  String get setupHandheld => 'الاتصال كجهاز محمول';
+
+  @override
+  String get setupHandheldHint => 'باستخدام الرمز من الكاشير';
+
+  @override
+  String get handheldScanHint =>
+      'امسح الرمز على الكاشير: الإعدادات، الأجهزة المحمولة، ربط جهاز محمول.';
+
+  @override
+  String get handheldBack => 'رجوع';
+
+  @override
+  String get handheldConnecting => 'جارٍ الاتصال …';
+
+  @override
+  String handheldPaired(String name, int number) {
+    return 'تم الاتصال بـ $name. هذا الجهاز هو الجهاز المحمول $number.';
+  }
+
+  @override
+  String get handheldUnreachable =>
+      'لا يمكن الوصول إلى الكاشير عبر شبكة Wi-Fi هذه.';
+
+  @override
+  String get handheldCodeExpired =>
+      'لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الكاشير.';
+
+  @override
+  String handheldNeedsVersion(String version) {
+    return 'يحتاج هذا الجهاز المحمول إلى الإصدار $version.';
+  }
+
+  @override
+  String get handheldCameraDenied => 'لا يُسمح لتطبيق Kassa باستخدام الكاميرا.';
+
+  @override
+  String get handheldCameraRetry => 'حاول مرة أخرى';
+
+  @override
+  String get handheldScanAgain => 'امسح مرة أخرى';
+
+  @override
+  String handheldNumber(int number) {
+    return 'الجهاز المحمول $number';
+  }
+
+  @override
+  String linkOnline(String name) {
+    return 'متصل بـ $name';
+  }
+
+  @override
+  String get linkConnecting => 'جارٍ الاتصال …';
+
+  @override
+  String get linkOffline => 'لا يوجد اتصال بالكاشير';
 }

@@ -8,10 +8,12 @@ import '../../data/sync_state_repository.dart';
 import '../../domain/catalog.dart';
 import '../../domain/menu_import.dart';
 import '../../domain/staff.dart';
+import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/tokens.dart';
 import '../../ui/kassa_logo.dart';
+import '../handheld/handheld_scan_screen.dart';
 import '../login/pin_screen.dart';
 import '../login/session.dart';
 import 'menu_file_picker.dart';
@@ -19,6 +21,9 @@ import 'pairing_controller.dart';
 import 'pairing_view.dart';
 
 enum _Step { start, pair, read, problems, pin }
+
+/// Breite der Karte am Tablet.
+const double _cardWidth = 560;
 
 /// Ersteinrichtung: mit Code koppeln (Speisekarte und Mitarbeiter kommen vom
 /// Server) oder Speisekarte aus einer Datei einspielen, dann die Chef-PIN
@@ -209,42 +214,61 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     return Scaffold(
       backgroundColor: c.ground,
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(KassaTokens.spaceHuge),
-            child: Container(
-              width: 560,
-              padding: const EdgeInsets.fromLTRB(40, 40, 40, 32),
-              decoration: BoxDecoration(
-                color: c.card,
-                borderRadius: BorderRadius.circular(KassaTokens.radiusCard),
-                border: Border.all(
-                  color: c.line,
-                  width: KassaTokens.borderThin,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // Hochkant am Telefon (schmaler als die Karte): die Karte füllt
+            // die Breite, mit kleineren Rändern. Am Tablet wie bisher.
+            final narrow =
+                box.maxWidth < _cardWidth + 2 * KassaTokens.spaceHuge;
+            return Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(
+                  narrow ? KassaTokens.spaceXxl : KassaTokens.spaceHuge,
                 ),
-                boxShadow: c.cardShadow,
+                child: Container(
+                  width: narrow ? double.infinity : _cardWidth,
+                  padding: narrow
+                      ? const EdgeInsets.fromLTRB(20, 24, 20, 20)
+                      : const EdgeInsets.fromLTRB(40, 40, 40, 32),
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(KassaTokens.radiusCard),
+                    border: Border.all(
+                      color: c.line,
+                      width: KassaTokens.borderThin,
+                    ),
+                    boxShadow: c.cardShadow,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _CardHeader(showStep: _step != _Step.start),
+                      const SizedBox(height: KassaTokens.spaceHuge),
+                      ..._content(context),
+                    ],
+                  ),
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _CardHeader(showStep: _step != _Step.start),
-                  const SizedBox(height: KassaTokens.spaceHuge),
-                  ..._content(context),
-                ],
-              ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
+
+  /// "Als Handgerät verbinden": das Scannen liegt über dem ersten Bildschirm;
+  /// "Zurück" führt hierher zurück.
+  void _openHandheld() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const HandheldScanScreen()),
+  );
 
   List<Widget> _content(BuildContext context) {
     const gap = SizedBox(height: KassaTokens.spaceHuge);
     switch (_step) {
       case _Step.start:
         final server = ref.watch(hasServerProvider);
+        final c = KassaColors.of(context);
         return [
           const _Heading(
             'Kassa einrichten',
@@ -301,6 +325,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
             ),
+          ),
+          // Der vierte Weg macht kein Tablet zur Kassa, sondern dieses Gerät
+          // zum Handgerät einer Kassa: abgesetzt unter einer Linie.
+          const SizedBox(height: KassaTokens.spaceXl),
+          Container(height: KassaTokens.borderThin, color: c.line),
+          const SizedBox(height: KassaTokens.spaceHuge),
+          _ActionTile(
+            key: const Key('setup-handheld'),
+            icon: LucideIcons.smartphone,
+            label: L10n.of(context).setupHandheld,
+            sublabel: L10n.of(context).setupHandheldHint,
+            filled: false,
+            onTap: _openHandheld,
           ),
         ];
       case _Step.read:

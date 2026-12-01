@@ -818,5 +818,21 @@
   "settlementTipOwedFor": "{name}还可拿到 {amount} 小费。",
   "settlementStaffToday": "今日员工",
   "handOverAllDone": "{count, plural, other{{count} 张桌现在归 {to} 负责。}}",
-  "handOverAllSkipped": "{n} 张未转交：刷卡付款未完成。"
+  "handOverAllSkipped": "{n} 张未转交：刷卡付款未完成。",
+  "setupHandheld": "作为手持设备连接",
+  "setupHandheldHint": "使用收银机上的二维码",
+  "handheldScanHint": "扫描收银机上的二维码：设置、手持设备、连接手持设备。",
+  "handheldBack": "返回",
+  "handheldConnecting": "正在连接…",
+  "handheldPaired": "已连接到 {name}。此设备是手持设备 {number}。",
+  "handheldUnreachable": "在此 Wi-Fi 网络中无法连接到收银机。",
+  "handheldCodeExpired": "此二维码已失效。请在收银机上显示新的二维码。",
+  "handheldNeedsVersion": "此手持设备需要版本 {version}。",
+  "handheldCameraDenied": "Kassa 无权使用相机。",
+  "handheldCameraRetry": "再试一次",
+  "handheldScanAgain": "再扫描一次",
+  "handheldNumber": "手持设备 {number}",
+  "linkOnline": "已连接到 {name}",
+  "linkConnecting": "正在连接…",
+  "linkOffline": "未连接到收银机"
 }

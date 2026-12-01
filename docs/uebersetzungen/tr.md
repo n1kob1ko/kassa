@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 819 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 835 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -965,6 +965,37 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} bekommt noch {amount} Trinkgeld. | {name} hâlâ {amount} bahşiş alacak. | Abrechnung: `settlementTipOwedFor` |
 | Mitarbeiter heute | Bugün personel | Abrechnung: `settlementStaffToday` |
 
+## Einrichtung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Als Handgerät verbinden | El terminali olarak bağla | Einrichtung: `setupHandheld` |
+| Mit dem Code von der Kassa | Kasadaki kodla | Einrichtung: `setupHandheldHint` |
+
+## Handgerät
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden. | Kasadaki kodu tarayın: Ayarlar, El terminalleri, El terminali bağla. | Handgerät: `handheldScanHint` |
+| Zurück | Geri | Handgerät: `handheldBack` |
+| Verbinde … | Bağlanıyor … | Handgerät: `handheldConnecting` |
+| Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | {name} ile bağlandı. Bu cihaz El terminali {number}. | Handgerät: `handheldPaired` |
+| Die Kassa ist in diesem WLAN nicht erreichbar. | Kasaya bu Wi-Fi ağında ulaşılamıyor. | Handgerät: `handheldUnreachable` |
+| Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen. | Bu kod artık geçerli değil. Kasada yeni bir kod gösterin. | Handgerät: `handheldCodeExpired` |
+| Dieses Handgerät braucht Version {version}. | Bu el terminali {version} sürümüne ihtiyaç duyuyor. | Handgerät: `handheldNeedsVersion` |
+| Die Kassa darf die Kamera nicht verwenden. | Kassa'nın kamerayı kullanma izni yok. | Handgerät: `handheldCameraDenied` |
+| Noch einmal | Tekrar dene | Handgerät: `handheldCameraRetry` |
+| Noch einmal scannen | Tekrar tara | Handgerät: `handheldScanAgain` |
+| Handgerät {number} | El terminali {number} | Handgerät: `handheldNumber` |
+
+## Verbindung zur Kassa
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Verbunden mit {name} | {name} ile bağlı | Verbindung zur Kassa: `linkOnline` |
+| Verbinde … | Bağlanıyor … | Verbindung zur Kassa: `linkConnecting` |
+| Keine Verbindung zur Kassa | Kasaya bağlantı yok | Verbindung zur Kassa: `linkOffline` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1052,5 +1083,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda. | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} tane değil: Kartla ödeme açık. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} tane değil: Kartla ödeme açık.". Passt das? |
 | Einstellungen: `settingsAccessAll` | Alle | Herkes | Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Herkes", die Wortliste nennt für "Alle" aber "Tümü". Soll die Taste "Tümü" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen. |
+| Einrichtung: `setupHandheldHint` | Mit dem Code von der Kassa | Kasadaki kodla | Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "Kasadaki kodla". Passt das? |
+| Handgerät: `handheldNeedsVersion` | Dieses Handgerät braucht Version {version}. | Bu el terminali {version} sürümüne ihtiyaç duyuyor. | Satz "Dieses Handgerät braucht Version {version}.": "Bu el terminali {version} sürümüne ihtiyaç duyuyor." (Endung nach der Versionsnummer). Passt das? |
+| Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | Kassa'nın kamerayı kullanma izni yok. | Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa'nın kamerayı kullanma izni yok.". Passt das? |
+| Handgerät: `handheldScanAgain` | Noch einmal scannen | Tekrar tara | Taste "Noch einmal scannen" (nicht in der Wortliste): "Tekrar tara". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

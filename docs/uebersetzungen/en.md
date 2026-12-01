@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 819 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 835 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -965,6 +965,37 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} bekommt noch {amount} Trinkgeld. | {name} still gets {amount} in tips. | Abrechnung: `settlementTipOwedFor` |
 | Mitarbeiter heute | Staff today | Abrechnung: `settlementStaffToday` |
 
+## Einrichtung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Als Handgerät verbinden | Connect as handheld | Einrichtung: `setupHandheld` |
+| Mit dem Code von der Kassa | With the code from the register | Einrichtung: `setupHandheldHint` |
+
+## Handgerät
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden. | Scan the code at the register: Settings, Handhelds, Connect handheld. | Handgerät: `handheldScanHint` |
+| Zurück | Back | Handgerät: `handheldBack` |
+| Verbinde … | Connecting … | Handgerät: `handheldConnecting` |
+| Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | Connected to {name}. This device is Handheld {number}. | Handgerät: `handheldPaired` |
+| Die Kassa ist in diesem WLAN nicht erreichbar. | The register can't be reached on this Wi-Fi. | Handgerät: `handheldUnreachable` |
+| Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen. | This code is no longer valid. Show a new code at the register. | Handgerät: `handheldCodeExpired` |
+| Dieses Handgerät braucht Version {version}. | This handheld needs version {version}. | Handgerät: `handheldNeedsVersion` |
+| Die Kassa darf die Kamera nicht verwenden. | Kassa is not allowed to use the camera. | Handgerät: `handheldCameraDenied` |
+| Noch einmal | Try again | Handgerät: `handheldCameraRetry` |
+| Noch einmal scannen | Scan again | Handgerät: `handheldScanAgain` |
+| Handgerät {number} | Handheld {number} | Handgerät: `handheldNumber` |
+
+## Verbindung zur Kassa
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Verbunden mit {name} | Connected to {name} | Verbindung zur Kassa: `linkOnline` |
+| Verbinde … | Connecting … | Verbindung zur Kassa: `linkConnecting` |
+| Keine Verbindung zur Kassa | No connection to the register | Verbindung zur Kassa: `linkOffline` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1046,5 +1077,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}. | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} not handed over: card payment pending. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not handed over: card payment pending.". Passt das? |
 | Einstellungen: `settingsAccessAll` | Alle | Everyone | Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen. |
+| Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | Kassa is not allowed to use the camera. | Satz, wenn die App die Kamera nicht verwenden darf; "Kassa" ist der Name der App: "Kassa is not allowed to use the camera.". Passt das? |
+| Handgerät: `handheldScanAgain` | Noch einmal scannen | Scan again | Taste "Noch einmal scannen" (nicht in der Wortliste; wie "Neu scannen"): "Scan again". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

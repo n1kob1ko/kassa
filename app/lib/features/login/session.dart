@@ -18,6 +18,10 @@ class SessionController extends Notifier<Staff?> {
   }
 
   void logout() => state = null;
+
+  /// Übernimmt die Person, die die Kassa nach der PIN am Handgerät genannt
+  /// hat; null meldet ab.
+  void adopt(Staff? staff) => state = staff;
 }
 
 final sessionProvider = NotifierProvider<SessionController, Staff?>(

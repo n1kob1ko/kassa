@@ -8,6 +8,8 @@ import 'core/app_language.dart';
 import 'core/orientation_policy.dart';
 import 'data/providers.dart';
 import 'data/settings_repository.dart';
+import 'domain/device_role.dart';
+import 'features/handheld/handheld_home.dart';
 import 'features/login/pin_screen.dart';
 import 'features/login/session.dart';
 import 'features/setup/setup_screen.dart';
@@ -192,6 +194,10 @@ class _Home extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Ein Handgerät hat keine Einrichtung, keine Anmeldung der Kassa und
+    // keine Kassa: nur seine eigene Wurzel.
+    final role = ref.watch(deviceRoleProvider);
+    if (role.value == DeviceRole.handheld) return const HandheldHome();
     // Solange die Datenbank das erste Mal gelesen wird: nur der Grund.
     final setup = ref.watch(setupCompleteProvider);
     final complete = setup.value;
@@ -206,8 +212,12 @@ class _Home extends ConsumerWidget {
         },
       );
     }
-    // Die Einrichtung bleibt Deutsch: von links nach rechts.
-    if (!complete) return const Ltr(child: SetupScreen());
+    if (!complete) {
+      // Erst die Rolle kennen: ein Handgerät sieht die Einrichtung nie.
+      if (!role.hasValue && !role.hasError) return const _EmptyScreen();
+      // Die Einrichtung bleibt Deutsch: von links nach rechts.
+      return const Ltr(child: SetupScreen());
+    }
     if (ref.watch(sessionProvider) == null) return const PinScreen();
     return const ShellScreen();
   }

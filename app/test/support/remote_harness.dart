@@ -17,6 +17,9 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/app.dart';
 import 'package:kassa/core/app_language.dart' show KitchenMode, RegisterKind;
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/database.dart';
@@ -27,6 +30,7 @@ import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/devices/device_providers.dart';
+import 'package:kassa/devices/qr_scanner.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/menu_dictionary.dart';
 import 'package:kassa/domain/order.dart';
@@ -45,12 +49,16 @@ import 'package:kassa/remote/hub.dart';
 import 'package:kassa/remote/mirror.dart';
 import 'package:kassa/remote/mirror_publisher.dart';
 import 'package:kassa/remote/mirror_wire.dart' show menuStampOf;
+import 'package:kassa/remote/pairing_code.dart';
+import 'package:kassa/remote/remote_providers.dart';
 import 'package:kassa/remote/secure_link.dart';
+import 'package:material_ui/material_ui.dart' hide ValueNotifier;
 import 'package:uuid/uuid.dart';
 
 import '../remote/handheld_rig.dart' show content, until;
 import 'demo_fixtures.dart' as demo;
 import 'fake_devices.dart';
+import 'pump.dart';
 import 'station_rig.dart';
 
 export '../remote/handheld_rig.dart' show content, until;
@@ -716,4 +724,175 @@ Future<void> _poll(
     }
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
+}
+
+// --- Das Handgerät als App (Stufe 4b-1, Task 10) ---
+
+/// Die Kamera im Test: Tests rufen [onCode] und [onDenied] selbst.
+class FakeCamera {
+  void Function(String text)? _onCode;
+  VoidCallback? _onDenied;
+
+  /// Wie oft das Bild der Kamera neu gebaut wurde.
+  int builds = 0;
+
+  Widget build({
+    required void Function(String text) onCode,
+    required VoidCallback onDenied,
+  }) {
+    builds++;
+    _onCode = onCode;
+    _onDenied = onDenied;
+    return const ColoredBox(
+      key: Key('fake-camera'),
+      color: Color(0xFF26343A),
+      child: SizedBox.expand(),
+    );
+  }
+
+  /// Die Kamera liest [text].
+  void read(String text) => _onCode!(text);
+
+  /// Die Kamera ist nicht erlaubt.
+  void deny() => _onDenied!();
+}
+
+/// Der Sucher eines Handgeräts in der App: findet [register], wenn sie
+/// erreichbar ist.
+class HarnessAppFinder implements RegisterFinder {
+  HarnessAppFinder(this.register);
+
+  final RegisterUnderTest register;
+
+  @override
+  Future<String?> find({
+    required DeviceIdentity identity,
+    String? lastAddress,
+  }) async {
+    if (register.reachable && !register._down) return register.address;
+    return null;
+  }
+}
+
+/// Die Provider eines Handgeräts in der App an [register]: Kamera,
+/// geschützter Speicher, Leitungen im Speicher, Sucher. [version] ist die
+/// Version der App am Handgerät (Standard [harnessApp]); [dialGate] lässt
+/// jedes Anklopfen warten, solange es nicht erfüllt ist.
+List<Override> handheldAppOverrides({
+  required RegisterUnderTest register,
+  required FakeCamera camera,
+  required IdentityStore identities,
+  String Function()? version,
+  Completer<void> Function()? dialGate,
+}) => [
+  qrScanBuilderProvider.overrideWithValue(camera.build),
+  identityStoreProvider.overrideWithValue(identities),
+  dialProvider.overrideWithValue((address) async {
+    final gate = dialGate?.call();
+    if (gate != null) await gate.future;
+    final (hand, _) = await register.connect(address);
+    return hand;
+  }),
+  registerFinderProvider.overrideWithValue(HarnessAppFinder(register)),
+  remoteAppVersionProvider.overrideWith((ref) => version?.call() ?? harnessApp),
+];
+
+// --- Widget-Tests mit Kassa und Handgerät als App ---
+
+/// 50 ms auf der Uhr des Tests und ein kurzes Stück echte Zeit: Die Ströme
+/// der Datenbanken (drift) melden sich nur in echter Zeit.
+Future<void> handheldTick(WidgetTester t) async {
+  await t.pump(const Duration(milliseconds: 50));
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 2)));
+}
+
+/// Wartet auf [work] und lässt dabei beide Uhren laufen (siehe [handheldTick]).
+Future<T> handheldRun<T>(WidgetTester t, Future<T> work) async {
+  var done = false;
+  late T value;
+  Object? error;
+  work.then(
+    (v) {
+      value = v;
+      done = true;
+    },
+    onError: (Object e) {
+      error = e;
+      done = true;
+    },
+  );
+  for (var i = 0; i < 400 && !done; i++) {
+    await handheldTick(t);
+  }
+  if (error != null) throw error!;
+  if (!done) throw StateError('Die Kassa im Test antwortet nicht.');
+  return value;
+}
+
+/// Ein neuer Code an der Kassa.
+Future<PairingCode> newPairing(WidgetTester t, HandheldHub hub) => handheldRun(
+  t,
+  hub.startPairing(addresses: [harnessAddress], port: handheldPort),
+);
+
+/// Die Kassa im Test. Sie startet und endet in echter Zeit (ihre
+/// Datenbank liest dabei Dateien des Tests).
+Future<RegisterUnderTest> startRegister(WidgetTester t) async =>
+    (await t.runAsync(RegisterUnderTest.start))!;
+
+/// Lässt die Uhren in Schritten zu 50 ms laufen, bis [finder] etwas findet.
+Future<void> handheldUntil(WidgetTester t, Finder finder, {int steps = 200}) async {
+  for (var i = 0; i < steps; i++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await handheldTick(t);
+  }
+  expect(finder, findsWidgets, reason: 'kam nicht');
+}
+
+/// Startet die App an einer frischen Installation (oder mit [prepare] an
+/// ihrer Datenbank) neben der Kassa [register].
+Future<void> startHandheldApp(
+  WidgetTester t,
+  RegisterUnderTest register, {
+  required FakeCamera camera,
+  required MemoryIdentityStore ids,
+  Size size = const Size(360, 640),
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+  String Function()? version,
+  Completer<void> Function()? dialGate,
+  Future<void> Function(ProviderContainer c)? prepare,
+}) async {
+  final overrides = [
+    ...await memoryOverrides(seeded: false),
+    ...handheldAppOverrides(
+      register: register,
+      camera: camera,
+      identities: ids,
+      version: version,
+      dialGate: dialGate,
+    ),
+  ];
+  if (prepare != null) {
+    final c = ProviderContainer(overrides: overrides);
+    await prepare(c);
+    c.dispose();
+  }
+  await pumpApp(
+    t,
+    const KassaApp(),
+    overrides: overrides,
+    size: size,
+    brightness: brightness,
+    textScale: textScale,
+  );
+  await t.pump();
+  await t.pump();
+}
+
+/// Beendet App und Kassa, damit kein Zeitgeber übrig bleibt.
+Future<void> endHandheldApp(WidgetTester t, RegisterUnderTest register) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(milliseconds: 10));
+  await handheldRun(t, register.stop());
 }

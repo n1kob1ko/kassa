@@ -2896,4 +2896,62 @@ class L10nTr extends L10n {
   String handOverAllSkipped(int n) {
     return '$n tane değil: Kartla ödeme açık.';
   }
+
+  @override
+  String get setupHandheld => 'El terminali olarak bağla';
+
+  @override
+  String get setupHandheldHint => 'Kasadaki kodla';
+
+  @override
+  String get handheldScanHint =>
+      'Kasadaki kodu tarayın: Ayarlar, El terminalleri, El terminali bağla.';
+
+  @override
+  String get handheldBack => 'Geri';
+
+  @override
+  String get handheldConnecting => 'Bağlanıyor …';
+
+  @override
+  String handheldPaired(String name, int number) {
+    return '$name ile bağlandı. Bu cihaz El terminali $number.';
+  }
+
+  @override
+  String get handheldUnreachable => 'Kasaya bu Wi-Fi ağında ulaşılamıyor.';
+
+  @override
+  String get handheldCodeExpired =>
+      'Bu kod artık geçerli değil. Kasada yeni bir kod gösterin.';
+
+  @override
+  String handheldNeedsVersion(String version) {
+    return 'Bu el terminali $version sürümüne ihtiyaç duyuyor.';
+  }
+
+  @override
+  String get handheldCameraDenied => 'Kassa\'nın kamerayı kullanma izni yok.';
+
+  @override
+  String get handheldCameraRetry => 'Tekrar dene';
+
+  @override
+  String get handheldScanAgain => 'Tekrar tara';
+
+  @override
+  String handheldNumber(int number) {
+    return 'El terminali $number';
+  }
+
+  @override
+  String linkOnline(String name) {
+    return '$name ile bağlı';
+  }
+
+  @override
+  String get linkConnecting => 'Bağlanıyor …';
+
+  @override
+  String get linkOffline => 'Kasaya bağlantı yok';
 }

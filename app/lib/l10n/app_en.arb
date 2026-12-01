@@ -818,5 +818,21 @@
   "settlementTipOwedFor": "{name} still gets {amount} in tips.",
   "settlementStaffToday": "Staff today",
   "handOverAllDone": "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.",
-  "handOverAllSkipped": "{n} not handed over: card payment pending."
+  "handOverAllSkipped": "{n} not handed over: card payment pending.",
+  "setupHandheld": "Connect as handheld",
+  "setupHandheldHint": "With the code from the register",
+  "handheldScanHint": "Scan the code at the register: Settings, Handhelds, Connect handheld.",
+  "handheldBack": "Back",
+  "handheldConnecting": "Connecting …",
+  "handheldPaired": "Connected to {name}. This device is Handheld {number}.",
+  "handheldUnreachable": "The register can't be reached on this Wi-Fi.",
+  "handheldCodeExpired": "This code is no longer valid. Show a new code at the register.",
+  "handheldNeedsVersion": "This handheld needs version {version}.",
+  "handheldCameraDenied": "Kassa is not allowed to use the camera.",
+  "handheldCameraRetry": "Try again",
+  "handheldScanAgain": "Scan again",
+  "handheldNumber": "Handheld {number}",
+  "linkOnline": "Connected to {name}",
+  "linkConnecting": "Connecting …",
+  "linkOffline": "No connection to the register"
 }

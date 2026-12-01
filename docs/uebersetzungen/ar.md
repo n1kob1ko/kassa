@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 819 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 835 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -965,6 +965,37 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {name} bekommt noch {amount} Trinkgeld. | ما زال لـ{name} مبلغ {amount} من البقشيش. | Abrechnung: `settlementTipOwedFor` |
 | Mitarbeiter heute | الموظفون اليوم | Abrechnung: `settlementStaffToday` |
 
+## Einrichtung
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Als Handgerät verbinden | الاتصال كجهاز محمول | Einrichtung: `setupHandheld` |
+| Mit dem Code von der Kassa | باستخدام الرمز من الكاشير | Einrichtung: `setupHandheldHint` |
+
+## Handgerät
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Den Code an der Kassa scannen: Einstellungen, Handgeräte, Handgerät verbinden. | امسح الرمز على الكاشير: الإعدادات، الأجهزة المحمولة، ربط جهاز محمول. | Handgerät: `handheldScanHint` |
+| Zurück | رجوع | Handgerät: `handheldBack` |
+| Verbinde … | جارٍ الاتصال … | Handgerät: `handheldConnecting` |
+| Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}. | Handgerät: `handheldPaired` |
+| Die Kassa ist in diesem WLAN nicht erreichbar. | لا يمكن الوصول إلى الكاشير عبر شبكة Wi-Fi هذه. | Handgerät: `handheldUnreachable` |
+| Der Code gilt nicht mehr. An der Kassa einen neuen Code zeigen. | لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الكاشير. | Handgerät: `handheldCodeExpired` |
+| Dieses Handgerät braucht Version {version}. | يحتاج هذا الجهاز المحمول إلى الإصدار {version}. | Handgerät: `handheldNeedsVersion` |
+| Die Kassa darf die Kamera nicht verwenden. | لا يُسمح لتطبيق Kassa باستخدام الكاميرا. | Handgerät: `handheldCameraDenied` |
+| Noch einmal | حاول مرة أخرى | Handgerät: `handheldCameraRetry` |
+| Noch einmal scannen | امسح مرة أخرى | Handgerät: `handheldScanAgain` |
+| Handgerät {number} | الجهاز المحمول {number} | Handgerät: `handheldNumber` |
+
+## Verbindung zur Kassa
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Verbunden mit {name} | متصل بـ {name} | Verbindung zur Kassa: `linkOnline` |
+| Verbinde … | جارٍ الاتصال … | Verbindung zur Kassa: `linkConnecting` |
+| Keine Verbindung zur Kassa | لا يوجد اتصال بالكاشير | Verbindung zur Kassa: `linkOffline` |
+
 ## Unsicher
 
 | Wo | Deutsch | Übersetzung | Warum |
@@ -1053,3 +1084,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tisch übergeben: `handOverAllDone` | {count, plural, one{1 Tisch gehört} other{{count} Tische gehören}} jetzt {to}. | {count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}} | Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das? |
 | Tisch übergeben: `handOverAllSkipped` | {n} nicht: Kartenzahlung offen. | {n} لم تُسلَّم: دفع البطاقة مفتوح. | Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das? |
 | Einstellungen: `settingsAccessAll` | Alle | الجميع | Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "الجميع", die Wortliste nennt für "Alle" aber "الكل". Soll die Taste "الكل" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen. |
+| Einrichtung: `setupHandheldHint` | Mit dem Code von der Kassa | باستخدام الرمز من الكاشير | Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "باستخدام الرمز من الكاشير". Passt das? |
+| Handgerät: `handheldPaired` | Verbunden mit {name}. Dieses Gerät ist Handgerät {number}. | تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}. | Satz nach dem Scannen mit Namen in lateinischer Schrift und Zahl: "تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}." Bitte lesen. |
+| Handgerät: `handheldCameraDenied` | Die Kassa darf die Kamera nicht verwenden. | لا يُسمح لتطبيق Kassa باستخدام الكاميرا. | Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "لا يُسمح لتطبيق Kassa باستخدام الكاميرا.". Passt das? |
+| Handgerät: `handheldScanAgain` | Noch einmal scannen | امسح مرة أخرى | Taste "Noch einmal scannen" (nicht in der Wortliste): "امسح مرة أخرى". Passt das? |

@@ -52,6 +52,9 @@ const _areas = {
   'hand': 'Tisch übergeben',
   'staff': 'Mitarbeiter',
   'settlement': 'Abrechnung',
+  'setup': 'Einrichtung',
+  'handheld': 'Handgerät',
+  'link': 'Verbindung zur Kassa',
 };
 
 /// Stellen, bei denen die Übersetzung unsicher ist, je Sprache: Schlüssel
@@ -163,6 +166,8 @@ const _unsure = <String, Map<String, String>>{
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 table now belongs} other{{count} tables now belong}} to {to}.". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} not handed over: card payment pending.". Passt das?',
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Everyone", die Wortliste nennt für "Alle" aber "All". Soll die Taste "All" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
+    'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf; "Kassa" ist der Name der App: "Kassa is not allowed to use the camera.". Passt das?',
+    'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste; wie "Neu scannen"): "Scan again". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -280,6 +285,10 @@ const _unsure = <String, Map<String, String>>{
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, other{{count} 张桌现在归 {to} 负责。}}". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} 张未转交：刷卡付款未完成。". Passt das?',
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "所有人", die Wortliste nennt für "Alle" aber "全部". Soll die Taste "全部" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
+    'setupHandheldHint': 'Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "使用收银机上的二维码". Passt das?',
+    'handheldUnreachable': 'Satz "Die Kassa ist in diesem WLAN nicht erreichbar." (abgeleitet): "在此 Wi-Fi 网络中无法连接到收银机。". Passt das?',
+    'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "再扫描一次". Passt das?',
+    'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa 无权使用相机。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -401,6 +410,10 @@ const _unsure = <String, Map<String, String>>{
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{1 masa} other{{count} masa}} artık {to} sorumluluğunda.". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} tane değil: Kartla ödeme açık.". Passt das?',
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "Herkes", die Wortliste nennt für "Alle" aber "Tümü". Soll die Taste "Tümü" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
+    'setupHandheldHint': 'Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "Kasadaki kodla". Passt das?',
+    'handheldNeedsVersion': 'Satz "Dieses Handgerät braucht Version {version}.": "Bu el terminali {version} sürümüne ihtiyaç duyuyor." (Endung nach der Versionsnummer). Passt das?',
+    'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "Kassa\'nın kamerayı kullanma izni yok.". Passt das?',
+    'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "Tekrar tara". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -520,6 +533,10 @@ const _unsure = <String, Map<String, String>>{
     'handOverAllDone': 'Hinweis nach "Alle übergeben" (nicht in der Wortliste, nach "handOverDone" gebaut): "3 Tische gehören jetzt Chef." Bitte jede Form lesen: "{count, plural, one{أصبحت طاولة واحدة الآن مع {to}.} two{أصبحت طاولتان الآن مع {to}.} few{أصبحت {count} طاولات الآن مع {to}.} many{أصبحت {count} طاولة الآن مع {to}.} other{أصبحت {count} طاولة الآن مع {to}.}}". Passt das?',
     'handOverAllSkipped': 'Zusatz nach "Alle übergeben" (nicht in der Wortliste, abgeleitet): "1 nicht: Kartenzahlung offen.": "{n} لم تُسلَّم: دفع البطاقة مفتوح.". Passt das?',
     'settingsAccessAll': 'Taste "Alle" in der Karte "Mitarbeiter" (wer darf einen besetzten Tisch öffnen): hier steht der alte Text der Einstellungen "الجميع", die Wortliste nennt für "Alle" aber "الكل". Soll die Taste "الكل" heißen? Der alte Schlüssel bleibt, er steht auch an anderen Stellen der Einstellungen.',
+    'setupHandheldHint': 'Kleine Zeile unter "Als Handgerät verbinden" (nicht in der Wortliste, abgeleitet): "باستخدام الرمز من الكاشير". Passt das?',
+    'handheldPaired': 'Satz nach dem Scannen mit Namen in lateinischer Schrift und Zahl: "تم الاتصال بـ {name}. هذا الجهاز هو الجهاز المحمول {number}." Bitte lesen.',
+    'handheldCameraDenied': 'Satz, wenn die App die Kamera nicht verwenden darf ("Kassa" ist der Name der App): "لا يُسمح لتطبيق Kassa باستخدام الكاميرا.". Passt das?',
+    'handheldScanAgain': 'Taste "Noch einmal scannen" (nicht in der Wortliste): "امسح مرة أخرى". Passt das?',
   },
 };
 

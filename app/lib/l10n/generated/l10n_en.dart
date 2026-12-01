@@ -2910,4 +2910,63 @@ class L10nEn extends L10n {
   String handOverAllSkipped(int n) {
     return '$n not handed over: card payment pending.';
   }
+
+  @override
+  String get setupHandheld => 'Connect as handheld';
+
+  @override
+  String get setupHandheldHint => 'With the code from the register';
+
+  @override
+  String get handheldScanHint =>
+      'Scan the code at the register: Settings, Handhelds, Connect handheld.';
+
+  @override
+  String get handheldBack => 'Back';
+
+  @override
+  String get handheldConnecting => 'Connecting …';
+
+  @override
+  String handheldPaired(String name, int number) {
+    return 'Connected to $name. This device is Handheld $number.';
+  }
+
+  @override
+  String get handheldUnreachable =>
+      'The register can\'t be reached on this Wi-Fi.';
+
+  @override
+  String get handheldCodeExpired =>
+      'This code is no longer valid. Show a new code at the register.';
+
+  @override
+  String handheldNeedsVersion(String version) {
+    return 'This handheld needs version $version.';
+  }
+
+  @override
+  String get handheldCameraDenied => 'Kassa is not allowed to use the camera.';
+
+  @override
+  String get handheldCameraRetry => 'Try again';
+
+  @override
+  String get handheldScanAgain => 'Scan again';
+
+  @override
+  String handheldNumber(int number) {
+    return 'Handheld $number';
+  }
+
+  @override
+  String linkOnline(String name) {
+    return 'Connected to $name';
+  }
+
+  @override
+  String get linkConnecting => 'Connecting …';
+
+  @override
+  String get linkOffline => 'No connection to the register';
 }
