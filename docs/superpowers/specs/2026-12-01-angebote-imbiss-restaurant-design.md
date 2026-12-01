@@ -54,7 +54,7 @@ Neu: **Die Art ist ein Angebot.** Niko legt beim Einrichten in der Verwaltung pr
 - `POST /api/admin/businesses` nimmt wahlweise `plan` mit. Die Verwaltung schickt es immer mit.
 - Neu: `PUT /api/admin/businesses/:b/plan` mit `{ "plan": "imbiss" | "restaurant" }`. Nur Anbieter. Zieht eine neue Änderungs-Nummer für die Zeile des Betriebs, schreibt `business.plan` in den Verlauf (alt und neu). Gleicher Wert wie vorher: nichts ändert sich, keine neue Nummer. Zurück auf "nicht festgelegt" geht nicht.
 - `GET /api/admin/businesses` und `GET /api/admin/businesses/:b` liefern `plan`.
-- Pull: die Zeile `business` trägt `plan` (Wert oder `null`).
+- Pull: die Zeile `business` trägt `plan`, sobald ein Angebot festgelegt ist. Ohne Angebot fehlt der Schlüssel (so bleiben die gemeinsamen Beispieldaten und die App-Tests gleich); das Tablet liest einen fehlenden Schlüssel wie `null`.
 
 ### 5.2 Verwaltung im Browser
 
@@ -92,3 +92,10 @@ Neu: **Die Art ist ein Angebot.** Niko legt beim Einrichten in der Verwaltung pr
 - Preise der Angebote, und ob sie auf die Website kommen.
 - Ob ein Restaurant-Kunde einzelne Kassen auf Imbiss stellen darf (so gebaut) oder nicht.
 - Welches Angebot YICHI und Nikos Testbetrieb bekommen (Niko trägt es in der Verwaltung ein).
+
+## 8. Stand (1.12.2026)
+
+- **Server** (Migration `0010`, `PUT /api/admin/businesses/:b/plan`, `plan` in Liste, Einzelansicht und Pull): gebaut, 10 neue Tests, ganze Server-Prüfung grün (722 Tests). Ausgerollt am 1.12.2026, 14:39 Wien, Zweig `claude/project-thread-7pguhy`@f1adf50.
+- **Verwaltung** (Wahl beim Anlegen, Karte "Angebot", Schild in der Liste): gebaut, eigene Browser-Prüfung `web/e2e/plan.spec.ts`. Angepasst wurden drei alte Server-Tests (neues Feld `plan` in Liste, Einzelansicht, Dateiliste, Migrationsliste) und zwei alte Browser-Prüfungen (`flow.spec.ts`, `shots.spec.ts`: der Dialog "Betrieb anlegen" verlangt jetzt zuerst das Angebot).
+- **Website**: Abschnitt "Angebote" mit Reitern Imbiss, Restaurant, Handel (bald); Links `#imbiss`, `#restaurant`, `#handel` öffnen den Reiter. Ausgerollt am 1.12.2026 (`kassa-website`, Zweig 7pguhy@54921b1).
+- **Tablet** (5.3): noch nicht gebaut. Kommt als 1.19.0 mit Datenbank 16, sobald 1.18.0 (Stufe 4b-2a) hochgeladen ist. Bis dahin ändert sich am Tablet nichts: 1.17.0 kennt `plan` nicht und lässt den Chef weiter wählen.
