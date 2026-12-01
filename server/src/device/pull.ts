@@ -82,7 +82,7 @@ export function installPullRoutes(app: FastifyInstance): void {
         const take = limit + 1;
         const out: Change[] = [];
         const business = await c.query(
-          `select b.name, b.address_lines, b.vat_id, b.receipt_footer, b.change_seq, f.id as logo_id, f.color as logo_color
+          `select b.name, b.address_lines, b.vat_id, b.receipt_footer, b.plan, b.change_seq, f.id as logo_id, f.color as logo_color
              from businesses b left join files f on f.id = b.logo_file_id
             where b.id = $1 and b.change_seq > $2`,
           [register.businessId, since],
@@ -97,6 +97,9 @@ export function installPullRoutes(app: FastifyInstance): void {
               vatId: r.vat_id,
               receiptFooter: r.receipt_footer,
               logo: r.logo_id === null ? null : { id: r.logo_id, color: r.logo_color },
+              // Das Angebot nur, wenn der Anbieter es festgelegt hat: ohne Wert bleibt die Zeile wie in 1.17.0, und das
+              // Tablet wählt selbst. Zurück auf "nicht festgelegt" gibt es nicht.
+              ...(r.plan === null ? {} : { plan: r.plan }),
             },
           });
         }

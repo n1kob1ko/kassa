@@ -237,7 +237,7 @@ describe('Logo', () => {
     expect(after.business.logo).toEqual({ id: f.id, color: f.color });
     expect((await detail(businessId, chef.cookie)).business.logo).toEqual({ id: f.id, color: f.color });
     // Nur das Feld kommt dazu.
-    expect(Object.keys(after.business).sort()).toEqual(['addressLines', 'counts', 'id', 'logo', 'name', 'receiptFooter', 'vatId']);
+    expect(Object.keys(after.business).sort()).toEqual(['addressLines', 'counts', 'id', 'logo', 'name', 'plan', 'receiptFooter', 'vatId']);
     // Der zweite Betrieb sieht davon nichts, auch nicht über die Adresse des ersten.
     expect((await detail(otherBusinessId)).business.logo).toBeNull();
     expect((await detail(otherBusinessId, otherChef.cookie)).business.logo).toBeNull();
