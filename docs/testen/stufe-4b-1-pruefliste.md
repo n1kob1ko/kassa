@@ -20,6 +20,7 @@ Wichtig zum Test:
 - **Ohne Verbindung wird nichts von selbst nachgeschickt.** Kommt die Verbindung wieder, musst du selbst noch einmal auf "Bestellen" tippen. Die einzige Ausnahme: Das Handgerät sagt "Tisch 5: bestellt." (oder einen anderen Tisch mit "bestellt."). Dann ist die Bestellung schon an der Kassa, und du tippst nicht noch einmal.
 - **Ein Telefon, das einmal Handgerät ist, wird nur durch neues Installieren wieder zur Kassa.** Willst du das Telefon nach dem Test wieder als Kassa verwenden: App deinstallieren und neu installieren.
 - Wo "Tisch 5", "Tisch 6" steht, nimm irgendeinen freien Tisch. Die Speisen und Getränke sind nur Beispiele.
+- **Der QR-Code ist wie ein Schlüssel für dieses eine Handgerät.** Niemand soll ihn fotografieren. Im Zweifel das Handgerät an der Kassa entfernen und neu verbinden.
 
 Du brauchst: das Tablet mit der Kassa, die neue Version 1.17.0 (bekommst du von mir), ein Android-Telefon (Android 8 oder neuer, mit Kamera), den Bondrucker und den Küchendrucker mit Papier, das WLAN des Lokals.
 
@@ -132,7 +133,7 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
 ## G. WLAN am Telefon aus und wieder an
 
 - [ ] **Was du tust:** Am Telefon "Tisch 8" öffnen, einen Artikel in "Neu" legen. Dann das WLAN am Telefon ausschalten.
-  **Was du sehen sollst:** Nach höchstens fünf Sekunden steht oben ein roter Balken "Keine Verbindung zur Kassa". Der Stand darunter ist abgeblendet und trägt "Stand von" mit der Uhrzeit. "Bestellen" ist gesperrt und sagt "Noch nicht in der Küche. Warte auf die Kassa …".
+  **Was du sehen sollst:** Nach etwa sechs Sekunden steht oben ein roter Balken "Keine Verbindung zur Kassa". Der Stand darunter ist abgeblendet und trägt "Stand von" mit der Uhrzeit. "Bestellen" ist gesperrt und sagt "Noch nicht in der Küche. Warte auf die Kassa …".
 - [ ] **Was du tust:** Ohne Verbindung noch einen Artikel antippen.
   **Was du sehen sollst:** Er kommt in "Neu". Der Gast redet weiter, du kannst weiter bonieren. In der Küche kommt nichts.
 - [ ] **Was du tust:** Die App am Telefon ganz schließen und wieder öffnen (WLAN bleibt aus). Etwa zehn Sekunden warten.
@@ -153,7 +154,7 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
 ## H. Tablet neu starten
 
 - [ ] **Was du tust:** Am Telefon einen Tisch öffnen und einen Artikel in "Neu" legen. Dann das Tablet ganz neu starten (ausschalten und einschalten).
-  **Was du sehen sollst:** Am Telefon kommt nach höchstens fünf Sekunden der rote Balken "Keine Verbindung zur Kassa". Bist du am Telefon nicht angemeldet, steht nach etwa zehn Sekunden "Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?" mit "Noch einmal suchen" und "Neu scannen". Tippe nicht "Neu scannen".
+  **Was du sehen sollst:** Am Telefon kommt nach etwa sechs Sekunden der rote Balken "Keine Verbindung zur Kassa". Bist du am Telefon nicht angemeldet, steht nach etwa zehn Sekunden "Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?" mit "Noch einmal suchen" und "Neu scannen". Tippe nicht "Neu scannen".
 - [ ] **Was du tust:** Am Tablet die Kassa öffnen, wenn sie nicht von selbst startet, und warten.
   **Was du sehen sollst:** Das Telefon verbindet sich nach ein paar Sekunden von selbst wieder (oder nach "Noch einmal suchen"). Steht "Bitte neu anmelden.", gib deine PIN noch einmal ein. Der Artikel in "Neu" ist noch da. An der Kassa ist alles Bestellte noch da.
 - [ ] **Was du tust:** "Bestellen" tippen.
@@ -161,7 +162,7 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
 
 ## I. Handgerät entfernen und neu scannen
 
-- [ ] **Was du tust:** Am Telefon "Tisch 9" öffnen, einen Artikel in "Neu" legen, nicht bestellen und zurück zu den Tischen gehen. Dann an der Kassa in der Karte "Handgeräte" bei "Handgerät 1" auf "Entfernen" tippen.
+- [ ] **Was du tust:** Am Telefon "Tisch 9" öffnen (ein freier Tisch, an dem nichts bestellt ist), einen Artikel in "Neu" legen, nicht bestellen und zurück zu den Tischen gehen. Dann an der Kassa in der Karte "Handgeräte" bei "Handgerät 1" auf "Entfernen" tippen.
   **Was du sehen sollst:** Unten steht "Handgerät 1 entfernt." mit "Rückgängig". Am Telefon steht nach ein paar Sekunden "Dieses Handgerät ist an der Kassa nicht mehr angemeldet." mit "Noch einmal versuchen" und "Neu scannen". Am Telefon geht nichts mehr.
 - [ ] **Was du tust:** Gleich an der Kassa "Rückgängig" tippen (die Meldung bleibt etwa sieben Sekunden).
   **Was du sehen sollst:** Nach höchstens zehn Sekunden ist das Telefon wieder verbunden, von selbst oder nach "Noch einmal versuchen". Steht "Bitte neu anmelden." oder die PIN-Eingabe, gib deine PIN ein. In der Karte steht "Handgerät 1" wieder mit grünem Punkt.

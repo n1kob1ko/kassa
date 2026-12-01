@@ -264,7 +264,7 @@ Anders wird: Die eine Wahrheit liegt am Server, nicht an der Hauptkassa. Die Hau
 
 ## 11. Nachträge aus dem Bau
 
-Stand: 01.12.2026, nach Aufgabe 16 des Bauplans. Hier steht jede Festlegung aus dem Bau, die diesen Entwurf ergänzt oder von ihm abweicht. Die Nummern (P5, P6 und so weiter) sind die Festlegungen im Protokoll des Baus. Festlegungen, die nur den Ablauf des Baus betreffen, stehen hier nicht.
+Stand: 01.12.2026, nach Aufgabe 16 des Bauplans und der Schlussprüfung. Hier steht jede Festlegung aus dem Bau, die diesen Entwurf ergänzt oder von ihm abweicht. Die Nummern (P5, P6 und so weiter) sind die Festlegungen im Protokoll des Baus. Festlegungen, die nur den Ablauf des Baus betreffen, stehen hier nicht.
 
 ### 11.1 Festlegungen
 
@@ -285,6 +285,9 @@ Stand: 01.12.2026, nach Aufgabe 16 des Bauplans. Hier steht jede Festlegung aus 
 15. **"Bestellen" darf fehlen, solange "Stornieren" oder "Mehr" offen ist** (zu 5.3 und 7, P20). "Bestellen ist immer sichtbar" gilt für den Bildschirm der Bestellung: Die Taste rollt nie weg und wird von Karte und "Neu" nie verdeckt. Solange das Blatt "Stornieren" oder "Mehr" offen ist, fehlt der Balken. Das sind eigene kurze Aufgaben mit eigener Haupttaste, und zwei Haupttasten übereinander laden zum falschen Tipp ein. Schließt das Blatt, steht "Bestellen" sofort wieder.
 16. **"Zwischenrechnung" heißt wie an der Kassa** (zu 5.3 "Mehr", P21). Der Eintrag in "Mehr" heißt "Zwischenrechnung", nicht "Zwischenrechnung drucken". Dasselbe Wort an beiden Geräten.
 17. **Weg zum Scannen ohne Übergang bei weniger Bewegung** (zu 5.1 und 7, P23). Ist am Telefon "weniger Bewegung" eingestellt, geht "Als Handgerät verbinden" am ersten Bildschirm ohne Übergang zum Scannen. Ohne diese Einstellung ist der Übergang wie bei den drei alten Wegen.
+18. **Alter Zweifel: an der Kassa nachsehen** (zu 5.5 und 5.6, ergänzt Punkt 14, P26). Die Kassa löscht beim Tagesabschluss alte Aufträge, wie 5.6 sagt. Derselbe Auftrag bekommt darum nur etwa zwei Geschäftstage lang dieselbe Antwort; danach sagt die Kassa auf die Nachfrage "unbekannt". Das Handgerät misst darum, wann "Bestellen" getippt wurde (mit seiner eigenen Uhr, auch über einen Neustart der App). Sagt die Kassa "unbekannt" und ist das "Bestellen" älter als sechs Stunden, wird "Neu" wieder frei (die Artikel bleiben), und der Satz lautet "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." Ist es jünger, bleibt es bei "Tisch 5 ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen." Sagt die Kassa ausdrücklich "bestellt" oder "abgelehnt", gilt das wie bisher, gleich wie alt das "Bestellen" ist.
+19. **Kleine Tablets richten sich hochkant ein** (zu 5.1). Ein frisches Gerät, dessen kürzere Seite unter 600 dp ist, zeigt die Einrichtung hochkant, auch wenn es eine Kassa wird. Das gilt nur bis zum Ende der Einrichtung. In 1.16.0 war sie dort quer.
+20. **Der rote Balken und "Stand von"** (zu 5.3 "Keine Verbindung"). Der rote Balken kommt nach bis zu etwa sechs Sekunden: fünf Sekunden Stille und eine Sekunde Wartezeit, damit er bei einem kurzen Abriss nicht aufblitzt. "Stand von 19:42" zeigt die Zeit der letzten Änderung an der Kassa, nicht die des letzten Kontakts. Nach einer ruhigen halben Stunde wirkt der Stand darum älter, als er ist.
 
 ### 11.2 Alte Tests und Bilder
 
@@ -317,4 +320,6 @@ Punkte aus der Prüfung, die noch nicht behoben sind und die ein Kellner oder Ni
 7. Kann die Kassa nicht lauschen (der Anschluss ist belegt), sieht der Chef keinen Hinweis. Sie versucht es erst wieder, wenn die App aus dem Hintergrund zurückkommt.
 8. Scheitert am Handgerät das Speichern von "Neu", sagt es nichts. Nach einem Neustart fehlen die Artikel dann ohne Hinweis.
 9. Ohne Verbindung kann bis zu zehn Sekunden "Wird gesendet …" stehen. "Rückgängig" nach dem Übergeben ist ohne Verbindung nicht gesperrt (es sagt dann "Keine Antwort von der Kassa."). Bei einem Abriss unter einer Sekunde blitzen manche Tasten kurz grau auf.
-10. Alte Aufträge der Handgeräte werden beim Tagesabschluss noch nicht gelöscht (abweichend von 5.6). Die Kassa vergisst damit nie einen Auftrag; wer das Löschen später einschaltet, muss beachten, dass das Handgerät "unbekannt" wie "abgelehnt" behandelt.
+10. Alte Aufträge der Handgeräte werden beim Tagesabschluss gelöscht, wie 5.6 sagt: alles, was älter ist als der Beginn des vorigen Geschäftstags. Ein Handgerät, das länger im Zweifel liegt, bekommt auf die Nachfrage "unbekannt". Was es dann sagt, steht in 11.1 Punkt 18.
+11. Schutz gegen Störer im selben WLAN: Die Suche der Kassa hat keine Grenze; ein fremdes Gerät kann sie mit vielen Anfragen zäh machen (M1). Ein einziges fremdes Gerät kann die acht Plätze für wartende Verbindungen belegen; neue Handgeräte kommen dann eine Zeit lang nicht herein (M2). Wer die Begrüßung eines Handgeräts aufzeichnet und noch einmal schickt, bekommt eine Antwort, die ihm ohne Schlüssel nichts nützt (M3). Lesen oder Bestellen kann ein Fremder in keinem dieser Fälle.
+12. Zwei Stellen hängen nicht am Schalter für Handgeräte (M5): Die Kassa hört bei jeder offenen Bestellung auf Änderungen von außen, auch ohne Handgerät, und der Abgleich mit dem Server startet, ohne auf die Rolle des Geräts zu schauen. Ein Weg, der das heute auslöst, ist nicht bekannt.
