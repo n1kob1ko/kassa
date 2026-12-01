@@ -291,7 +291,7 @@ Stand: 01.12.2026, nach Aufgabe 16 des Bauplans und der Schlussprüfung. Hier st
 
 ### 11.2 Alte Tests und Bilder
 
-Für Version 1.17.0 liegt noch kein Ja des Besitzers vor. Auch die Versionsnummer 1.17.0 ist noch nicht gesetzt. Was hier steht, ist unberührt und wird erst nach seinem Ja angepasst.
+**Endstand (1.12.2026):** Niko hat am 1.12.2026 um 12:36 Uhr auf der Karte "Version 1.17.0 speichern und alte Tests und Bilder anpassen?" Ja gesagt. Das Ja gilt nur für Version 1.17.0 und genau für die Stellen A, S, E, M und C. Danach wurde die Versionsnummer gesetzt (`96afd75`) und alles angepasst (`0cee8e8`): 34 Tests und 44 Bilder. Kein Betrag ist betroffen, kein Test ist abgeschwächt. Bei Stelle A ist die erwartete Endversion 13 zu 14 geworden; in `migration_v13_test.dart` nimmt ein Test vor dem Vergleich die drei neuen Tabellen und vier neuen Spalten von Schritt 14 heraus und erwartet zusätzlich, dass die neuen Tabellen leer sind. Der ganze Lauf auf GitHub ist danach grün (5095 Tests). Die Liste unten zeigt den Stand vor dem Ja und bleibt zum Nachlesen stehen.
 
 **Alte Tests und Bilder aus 1.16.0, durch den Bau rot:**
 
@@ -301,11 +301,11 @@ Für Version 1.17.0 liegt noch kein Ja des Besitzers vor. Auch die Versionsnumme
 
 **Alte Bilder aus 1.16.0, später rot:**
 
-- **Stelle C**: die Bilder der Einstellungen mit der Versionszeile. Sie werden rot, sobald die Versionsnummer 1.17.0 gesetzt ist. Heute sind sie nicht rot.
+- **Stelle C**: die Bilder der Einstellungen mit der Versionszeile. Sie wurden rot, als die Versionsnummer 1.17.0 gesetzt wurde (30 Bilder in `settings_golden_test.dart`).
 
 **Bilder dieser Stufe, die abweichen:**
 
-- **Stelle M**: sieben Bilder, die es in 1.16.0 nicht gab. Sie sind in Aufgabe 13 dieser Stufe entstanden und weichen seit Aufgabe 14 ab, weil im Kopf die Taste "Mehr" steht: `handgeraet_bestellung_karte_hell.png`, `handgeraet_bestellung_karte_dunkel.png`, `handgeraet_bestellung_karte_arabisch.png`, `handgeraet_bestellung_karte_gross.png`, `handgeraet_bestellung_neu_gaenge.png`, `handgeraet_bestellung_wird_gesendet.png`, `handgeraet_bestellung_speisekarte_geaendert.png`. Auch sie werden ohne das Ja nicht neu erzeugt.
+- **Stelle M**: sieben Bilder, die es in 1.16.0 nicht gab. Sie sind in Aufgabe 13 dieser Stufe entstanden und weichen seit Aufgabe 14 ab, weil im Kopf die Taste "Mehr" steht: `handgeraet_bestellung_karte_hell.png`, `handgeraet_bestellung_karte_dunkel.png`, `handgeraet_bestellung_karte_arabisch.png`, `handgeraet_bestellung_karte_gross.png`, `handgeraet_bestellung_neu_gaenge.png`, `handgeraet_bestellung_wird_gesendet.png`, `handgeraet_bestellung_speisekarte_geaendert.png`. Auch sie wurden erst mit dem Ja neu erzeugt.
 
 ### 11.3 Offen für später
 
