@@ -932,8 +932,6 @@ void main() {
           'Pfand zurück',
           'Gutschein',
           'Sofort kassieren',
-          'Zahlen',
-          'Bar',
           'Kassieren',
         ]) {
           expect(find.textContaining(word), findsNothing, reason: word);

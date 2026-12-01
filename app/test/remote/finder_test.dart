@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/remote/finder.dart';
 import 'package:kassa/remote/frame_channel.dart';
@@ -272,9 +273,26 @@ void main() {
       probeTimeout: const Duration(milliseconds: 40),
       limit: const Duration(milliseconds: 800),
     );
-    final watch = Stopwatch()..start();
-    expect(await hang.find(identity: identity, lastAddress: kassa), isNull);
-    expect(watch.elapsed, lessThan(const Duration(milliseconds: 1500)));
-    expect(watch.elapsed, greaterThanOrEqualTo(const Duration(milliseconds: 790)));
+    // Mit gestellter Zeit (fakeAsync, Spec 5.8 Punkt 7): die Grenze läuft
+    // ab, ohne echt zu warten.
+    fakeAsync((async) {
+      final start = async.elapsed;
+      var done = false;
+      String? found = 'noch nichts';
+      unawaited(
+        hang.find(identity: identity, lastAddress: kassa).then((a) {
+          found = a;
+          done = true;
+        }),
+      );
+      for (var i = 0; !done && i < 2000; i++) {
+        async.elapse(const Duration(milliseconds: 10));
+      }
+      final elapsed = async.elapsed - start;
+      expect(done, isTrue);
+      expect(found, isNull);
+      expect(elapsed, lessThan(const Duration(milliseconds: 1500)));
+      expect(elapsed, greaterThanOrEqualTo(const Duration(milliseconds: 790)));
+    });
   });
 }
