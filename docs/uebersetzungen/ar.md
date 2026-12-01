@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 895 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 903 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1047,6 +1047,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {chosen} von {open} | {chosen} من {open} | Handgerät: `handheldSplitCount` |
 | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | هذه الفاتورة: {count, plural, zero{لا قطع} one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}} | Handgerät: `handheldSplitSum` |
 | Ein Stück zurück | إرجاع قطعة واحدة | Handgerät: `handheldSplitLess` |
+| Wird gebucht … | جارٍ التسجيل … | Handgerät: `handheldPayBooking` |
+| Warte auf die Kassa … | بانتظار الكاشير … | Handgerät: `handheldPayWaiting` |
+| Karte bitte an der Kassa. | البطاقة عند الكاشير من فضلك. | Handgerät: `handheldCardAtRegister` |
+| Der Bon wird an der Kassa gedruckt. | تتم طباعة الإيصال عند الكاشير. | Handgerät: `handheldPaidPrinting` |
+| Kein Internet. Der Bon wird an der Kassa gedruckt. | لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير. | Handgerät: `handheldPaidOfflinePrinting` |
+| Der Gast scannt den Code. | يمسح الضيف الرمز. | Handgerät: `handheldPaidScan` |
+| {name} · Bon {number} | {name} · الإيصال {number} | Handgerät: `handheldPaidTitle` |
+| {name}: bezahlt. | {name}: تم الدفع. | Handgerät: `handheldPaidDone` |
 
 ## Verbindung zur Kassa
 
@@ -1177,3 +1185,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} من {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 من 3". Passt das? |
 | Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | هذه الفاتورة: {count, plural, zero{لا قطع} one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}} | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"; Mehrzahl nach den arabischen Formen): "هذه الفاتورة: قطعتان". Passt das? |
 | Handgerät: `handheldSplitLess` | Ein Stück zurück | إرجاع قطعة واحدة | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "إرجاع قطعة واحدة". Passt das? |
+| Handgerät: `handheldPayBooking` | Wird gebucht … | جارٍ التسجيل … | Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "جارٍ التسجيل …". Passt das? |
+| Handgerät: `handheldPayWaiting` | Warte auf die Kassa … | بانتظار الكاشير … | Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "بانتظار الكاشير …". Passt das? |
+| Handgerät: `handheldCardAtRegister` | Karte bitte an der Kassa. | البطاقة عند الكاشير من فضلك. | Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "البطاقة عند الكاشير من فضلك.". Passt das? |
+| Handgerät: `handheldPaidPrinting` | Der Bon wird an der Kassa gedruckt. | تتم طباعة الإيصال عند الكاشير. | Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "تتم طباعة الإيصال عند الكاشير.". Passt das? |
+| Handgerät: `handheldPaidOfflinePrinting` | Kein Internet. Der Bon wird an der Kassa gedruckt. | لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير. | Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.". Passt das? |
+| Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | يمسح الضيف الرمز. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "يمسح الضيف الرمز.". Passt das? |
+| Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · الإيصال {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · الإيصال {number}". Passt das? |
+| Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: تم الدفع. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: تم الدفع.". Passt das? |

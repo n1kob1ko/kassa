@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 895 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 903 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1047,6 +1047,14 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {chosen} von {open} | {chosen} of {open} | Handgerät: `handheldSplitCount` |
 | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | This bill: {count, plural, =1{1 item} other{{count} items}} | Handgerät: `handheldSplitSum` |
 | Ein Stück zurück | One item back | Handgerät: `handheldSplitLess` |
+| Wird gebucht … | Booking … | Handgerät: `handheldPayBooking` |
+| Warte auf die Kassa … | Waiting for the register … | Handgerät: `handheldPayWaiting` |
+| Karte bitte an der Kassa. | Card at the register, please. | Handgerät: `handheldCardAtRegister` |
+| Der Bon wird an der Kassa gedruckt. | The receipt is printing at the register. | Handgerät: `handheldPaidPrinting` |
+| Kein Internet. Der Bon wird an der Kassa gedruckt. | No internet. The receipt is printing at the register. | Handgerät: `handheldPaidOfflinePrinting` |
+| Der Gast scannt den Code. | The guest scans the code. | Handgerät: `handheldPaidScan` |
+| {name} · Bon {number} | {name} · Receipt {number} | Handgerät: `handheldPaidTitle` |
+| {name}: bezahlt. | {name}: paid. | Handgerät: `handheldPaidDone` |
 
 ## Verbindung zur Kassa
 
@@ -1162,5 +1170,13 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} of {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste): "2 of 3". Passt das? |
 | Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | This bill: {count, plural, =1{1 item} other{{count} items}} | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste; "Bon" wie bei "Diese Rechnung" als "bill"): "This bill: 2 items". Passt das? |
 | Handgerät: `handheldSplitLess` | Ein Stück zurück | One item back | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste): "One item back". Passt das? |
+| Handgerät: `handheldPayBooking` | Wird gebucht … | Booking … | Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "Booking …". Passt das? |
+| Handgerät: `handheldPayWaiting` | Warte auf die Kassa … | Waiting for the register … | Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "Waiting for the register …". Passt das? |
+| Handgerät: `handheldCardAtRegister` | Karte bitte an der Kassa. | Card at the register, please. | Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "Card at the register, please.". Passt das? |
+| Handgerät: `handheldPaidPrinting` | Der Bon wird an der Kassa gedruckt. | The receipt is printing at the register. | Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "The receipt is printing at the register.". Passt das? |
+| Handgerät: `handheldPaidOfflinePrinting` | Kein Internet. Der Bon wird an der Kassa gedruckt. | No internet. The receipt is printing at the register. | Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "No internet. The receipt is printing at the register.". Passt das? |
+| Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | The guest scans the code. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "The guest scans the code.". Passt das? |
+| Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · Receipt {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Receipt {number}". Passt das? |
+| Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: paid. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: paid.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

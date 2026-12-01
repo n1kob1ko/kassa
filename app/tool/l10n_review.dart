@@ -191,6 +191,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste): "2 of 3". Passt das?',
     'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste; "Bon" wie bei "Diese Rechnung" als "bill"): "This bill: 2 items". Passt das?',
     'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste): "One item back". Passt das?',
+    'handheldPayBooking': 'Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "Booking …". Passt das?',
+    'handheldPayWaiting': 'Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "Waiting for the register …". Passt das?',
+    'handheldCardAtRegister': 'Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "Card at the register, please.". Passt das?',
+    'handheldPaidPrinting': 'Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "The receipt is printing at the register.". Passt das?',
+    'handheldPaidOfflinePrinting': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "No internet. The receipt is printing at the register.". Passt das?',
+    'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "The guest scans the code.". Passt das?',
+    'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Receipt {number}". Passt das?',
+    'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: paid.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -340,6 +348,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das?',
     'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "本张账单：2 件". Passt das?',
     'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "退回一件". Passt das?',
+    'handheldPayBooking': 'Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "正在入账…". Passt das?',
+    'handheldPayWaiting': 'Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "正在等待收银机…". Passt das?',
+    'handheldCardAtRegister': 'Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "刷卡请到收银机。". Passt das?',
+    'handheldPaidPrinting': 'Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "小票正在收银机打印。". Passt das?',
+    'handheldPaidOfflinePrinting': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "无网络。小票正在收银机打印。". Passt das?',
+    'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "请客人扫描二维码。". Passt das?',
+    'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · 小票 {number}". Passt das?',
+    'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}：已付款。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -492,6 +508,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das?',
     'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "Bu hesap: 2 adet". Passt das?',
     'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "Bir adet geri". Passt das?',
+    'handheldPayBooking': 'Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "Kaydediliyor …". Passt das?',
+    'handheldPayWaiting': 'Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "Kasa bekleniyor …". Passt das?',
+    'handheldCardAtRegister': 'Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "Kart lütfen kasada.". Passt das?',
+    'handheldPaidPrinting': 'Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "Fiş kasada yazdırılıyor.". Passt das?',
+    'handheldPaidOfflinePrinting': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "İnternet yok. Fiş kasada yazdırılıyor.". Passt das?',
+    'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "Misafir kodu okutur.". Passt das?',
+    'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Fiş {number}". Passt das?',
+    'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: ödendi.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -644,6 +668,14 @@ const _unsure = <String, Map<String, String>>{
     'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 من 3". Passt das?',
     'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"; Mehrzahl nach den arabischen Formen): "هذه الفاتورة: قطعتان". Passt das?',
     'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "إرجاع قطعة واحدة". Passt das?',
+    'handheldPayBooking': 'Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "جارٍ التسجيل …". Passt das?',
+    'handheldPayWaiting': 'Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "بانتظار الكاشير …". Passt das?',
+    'handheldCardAtRegister': 'Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "البطاقة عند الكاشير من فضلك.". Passt das?',
+    'handheldPaidPrinting': 'Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "تتم طباعة الإيصال عند الكاشير.". Passt das?',
+    'handheldPaidOfflinePrinting': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.". Passt das?',
+    'handheldPaidScan': 'Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "يمسح الضيف الرمز.". Passt das?',
+    'handheldPaidTitle': 'Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · الإيصال {number}". Passt das?',
+    'handheldPaidDone': 'Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: تم الدفع.". Passt das?',
   },
 };
 

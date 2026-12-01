@@ -894,5 +894,13 @@
   "handheldPayOpen": "Open",
   "handheldSplitCount": "{chosen} of {open}",
   "handheldSplitSum": "This bill: {count, plural, =1{1 item} other{{count} items}}",
-  "handheldSplitLess": "One item back"
+  "handheldSplitLess": "One item back",
+  "handheldPayBooking": "Booking …",
+  "handheldPayWaiting": "Waiting for the register …",
+  "handheldCardAtRegister": "Card at the register, please.",
+  "handheldPaidPrinting": "The receipt is printing at the register.",
+  "handheldPaidOfflinePrinting": "No internet. The receipt is printing at the register.",
+  "handheldPaidScan": "The guest scans the code.",
+  "handheldPaidTitle": "{name} · Receipt {number}",
+  "handheldPaidDone": "{name}: paid."
 }

@@ -5479,6 +5479,54 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Ein Stück zurück'**
   String get handheldSplitLess;
+
+  /// Haupttaste "Abschließen" bei "Bar" am Handgerät, solange die Zahlung zur Kassa unterwegs ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gebucht …'**
+  String get handheldPayBooking;
+
+  /// Gesperrte Haupttaste "Abschließen" bei "Bar" am Handgerät, solange keine Verbindung zur Kassa besteht.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf die Kassa …'**
+  String get handheldPayWaiting;
+
+  /// Kleiner Satz über der Haupttaste bei "Bar" am Handgerät: Kartenzahlung geht nur an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte bitte an der Kassa.'**
+  String get handheldCardAtRegister;
+
+  /// Bildschirm "Bezahlt" am Handgerät: Die Kassa druckt den Kundenbon.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bon wird an der Kassa gedruckt.'**
+  String get handheldPaidPrinting;
+
+  /// Bildschirm "Bezahlt" am Handgerät bei "Digital, Druck auf Wunsch": Der QR-Code kam nach fünf Sekunden nicht, die Kassa druckt den Bon.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Internet. Der Bon wird an der Kassa gedruckt.'**
+  String get handheldPaidOfflinePrinting;
+
+  /// Bildschirm "Bezahlt" am Handgerät, unter dem QR-Code des Bons.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Gast scannt den Code.'**
+  String get handheldPaidScan;
+
+  /// Kopf des Bildschirms "Bezahlt" am Handgerät: der Tisch oder die Theke und die Nummer des Bons ("Tisch 5 · Bon 1042").
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · Bon {number}'**
+  String handheldPaidTitle(String name, int number);
+
+  /// Kurzer Satz unten über den Tischen am Handgerät nach "Fertig" auf "Bezahlt". name ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: bezahlt.'**
+  String handheldPaidDone(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

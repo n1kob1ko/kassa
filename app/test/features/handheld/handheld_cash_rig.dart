@@ -1,0 +1,420 @@
+// Stufe 4b-2a, Task 11: Kassa und Handgerät als App, die bar kassieren, für
+// die Tests von "Bar" und "Bezahlt" (Spec 5.1). Die Kassa hat die
+// Verdrahtung der App (commandRunnerProvider mit SaleService, Beleg und
+// Wache, mirrorPublisherProvider) wie `PayRegister` in
+// test/remote/handheld_rig.dart, dazu "Kundenbon" ([ReceiptMode]) und, bei
+// einem digitalen Wert, einen Server mit Platz (gekoppelt), ohne dass der
+// Abgleich läuft: Was der Server hat, nimmt der Test selbst aus "noch zu
+// senden" ([CashRegister.serverHas]). Das Handgerät ist die ganze App
+// (KassaApp) mit eigener Datenbank, verbunden über Leitungen im Speicher.
+// Keine Erwartungen.
+
+import 'dart:async';
+import 'dart:io' show SocketException;
+
+import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/app.dart';
+import 'package:kassa/app_sync_providers.dart' show hasServerProvider;
+import 'package:kassa/core/app_language.dart';
+import 'package:kassa/core/clock.dart';
+import 'package:kassa/data/database.dart';
+import 'package:kassa/data/order_repository.dart';
+import 'package:kassa/data/providers.dart';
+import 'package:kassa/data/settings_repository.dart' show PrinterKind;
+import 'package:kassa/devices/device_providers.dart';
+import 'package:kassa/devices/qr_scanner.dart';
+import 'package:kassa/domain/cart.dart';
+import 'package:kassa/domain/order.dart';
+import 'package:kassa/domain/receipt.dart';
+import 'package:kassa/domain/staff.dart';
+import 'package:kassa/features/kassa/kitchen_service.dart';
+import 'package:kassa/remote/client.dart' show LinkPhase;
+import 'package:kassa/remote/command.dart';
+import 'package:kassa/remote/command_runner.dart';
+import 'package:kassa/remote/finder.dart';
+import 'package:kassa/remote/frame_channel.dart';
+import 'package:kassa/remote/handheld_keys.dart';
+import 'package:kassa/remote/hub.dart';
+import 'package:kassa/remote/mirror_publisher.dart';
+import 'package:kassa/remote/remote_providers.dart';
+import 'package:kassa/remote/secure_link.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../remote/handheld_rig.dart' show RelayRunner, rigApp;
+import '../../support/demo_fixtures.dart' as demo;
+import '../../support/fake_devices.dart';
+import '../../support/pump.dart';
+import '../../support/remote_harness.dart'
+    show FakeCamera, HookedHandhelds, enterHandheldPin, handheldRun,
+        handheldTick, handheldUntil;
+
+/// Die Adresse der Kassa im Netz des Tests (nur ein Name).
+const cashAddress = '192.0.2.40';
+
+/// Die erfundene Adresse des Servers (für die Seite des Bons).
+const cashServerUrl = 'https://kassa.example';
+
+/// Ein fester Schlüssel der Seite des Bons für Bilder: Der echte ist
+/// zufällig, der QR-Code wäre jedes Mal anders.
+const cashFixedToken = 'AbCdEfGhIjKlMnOpQrStUv';
+
+/// Der Runner der Zentrale: wie [RelayRunner], dazu jeder Auftrag in
+/// [commands] und feste Antworten je Art ([answerOnce]), ohne dass der
+/// Auftrag ausgeführt wird.
+class CashRunner extends RelayRunner {
+  CashRunner(super.c, super.inner);
+
+  /// Jeder Auftrag, der hier ankam, in der Reihenfolge.
+  final commands = <RemoteCommand>[];
+
+  final _fixed = <String, List<RemoteAnswer>>{};
+
+  /// Ersetzt in jeder Antwort auf `payCash` den Schlüssel der Seite (für
+  /// Bilder).
+  String? fixedToken;
+
+  /// Die nächste Antwort auf einen Auftrag der Art [kind], ohne ihn
+  /// auszuführen.
+  void answerOnce(String kind, RemoteAnswer answer) =>
+      (_fixed[kind] ??= []).add(answer);
+
+  /// Die Aufträge der Art [T].
+  List<T> of<T extends RemoteCommand>() => commands.whereType<T>().toList();
+
+  @override
+  Future<RemoteAnswer> run(
+    String commandId,
+    RemoteCommand command, {
+    required String handheldId,
+    required Staff staff,
+  }) async {
+    commands.add(command);
+    final fixed = _fixed[command.kind];
+    if (fixed != null && fixed.isNotEmpty) return fixed.removeAt(0);
+    final answer = await super.run(
+      commandId,
+      command,
+      handheldId: handheldId,
+      staff: staff,
+    );
+    final token = fixedToken;
+    if (command is PayCash &&
+        token != null &&
+        answer.ok &&
+        answer.data['publicToken'] != null) {
+      return RemoteAnswer.ok({...answer.data, 'publicToken': token});
+    }
+    return answer;
+  }
+}
+
+/// Die Kassa im Test: Restaurant, ohne Küchenbon, mit oder ohne Bondrucker
+/// (Lade an), "Kundenbon" [mode].
+class CashRegister {
+  CashRegister._(this.mode, this.printer, this.logoutAfterOrder);
+
+  final ReceiptMode mode;
+  final bool printer;
+  final bool logoutAfterOrder;
+
+  final clock = FixedClock(DateTime(2026, 12, 1, 17));
+  final keys = MemoryHandheldKeys();
+  final kitchenPrinter = FakeKitchenService();
+  final receiptPrinter = FakePrinter();
+  final terminal = FakeCardTerminal();
+
+  late KassaDatabase db;
+  late ProviderContainer container;
+  late HookedHandhelds handhelds;
+  late CashRunner runner;
+  late Staff anna, ben, chef;
+  HandheldHub? _hub;
+  final _keep = <ProviderSubscription<Object?>>[];
+
+  /// false: keine Verbindung kommt an.
+  bool reachable = true;
+  bool _down = false;
+
+  /// Jede Leitung: (Handgerät, Kassa).
+  final links = <(MemoryFrameChannel, MemoryFrameChannel)>[];
+
+  bool get _digital => mode != ReceiptMode.alwaysPrint;
+
+  static Future<CashRegister> start({
+    ReceiptMode mode = ReceiptMode.alwaysPrint,
+    bool printer = true,
+    bool logoutAfterOrder = false,
+  }) async {
+    final r = CashRegister._(mode, printer, logoutAfterOrder);
+    await r._open();
+    return r;
+  }
+
+  Future<void> _open() async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    db = KassaDatabase(NativeDatabase.memory());
+    handhelds = HookedHandhelds(db, clock);
+    container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        clockProvider.overrideWithValue(clock),
+        kitchenServiceProvider.overrideWithValue(kitchenPrinter),
+        receiptPrinterProvider.overrideWithValue(receiptPrinter),
+        cardTerminalProvider.overrideWithValue(terminal),
+        handheldRepositoryProvider.overrideWithValue(handhelds),
+        handheldKeysProvider.overrideWithValue(keys),
+        remoteAppVersionProvider.overrideWithValue(rigApp),
+        if (_digital) hasServerProvider.overrideWithValue(true),
+      ],
+    );
+    final staffRepo = container.read(staffRepositoryProvider);
+    final settings = container.read(settingsRepositoryProvider);
+    await container.read(catalogRepositoryProvider).importCatalog(demo.catalog);
+    await staffRepo.create(name: 'Anna', pin: '1111', role: StaffRole.staff);
+    await staffRepo.create(name: 'Ben', pin: '3333', role: StaffRole.staff);
+    await staffRepo.create(name: 'Chef', pin: '2222', role: StaffRole.chef);
+    await settings.save(
+      (await settings.current()).copyWith(
+        registerKind: RegisterKind.restaurant,
+        kitchenMode: KitchenMode.off,
+        printerKind: printer ? PrinterKind.network : PrinterKind.none,
+        printerAddress: printer ? '192.0.2.50' : null,
+        printerName: printer ? 'Kassendrucker' : null,
+        cashDrawerEnabled: printer,
+        tableCount: 12,
+        receiptMode: mode,
+        logoutAfterOrder: logoutAfterOrder,
+      ),
+    );
+    if (_digital) {
+      await container
+          .read(syncStateRepositoryProvider)
+          .saveRegister(
+            registerId: 'kassa-1',
+            registerName: 'Kassa 1',
+            businessId: 'betrieb-1',
+          );
+    }
+    final people = await staffRepo.all();
+    Staff named(String n) => people.firstWhere((p) => p.name == n);
+    anna = named('Anna');
+    ben = named('Ben');
+    chef = named('Chef');
+    final runnerSub = container.listen<CommandRunner>(
+      commandRunnerProvider,
+      (_, _) {},
+    );
+    final publisherSub = container.listen<MirrorPublisher>(
+      mirrorPublisherProvider,
+      (_, _) {},
+    );
+    _keep.addAll([runnerSub, publisherSub]);
+    runner = CashRunner(container, runnerSub.read());
+    final catalog = container.read(catalogRepositoryProvider);
+    _hub = HandheldHub(
+      handhelds: handhelds,
+      keys: keys,
+      staff: staffRepo,
+      runner: runner,
+      publisher: publisherSub.read(),
+      businessName: () async => (await catalog.current())?.businessName ?? '',
+      clock: clock,
+      appVersion: rigApp,
+      elapsed: container.read(hubElapsedProvider),
+    );
+  }
+
+  HandheldHub get hub => _hub ?? (throw StateError('Keine Zentrale'));
+
+  OrderRepository get orders => container.read(orderRepositoryProvider);
+
+  /// Ein Handgerät klopft an.
+  Future<(MemoryFrameChannel, MemoryFrameChannel)> connect(String to) async {
+    final hub = _hub;
+    if (!reachable || _down || hub == null || to != cashAddress) {
+      throw SocketException('nicht erreichbar: $to');
+    }
+    final (hand, reg) = MemoryFrameChannel.pair(separateEvents: true);
+    links.add((hand, reg));
+    unawaited(hub.attach(reg));
+    return (hand, reg);
+  }
+
+  /// Die Verbindung reißt, und keine neue kommt an.
+  void cut() {
+    reachable = false;
+    for (final (hand, _) in links) {
+      hand.cut();
+    }
+  }
+
+  /// Eine Runde an der Kassa (ohne Küchenbon).
+  Future<Order> placeAtRegister({
+    required String orderId,
+    required int number,
+    required Cart lines,
+    Staff? staff,
+  }) async {
+    final placed = await orders.placeRound(
+      orderId: orderId,
+      kind: OrderKind.table,
+      number: number,
+      roundId: 'runde-$orderId',
+      lines: lines,
+      staff: staff ?? anna,
+      kitchenOn: false,
+      kitchenSkipCategories: const {},
+    );
+    return placed.order;
+  }
+
+  /// Alle Verkäufe, nach Nummer.
+  Future<List<Receipt>> sales() async {
+    final repo = container.read(receiptRepositoryProvider);
+    final rows = await db
+        .customSelect(
+          'SELECT id FROM receipts WHERE kind = ? ORDER BY number',
+          variables: [Variable.withString(ReceiptKind.sale.name)],
+        )
+        .get();
+    return [
+      for (final r in rows) (await repo.find(r.read<String>('id')))!,
+    ];
+  }
+
+  /// Der Server hat den Bon [receiptId]: Er ist nicht mehr "noch zu senden".
+  Future<void> serverHas(String receiptId) => db.customStatement(
+    "DELETE FROM outbox WHERE kind = 'receipt' AND ref = ?",
+    [receiptId],
+  );
+
+  Future<void> stop() async {
+    _down = true;
+    final hub = _hub;
+    _hub = null;
+    await hub?.close();
+    for (final (_, reg) in links) {
+      reg.cut();
+    }
+    links.clear();
+    for (final s in _keep) {
+      s.close();
+    }
+    _keep.clear();
+    container.dispose();
+    await db.close();
+  }
+}
+
+class _CashFinder implements RegisterFinder {
+  _CashFinder(this.register);
+
+  final CashRegister register;
+
+  @override
+  Future<String?> find({
+    required DeviceIdentity identity,
+    String? lastAddress,
+  }) async {
+    if (register.reachable && !register._down) return cashAddress;
+    return null;
+  }
+}
+
+/// Startet die Kassa (in echter Zeit: ihre Datenbank).
+Future<CashRegister> startCashRegister(
+  WidgetTester t, {
+  ReceiptMode mode = ReceiptMode.alwaysPrint,
+  bool printer = true,
+  bool logoutAfterOrder = false,
+}) async => (await t.runAsync(
+  () => CashRegister.start(
+    mode: mode,
+    printer: printer,
+    logoutAfterOrder: logoutAfterOrder,
+  ),
+))!;
+
+/// Startet die App als gekoppeltes Handgerät an [register] und meldet Anna
+/// an; danach stehen die Tische.
+Future<void> startCashHandheld(
+  WidgetTester t,
+  CashRegister register, {
+  Size size = const Size(360, 640),
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+  AppLanguage? language,
+  String pin = '1111',
+}) async {
+  final code = await handheldRun(
+    t,
+    register.hub.startPairing(addresses: [cashAddress], port: handheldPort),
+  );
+  final ids = MemoryIdentityStore();
+  await ids.write(
+    DeviceIdentity(
+      deviceId: code.deviceId,
+      key: code.key,
+      installId: 'b2' * 16,
+    ),
+  );
+  final camera = FakeCamera();
+  final overrides = [
+    ...await memoryOverrides(seeded: false),
+    qrScanBuilderProvider.overrideWithValue(camera.build),
+    identityStoreProvider.overrideWithValue(ids),
+    dialProvider.overrideWithValue((address) async {
+      final (hand, _) = await register.connect(address);
+      return hand;
+    }),
+    registerFinderProvider.overrideWithValue(_CashFinder(register)),
+    remoteAppVersionProvider.overrideWith((ref) => rigApp),
+    serverUrlProvider.overrideWithValue(cashServerUrl),
+  ];
+  final c = ProviderContainer(overrides: overrides);
+  final settings = c.read(settingsRepositoryProvider);
+  await settings.becomeHandheld(
+    registerName: 'YICHI',
+    registerAddress: cashAddress,
+    number: code.number,
+  );
+  if (language != null) {
+    await settings.save((await settings.current()).copyWith(language: language));
+  }
+  c.dispose();
+  await pumpApp(
+    t,
+    const KassaApp(),
+    overrides: overrides,
+    size: size,
+    brightness: brightness,
+    textScale: textScale,
+  );
+  await t.pump();
+  await t.pump();
+  await handheldUntil(t, find.byKey(const Key('handheld-pin')));
+  for (var i = 0; i < 200; i++) {
+    if (cashContainer(t).read(clientStateProvider).phase == LinkPhase.online) {
+      break;
+    }
+    await handheldTick(t);
+  }
+  expect(cashContainer(t).read(clientStateProvider).phase, LinkPhase.online);
+  await t.pumpAndSettle();
+  await enterHandheldPin(t, pin);
+  await handheldUntil(t, find.byKey(const Key('handheld-tables')));
+}
+
+/// Der Container der App am Handgerät.
+ProviderContainer cashContainer(WidgetTester t) =>
+    ProviderScope.containerOf(t.element(find.byType(KassaApp)));
+
+/// Beendet App und Kassa, damit kein Zeitgeber übrig bleibt.
+Future<void> endCashApp(WidgetTester t, CashRegister register) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(milliseconds: 10));
+  await handheldRun(t, register.stop());
+}

@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart' show translationRepositoryProvider;
-import '../../core/money.dart';
 import '../../domain/order.dart' show Order, OrderKind;
 import '../../l10n/generated/l10n.dart';
 import '../../remote/client.dart' show LinkPhase;
@@ -18,17 +17,20 @@ import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
 import '../../remote/secure_link.dart' show DeviceIdentity;
 import '../../ui/kassa_logo.dart';
-import '../../ui/ltr.dart' show Ltr, nameIsolateIn;
+import '../../ui/ltr.dart' show nameIsolateIn;
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart' show UndoToastView;
 import '../login/pin_screen.dart' show LoginLanguageButton;
 import '../login/session.dart';
 import 'connection_bar.dart';
 import 'handheld_blocked_screens.dart';
+import 'handheld_cash_screen.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart' show DoubtResolved, HandheldDrafts, Placed;
 import 'handheld_order_screen.dart';
 import 'handheld_pay_choice.dart';
+import 'handheld_paid_screen.dart';
+import 'handheld_payments.dart' show HandheldPayment;
 import 'handheld_pin_screen.dart';
 import 'handheld_scan_screen.dart';
 import 'handheld_tables_screen.dart';
@@ -63,9 +65,15 @@ import 'link_status.dart';
 /// (nicht das Gerät selbst), steht an der PIN "Bitte neu anmelden.".
 ///
 /// Zahlen (Stufe 4b-2a): "Alles" und "Weiter" in der Bestellung führen zu
-/// "Bar" mit den gewählten Stück und ihrer Summe; bis Task 11 steht dort
-/// [HandheldCashPlaceholder] (`hh-cash`), dessen "Zurück" wieder zur
-/// Bestellung führt.
+/// "Bar" ([HandheldCashScreen], `hh-cash`) mit den gewählten Stück und ihrer
+/// Summe; "Zurück" führt wieder zur Bestellung. Bucht die Kassa, steht
+/// "Bezahlt" ([HandheldPaidScreen], `hh-paid`), bis "Fertig": Die Zahlung
+/// ist damit bestätigt; ist an der Bestellung noch etwas offen, geht es zu
+/// "Getrennt" mit dem Rest, sonst zu den Tischen mit "Tisch 5: bezahlt."
+/// (`hh-paid-toast`; gilt "Nach jeder Bestellung abmelden", zur PIN). Sagt
+/// die Kassa ab, weil sich der Tisch geändert hat (oder er zu ist, jemand
+/// anderem gehört, gesperrt ist), geht es mit dem Satz zur Bestellung; ohne
+/// Antwort zu den Tischen (die Zahlung ist im Zweifel).
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -79,6 +87,21 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
 
   /// "Bar" für diese Stück der Bestellung an [_target].
   ({Order order, HandheldPayUnits units, int dueCents})? _cash;
+
+  /// "Bezahlt" für diese Zahlung an [_target], bis "Fertig".
+  HandheldPayment? _paid;
+
+  /// Die Bestellung, die als Nächstes entsteht, beginnt bei "Getrennt" (nach
+  /// "Fertig" mit Rest).
+  bool _splitNext = false;
+
+  /// Der Satz, mit dem die Bestellung, die als Nächstes entsteht, beginnt
+  /// (eine Absage auf "Bar").
+  String? _orderMessage;
+
+  /// Der Schlüssel des kurzen Satzes über den Tischen: `hh-placed` nach
+  /// "Bestellen", `hh-paid-toast` nach "Fertig" auf "Bezahlt".
+  Key _placedKey = const Key('hh-placed');
 
   /// "Tisch 5: bestellt." für die Tische, nach "Bestellen".
   String? _placed;
@@ -372,9 +395,44 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
       if (_toast != null && _toastFromDoubt) _hideToast();
       _target = null;
       _cash = null;
+      _paid = null;
+      _placedKey = const Key('hh-placed');
       _placed = logout
           ? null
           : l.handheldPlaced(handheldPlaceName(l, p.kind, p.number));
+    });
+    if (logout) _logout();
+  }
+
+  /// "Fertig" auf "Bezahlt": Die Zahlung ist bestätigt. Ist an der
+  /// Bestellung noch etwas offen (sagt die Kassa, und der Stand zeigt es),
+  /// geht es zu "Getrennt" mit dem Rest; sonst zu den Tischen mit "Tisch 5:
+  /// bezahlt.", oder, wenn "Nach jeder Bestellung abmelden" gilt, zur PIN.
+  void _onPaidDone(HandheldPayment p) {
+    unawaited(ref.read(handheldPaymentsProvider).acknowledge(p.receiptId));
+    final l = L10n.of(context);
+    final mirror = ref.read(mirrorProvider);
+    final order = mirror?.orders.where((o) => o.id == p.orderId).firstOrNull;
+    if (p.orderOpen && order != null && order.hasOpen) {
+      setState(() {
+        _paid = null;
+        _cash = null;
+        _splitNext = true;
+        _orderMessage = null;
+      });
+      return;
+    }
+    final logout = mirror?.config.logoutAfterOrder ?? false;
+    setState(() {
+      _target = null;
+      _cash = null;
+      _paid = null;
+      _placedKey = const Key('hh-paid-toast');
+      _placed = logout
+          ? null
+          : l.handheldPaidDone(
+              handheldPlaceName(l, p.orderKind, p.orderNumber),
+            );
     });
     if (logout) _logout();
   }
@@ -405,10 +463,13 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         _selfLogout = false;
         _knownSlips = null;
         _placed = null;
+        _splitNext = false;
+        _orderMessage = null;
         if (_target != null || _toast != null) {
           setState(() {
             _target = null;
             _cash = null;
+            _paid = null;
             _hideToast();
           });
         }
@@ -545,18 +606,45 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             ),
           );
     final cash = _cash;
-    final Widget body = target != null && cash != null
-        ? HandheldCashPlaceholder(
+    final paid = _paid;
+    // Beide gelten nur für die Bestellung, die jetzt entsteht.
+    final splitNext = _splitNext, orderMessage = _orderMessage;
+    if (target != null && cash == null && paid == null) {
+      _splitNext = false;
+      _orderMessage = null;
+    }
+    final Widget body = target != null && paid != null
+        ? HandheldPaidScreen(
+            key: const Key('hh-paid'),
+            payment: paid,
+            onDone: () => _onPaidDone(paid),
+          )
+        : target != null && cash != null
+        ? HandheldCashScreen(
             key: const Key('hh-cash'),
             order: cash.order,
             units: cash.units,
             dueCents: cash.dueCents,
             onBack: () => setState(() => _cash = null),
+            onPaid: (p) => setState(() {
+              _paid = p;
+              _cash = null;
+            }),
+            onRefused: (message) => setState(() {
+              _cash = null;
+              _orderMessage = message;
+            }),
+            onNoAnswer: () => setState(() {
+              _target = null;
+              _cash = null;
+            }),
           )
         : target != null
         ? HandheldOrderScreen(
             key: const Key('handheld-order'),
             target: target,
+            startInSplit: splitNext,
+            message: orderMessage,
             onTables: () => setState(() {
               _target = null;
               _cash = null;
@@ -572,11 +660,13 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         : HandheldTablesScreen(
             key: const Key('handheld-tables'),
             placed: placed,
+            placedKey: _placedKey,
             toast: toast,
             onLogout: _logout,
             onOpen: (t) => setState(() {
               _target = t;
               _cash = null;
+              _paid = null;
               _placed = null;
             }),
           );
@@ -602,68 +692,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   }
 }
 
-/// Bis Task 11 der Platz von "Bar" (`hh-cash`): oben "Zurück"
-/// (`hh-cash-back`, [onBack]) und der Platz, darunter "Zu zahlen" mit
-/// [dueCents]. [order] und [units] sind, was "Bar abschließen" bezahlen
-/// wird.
-class HandheldCashPlaceholder extends StatelessWidget {
-  const HandheldCashPlaceholder({
-    super.key,
-    required this.order,
-    required this.units,
-    required this.dueCents,
-    required this.onBack,
-  });
-
-  final Order order;
-  final HandheldPayUnits units;
-  final int dueCents;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
-    final l = L10n.of(context);
-    final style = Theme.of(context).textTheme.titleLarge!.copyWith(
-      fontWeight: FontWeight.w800,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) onBack();
-      },
-      child: ColoredBox(
-        color: c.ground,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HandheldScreenHeader(
-              backKey: const Key('hh-cash-back'),
-              title: handheldPlaceName(l, order.kind, order.number),
-              onBack: onBack,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(KassaTokens.spaceXl),
-              child: Row(
-                children: [
-                  Expanded(child: Text(l.kassaAmountDue, style: style)),
-                  Ltr(
-                    child: Text(
-                      formatEuro(dueCents),
-                      key: const Key('hh-cash-due'),
-                      style: style,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+/// Der Name aus Task 10, als "Bar" noch ein Platzhalter war: Tests lesen
+/// über ihn [HandheldCashScreen.order], [HandheldCashScreen.units] und
+/// [HandheldCashScreen.dueCents].
+typedef HandheldCashPlaceholder = HandheldCashScreen;
 
 /// Name des Betriebs und Nummer des Geräts, groß in der Mitte.
 class _Identity extends ConsumerWidget {

@@ -894,5 +894,13 @@
   "handheldPayOpen": "未付",
   "handheldSplitCount": "{chosen} / {open}",
   "handheldSplitSum": "本张账单：{count} 件",
-  "handheldSplitLess": "退回一件"
+  "handheldSplitLess": "退回一件",
+  "handheldPayBooking": "正在入账…",
+  "handheldPayWaiting": "正在等待收银机…",
+  "handheldCardAtRegister": "刷卡请到收银机。",
+  "handheldPaidPrinting": "小票正在收银机打印。",
+  "handheldPaidOfflinePrinting": "无网络。小票正在收银机打印。",
+  "handheldPaidScan": "请客人扫描二维码。",
+  "handheldPaidTitle": "{name} · 小票 {number}",
+  "handheldPaidDone": "{name}：已付款。"
 }

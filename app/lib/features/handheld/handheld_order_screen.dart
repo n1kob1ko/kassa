@@ -90,6 +90,11 @@ typedef HandheldHandOver = ({
 /// "Alles" und "Weiter" rufen [onPay] mit den Stück in der Reihenfolge der
 /// Bestellung und ihrer Summe, gerechnet wie an der Kassa. Ist währenddessen
 /// nichts mehr offen (an der Kassa bezahlt), geht es zu den Tischen.
+///
+/// Mit [startInSplit] beginnt der Bildschirm bei "Getrennt" (nach "Fertig"
+/// auf "Bezahlt", wenn noch etwas offen ist); mit [message] steht zu Beginn
+/// dieser Satz über dem Balken (eine Absage auf "Bar", etwa "Der Tisch hat
+/// sich geändert.").
 class HandheldOrderScreen extends ConsumerStatefulWidget {
   const HandheldOrderScreen({
     super.key,
@@ -100,6 +105,8 @@ class HandheldOrderScreen extends ConsumerStatefulWidget {
     this.onHandedOver,
     this.toast,
     this.onPay,
+    this.startInSplit = false,
+    this.message,
   });
 
   final HandheldTarget target;
@@ -110,6 +117,8 @@ class HandheldOrderScreen extends ConsumerStatefulWidget {
   final Widget? toast;
   final void Function(Order order, HandheldPayUnits units, int dueCents)?
   onPay;
+  final bool startInSplit;
+  final String? message;
 
   @override
   ConsumerState<HandheldOrderScreen> createState() =>
@@ -178,6 +187,8 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
   void initState() {
     super.initState();
     _orderId = widget.target.orderId;
+    if (widget.startInSplit) _payStep = _PayStep.split;
+    _message = widget.message;
   }
 
   @override

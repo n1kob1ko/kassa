@@ -3259,4 +3259,33 @@ class L10nAr extends L10n {
 
   @override
   String get handheldSplitLess => 'إرجاع قطعة واحدة';
+
+  @override
+  String get handheldPayBooking => 'جارٍ التسجيل …';
+
+  @override
+  String get handheldPayWaiting => 'بانتظار الكاشير …';
+
+  @override
+  String get handheldCardAtRegister => 'البطاقة عند الكاشير من فضلك.';
+
+  @override
+  String get handheldPaidPrinting => 'تتم طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPaidScan => 'يمسح الضيف الرمز.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · الإيصال $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: تم الدفع.';
+  }
 }

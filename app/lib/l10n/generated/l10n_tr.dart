@@ -3196,4 +3196,33 @@ class L10nTr extends L10n {
 
   @override
   String get handheldSplitLess => 'Bir adet geri';
+
+  @override
+  String get handheldPayBooking => 'Kaydediliyor …';
+
+  @override
+  String get handheldPayWaiting => 'Kasa bekleniyor …';
+
+  @override
+  String get handheldCardAtRegister => 'Kart lütfen kasada.';
+
+  @override
+  String get handheldPaidPrinting => 'Fiş kasada yazdırılıyor.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'İnternet yok. Fiş kasada yazdırılıyor.';
+
+  @override
+  String get handheldPaidScan => 'Misafir kodu okutur.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Fiş $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: ödendi.';
+  }
 }

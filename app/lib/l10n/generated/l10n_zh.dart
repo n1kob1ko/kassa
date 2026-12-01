@@ -3133,4 +3133,32 @@ class L10nZh extends L10n {
 
   @override
   String get handheldSplitLess => '退回一件';
+
+  @override
+  String get handheldPayBooking => '正在入账…';
+
+  @override
+  String get handheldPayWaiting => '正在等待收银机…';
+
+  @override
+  String get handheldCardAtRegister => '刷卡请到收银机。';
+
+  @override
+  String get handheldPaidPrinting => '小票正在收银机打印。';
+
+  @override
+  String get handheldPaidOfflinePrinting => '无网络。小票正在收银机打印。';
+
+  @override
+  String get handheldPaidScan => '请客人扫描二维码。';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · 小票 $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name：已付款。';
+  }
 }

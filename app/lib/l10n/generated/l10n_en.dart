@@ -3220,4 +3220,33 @@ class L10nEn extends L10n {
 
   @override
   String get handheldSplitLess => 'One item back';
+
+  @override
+  String get handheldPayBooking => 'Booking …';
+
+  @override
+  String get handheldPayWaiting => 'Waiting for the register …';
+
+  @override
+  String get handheldCardAtRegister => 'Card at the register, please.';
+
+  @override
+  String get handheldPaidPrinting => 'The receipt is printing at the register.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'No internet. The receipt is printing at the register.';
+
+  @override
+  String get handheldPaidScan => 'The guest scans the code.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Receipt $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: paid.';
+  }
 }

@@ -894,5 +894,13 @@
   "handheldPayOpen": "المتبقي",
   "handheldSplitCount": "{chosen} من {open}",
   "handheldSplitSum": "هذه الفاتورة: {count, plural, zero{لا قطع} one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
-  "handheldSplitLess": "إرجاع قطعة واحدة"
+  "handheldSplitLess": "إرجاع قطعة واحدة",
+  "handheldPayBooking": "جارٍ التسجيل …",
+  "handheldPayWaiting": "بانتظار الكاشير …",
+  "handheldCardAtRegister": "البطاقة عند الكاشير من فضلك.",
+  "handheldPaidPrinting": "تتم طباعة الإيصال عند الكاشير.",
+  "handheldPaidOfflinePrinting": "لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.",
+  "handheldPaidScan": "يمسح الضيف الرمز.",
+  "handheldPaidTitle": "{name} · الإيصال {number}",
+  "handheldPaidDone": "{name}: تم الدفع."
 }

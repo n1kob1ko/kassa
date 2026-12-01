@@ -3228,4 +3228,33 @@ class L10nDe extends L10n {
 
   @override
   String get handheldSplitLess => 'Ein Stück zurück';
+
+  @override
+  String get handheldPayBooking => 'Wird gebucht …';
+
+  @override
+  String get handheldPayWaiting => 'Warte auf die Kassa …';
+
+  @override
+  String get handheldCardAtRegister => 'Karte bitte an der Kassa.';
+
+  @override
+  String get handheldPaidPrinting => 'Der Bon wird an der Kassa gedruckt.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'Kein Internet. Der Bon wird an der Kassa gedruckt.';
+
+  @override
+  String get handheldPaidScan => 'Der Gast scannt den Code.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Bon $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: bezahlt.';
+  }
 }

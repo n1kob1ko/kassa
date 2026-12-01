@@ -4651,5 +4651,53 @@
   "handheldSplitLess": "Ein Stück zurück",
   "@handheldSplitLess": {
     "description": "Für Bildschirmleser: die Zahl \"2 von 3\" am Handgerät beim getrennten Zahlen; ein Tipp nimmt ein Stück von diesem Bon zurück."
+  },
+  "handheldPayBooking": "Wird gebucht …",
+  "@handheldPayBooking": {
+    "description": "Haupttaste \"Abschließen\" bei \"Bar\" am Handgerät, solange die Zahlung zur Kassa unterwegs ist."
+  },
+  "handheldPayWaiting": "Warte auf die Kassa …",
+  "@handheldPayWaiting": {
+    "description": "Gesperrte Haupttaste \"Abschließen\" bei \"Bar\" am Handgerät, solange keine Verbindung zur Kassa besteht."
+  },
+  "handheldCardAtRegister": "Karte bitte an der Kassa.",
+  "@handheldCardAtRegister": {
+    "description": "Kleiner Satz über der Haupttaste bei \"Bar\" am Handgerät: Kartenzahlung geht nur an der Kassa."
+  },
+  "handheldPaidPrinting": "Der Bon wird an der Kassa gedruckt.",
+  "@handheldPaidPrinting": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät: Die Kassa druckt den Kundenbon."
+  },
+  "handheldPaidOfflinePrinting": "Kein Internet. Der Bon wird an der Kassa gedruckt.",
+  "@handheldPaidOfflinePrinting": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät bei \"Digital, Druck auf Wunsch\": Der QR-Code kam nach fünf Sekunden nicht, die Kassa druckt den Bon."
+  },
+  "handheldPaidScan": "Der Gast scannt den Code.",
+  "@handheldPaidScan": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät, unter dem QR-Code des Bons."
+  },
+  "handheldPaidTitle": "{name} · Bon {number}",
+  "@handheldPaidTitle": {
+    "description": "Kopf des Bildschirms \"Bezahlt\" am Handgerät: der Tisch oder die Theke und die Nummer des Bons (\"Tisch 5 · Bon 1042\").",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      },
+      "number": {
+        "type": "int",
+        "example": "1042"
+      }
+    }
+  },
+  "handheldPaidDone": "{name}: bezahlt.",
+  "@handheldPaidDone": {
+    "description": "Kurzer Satz unten über den Tischen am Handgerät nach \"Fertig\" auf \"Bezahlt\". name ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
   }
 }

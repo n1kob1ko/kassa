@@ -89,7 +89,8 @@ class HandheldTarget {
 /// an der Theke" (`hh-counter-new`). Ein Tipp ruft [onOpen], außer die Regel
 /// "Nur wer zuständig ist" sagt nein: dann steht unten kurz "Tisch 5 gehört
 /// Anna." (`hh-not-yours`). Mit [placed] steht dort beim Öffnen kurz dieser
-/// Satz ("Tisch 5: bestellt.", `hh-placed`).
+/// Satz ("Tisch 5: bestellt.", `hh-placed`; nach "Bezahlt" "Tisch 5:
+/// bezahlt." mit dem Schlüssel [placedKey], `hh-paid-toast`).
 ///
 /// Ohne Verbindung (der rote Balken steht darüber) ist der Stand
 /// abgeblendet ([StaleDim]); die Tische lassen sich öffnen ("Neu" geht
@@ -99,6 +100,7 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
     super.key,
     required this.onOpen,
     this.placed,
+    this.placedKey = const Key('hh-placed'),
     this.toast,
     this.onLogout,
   });
@@ -107,6 +109,9 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
 
   /// "Tisch 5: bestellt." nach "Bestellen" (Task 13).
   final String? placed;
+
+  /// Der Schlüssel des Satzes [placed].
+  final Key placedKey;
 
   /// Ein Hinweis der Wurzel unten (etwa "Tisch 5 gehört jetzt Ben." mit
   /// "Rückgängig"); steht statt der kurzen Sätze.
@@ -485,7 +490,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                               )
                             : _placed != null
                             ? _NotYoursStrip(
-                                key: const Key('hh-placed'),
+                                key: widget.placedKey,
                                 text: _placed!,
                                 done: true,
                               )
