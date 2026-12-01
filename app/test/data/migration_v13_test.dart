@@ -46,6 +46,19 @@ void main() {
     'settings': {'table_access', 'logout_after_order', 'tip_payout_cash'},
   };
 
+  /// Die neuen Tabellen von Schritt 14 (1.17.0).
+  const step14Tables = {'handhelds', 'handheld_commands', 'handheld_drafts'};
+
+  /// Die neuen Spalten von Schritt 14 (1.17.0), je Tabelle.
+  const step14Columns = {
+    'settings': {
+      'device_role',
+      'register_name',
+      'register_address',
+      'handheld_number',
+    },
+  };
+
   /// Jede Zeile jeder Tabelle, ohne die Spalten aus [added]; in fester
   /// Reihenfolge (rowid).
   Future<Map<String, List<Map<String, Object?>>>> everything(
@@ -112,7 +125,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 13);
+    expect(await userVersion(db), 14);
     expect(
       await rows(
         db,
@@ -128,6 +141,20 @@ void main() {
       ],
     );
     final after = await everything((sql) => rows(db, sql));
+    // Schritt 14 (1.17.0) läuft danach auch: seine neuen Tabellen und
+    // Spalten gab es vorher nicht (wie in migration_v14_test.dart).
+    for (final table in step14Tables) {
+      expect(after.remove(table), isEmpty, reason: table);
+    }
+    for (final MapEntry(key: table, value: names) in step14Columns.entries) {
+      after[table] = [
+        for (final r in after[table]!)
+          {
+            for (final e in r.entries)
+              if (!names.contains(e.key)) e.key: e.value,
+          },
+      ];
+    }
     expect(after.keys, before.keys);
     for (final table in before.keys) {
       expect(after[table], before[table], reason: table);
@@ -165,8 +192,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v12.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 13);
-    expect(await userVersion(migrated), 13);
+    expect(await userVersion(fresh), 14);
+    expect(await userVersion(migrated), 14);
     final tables = await rows(fresh, tablesSql);
     expect(await rows(migrated, tablesSql), tables);
     for (final t in tables) {
@@ -211,7 +238,7 @@ void main() {
     // Ein zweites Mal: Version zurück auf 12, gesetzte Werte bleiben.
     final file = await copyFixture('kassa_v12.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 13);
+    expect(await userVersion(first), 14);
     await first.customStatement(
       "UPDATE orders SET owner_id = 'staff-x', owner_name = 'Xaver' "
       "WHERE id = 'bestellung-tisch-3'",
@@ -236,7 +263,7 @@ void main() {
     raw.close();
 
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 13);
+    expect(await userVersion(again), 14);
     expect(await everything((sql) => rows(again, sql)), everythingFirst);
     expect(
       await rows(
@@ -274,7 +301,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 13);
+    expect(await userVersion(db), 14);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [
@@ -317,7 +344,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 13);
+    expect(await userVersion(db), 14);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [
