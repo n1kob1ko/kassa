@@ -195,4 +195,50 @@ void main() {
     expect(fromRemote.rksv!.qrText, fromRegister.rksv!.qrText);
     expect(fromRemote.rksv!.qrText, isNotEmpty);
   });
+
+  test('dieselben Stück, vom Handgerät in umgekehrter Reihenfolge geschickt, '
+      'ergeben denselben Bon (Zeilen und Druckbytes) wie in '
+      'Bestellreihenfolge', () async {
+    Future<(RunnerRig, RemoteAnswer)> payIn({required bool reversed}) async {
+      final (rig, order) = await _kassa();
+      addTearDown(rig.close);
+      final units = [
+        for (final l in order.openLines)
+          PayUnit(lineId: l.id, quantity: l.openQuantity),
+      ];
+      final answer = await rig.payRunner.run(
+        'auftrag-1',
+        PayCash(
+          orderId: order.id,
+          units: reversed ? units.reversed.toList() : units,
+          givenCents: 5000,
+          expectDueCents: 2470,
+          receiptId: 'bon-1',
+        ),
+        handheldId: 'h1',
+        staff: rig.anna,
+      );
+      return (rig, answer);
+    }
+
+    final (inOrder, a) = await payIn(reversed: false);
+    final (backwards, b) = await payIn(reversed: true);
+    expect(a.ok, isTrue);
+    expect(b, a);
+
+    final first = await _dump(inOrder);
+    final second = await _dump(backwards);
+    expect(first['receipt_lines'], hasLength(3));
+    for (final t in _tables) {
+      expect(second[t], first[t], reason: t);
+    }
+    final r1 = await inOrder.payReceipts.byId('bon-1');
+    final r2 = await backwards.payReceipts.byId('bon-1');
+    expect([for (final l in r2.lines) l.itemId], [
+      'cola',
+      'huhn-bowl',
+      'teigtaschen',
+    ]);
+    expect(_printBytes(r2), _printBytes(r1));
+  });
 }

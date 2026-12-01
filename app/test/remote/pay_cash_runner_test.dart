@@ -141,6 +141,36 @@ void main() {
     expect(rig.kitchen, isEmpty, reason: 'Beim Kassieren kein Küchenbon');
   });
 
+  test('ein receiptPlan, der OrderClosedException wirft (nach dem Bon): '
+      'failed, kein Bon, keine gespeicherte Antwort; derselbe Auftrag danach '
+      'gelingt', () async {
+    final o = await tisch5(rig.orders, staff: rig.ben);
+    final counts = await rig.orderCounts();
+    var fail = true;
+    rig.plan = (r) async {
+      if (fail) throw const OrderClosedException();
+      return const {};
+    };
+    final c = _pay(o, given: 5000);
+
+    expect(
+      await pay('auftrag-1', c),
+      const RemoteAnswer.refused(Refusal.failed),
+    );
+    expect(await rig.count('receipts'), 0);
+    expect(await rig.count('payments'), 0);
+    expect(await rig.count('handheld_commands'), 0);
+    expect(await rig.payRunner.known('auftrag-1'), isNull);
+    expect(await rig.orderCounts(), counts);
+    expect(rig.remoteSales, isEmpty);
+
+    fail = false;
+    final a = await pay('auftrag-1', c);
+    expect(a.ok, isTrue);
+    expect(a.data['number'], 1);
+    expect(rig.remoteSales, hasLength(1));
+  });
+
   test('die Angaben von receiptPlan kommen in die Antwort (die Beträge des '
       'Bons bleiben); wirft es, ist die Antwort failed und nichts '
       'geschrieben', () async {

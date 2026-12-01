@@ -437,7 +437,7 @@ class CommandRunner {
           existing.cashPayment == null) {
         return _changed;
       }
-      return _paidAnswer(existing);
+      return _answerAfterReceipt(existing);
     }
     if (_countingDrawer?.call() ?? false) {
       return const RemoteAnswer.refused(Refusal.counting);
@@ -458,6 +458,13 @@ class CommandRunner {
       units.add((line: line, quantity: u.quantity));
     }
     if (units.isEmpty) return _changed;
+    // In der Reihenfolge der Bestellung, wie an der Kassa beim getrennten
+    // Zahlen (`SplitScreen`): derselbe Bon, wie auch immer das Handgerät
+    // die Stück schickt.
+    final place = {
+      for (final (i, l) in order.openLines.indexed) l.id: i,
+    };
+    units.sort((a, b) => place[a.line.id]!.compareTo(place[b.line.id]!));
     final cart = Cart.forOrder(
       CartOrderRef(orderId: order.id, name: order.nameDe),
       units,
@@ -486,10 +493,22 @@ class CommandRunner {
     } on OrderLockedException {
       return _changed;
     }
-    final answer = await _paidAnswer(receipt);
+    final answer = await _answerAfterReceipt(receipt);
     final output = _outputRemoteSale;
     if (output != null) after.add(() => output(receipt));
     return answer;
+  }
+
+  /// [_paidAnswer]; jeder Fehler darin gilt als unerwarteter Fehler
+  /// ([_AfterReceiptError]): Der Bon steht schon (in der Transaktion), eine
+  /// Absage wie `closed` darf dann nicht als Antwort gespeichert werden. So
+  /// wird die Antwort `failed`, und alles rollt zurück.
+  Future<RemoteAnswer> _answerAfterReceipt(Receipt receipt) async {
+    try {
+      return await _paidAnswer(receipt);
+    } catch (e, stack) {
+      Error.throwWithStackTrace(_AfterReceiptError(e), stack);
+    }
   }
 
   /// Die Antwort auf eine gelungene Zahlung mit dem Bon [receipt].
@@ -593,6 +612,17 @@ class CommandRunner {
     final memo = _handedBy[order.id];
     return memo != null && memo.toId == order.ownerId ? memo : null;
   }
+}
+
+/// Ein Fehler nach dem Schreiben eines Bons: Er fällt durch jede Absage von
+/// `_execute` hindurch bis zu `failed` in `run`.
+class _AfterReceiptError implements Exception {
+  const _AfterReceiptError(this.cause);
+
+  final Object cause;
+
+  @override
+  String toString() => 'Fehler nach dem Bon: $cause';
 }
 
 /// Eine Übergabe: [by] hat von [fromId] an [toId] übergeben.
