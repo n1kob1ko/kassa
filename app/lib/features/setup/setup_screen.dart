@@ -259,9 +259,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   /// "Als Handgerät verbinden": das Scannen liegt über dem ersten Bildschirm;
   /// "Zurück" führt hierher zurück.
-  void _openHandheld() => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const HandheldScanScreen()),
-  );
+  void _openHandheld() =>
+      Navigator.of(context).push(handheldScanRoute(context));
 
   List<Widget> _content(BuildContext context) {
     const gap = SizedBox(height: KassaTokens.spaceHuge);

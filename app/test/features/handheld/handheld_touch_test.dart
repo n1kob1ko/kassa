@@ -639,20 +639,14 @@ void main() {
         _expectStill(t, screen);
       });
       expect(seen, _allScreens.length);
-      // Nach keinem Tipp und keinem Bild lief noch eine Animation. Der
-      // Übergang vom ersten Bildschirm zum Scannen (setup_screen.dart, ein
-      // Baustein der Kassa) ist offen und hat seinen eigenen Test unten.
-      expect(
-        _moving.where((m) => !m.contains('setup-handheld')),
-        isEmpty,
-      );
+      // Nach keinem Tipp und keinem Bild lief noch eine Animation.
+      expect(_moving, isEmpty);
     },
   );
 
   testWidgets(
     'weniger Bewegung: "Als Handgerät verbinden" am ersten Bildschirm öffnet '
-    'das Scannen ohne Übergang (offen: der Übergang kommt aus '
-    'setup_screen.dart, einem Baustein der Kassa)',
+    'das Scannen ohne Übergang',
     (t) async {
       t.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
