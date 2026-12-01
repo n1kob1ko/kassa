@@ -79,7 +79,8 @@ StaffSettlement handheldSettlementOf(
 /// Absage (`hh-settlement-print-failed`, etwa ohne Bondrucker). Ohne Antwort
 /// steht "Keine Antwort von der Kassa." (beim Laden statt der Zahlen,
 /// `hh-settlement-failed`; beim Drucken unten). Ohne Verbindung nehmen beide
-/// Tasten keinen Tipp; ging der Bildschirm ohne Verbindung auf, holt er die
+/// Tasten keinen Tipp, und die Zahlen stehen blass (wie beim neu Laden: sie
+/// können alt sein); ging der Bildschirm ohne Verbindung auf, holt er die
 /// Zahlen, sobald sie wieder steht.
 class HandheldSettlementScreen extends ConsumerStatefulWidget {
   const HandheldSettlementScreen({
@@ -221,6 +222,13 @@ class _HandheldSettlementScreenState
     final failed = _loadFailed;
     final name = nameIsolateIn(context, data?.staffName ?? me?.name ?? '');
     final printed = _printed;
+    // Beim neu Laden und ohne Verbindung können die Zahlen alt sein: sie
+    // stehen blass.
+    final faded = _loading || !online;
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : KassaTokens.motionFade;
+    final opacity = faded ? KassaTokens.handheldStaleOpacity : 1.0;
     final reload = PrimaryButton(
       key: const Key('hh-settlement-reload'),
       label: l.handheldSettlementReload,
@@ -345,14 +353,9 @@ class _HandheldSettlementScreenState
                   KassaTokens.spaceXl,
                 ),
                 child: data != null
-                    // Beim neu Laden bleiben die alten Zahlen blass stehen.
                     ? AnimatedOpacity(
-                        opacity: _loading
-                            ? KassaTokens.handheldStaleOpacity
-                            : 1,
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : KassaTokens.motionFade,
+                        opacity: opacity,
+                        duration: fade,
                         child: _Rows(data: data),
                       )
                     : failed != null && !_loading
@@ -386,6 +389,8 @@ class _HandheldSettlementScreenState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _CashDue(
+                    opacity: opacity,
+                    fade: fade,
                     cents: data == null
                         ? null
                         : settlementCashDue(
@@ -396,16 +401,20 @@ class _HandheldSettlementScreenState
                   if (owed > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: KassaTokens.spaceSm),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          l.settlementTipOwed(
-                            ltrIsolate(context, formatEuro(owed)),
-                          ),
-                          key: const Key('hh-settlement-tip-owed'),
-                          style: text.bodyLarge!.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: c.ink2,
+                      child: AnimatedOpacity(
+                        opacity: opacity,
+                        duration: fade,
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            l.settlementTipOwed(
+                              ltrIsolate(context, formatEuro(owed)),
+                            ),
+                            key: const Key('hh-settlement-tip-owed'),
+                            style: text.bodyLarge!.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: c.ink2,
+                            ),
                           ),
                         ),
                       ),
@@ -559,9 +568,17 @@ class _Buttons extends StatelessWidget {
 /// "Bar abzugeben" mit dem Betrag groß; solange er fehlt, ein Platzhalter.
 /// Der Betrag wird nie abgeschnitten: er wird eher kleiner.
 class _CashDue extends StatelessWidget {
-  const _CashDue({required this.cents});
+  const _CashDue({
+    required this.cents,
+    required this.opacity,
+    required this.fade,
+  });
 
   final int? cents;
+
+  /// Blass, wenn der Betrag alt sein kann (neu Laden, ohne Verbindung).
+  final double opacity;
+  final Duration fade;
 
   @override
   Widget build(BuildContext context) {
@@ -588,15 +605,19 @@ class _CashDue extends StatelessWidget {
           )
         else
           Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerEnd,
-              child: Ltr(
-                child: Text(
-                  formatEuro(cents),
-                  key: const Key('hh-settlement-cash-due-amount'),
-                  maxLines: 1,
-                  style: KassaText.amount(context),
+            child: AnimatedOpacity(
+              opacity: opacity,
+              duration: fade,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Ltr(
+                  child: Text(
+                    formatEuro(cents),
+                    key: const Key('hh-settlement-cash-due-amount'),
+                    maxLines: 1,
+                    style: KassaText.amount(context),
+                  ),
                 ),
               ),
             ),

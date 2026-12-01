@@ -37,6 +37,17 @@ Finder _in(String key, String text) => find.descendant(
 bool _enabled(WidgetTester t, String key) =>
     t.widget<PrimaryButton>(_key(key)).onPressed != null;
 
+/// Die Deckkraft, mit der [key] steht (die nächste [AnimatedOpacity]
+/// darüber; ohne eine: 1).
+double _opacity(WidgetTester t, String key) {
+  final f = find.ancestor(
+    of: _key(key),
+    matching: find.byType(AnimatedOpacity),
+  );
+  if (f.evaluate().isEmpty) return 1;
+  return t.widget<AnimatedOpacity>(f.first).opacity;
+}
+
 /// Zwei Gemüse Bowl mit Reis zu 9,20 €: 18,40 €.
 Cart _twoBowls() => const Cart.empty()
     .add(
@@ -393,7 +404,12 @@ void main() {
       expect(_key('hh-settlement-failed'), findsNothing);
       _expectRows(await _of(t, register, register.anna));
 
-      // Die Verbindung reißt: beide Tasten gesperrt, die Zahlen bleiben.
+      // Mit Verbindung stehen die Zahlen in voller Stärke.
+      expect(_opacity(t, 'hh-settlement-rows'), 1);
+      expect(_opacity(t, 'hh-settlement-cash-due-amount'), 1);
+
+      // Die Verbindung reißt: beide Tasten gesperrt, die Zahlen bleiben,
+      // blass (sie können alt sein).
       register.cut();
       for (var i = 0; i < 400; i++) {
         if (!_enabled(t, 'hh-settlement-reload')) break;
@@ -402,6 +418,8 @@ void main() {
       expect(_enabled(t, 'hh-settlement-reload'), isFalse);
       expect(_enabled(t, 'hh-settlement-print'), isFalse);
       expect(_key('hh-settlement-cash'), findsOneWidget);
+      expect(_opacity(t, 'hh-settlement-rows'), lessThan(1));
+      expect(_opacity(t, 'hh-settlement-cash-due-amount'), lessThan(1));
       final sent = register.runner.of<GetSettlement>().length;
       await t.tap(_key('hh-settlement-reload'), warnIfMissed: false);
       await t.tap(_key('hh-settlement-print'), warnIfMissed: false);
@@ -423,6 +441,8 @@ void main() {
       await _settle(t);
       expect(_enabled(t, 'hh-settlement-reload'), isTrue);
       expect(_enabled(t, 'hh-settlement-print'), isTrue);
+      expect(_opacity(t, 'hh-settlement-rows'), 1);
+      expect(_opacity(t, 'hh-settlement-cash-due-amount'), 1);
       expect(register.runner.of<GetSettlement>(), hasLength(sent + 1));
       expect(register.runner.of<PrintSettlement>(), isEmpty);
       expect(t.takeException(), isNull);
