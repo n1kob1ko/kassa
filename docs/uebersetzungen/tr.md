@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 852 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 857 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1004,6 +1004,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Neuer Code | Yeni kod | Handgerät: `handheldPairNewCode` |
 | Der Code ließ sich nicht anlegen. | Kod oluşturulamadı. | Handgerät: `handheldPairFailed` |
 | QR-Code zum Verbinden eines Handgeräts | El terminali bağlamak için QR kodu | Handgerät: `handheldPairQr` |
+| {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Çok fazla yanlış PIN. 1 saniye kaldı.} other{Çok fazla yanlış PIN. {n} saniye kaldı.}} | Handgerät: `handheldPinPaused` |
+| Abmelden | Çıkış yap | Handgerät: `handheldLogout` |
+| Bestellung an der Theke | Tezgâhta sipariş | Handgerät: `handheldCounterNew` |
+| Küchenbon fehlt: {name} | Mutfak fişi eksik: {name} | Handgerät: `handheldSlipMissing` |
+| {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}} | Handgerät: `handheldNewCount` |
 
 ## Verbindung zur Kassa
 
@@ -1107,5 +1112,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır. | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.". Passt das? |
 | Handgerät: `handheldCardLastSeen` | zuletzt gesehen um {time} | son görülme {time} | Graue Zeile bei einem getrennten Handgerät, "zuletzt gesehen um 19:42": "son görülme {time}". Passt das? |
 | Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | El terminalinde Kassa'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App (Endung nach dem Namen der Taste): "El terminalinde Kassa'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.". Passt das? |
+| Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Çok fazla yanlış PIN. 1 saniye kaldı.} other{Çok fazla yanlış PIN. {n} saniye kaldı.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Çok fazla yanlış PIN. 60 saniye kaldı." Bitte jede Form lesen. Passt das? |
+| Handgerät: `handheldCounterNew` | Bestellung an der Theke | Tezgâhta sipariş | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Tezgâhta sipariş". Passt das? |
+| Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "Yeni altında 2 ürün". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

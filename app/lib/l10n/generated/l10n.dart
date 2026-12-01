@@ -5221,6 +5221,36 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'QR-Code zum Verbinden eines Handgeräts'**
   String get handheldPairQr;
+
+  /// Hinweis über den Ziffern der Anmeldung am Handgerät nach fünf falschen PINs. Die Ziffern sind gesperrt; n sind die Sekunden bis zum nächsten Versuch, sie zählen herunter.
+  ///
+  /// In de, this message translates to:
+  /// **'{n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}}'**
+  String handheldPinPaused(int n);
+
+  /// Taste oben rechts über den Tischen am Handgerät: meldet die Person ab, danach steht wieder die PIN-Eingabe.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get handheldLogout;
+
+  /// Breite Taste mit Plus unter den Tischen am Handgerät: beginnt eine neue Bestellung an der Theke (ohne Tisch).
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellung an der Theke'**
+  String get handheldCounterNew;
+
+  /// Zeile über den Tischen am Handgerät, wenn ein Küchenbon an der Kassa nicht gedruckt ist. Daneben die Taste "Drucken". {name} ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'Küchenbon fehlt: {name}'**
+  String handheldSlipMissing(String name);
+
+  /// Für den Bildschirmleser: der Punkt mit Zahl an einer Kachel am Handgerät, wenn an diesem Tisch etwas unter "Neu" liegt, das noch nicht bestellt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}}'**
+  String handheldNewCount(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

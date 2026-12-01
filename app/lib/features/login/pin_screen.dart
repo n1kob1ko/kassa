@@ -90,7 +90,7 @@ class _PinScreenState extends ConsumerState<PinScreen> {
             const PositionedDirectional(
               top: KassaTokens.spaceXxl,
               end: KassaTokens.spaceXxl,
-              child: _LanguageButton(),
+              child: LoginLanguageButton(),
             ),
           ],
         ),
@@ -100,9 +100,15 @@ class _PinScreenState extends ConsumerState<PinScreen> {
 }
 
 /// Weltkugel und Name der jetzigen Sprache; öffnet die Sprachen als Blatt.
-/// Wer kein Deutsch liest, findet sie ohne Lesen.
-class _LanguageButton extends ConsumerWidget {
-  const _LanguageButton();
+/// Wer kein Deutsch liest, findet sie ohne Lesen. Das Handgerät nimmt sie mit
+/// [height] 56 (seine Tippflächen sind mindestens so hoch).
+class LoginLanguageButton extends ConsumerWidget {
+  const LoginLanguageButton({
+    super.key,
+    this.height = KassaTokens.loginLanguageButtonHeight,
+  });
+
+  final double height;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,9 +119,7 @@ class _LanguageButton extends ConsumerWidget {
       onTap: () => showLanguageSheet(context, ref),
       semanticLabel: L10n.of(context).languageChangeLabel,
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: KassaTokens.loginLanguageButtonHeight,
-        ),
+        constraints: BoxConstraints(minHeight: height),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: c.card,
@@ -146,7 +150,9 @@ class _LanguageButton extends ConsumerWidget {
 }
 
 /// Karte mit Titel, Hinweis, vier Punkten und Zahlenfeld ohne Komma. Die
-/// Anmeldung und das Festlegen der Chef-PIN teilen sie.
+/// Anmeldung und das Festlegen der Chef-PIN teilen sie; das Handgerät nimmt
+/// sie mit [compact] (weniger Rand, niedrigere Tasten, passt hochkant auf ein
+/// Telefon) und sperrt mit [enabled] die Ziffern (abgeblendet, kein Tipp).
 class PinCard extends StatelessWidget {
   const PinCard({
     super.key,
@@ -156,6 +162,8 @@ class PinCard extends StatelessWidget {
     required this.onKey,
     this.hintIsError = false,
     this.businessName,
+    this.compact = false,
+    this.enabled = true,
   });
 
   final String title;
@@ -164,17 +172,27 @@ class PinCard extends StatelessWidget {
   final int filled;
   final ValueChanged<String> onKey;
   final String? businessName;
+  final bool compact;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
+    final gap = compact ? KassaTokens.spaceXl : 20.0;
+    final keypad = Keypad(
+      onKey: onKey,
+      showComma: false,
+      keyHeight: compact ? KassaTokens.handheldPinKeyHeight : 72,
+    );
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(KassaTokens.spaceXxl),
         child: Container(
           width: 420,
-          padding: const EdgeInsets.fromLTRB(36, 32, 36, 36),
+          padding: compact
+              ? const EdgeInsets.all(KassaTokens.spaceXxl)
+              : const EdgeInsets.fromLTRB(36, 32, 36, 36),
           decoration: BoxDecoration(
             color: c.card,
             borderRadius: BorderRadius.circular(KassaTokens.radiusCard),
@@ -208,7 +226,7 @@ class PinCard extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: gap),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -227,10 +245,18 @@ class PinCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: gap),
               _Dots(filled: filled, error: hintIsError),
-              const SizedBox(height: 20),
-              Keypad(onKey: onKey, showComma: false, keyHeight: 72),
+              SizedBox(height: gap),
+              if (enabled)
+                keypad
+              else
+                IgnorePointer(
+                  child: Opacity(
+                    opacity: KassaTokens.disabledOpacity,
+                    child: keypad,
+                  ),
+                ),
             ],
           ),
         ),

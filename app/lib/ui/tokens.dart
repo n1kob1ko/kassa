@@ -150,6 +150,23 @@ class KassaTokens {
   /// Sprachtaste oben am Anmeldebildschirm.
   static const double loginLanguageButtonHeight = 52.0;
 
+  /// Handgerät (Stufe 4b-1): jede Tippfläche mindestens so hoch (Daumen).
+  static const double handheldMinTap = 56.0;
+
+  /// Handgerät: Höhe einer Ziffer der PIN-Eingabe.
+  static const double handheldPinKeyHeight = 60.0;
+
+  /// Handgerät: Mindesthöhe einer Kachel der Tische (wächst mit der Schrift).
+  static const double handheldTileMinHeight = 88.0;
+
+  /// Handgerät: ab diesem Maßstab der Schrift zwei statt drei Kacheln je
+  /// Reihe.
+  static const double handheldTwoColumnsFrom = 1.15;
+
+  /// Handgerät: Durchmesser des Punkts mit der Zahl unter "Neu" an einer
+  /// Kachel.
+  static const double handheldNewDot = 24.0;
+
   // Schrift
   static const String fontFamily = 'Figtree';
 

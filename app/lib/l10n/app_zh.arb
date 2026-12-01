@@ -851,5 +851,10 @@
   "handheldPairExpired": "二维码已过期。",
   "handheldPairNewCode": "新二维码",
   "handheldPairFailed": "无法生成二维码。",
-  "handheldPairQr": "用于连接手持设备的二维码"
+  "handheldPairQr": "用于连接手持设备的二维码",
+  "handheldPinPaused": "{n, plural, other{错误的 PIN 次数过多。还需等待 {n} 秒。}}",
+  "handheldLogout": "退出登录",
+  "handheldCounterNew": "柜台点单",
+  "handheldSlipMissing": "厨房单未打印：{name}",
+  "handheldNewCount": "{count, plural, other{新增中有 {count} 件商品}}"
 }

@@ -851,5 +851,10 @@
   "handheldPairExpired": "The code has expired.",
   "handheldPairNewCode": "New code",
   "handheldPairFailed": "The code could not be created.",
-  "handheldPairQr": "QR code for connecting a handheld"
+  "handheldPairQr": "QR code for connecting a handheld",
+  "handheldPinPaused": "{n, plural, one{Too many wrong PINs. 1 second left.} other{Too many wrong PINs. {n} seconds left.}}",
+  "handheldLogout": "Log out",
+  "handheldCounterNew": "Order at the counter",
+  "handheldSlipMissing": "Kitchen ticket missing: {name}",
+  "handheldNewCount": "{count, plural, one{1 item under New} other{{count} items under New}}"
 }

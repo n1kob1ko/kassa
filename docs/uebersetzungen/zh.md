@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 852 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 857 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1004,6 +1004,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Neuer Code | 新二维码 | Handgerät: `handheldPairNewCode` |
 | Der Code ließ sich nicht anlegen. | 无法生成二维码。 | Handgerät: `handheldPairFailed` |
 | QR-Code zum Verbinden eines Handgeräts | 用于连接手持设备的二维码 | Handgerät: `handheldPairQr` |
+| {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, other{错误的 PIN 次数过多。还需等待 {n} 秒。}} | Handgerät: `handheldPinPaused` |
+| Abmelden | 退出登录 | Handgerät: `handheldLogout` |
+| Bestellung an der Theke | 柜台点单 | Handgerät: `handheldCounterNew` |
+| Küchenbon fehlt: {name} | 厨房单未打印：{name} | Handgerät: `handheldSlipMissing` |
+| {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, other{新增中有 {count} 件商品}} | Handgerät: `handheldNewCount` |
 
 ## Verbindung zur Kassa
 
@@ -1108,3 +1113,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | 服务员用手机在桌边点单。收银机必须保持开启。 | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "服务员用手机在桌边点单。收银机必须保持开启。". Passt das? |
 | Handgerät: `handheldCardLastSeen` | zuletzt gesehen um {time} | 最后在线时间 {time} | Graue Zeile bei einem getrennten Handgerät, "zuletzt gesehen um 19:42": "最后在线时间 {time}". Passt das? |
 | Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | 在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。 | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App: "在手持设备上打开 Kassa，点击“作为手持设备连接”，然后扫描此二维码。". Passt das? |
+| Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, other{错误的 PIN 次数过多。还需等待 {n} 秒。}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "错误的 PIN 次数过多。还需等待 60 秒。". Passt das? |
+| Handgerät: `handheldCounterNew` | Bestellung an der Theke | 柜台点单 | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "柜台点单". Passt das? |
+| Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, other{新增中有 {count} 件商品}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "新增中有 2 件商品". Passt das? |

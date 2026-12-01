@@ -2960,4 +2960,35 @@ class L10nZh extends L10n {
 
   @override
   String get handheldPairQr => '用于连接手持设备的二维码';
+
+  @override
+  String handheldPinPaused(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '错误的 PIN 次数过多。还需等待 $n 秒。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldLogout => '退出登录';
+
+  @override
+  String get handheldCounterNew => '柜台点单';
+
+  @override
+  String handheldSlipMissing(String name) {
+    return '厨房单未打印：$name';
+  }
+
+  @override
+  String handheldNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '新增中有 $count 件商品',
+    );
+    return '$_temp0';
+  }
 }

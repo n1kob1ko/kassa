@@ -26,7 +26,8 @@ String? currentRoomKey(TableLayout layout, String? selected) {
 /// (`room-tab-<key>`, mindestens 56 dp hoch). Jede zeigt den Namen und, wenn
 /// Tische besetzt sind ([occupiedByRoom]), deren Zahl; für Vorlese-Hilfen
 /// "Gastgarten, 2 Tische besetzt". Reichen die Tasten nicht in eine Zeile,
-/// brechen sie um. Mit nur einem Raum gibt es keine Tasten; ohne [filter] und
+/// brechen sie um; mit [scroll] (das Handgerät) stehen sie in einer Zeile
+/// zum Wischen. Mit nur einem Raum gibt es keine Tasten; ohne [filter] und
 /// [trailing] steht dann nichts da. [trailing] ist der Platz für "Anordnen".
 class RoomTabs extends StatelessWidget {
   const RoomTabs({
@@ -37,6 +38,7 @@ class RoomTabs extends StatelessWidget {
     required this.onSelect,
     this.filter,
     this.trailing,
+    this.scroll = false,
   });
 
   final TableLayout layout;
@@ -50,11 +52,44 @@ class RoomTabs extends StatelessWidget {
   final Widget? filter;
   final Widget? trailing;
 
+  /// Eine Zeile zum Wischen statt Umbrechen.
+  final bool scroll;
+
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
     final several = layout.rooms.length > 1;
     if (!several && trailing == null && filter == null) return const SizedBox.shrink();
+    if (scroll) {
+      final items = <Widget>[
+        if (several)
+          for (final room in layout.rooms)
+            _RoomTab(
+              key: Key('room-tab-${room.key}'),
+              name: roomName(l, room.key),
+              busy: occupiedByRoom[room.key] ?? 0,
+              selected: room.key == current,
+              onTap: () => onSelect(room.key),
+            ),
+        ?filter,
+        ?trailing,
+      ];
+      return Padding(
+        padding: const EdgeInsets.only(bottom: KassaTokens.gridGap),
+        child: SingleChildScrollView(
+          key: const Key('room-tabs'),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: KassaTokens.gridGap),
+                items[i],
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: KassaTokens.gridGap),
       child: Row(

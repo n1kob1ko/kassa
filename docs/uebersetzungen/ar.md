@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 852 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 857 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1004,6 +1004,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Neuer Code | رمز جديد | Handgerät: `handheldPairNewCode` |
 | Der Code ließ sich nicht anlegen. | تعذّر إنشاء الرمز. | Handgerät: `handheldPairFailed` |
 | QR-Code zum Verbinden eines Handgeräts | رمز QR لربط جهاز محمول | Handgerät: `handheldPairQr` |
+| {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, zero{رموز PIN خاطئة كثيرة. تبقّى {n} ثانية.} one{رموز PIN خاطئة كثيرة. تبقّت ثانية واحدة.} two{رموز PIN خاطئة كثيرة. تبقّت ثانيتان.} few{رموز PIN خاطئة كثيرة. تبقّت {n} ثوانٍ.} many{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.} other{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.}} | Handgerät: `handheldPinPaused` |
+| Abmelden | تسجيل الخروج | Handgerät: `handheldLogout` |
+| Bestellung an der Theke | طلب عند الكاونتر | Handgerät: `handheldCounterNew` |
+| Küchenbon fehlt: {name} | تذكرة المطبخ لم تُطبع: {name} | Handgerät: `handheldSlipMissing` |
+| {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}} | Handgerät: `handheldNewCount` |
 
 ## Verbindung zur Kassa
 
@@ -1108,3 +1113,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل. | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.". Passt das? |
 | Handgerät: `handheldCardLastSeen` | zuletzt gesehen um {time} | آخر ظهور الساعة {time} | Graue Zeile bei einem getrennten Handgerät mit Uhrzeit in lateinischen Ziffern: "آخر ظهور الساعة {time}". Bitte lesen. |
 | Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App in lateinischer Schrift: "على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.". Passt das? |
+| Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, zero{رموز PIN خاطئة كثيرة. تبقّى {n} ثانية.} one{رموز PIN خاطئة كثيرة. تبقّت ثانية واحدة.} two{رموز PIN خاطئة كثيرة. تبقّت ثانيتان.} few{رموز PIN خاطئة كثيرة. تبقّت {n} ثوانٍ.} many{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.} other{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter, Zahl in lateinischen Ziffern (nicht in der Wortliste, abgeleitet): "رموز PIN خاطئة كثيرة. تبقّت 60 ثانية." Bitte jede Form lesen. |
+| Handgerät: `handheldCounterNew` | Bestellung an der Theke | طلب عند الكاونتر | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "طلب عند الكاونتر". Passt das? |
+| Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): Bitte jede Form lesen. |

@@ -851,5 +851,10 @@
   "handheldPairExpired": "انتهت صلاحية الرمز.",
   "handheldPairNewCode": "رمز جديد",
   "handheldPairFailed": "تعذّر إنشاء الرمز.",
-  "handheldPairQr": "رمز QR لربط جهاز محمول"
+  "handheldPairQr": "رمز QR لربط جهاز محمول",
+  "handheldPinPaused": "{n, plural, zero{رموز PIN خاطئة كثيرة. تبقّى {n} ثانية.} one{رموز PIN خاطئة كثيرة. تبقّت ثانية واحدة.} two{رموز PIN خاطئة كثيرة. تبقّت ثانيتان.} few{رموز PIN خاطئة كثيرة. تبقّت {n} ثوانٍ.} many{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.} other{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.}}",
+  "handheldLogout": "تسجيل الخروج",
+  "handheldCounterNew": "طلب عند الكاونتر",
+  "handheldSlipMissing": "تذكرة المطبخ لم تُطبع: {name}",
+  "handheldNewCount": "{count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}}"
 }

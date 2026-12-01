@@ -38,6 +38,7 @@ import 'package:kassa/domain/staff.dart';
 import 'package:kassa/features/handheld/handheld_drafts.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
 import 'package:kassa/features/kassa/sale_service.dart';
+import 'package:kassa/features/login/pin_screen.dart' show PinCard;
 import 'package:kassa/features/orders/order_kitchen.dart';
 import 'package:kassa/remote/client.dart';
 import 'package:kassa/remote/command.dart';
@@ -895,4 +896,114 @@ Future<void> endHandheldApp(WidgetTester t, RegisterUnderTest register) async {
   await t.pumpWidget(const SizedBox());
   await t.pump(const Duration(milliseconds: 10));
   await handheldRun(t, register.stop());
+}
+
+// --- Das Handgerät mit Anmeldung und Tischen (Stufe 4b-1, Task 12) ---
+
+/// Der Container der App im Test.
+ProviderContainer handheldContainer(WidgetTester t) =>
+    ProviderScope.containerOf(t.element(find.byType(KassaApp)));
+
+/// Ein Gerät, das schon Handgerät von YICHI ist: seine Identität und Nummer.
+Future<({MemoryIdentityStore ids, int number})> pairedIdentity(
+  WidgetTester t,
+  RegisterUnderTest register,
+) async {
+  final code = await newPairing(t, register.ensureHub());
+  final ids = MemoryIdentityStore();
+  await ids.write(
+    DeviceIdentity(
+      deviceId: code.deviceId,
+      key: code.key,
+      installId: 'b2' * 16,
+    ),
+  );
+  return (ids: ids, number: code.number);
+}
+
+/// Startet die App als gekoppeltes Handgerät an [register] und wartet, bis
+/// die PIN-Eingabe mit Verbindung steht. [prepare] läuft danach an der
+/// Datenbank des Handgeräts (zum Beispiel die Sprache).
+Future<void> startPairedHandheld(
+  WidgetTester t,
+  RegisterUnderTest register, {
+  Size size = const Size(360, 640),
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+  Future<void> Function(ProviderContainer c)? prepare,
+}) async {
+  final paired = await pairedIdentity(t, register);
+  await startHandheldApp(
+    t,
+    register,
+    camera: FakeCamera(),
+    ids: paired.ids,
+    size: size,
+    brightness: brightness,
+    textScale: textScale,
+    prepare: (c) async {
+      await c
+          .read(settingsRepositoryProvider)
+          .becomeHandheld(
+            registerName: 'YICHI',
+            registerAddress: harnessAddress,
+            number: paired.number,
+          );
+      await prepare?.call(c);
+    },
+  );
+  await handheldUntil(t, find.byKey(const Key('handheld-pin')));
+  // Verbunden (in jeder Sprache).
+  for (var i = 0; i < 200; i++) {
+    if (handheldContainer(t).read(clientStateProvider).phase ==
+        LinkPhase.online) {
+      break;
+    }
+    await handheldTick(t);
+  }
+  expect(
+    handheldContainer(t).read(clientStateProvider).phase,
+    LinkPhase.online,
+  );
+  await t.pumpAndSettle();
+}
+
+/// Tippt [pin] am Handgerät und wartet, bis die Kassa geantwortet hat (die
+/// Punkte sind wieder leer, oder die Tische stehen).
+Future<void> enterHandheldPin(WidgetTester t, String pin) async {
+  for (final d in pin.split('')) {
+    await t.tap(find.byKey(Key('key-$d')), warnIfMissed: false);
+    await t.pump();
+  }
+  for (var i = 0; i < 200; i++) {
+    if (find.byKey(const Key('handheld-tables')).evaluate().isNotEmpty) return;
+    final card = find.byType(PinCard);
+    if (card.evaluate().isNotEmpty && t.widget<PinCard>(card).filled == 0) {
+      return;
+    }
+    await handheldTick(t);
+  }
+  fail('Die Kassa antwortet nicht auf die PIN.');
+}
+
+/// Startet die App als Handgerät und meldet die Person mit [pin] an.
+Future<void> startLoggedInHandheld(
+  WidgetTester t,
+  RegisterUnderTest register, {
+  String pin = annaPin,
+  Size size = const Size(360, 640),
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+  Future<void> Function(ProviderContainer c)? prepare,
+}) async {
+  await startPairedHandheld(
+    t,
+    register,
+    size: size,
+    brightness: brightness,
+    textScale: textScale,
+    prepare: prepare,
+  );
+  await enterHandheldPin(t, pin);
+  await handheldUntil(t, find.byKey(const Key('handheld-tables')));
 }

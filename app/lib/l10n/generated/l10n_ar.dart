@@ -3057,4 +3057,45 @@ class L10nAr extends L10n {
 
   @override
   String get handheldPairQr => 'رمز QR لربط جهاز محمول';
+
+  @override
+  String handheldPinPaused(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'رموز PIN خاطئة كثيرة. تبقّت $n ثانية.',
+      many: 'رموز PIN خاطئة كثيرة. تبقّت $n ثانية.',
+      few: 'رموز PIN خاطئة كثيرة. تبقّت $n ثوانٍ.',
+      two: 'رموز PIN خاطئة كثيرة. تبقّت ثانيتان.',
+      one: 'رموز PIN خاطئة كثيرة. تبقّت ثانية واحدة.',
+      zero: 'رموز PIN خاطئة كثيرة. تبقّى $n ثانية.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldLogout => 'تسجيل الخروج';
+
+  @override
+  String get handheldCounterNew => 'طلب عند الكاونتر';
+
+  @override
+  String handheldSlipMissing(String name) {
+    return 'تذكرة المطبخ لم تُطبع: $name';
+  }
+
+  @override
+  String handheldNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صنف تحت جديد',
+      many: '$count صنفًا تحت جديد',
+      few: '$count أصناف تحت جديد',
+      two: 'صنفان تحت جديد',
+      one: 'صنف واحد تحت جديد',
+      zero: 'لا شيء تحت جديد',
+    );
+    return '$_temp0';
+  }
 }

@@ -819,7 +819,7 @@ class _OrderTile extends StatelessWidget {
         kitchenMissing: kitchenMissing,
         missingLabel: missingLabel,
       ))
-        _Mark(
+        TableTileMark(
           key: m.kind == _TileMark.waiting
               ? Key('tile-waiting-${order.id}')
               : null,
@@ -996,25 +996,29 @@ String _tableSentence(
 }
 
 /// Ein Zeichen auf einer Kachel: immer mit Text, die Farbe kommt nur dazu.
-class _Mark extends StatelessWidget {
-  const _Mark({
+/// Auch das Handgerät zeigt seine Zeichen so, mit [compact] (weniger Rand
+/// und etwas kleinere Schrift, für seine schmalen Kacheln).
+class TableTileMark extends StatelessWidget {
+  const TableTileMark({
     super.key,
     required this.label,
     required this.bg,
     required this.fg,
+    this.compact = false,
   });
 
   final String label;
   final Color bg;
   final Color fg;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: KassaTokens.spaceLg,
-        vertical: KassaTokens.spaceXs,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? KassaTokens.spaceSm : KassaTokens.spaceLg,
+        vertical: compact ? KassaTokens.spaceXxs : KassaTokens.spaceXs,
       ),
       decoration: BoxDecoration(
         color: bg,
@@ -1023,7 +1027,7 @@ class _Mark extends StatelessWidget {
       child: Text(
         label,
         style: text.labelMedium!.copyWith(
-          fontSize: 12.5,
+          fontSize: compact ? 11.5 : 12.5,
           fontWeight: FontWeight.w700,
           height: 1.2,
           color: fg,

@@ -3029,4 +3029,37 @@ class L10nEn extends L10n {
 
   @override
   String get handheldPairQr => 'QR code for connecting a handheld';
+
+  @override
+  String handheldPinPaused(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Too many wrong PINs. $n seconds left.',
+      one: 'Too many wrong PINs. 1 second left.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldLogout => 'Log out';
+
+  @override
+  String get handheldCounterNew => 'Order at the counter';
+
+  @override
+  String handheldSlipMissing(String name) {
+    return 'Kitchen ticket missing: $name';
+  }
+
+  @override
+  String handheldNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items under New',
+      one: '1 item under New',
+    );
+    return '$_temp0';
+  }
 }

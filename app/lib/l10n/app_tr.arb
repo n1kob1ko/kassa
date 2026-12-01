@@ -851,5 +851,10 @@
   "handheldPairExpired": "Kodun süresi doldu.",
   "handheldPairNewCode": "Yeni kod",
   "handheldPairFailed": "Kod oluşturulamadı.",
-  "handheldPairQr": "El terminali bağlamak için QR kodu"
+  "handheldPairQr": "El terminali bağlamak için QR kodu",
+  "handheldPinPaused": "{n, plural, one{Çok fazla yanlış PIN. 1 saniye kaldı.} other{Çok fazla yanlış PIN. {n} saniye kaldı.}}",
+  "handheldLogout": "Çıkış yap",
+  "handheldCounterNew": "Tezgâhta sipariş",
+  "handheldSlipMissing": "Mutfak fişi eksik: {name}",
+  "handheldNewCount": "{count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}}"
 }

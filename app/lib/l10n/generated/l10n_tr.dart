@@ -3014,4 +3014,37 @@ class L10nTr extends L10n {
 
   @override
   String get handheldPairQr => 'El terminali bağlamak için QR kodu';
+
+  @override
+  String handheldPinPaused(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Çok fazla yanlış PIN. $n saniye kaldı.',
+      one: 'Çok fazla yanlış PIN. 1 saniye kaldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldLogout => 'Çıkış yap';
+
+  @override
+  String get handheldCounterNew => 'Tezgâhta sipariş';
+
+  @override
+  String handheldSlipMissing(String name) {
+    return 'Mutfak fişi eksik: $name';
+  }
+
+  @override
+  String handheldNewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Yeni altında $count ürün',
+      one: 'Yeni altında 1 ürün',
+    );
+    return '$_temp0';
+  }
 }

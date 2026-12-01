@@ -4377,5 +4377,40 @@
   "handheldPairQr": "QR-Code zum Verbinden eines Handgeräts",
   "@handheldPairQr": {
     "description": "Für den Bildschirmleser: der QR-Code im Blatt \"Handgerät verbinden\"."
+  },
+  "handheldPinPaused": "{n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}}",
+  "@handheldPinPaused": {
+    "description": "Hinweis über den Ziffern der Anmeldung am Handgerät nach fünf falschen PINs. Die Ziffern sind gesperrt; n sind die Sekunden bis zum nächsten Versuch, sie zählen herunter.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "handheldLogout": "Abmelden",
+  "@handheldLogout": {
+    "description": "Taste oben rechts über den Tischen am Handgerät: meldet die Person ab, danach steht wieder die PIN-Eingabe."
+  },
+  "handheldCounterNew": "Bestellung an der Theke",
+  "@handheldCounterNew": {
+    "description": "Breite Taste mit Plus unter den Tischen am Handgerät: beginnt eine neue Bestellung an der Theke (ohne Tisch)."
+  },
+  "handheldSlipMissing": "Küchenbon fehlt: {name}",
+  "@handheldSlipMissing": {
+    "description": "Zeile über den Tischen am Handgerät, wenn ein Küchenbon an der Kassa nicht gedruckt ist. Daneben die Taste \"Drucken\". {name} ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handheldNewCount": "{count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}}",
+  "@handheldNewCount": {
+    "description": "Für den Bildschirmleser: der Punkt mit Zahl an einer Kachel am Handgerät, wenn an diesem Tisch etwas unter \"Neu\" liegt, das noch nicht bestellt ist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 852 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 857 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1004,6 +1004,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Neuer Code | New code | Handgerät: `handheldPairNewCode` |
 | Der Code ließ sich nicht anlegen. | The code could not be created. | Handgerät: `handheldPairFailed` |
 | QR-Code zum Verbinden eines Handgeräts | QR code for connecting a handheld | Handgerät: `handheldPairQr` |
+| {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Too many wrong PINs. 1 second left.} other{Too many wrong PINs. {n} seconds left.}} | Handgerät: `handheldPinPaused` |
+| Abmelden | Log out | Handgerät: `handheldLogout` |
+| Bestellung an der Theke | Order at the counter | Handgerät: `handheldCounterNew` |
+| Küchenbon fehlt: {name} | Kitchen ticket missing: {name} | Handgerät: `handheldSlipMissing` |
+| {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{1 item under New} other{{count} items under New}} | Handgerät: `handheldNewCount` |
 
 ## Verbindung zur Kassa
 
@@ -1098,5 +1103,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldScanAgain` | Noch einmal scannen | Scan again | Taste "Noch einmal scannen" (nicht in der Wortliste; wie "Neu scannen"): "Scan again". Passt das? |
 | Handgerät: `handheldCardHelp` | Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein. | Waiters order at the table with a phone. The register must stay on. | Satz oben in der Karte "Handgeräte" (nicht in der Wortliste): "Kellner bestellen am Tisch mit einem Telefon. Die Kassa muss an sein.": "Waiters order at the table with a phone. The register must stay on.". Passt das? |
 | Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | On the handheld, open Kassa, tap “Connect as handheld” and scan this code. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App am Handgerät: "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.". Passt das? |
+| Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Too many wrong PINs. 1 second left.} other{Too many wrong PINs. {n} seconds left.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Too many wrong PINs. 60 seconds left." Bitte jede Form lesen. Passt das? |
+| Handgerät: `handheldCounterNew` | Bestellung an der Theke | Order at the counter | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Order at the counter". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).
