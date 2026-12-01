@@ -652,8 +652,7 @@ void main() {
     await _settle();
     expect(rig.publisher.openFeeds, 1);
     for (final got in replies) {
-      expect(got, hasLength(1));
-      expect(got.single[0], 0x02, reason: 'nur das welcome');
+      expect(got, isEmpty, reason: 'kein Byte auf eine gesehene Begrüßung');
     }
     // Je Gerät höchstens eine wartende: die ersten 19 sind schon zu.
     for (final e in ends.take(19)) {
@@ -669,7 +668,7 @@ void main() {
     fake.send(recorded[1]);
     await fakeEnded.timeout(_wait);
     await fakeSub.cancel();
-    expect(answers, hasLength(1));
+    expect(answers, isEmpty);
     expect(rig.publisher.openFeeds, 1);
 
     real.send({'t': 'ping'});

@@ -27,7 +27,10 @@ import '../core/app_language.dart' show RegisterKind;
 import '../data/providers.dart';
 import '../devices/screen_on.dart';
 import '../domain/device_role.dart';
+import '../features/close/settlement_print.dart' show settlementPrintProvider;
 import '../features/handheld/handheld_drafts.dart';
+import '../features/handheld/handheld_payments.dart';
+import '../features/kassa/sale_service.dart';
 import '../features/orders/interim_print.dart';
 import '../features/orders/order_kitchen.dart';
 import 'client.dart';
@@ -133,6 +136,11 @@ final Provider<HandheldClient> handheldClientProvider = Provider((ref) {
       // nichts an, damit keine gespeicherte Zeile überschrieben wird.
       await ref.container.read(handheldDraftsProvider).tryLoad();
       if (disposed) return;
+      // Ebenso die Zahlungen (Stufe 4b-2a): Bis sie geladen sind, sendet
+      // "Bar abschließen" nichts; eine Zahlung im Zweifel klärt sich nach
+      // dem Verbinden über `ask`.
+      await ref.container.read(handheldPaymentsProvider).tryLoad();
+      if (disposed) return;
       client.start(lastAddress: last);
     }());
   }
@@ -163,6 +171,20 @@ final Provider<HandheldDrafts> handheldDraftsProvider = Provider((ref) {
   );
   ref.onDispose(drafts.dispose);
   return drafts;
+});
+
+/// Die bar kassierten Zahlungen dieses Handgeräts bis "Fertig" (Stufe
+/// 4b-2a). Wie "Neu" hängt es am Client: Nach "Neu scannen" entsteht es mit
+/// dem neuen Client neu und liest seine Einträge aus der Datenbank; gesendet
+/// wird dabei nichts.
+final Provider<HandheldPayments> handheldPaymentsProvider = Provider((ref) {
+  final payments = HandheldPayments(
+    client: ref.watch(handheldClientProvider),
+    store: ref.watch(handheldPaymentRepositoryProvider),
+    now: ref.watch(clockProvider).now,
+  );
+  ref.onDispose(payments.dispose);
+  return payments;
 });
 
 // --- An der Kassa ---
@@ -223,6 +245,39 @@ final handheldsWantedProvider = Provider.autoDispose<bool>((ref) {
   return ref.watch(handheldLiveCountProvider.select((c) => (c.value ?? 0) > 0));
 });
 
+/// Wahr, solange an der Kassa im Abschluss die Lade gezählt wird (Schritt 1
+/// "Geldlade zählen" oder Schritt 2 "In der Lade lassen" steht da). Dann
+/// bucht der Runner keine Zahlung eines Handgeräts (Spec 5.3 "Absagen"): So
+/// ändert sich das Soll nicht, während der Chef zählt. Der Abschluss meldet
+/// das Blatt an und ab, wenn es in den Baum kommt und ihn verlässt, auf
+/// welchem Weg auch immer.
+final drawerCountingProvider = NotifierProvider<DrawerCounting, bool>(
+  DrawerCounting.new,
+);
+
+class DrawerCounting extends Notifier<bool> {
+  /// Wie viele Blätter zum Zählen gerade stehen (eines; gezählt, damit ein
+  /// neues und ein altes im selben Bild sich nicht stören).
+  int _open = 0;
+
+  @override
+  bool build() => false;
+
+  /// Ein Blatt zum Zählen steht da. Ist die Kassa schon zu, tut es nichts.
+  void opened() {
+    if (!ref.mounted) return;
+    _open++;
+    state = true;
+  }
+
+  /// Ein Blatt zum Zählen ist weg. Ist die Kassa schon zu, tut es nichts.
+  void closed() {
+    if (!ref.mounted) return;
+    if (_open > 0) _open--;
+    state = _open > 0;
+  }
+}
+
 /// Die Zentrale, die gerade läuft, für den Runner (der sie nicht selbst
 /// lesen kann: sie hängt von ihm ab).
 class _HubSlot {
@@ -239,6 +294,11 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
   final kitchen = ref.watch(orderKitchenProvider);
   final interim = ref.watch(interimPrintProvider);
   final hubSlot = ref.watch(_hubSlotProvider);
+  // Stufe 4b-2a: Bar kassieren mit denselben Bons (Signatur, Journal) und
+  // demselben Dienst für Druck und Beleg wie an der Kassa.
+  final sales = ref.watch(saleServiceProvider);
+  final outbox = ref.watch(outboxRepositoryProvider);
+  final settlementPrint = ref.watch(settlementPrintProvider);
   var disposed = false;
   ref.onDispose(() => disposed = true);
   return CommandRunner(
@@ -269,6 +329,29 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
       }
       if (!ok && !disposed) hubSlot.hub?.interimFailed(handheldId, orderId);
     }()),
+    receipts: ref.watch(receiptRepositoryProvider),
+    receiptPlan: (receipt) async {
+      final plan = await sales.remoteReceiptPlan(receipt);
+      return {
+        'mode': plan.mode.name,
+        'printing': plan.printing,
+        'printer': plan.printer,
+      };
+    },
+    outputRemoteSale: sales.outputRemoteSale,
+    printRemote: (receipt) => unawaited(sales.printRemote(receipt)),
+    // Von selbst verlangt (der Code kam nicht): kein zweiter Zettel, wenn
+    // die Wache den Bon schon gedruckt hat.
+    printRemoteAuto: (receipt) =>
+        unawaited(sales.printRemote(receipt, unlessDelivered: true)),
+    remoteShown: (receiptId) => unawaited(sales.remoteShown(receiptId)),
+    // Dieselbe Abfrage wie receiptSentProvider, einmal gelesen.
+    receiptSent: (receiptId) => outbox.isSent(kind: 'receipt', ref: receiptId),
+    // Gelesen bei jedem Auftrag payCash, in der Warteschlange des Runners.
+    countingDrawer: () => ref.read(drawerCountingProvider),
+    settlements: ref.watch(settlementRepositoryProvider),
+    // Derselbe Ausdruck wie "Drucken" im Blatt "Abrechnung" der Kassa.
+    printSettlement: (staff) => unawaited(settlementPrint.printFor(staff)),
   );
 });
 
@@ -296,6 +379,14 @@ final mirrorPublisherProvider = Provider.autoDispose<MirrorPublisher>((ref) {
   return publisher;
 });
 
+/// Die Zeit der Zentrale, die nicht springt (Stille, Fristen, PIN-Pause,
+/// gesehene Begrüßungen, Grenze der Suche): eine [Stopwatch], einmal
+/// gestartet, unabhängig von der Uhr der Kassa.
+final hubElapsedProvider = Provider<Duration Function()>((ref) {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+});
+
 /// Die Zentrale. Sie lebt, solange jemand sie hält (der Lauscher, die Karte
 /// "Handgeräte" oder das Blatt mit dem Code), und schließt danach.
 final Provider<HandheldHub> handheldHubProvider = Provider.autoDispose((ref) {
@@ -310,6 +401,7 @@ final Provider<HandheldHub> handheldHubProvider = Provider.autoDispose((ref) {
     clock: ref.watch(clockProvider),
     appVersion: ref.watch(remoteAppVersionProvider),
     random: ref.watch(hubRandomProvider),
+    elapsed: ref.watch(hubElapsedProvider),
   );
   final slot = ref.watch(_hubSlotProvider)..hub = hub;
   ref.onDispose(() {
@@ -344,12 +436,29 @@ final appResumedProvider = Provider.autoDispose<Stream<void>>((ref) {
 /// Was an der Kassa lauscht: TCP (die Zentrale) und UDP (die Suche). Eines
 /// davon kann fehlen, wenn sein Anschluss belegt war.
 class HubListening {
-  HubListening({this.listener, this.responder});
+  HubListening({this.listener, this.responder})
+    : failed = ValueNotifier(listener == null || responder == null);
 
   final HubListener? listener;
 
   /// Nach dem Hintergrund neu gebunden.
   FinderResponder? responder;
+
+  /// Wahr, solange TCP oder UDP zuletzt nicht gebunden werden konnte
+  /// (Spec 4b-2 5.8 Punkt 4); nach dem Hintergrund neu gesetzt.
+  final ValueNotifier<bool> failed;
+
+  bool _disposed = false;
+
+  /// [dispose] lief: [failed] nimmt keinen Zuhörer mehr.
+  bool get isDisposed => _disposed;
+
+  /// Entsorgt [failed]; ein zweiter Aufruf tut nichts.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    failed.dispose();
+  }
 }
 
 /// Lauscht (TCP und UDP), solange die Rolle Kassa ist, die Art "Restaurant"
@@ -366,6 +475,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
   final handhelds = ref.watch(handheldRepositoryProvider);
   final keys = ref.watch(handheldKeysProvider);
   final resumed = ref.watch(appResumedProvider);
+  final elapsed = ref.watch(hubElapsedProvider);
 
   // Bildschirm an, solange ein Handgerät verbunden ist.
   var screenOn = false;
@@ -391,6 +501,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
     unawaited(resumes?.cancel());
     unawaited(listener?.close());
     unawaited((result?.responder ?? responder)?.close());
+    result?.dispose();
   });
 
   // Die Suche antwortet nur gekoppelten, nicht entfernten Geräten.
@@ -406,6 +517,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
         lookup: lookup,
         tcpPort: tcpPort,
         port: ports.udp,
+        elapsed: elapsed,
       );
     } on Object {
       return null;
@@ -455,6 +567,38 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
       return;
     }
     out.responder = fresh;
+    if (!out.isDisposed) out.failed.value = fresh == null;
   });
   return out;
 });
+
+/// Wahr, solange die Kassa im WLAN nicht lauschen kann: `HubListener.bind`
+/// (TCP) oder die Suche (UDP) ist zuletzt gescheitert, meist weil der
+/// Anschluss belegt ist. Ohne Handgerät (nichts lauscht) immer falsch. Die
+/// Karte "Handgeräte" zeigt dann eine Zeile mit "Noch einmal versuchen"
+/// ([HubListenError.retry], [retryHubListen]).
+final hubListenErrorProvider =
+    NotifierProvider.autoDispose<HubListenError, bool>(HubListenError.new);
+
+class HubListenError extends Notifier<bool> {
+  @override
+  bool build() {
+    final listening = ref.watch(hubListeningProvider).value;
+    if (listening == null) return false;
+    final failed = listening.failed;
+    // Während neu gebunden wird, kann noch der alte, entsorgte Stand da sein:
+    // sein letzter Wert gilt, bis der neue kommt.
+    if (listening.isDisposed) return failed.value;
+    void changed() => state = failed.value;
+    failed.addListener(changed);
+    ref.onDispose(() => failed.removeListener(changed));
+    return failed.value;
+  }
+
+  /// Bindet TCP und UDP noch einmal von vorn.
+  void retry() => ref.invalidate(hubListeningProvider);
+}
+
+/// "Noch einmal versuchen" in der Karte "Handgeräte".
+void retryHubListen(WidgetRef ref) =>
+    ref.read(hubListenErrorProvider.notifier).retry();

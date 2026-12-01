@@ -27,6 +27,7 @@ import 'database.dart';
 import 'day_repository.dart';
 import 'delivery_repository.dart';
 import 'handheld_draft_repository.dart';
+import 'handheld_payment_repository.dart';
 import 'handheld_repository.dart';
 import 'kitchen_slip_repository.dart';
 import 'order_repository.dart';
@@ -103,6 +104,11 @@ final handheldDraftRepositoryProvider = Provider(
     ref.watch(databaseProvider),
     ref.watch(clockProvider),
   ),
+);
+
+/// Am Handgerät: die abgeschickten Zahlungen bis "Fertig".
+final handheldPaymentRepositoryProvider = Provider(
+  (ref) => HandheldPaymentRepository(ref.watch(databaseProvider)),
 );
 
 final dayRepositoryProvider = Provider(

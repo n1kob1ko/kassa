@@ -22039,6 +22039,735 @@ class HandheldDraftRowsCompanion extends UpdateCompanion<HandheldDraftRow> {
   }
 }
 
+class $HandheldPaymentRowsTable extends HandheldPaymentRows
+    with TableInfo<$HandheldPaymentRowsTable, HandheldPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HandheldPaymentRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _receiptIdMeta = const VerificationMeta(
+    'receiptId',
+  );
+  @override
+  late final GeneratedColumn<String> receiptId = GeneratedColumn<String>(
+    'receipt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _commandIdMeta = const VerificationMeta(
+    'commandId',
+  );
+  @override
+  late final GeneratedColumn<String> commandId = GeneratedColumn<String>(
+    'command_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderIdMeta = const VerificationMeta(
+    'orderId',
+  );
+  @override
+  late final GeneratedColumn<String> orderId = GeneratedColumn<String>(
+    'order_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderKindMeta = const VerificationMeta(
+    'orderKind',
+  );
+  @override
+  late final GeneratedColumn<String> orderKind = GeneratedColumn<String>(
+    'order_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _orderNumberMeta = const VerificationMeta(
+    'orderNumber',
+  );
+  @override
+  late final GeneratedColumn<int> orderNumber = GeneratedColumn<int>(
+    'order_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitsJsonMeta = const VerificationMeta(
+    'unitsJson',
+  );
+  @override
+  late final GeneratedColumn<String> unitsJson = GeneratedColumn<String>(
+    'units_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueCentsMeta = const VerificationMeta(
+    'dueCents',
+  );
+  @override
+  late final GeneratedColumn<int> dueCents = GeneratedColumn<int>(
+    'due_cents',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _givenCentsMeta = const VerificationMeta(
+    'givenCents',
+  );
+  @override
+  late final GeneratedColumn<int> givenCents = GeneratedColumn<int>(
+    'given_cents',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<String> staffId = GeneratedColumn<String>(
+    'staff_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sentAtMeta = const VerificationMeta('sentAt');
+  @override
+  late final GeneratedColumn<DateTime> sentAt = GeneratedColumn<DateTime>(
+    'sent_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerJsonMeta = const VerificationMeta(
+    'answerJson',
+  );
+  @override
+  late final GeneratedColumn<String> answerJson = GeneratedColumn<String>(
+    'answer_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    receiptId,
+    commandId,
+    orderId,
+    orderKind,
+    orderNumber,
+    unitsJson,
+    dueCents,
+    givenCents,
+    staffId,
+    sentAt,
+    state,
+    answerJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'handheld_payments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HandheldPaymentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('receipt_id')) {
+      context.handle(
+        _receiptIdMeta,
+        receiptId.isAcceptableOrUnknown(data['receipt_id']!, _receiptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_receiptIdMeta);
+    }
+    if (data.containsKey('command_id')) {
+      context.handle(
+        _commandIdMeta,
+        commandId.isAcceptableOrUnknown(data['command_id']!, _commandIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_commandIdMeta);
+    }
+    if (data.containsKey('order_id')) {
+      context.handle(
+        _orderIdMeta,
+        orderId.isAcceptableOrUnknown(data['order_id']!, _orderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderIdMeta);
+    }
+    if (data.containsKey('order_kind')) {
+      context.handle(
+        _orderKindMeta,
+        orderKind.isAcceptableOrUnknown(data['order_kind']!, _orderKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_orderKindMeta);
+    }
+    if (data.containsKey('order_number')) {
+      context.handle(
+        _orderNumberMeta,
+        orderNumber.isAcceptableOrUnknown(
+          data['order_number']!,
+          _orderNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_orderNumberMeta);
+    }
+    if (data.containsKey('units_json')) {
+      context.handle(
+        _unitsJsonMeta,
+        unitsJson.isAcceptableOrUnknown(data['units_json']!, _unitsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitsJsonMeta);
+    }
+    if (data.containsKey('due_cents')) {
+      context.handle(
+        _dueCentsMeta,
+        dueCents.isAcceptableOrUnknown(data['due_cents']!, _dueCentsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueCentsMeta);
+    }
+    if (data.containsKey('given_cents')) {
+      context.handle(
+        _givenCentsMeta,
+        givenCents.isAcceptableOrUnknown(data['given_cents']!, _givenCentsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_givenCentsMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_staffIdMeta);
+    }
+    if (data.containsKey('sent_at')) {
+      context.handle(
+        _sentAtMeta,
+        sentAt.isAcceptableOrUnknown(data['sent_at']!, _sentAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sentAtMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('answer_json')) {
+      context.handle(
+        _answerJsonMeta,
+        answerJson.isAcceptableOrUnknown(data['answer_json']!, _answerJsonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {receiptId};
+  @override
+  HandheldPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HandheldPaymentRow(
+      receiptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt_id'],
+      )!,
+      commandId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}command_id'],
+      )!,
+      orderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_id'],
+      )!,
+      orderKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}order_kind'],
+      )!,
+      orderNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_number'],
+      )!,
+      unitsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}units_json'],
+      )!,
+      dueCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_cents'],
+      )!,
+      givenCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}given_cents'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_id'],
+      )!,
+      sentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sent_at'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      answerJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer_json'],
+      ),
+    );
+  }
+
+  @override
+  $HandheldPaymentRowsTable createAlias(String alias) {
+    return $HandheldPaymentRowsTable(attachedDatabase, alias);
+  }
+}
+
+class HandheldPaymentRow extends DataClass
+    implements Insertable<HandheldPaymentRow> {
+  /// Die Kennung des Bons, die das Handgerät vergibt.
+  final String receiptId;
+
+  /// Die Nummer des Auftrags.
+  final String commandId;
+  final String orderId;
+
+  /// `table` oder `counter` (`OrderKind.wire`).
+  final String orderKind;
+  final int orderNumber;
+
+  /// Die bezahlten Stück: `[{"lineId": …, "quantity": …}]`.
+  final String unitsJson;
+  final int dueCents;
+  final int givenCents;
+  final String staffId;
+
+  /// Wann "Bar abschließen" getippt wurde (Uhr des Handgeräts).
+  final DateTime sentAt;
+
+  /// `sent`, `paid`, `notPaid` oder `check`.
+  final String state;
+
+  /// Die Angaben der Kassa bei `paid`, als JSON.
+  final String? answerJson;
+  const HandheldPaymentRow({
+    required this.receiptId,
+    required this.commandId,
+    required this.orderId,
+    required this.orderKind,
+    required this.orderNumber,
+    required this.unitsJson,
+    required this.dueCents,
+    required this.givenCents,
+    required this.staffId,
+    required this.sentAt,
+    required this.state,
+    this.answerJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['receipt_id'] = Variable<String>(receiptId);
+    map['command_id'] = Variable<String>(commandId);
+    map['order_id'] = Variable<String>(orderId);
+    map['order_kind'] = Variable<String>(orderKind);
+    map['order_number'] = Variable<int>(orderNumber);
+    map['units_json'] = Variable<String>(unitsJson);
+    map['due_cents'] = Variable<int>(dueCents);
+    map['given_cents'] = Variable<int>(givenCents);
+    map['staff_id'] = Variable<String>(staffId);
+    map['sent_at'] = Variable<DateTime>(sentAt);
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || answerJson != null) {
+      map['answer_json'] = Variable<String>(answerJson);
+    }
+    return map;
+  }
+
+  HandheldPaymentRowsCompanion toCompanion(bool nullToAbsent) {
+    return HandheldPaymentRowsCompanion(
+      receiptId: Value(receiptId),
+      commandId: Value(commandId),
+      orderId: Value(orderId),
+      orderKind: Value(orderKind),
+      orderNumber: Value(orderNumber),
+      unitsJson: Value(unitsJson),
+      dueCents: Value(dueCents),
+      givenCents: Value(givenCents),
+      staffId: Value(staffId),
+      sentAt: Value(sentAt),
+      state: Value(state),
+      answerJson: answerJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(answerJson),
+    );
+  }
+
+  factory HandheldPaymentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HandheldPaymentRow(
+      receiptId: serializer.fromJson<String>(json['receiptId']),
+      commandId: serializer.fromJson<String>(json['commandId']),
+      orderId: serializer.fromJson<String>(json['orderId']),
+      orderKind: serializer.fromJson<String>(json['orderKind']),
+      orderNumber: serializer.fromJson<int>(json['orderNumber']),
+      unitsJson: serializer.fromJson<String>(json['unitsJson']),
+      dueCents: serializer.fromJson<int>(json['dueCents']),
+      givenCents: serializer.fromJson<int>(json['givenCents']),
+      staffId: serializer.fromJson<String>(json['staffId']),
+      sentAt: serializer.fromJson<DateTime>(json['sentAt']),
+      state: serializer.fromJson<String>(json['state']),
+      answerJson: serializer.fromJson<String?>(json['answerJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'receiptId': serializer.toJson<String>(receiptId),
+      'commandId': serializer.toJson<String>(commandId),
+      'orderId': serializer.toJson<String>(orderId),
+      'orderKind': serializer.toJson<String>(orderKind),
+      'orderNumber': serializer.toJson<int>(orderNumber),
+      'unitsJson': serializer.toJson<String>(unitsJson),
+      'dueCents': serializer.toJson<int>(dueCents),
+      'givenCents': serializer.toJson<int>(givenCents),
+      'staffId': serializer.toJson<String>(staffId),
+      'sentAt': serializer.toJson<DateTime>(sentAt),
+      'state': serializer.toJson<String>(state),
+      'answerJson': serializer.toJson<String?>(answerJson),
+    };
+  }
+
+  HandheldPaymentRow copyWith({
+    String? receiptId,
+    String? commandId,
+    String? orderId,
+    String? orderKind,
+    int? orderNumber,
+    String? unitsJson,
+    int? dueCents,
+    int? givenCents,
+    String? staffId,
+    DateTime? sentAt,
+    String? state,
+    Value<String?> answerJson = const Value.absent(),
+  }) => HandheldPaymentRow(
+    receiptId: receiptId ?? this.receiptId,
+    commandId: commandId ?? this.commandId,
+    orderId: orderId ?? this.orderId,
+    orderKind: orderKind ?? this.orderKind,
+    orderNumber: orderNumber ?? this.orderNumber,
+    unitsJson: unitsJson ?? this.unitsJson,
+    dueCents: dueCents ?? this.dueCents,
+    givenCents: givenCents ?? this.givenCents,
+    staffId: staffId ?? this.staffId,
+    sentAt: sentAt ?? this.sentAt,
+    state: state ?? this.state,
+    answerJson: answerJson.present ? answerJson.value : this.answerJson,
+  );
+  HandheldPaymentRow copyWithCompanion(HandheldPaymentRowsCompanion data) {
+    return HandheldPaymentRow(
+      receiptId: data.receiptId.present ? data.receiptId.value : this.receiptId,
+      commandId: data.commandId.present ? data.commandId.value : this.commandId,
+      orderId: data.orderId.present ? data.orderId.value : this.orderId,
+      orderKind: data.orderKind.present ? data.orderKind.value : this.orderKind,
+      orderNumber: data.orderNumber.present
+          ? data.orderNumber.value
+          : this.orderNumber,
+      unitsJson: data.unitsJson.present ? data.unitsJson.value : this.unitsJson,
+      dueCents: data.dueCents.present ? data.dueCents.value : this.dueCents,
+      givenCents: data.givenCents.present
+          ? data.givenCents.value
+          : this.givenCents,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      sentAt: data.sentAt.present ? data.sentAt.value : this.sentAt,
+      state: data.state.present ? data.state.value : this.state,
+      answerJson: data.answerJson.present
+          ? data.answerJson.value
+          : this.answerJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldPaymentRow(')
+          ..write('receiptId: $receiptId, ')
+          ..write('commandId: $commandId, ')
+          ..write('orderId: $orderId, ')
+          ..write('orderKind: $orderKind, ')
+          ..write('orderNumber: $orderNumber, ')
+          ..write('unitsJson: $unitsJson, ')
+          ..write('dueCents: $dueCents, ')
+          ..write('givenCents: $givenCents, ')
+          ..write('staffId: $staffId, ')
+          ..write('sentAt: $sentAt, ')
+          ..write('state: $state, ')
+          ..write('answerJson: $answerJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    receiptId,
+    commandId,
+    orderId,
+    orderKind,
+    orderNumber,
+    unitsJson,
+    dueCents,
+    givenCents,
+    staffId,
+    sentAt,
+    state,
+    answerJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HandheldPaymentRow &&
+          other.receiptId == this.receiptId &&
+          other.commandId == this.commandId &&
+          other.orderId == this.orderId &&
+          other.orderKind == this.orderKind &&
+          other.orderNumber == this.orderNumber &&
+          other.unitsJson == this.unitsJson &&
+          other.dueCents == this.dueCents &&
+          other.givenCents == this.givenCents &&
+          other.staffId == this.staffId &&
+          other.sentAt == this.sentAt &&
+          other.state == this.state &&
+          other.answerJson == this.answerJson);
+}
+
+class HandheldPaymentRowsCompanion extends UpdateCompanion<HandheldPaymentRow> {
+  final Value<String> receiptId;
+  final Value<String> commandId;
+  final Value<String> orderId;
+  final Value<String> orderKind;
+  final Value<int> orderNumber;
+  final Value<String> unitsJson;
+  final Value<int> dueCents;
+  final Value<int> givenCents;
+  final Value<String> staffId;
+  final Value<DateTime> sentAt;
+  final Value<String> state;
+  final Value<String?> answerJson;
+  final Value<int> rowid;
+  const HandheldPaymentRowsCompanion({
+    this.receiptId = const Value.absent(),
+    this.commandId = const Value.absent(),
+    this.orderId = const Value.absent(),
+    this.orderKind = const Value.absent(),
+    this.orderNumber = const Value.absent(),
+    this.unitsJson = const Value.absent(),
+    this.dueCents = const Value.absent(),
+    this.givenCents = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.sentAt = const Value.absent(),
+    this.state = const Value.absent(),
+    this.answerJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HandheldPaymentRowsCompanion.insert({
+    required String receiptId,
+    required String commandId,
+    required String orderId,
+    required String orderKind,
+    required int orderNumber,
+    required String unitsJson,
+    required int dueCents,
+    required int givenCents,
+    required String staffId,
+    required DateTime sentAt,
+    required String state,
+    this.answerJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : receiptId = Value(receiptId),
+       commandId = Value(commandId),
+       orderId = Value(orderId),
+       orderKind = Value(orderKind),
+       orderNumber = Value(orderNumber),
+       unitsJson = Value(unitsJson),
+       dueCents = Value(dueCents),
+       givenCents = Value(givenCents),
+       staffId = Value(staffId),
+       sentAt = Value(sentAt),
+       state = Value(state);
+  static Insertable<HandheldPaymentRow> custom({
+    Expression<String>? receiptId,
+    Expression<String>? commandId,
+    Expression<String>? orderId,
+    Expression<String>? orderKind,
+    Expression<int>? orderNumber,
+    Expression<String>? unitsJson,
+    Expression<int>? dueCents,
+    Expression<int>? givenCents,
+    Expression<String>? staffId,
+    Expression<DateTime>? sentAt,
+    Expression<String>? state,
+    Expression<String>? answerJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (receiptId != null) 'receipt_id': receiptId,
+      if (commandId != null) 'command_id': commandId,
+      if (orderId != null) 'order_id': orderId,
+      if (orderKind != null) 'order_kind': orderKind,
+      if (orderNumber != null) 'order_number': orderNumber,
+      if (unitsJson != null) 'units_json': unitsJson,
+      if (dueCents != null) 'due_cents': dueCents,
+      if (givenCents != null) 'given_cents': givenCents,
+      if (staffId != null) 'staff_id': staffId,
+      if (sentAt != null) 'sent_at': sentAt,
+      if (state != null) 'state': state,
+      if (answerJson != null) 'answer_json': answerJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HandheldPaymentRowsCompanion copyWith({
+    Value<String>? receiptId,
+    Value<String>? commandId,
+    Value<String>? orderId,
+    Value<String>? orderKind,
+    Value<int>? orderNumber,
+    Value<String>? unitsJson,
+    Value<int>? dueCents,
+    Value<int>? givenCents,
+    Value<String>? staffId,
+    Value<DateTime>? sentAt,
+    Value<String>? state,
+    Value<String?>? answerJson,
+    Value<int>? rowid,
+  }) {
+    return HandheldPaymentRowsCompanion(
+      receiptId: receiptId ?? this.receiptId,
+      commandId: commandId ?? this.commandId,
+      orderId: orderId ?? this.orderId,
+      orderKind: orderKind ?? this.orderKind,
+      orderNumber: orderNumber ?? this.orderNumber,
+      unitsJson: unitsJson ?? this.unitsJson,
+      dueCents: dueCents ?? this.dueCents,
+      givenCents: givenCents ?? this.givenCents,
+      staffId: staffId ?? this.staffId,
+      sentAt: sentAt ?? this.sentAt,
+      state: state ?? this.state,
+      answerJson: answerJson ?? this.answerJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (receiptId.present) {
+      map['receipt_id'] = Variable<String>(receiptId.value);
+    }
+    if (commandId.present) {
+      map['command_id'] = Variable<String>(commandId.value);
+    }
+    if (orderId.present) {
+      map['order_id'] = Variable<String>(orderId.value);
+    }
+    if (orderKind.present) {
+      map['order_kind'] = Variable<String>(orderKind.value);
+    }
+    if (orderNumber.present) {
+      map['order_number'] = Variable<int>(orderNumber.value);
+    }
+    if (unitsJson.present) {
+      map['units_json'] = Variable<String>(unitsJson.value);
+    }
+    if (dueCents.present) {
+      map['due_cents'] = Variable<int>(dueCents.value);
+    }
+    if (givenCents.present) {
+      map['given_cents'] = Variable<int>(givenCents.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<String>(staffId.value);
+    }
+    if (sentAt.present) {
+      map['sent_at'] = Variable<DateTime>(sentAt.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (answerJson.present) {
+      map['answer_json'] = Variable<String>(answerJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HandheldPaymentRowsCompanion(')
+          ..write('receiptId: $receiptId, ')
+          ..write('commandId: $commandId, ')
+          ..write('orderId: $orderId, ')
+          ..write('orderKind: $orderKind, ')
+          ..write('orderNumber: $orderNumber, ')
+          ..write('unitsJson: $unitsJson, ')
+          ..write('dueCents: $dueCents, ')
+          ..write('givenCents: $givenCents, ')
+          ..write('staffId: $staffId, ')
+          ..write('sentAt: $sentAt, ')
+          ..write('state: $state, ')
+          ..write('answerJson: $answerJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KassaDatabase extends GeneratedDatabase {
   _$KassaDatabase(QueryExecutor e) : super(e);
   $KassaDatabaseManager get managers => $KassaDatabaseManager(this);
@@ -22104,6 +22833,8 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
       $HandheldCommandRowsTable(this);
   late final $HandheldDraftRowsTable handheldDraftRows =
       $HandheldDraftRowsTable(this);
+  late final $HandheldPaymentRowsTable handheldPaymentRows =
+      $HandheldPaymentRowsTable(this);
   late final Index vouchersCode = Index(
     'vouchers_code',
     'CREATE INDEX vouchers_code ON vouchers (code)',
@@ -22162,6 +22893,7 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
     handheldRows,
     handheldCommandRows,
     handheldDraftRows,
+    handheldPaymentRows,
     vouchersCode,
     orderLinesOrderId,
     orderEventsBusinessDayId,
@@ -35518,6 +36250,372 @@ typedef $$HandheldDraftRowsTableProcessedTableManager =
       HandheldDraftRow,
       PrefetchHooks Function()
     >;
+typedef $$HandheldPaymentRowsTableCreateCompanionBuilder =
+    HandheldPaymentRowsCompanion Function({
+      required String receiptId,
+      required String commandId,
+      required String orderId,
+      required String orderKind,
+      required int orderNumber,
+      required String unitsJson,
+      required int dueCents,
+      required int givenCents,
+      required String staffId,
+      required DateTime sentAt,
+      required String state,
+      Value<String?> answerJson,
+      Value<int> rowid,
+    });
+typedef $$HandheldPaymentRowsTableUpdateCompanionBuilder =
+    HandheldPaymentRowsCompanion Function({
+      Value<String> receiptId,
+      Value<String> commandId,
+      Value<String> orderId,
+      Value<String> orderKind,
+      Value<int> orderNumber,
+      Value<String> unitsJson,
+      Value<int> dueCents,
+      Value<int> givenCents,
+      Value<String> staffId,
+      Value<DateTime> sentAt,
+      Value<String> state,
+      Value<String?> answerJson,
+      Value<int> rowid,
+    });
+
+class $$HandheldPaymentRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $HandheldPaymentRowsTable> {
+  $$HandheldPaymentRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get receiptId => $composableBuilder(
+    column: $table.receiptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get commandId => $composableBuilder(
+    column: $table.commandId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get orderKind => $composableBuilder(
+    column: $table.orderKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitsJson => $composableBuilder(
+    column: $table.unitsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueCents => $composableBuilder(
+    column: $table.dueCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get givenCents => $composableBuilder(
+    column: $table.givenCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HandheldPaymentRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $HandheldPaymentRowsTable> {
+  $$HandheldPaymentRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get receiptId => $composableBuilder(
+    column: $table.receiptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get commandId => $composableBuilder(
+    column: $table.commandId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderId => $composableBuilder(
+    column: $table.orderId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get orderKind => $composableBuilder(
+    column: $table.orderKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitsJson => $composableBuilder(
+    column: $table.unitsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueCents => $composableBuilder(
+    column: $table.dueCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get givenCents => $composableBuilder(
+    column: $table.givenCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HandheldPaymentRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $HandheldPaymentRowsTable> {
+  $$HandheldPaymentRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get receiptId =>
+      $composableBuilder(column: $table.receiptId, builder: (column) => column);
+
+  GeneratedColumn<String> get commandId =>
+      $composableBuilder(column: $table.commandId, builder: (column) => column);
+
+  GeneratedColumn<String> get orderId =>
+      $composableBuilder(column: $table.orderId, builder: (column) => column);
+
+  GeneratedColumn<String> get orderKind =>
+      $composableBuilder(column: $table.orderKind, builder: (column) => column);
+
+  GeneratedColumn<int> get orderNumber => $composableBuilder(
+    column: $table.orderNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitsJson =>
+      $composableBuilder(column: $table.unitsJson, builder: (column) => column);
+
+  GeneratedColumn<int> get dueCents =>
+      $composableBuilder(column: $table.dueCents, builder: (column) => column);
+
+  GeneratedColumn<int> get givenCents => $composableBuilder(
+    column: $table.givenCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sentAt =>
+      $composableBuilder(column: $table.sentAt, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get answerJson => $composableBuilder(
+    column: $table.answerJson,
+    builder: (column) => column,
+  );
+}
+
+class $$HandheldPaymentRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $HandheldPaymentRowsTable,
+          HandheldPaymentRow,
+          $$HandheldPaymentRowsTableFilterComposer,
+          $$HandheldPaymentRowsTableOrderingComposer,
+          $$HandheldPaymentRowsTableAnnotationComposer,
+          $$HandheldPaymentRowsTableCreateCompanionBuilder,
+          $$HandheldPaymentRowsTableUpdateCompanionBuilder,
+          (
+            HandheldPaymentRow,
+            BaseReferences<
+              _$KassaDatabase,
+              $HandheldPaymentRowsTable,
+              HandheldPaymentRow
+            >,
+          ),
+          HandheldPaymentRow,
+          PrefetchHooks Function()
+        > {
+  $$HandheldPaymentRowsTableTableManager(
+    _$KassaDatabase db,
+    $HandheldPaymentRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HandheldPaymentRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HandheldPaymentRowsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HandheldPaymentRowsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> receiptId = const Value.absent(),
+                Value<String> commandId = const Value.absent(),
+                Value<String> orderId = const Value.absent(),
+                Value<String> orderKind = const Value.absent(),
+                Value<int> orderNumber = const Value.absent(),
+                Value<String> unitsJson = const Value.absent(),
+                Value<int> dueCents = const Value.absent(),
+                Value<int> givenCents = const Value.absent(),
+                Value<String> staffId = const Value.absent(),
+                Value<DateTime> sentAt = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String?> answerJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldPaymentRowsCompanion(
+                receiptId: receiptId,
+                commandId: commandId,
+                orderId: orderId,
+                orderKind: orderKind,
+                orderNumber: orderNumber,
+                unitsJson: unitsJson,
+                dueCents: dueCents,
+                givenCents: givenCents,
+                staffId: staffId,
+                sentAt: sentAt,
+                state: state,
+                answerJson: answerJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String receiptId,
+                required String commandId,
+                required String orderId,
+                required String orderKind,
+                required int orderNumber,
+                required String unitsJson,
+                required int dueCents,
+                required int givenCents,
+                required String staffId,
+                required DateTime sentAt,
+                required String state,
+                Value<String?> answerJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HandheldPaymentRowsCompanion.insert(
+                receiptId: receiptId,
+                commandId: commandId,
+                orderId: orderId,
+                orderKind: orderKind,
+                orderNumber: orderNumber,
+                unitsJson: unitsJson,
+                dueCents: dueCents,
+                givenCents: givenCents,
+                staffId: staffId,
+                sentAt: sentAt,
+                state: state,
+                answerJson: answerJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HandheldPaymentRowsTable, HandheldPaymentRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$KassaDatabase,
+                    $HandheldPaymentRowsTable,
+                    HandheldPaymentRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HandheldPaymentRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $HandheldPaymentRowsTable,
+      HandheldPaymentRow,
+      $$HandheldPaymentRowsTableFilterComposer,
+      $$HandheldPaymentRowsTableOrderingComposer,
+      $$HandheldPaymentRowsTableAnnotationComposer,
+      $$HandheldPaymentRowsTableCreateCompanionBuilder,
+      $$HandheldPaymentRowsTableUpdateCompanionBuilder,
+      (
+        HandheldPaymentRow,
+        BaseReferences<
+          _$KassaDatabase,
+          $HandheldPaymentRowsTable,
+          HandheldPaymentRow
+        >,
+      ),
+      HandheldPaymentRow,
+      PrefetchHooks Function()
+    >;
 
 class $KassaDatabaseManager {
   final _$KassaDatabase _db;
@@ -35599,4 +36697,6 @@ class $KassaDatabaseManager {
       $$HandheldCommandRowsTableTableManager(_db, _db.handheldCommandRows);
   $$HandheldDraftRowsTableTableManager get handheldDraftRows =>
       $$HandheldDraftRowsTableTableManager(_db, _db.handheldDraftRows);
+  $$HandheldPaymentRowsTableTableManager get handheldPaymentRows =>
+      $$HandheldPaymentRowsTableTableManager(_db, _db.handheldPaymentRows);
 }

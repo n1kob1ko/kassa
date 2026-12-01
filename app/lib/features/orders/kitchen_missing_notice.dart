@@ -342,7 +342,7 @@ class _SlipRow extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: KassaTokens.spaceMd),
-            _RowButton(
+            MissingRowButton(
               key: const Key('kitchen-missing-print'),
               label: l.orderKitchenPrint,
               icon: LucideIcons.printer,
@@ -350,7 +350,7 @@ class _SlipRow extends ConsumerWidget {
               onTap: () => kitchen.printSlip(slip.id),
             ),
             const SizedBox(width: KassaTokens.spaceXs),
-            _RowButton(
+            MissingRowButton(
               key: const Key('kitchen-missing-hide'),
               label: l.kassaKitchenDismiss,
               onTap: () => kitchen.hide(slip.id),
@@ -362,10 +362,11 @@ class _SlipRow extends ConsumerWidget {
   }
 }
 
-/// Eine Taste in [_SlipRow]: [KassaTokens.minTap] hoch, so breit wie ihre
-/// Beschriftung braucht, nie unter [KassaTokens.minTap] breit.
-class _RowButton extends StatelessWidget {
-  const _RowButton({
+/// Eine Taste in [_SlipRow] (und in der Zeile "Bon vom Handgerät nicht
+/// gedruckt"): [KassaTokens.minTap] hoch, so breit wie ihre Beschriftung
+/// braucht, nie unter [KassaTokens.minTap] breit.
+class MissingRowButton extends StatelessWidget {
+  const MissingRowButton({
     super.key,
     required this.label,
     required this.onTap,

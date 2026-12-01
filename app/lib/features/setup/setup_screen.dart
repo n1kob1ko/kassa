@@ -245,7 +245,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     children: [
                       _CardHeader(showStep: _step != _Step.start),
                       const SizedBox(height: KassaTokens.spaceHuge),
-                      ..._content(context),
+                      ..._content(context, narrow: narrow),
                     ],
                   ),
                 ),
@@ -262,7 +262,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   void _openHandheld() =>
       Navigator.of(context).push(handheldScanRoute(context));
 
-  List<Widget> _content(BuildContext context) {
+  /// [narrow]: hochkant am Telefon (siehe [build]).
+  List<Widget> _content(BuildContext context, {required bool narrow}) {
     const gap = SizedBox(height: KassaTokens.spaceHuge);
     switch (_step) {
       case _Step.start:
@@ -309,7 +310,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             child: Pressable(
               key: const Key('setup-demo'),
               onTap: _useDemo,
-              minTapSize: const Size(0, KassaTokens.minTap),
+              // Am Telefon wie jede Taste am Handgerät 56 dp, am Tablet wie
+              // bisher.
+              minTapSize: Size(
+                0,
+                narrow ? KassaTokens.handheldMinTap : KassaTokens.minTap,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

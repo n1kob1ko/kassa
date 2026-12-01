@@ -14,6 +14,7 @@ import '../../devices/escpos.dart';
 import '../../devices/printer.dart';
 import '../../domain/print_builder.dart' show dateText;
 import '../../domain/settlement_layout.dart';
+import '../../domain/staff.dart';
 import '../../domain/staff_settlement.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/pressable.dart';
@@ -23,6 +24,72 @@ import '../../ui/undo_toast.dart';
 /// Der Geschäftstag für den Ausdruck: "Montag, 30.11.2026".
 String settlementDayLabel(DateTime openedAt) =>
     '${germanWeekdays[openedAt.weekday - 1]}, ${dateText(openedAt)}';
+
+/// Der Ausdruck der Abrechnung am Bondrucker: derselbe für "Drucken" im
+/// Blatt und für "Drucken" am Handgerät (Stufe 4b-2a).
+class SettlementPrintService {
+  SettlementPrintService(this._ref);
+
+  final Ref _ref;
+
+  /// Druckt [data] für den Geschäftstag ab [openedAt]. Ein unerwarteter
+  /// Fehler (auch: keine Speisekarte) ist `unreachable`; wirft nie.
+  Future<PrintOutcome> print(
+    StaffSettlement data, {
+    required DateTime openedAt,
+    required bool tipPayoutCash,
+  }) async {
+    try {
+      final settings = await _ref.read(settingsRepositoryProvider).current();
+      final catalog = await _ref.read(catalogRepositoryProvider).current();
+      if (catalog == null) throw StateError('Keine Speisekarte');
+      final columns = settings.printerColumns;
+      final printedAt = _ref.read(clockProvider).now();
+      return await _ref
+          .read(receiptPrinterProvider)
+          .printRaster(
+            () async => encodeEscPos(
+              layoutSettlement(
+                data,
+                business: catalog.business,
+                dayLabel: settlementDayLabel(openedAt),
+                printedAt: printedAt,
+                tipPayoutCash: tipPayoutCash,
+                columns: columns,
+              ),
+              columns: columns,
+            ),
+          );
+    } catch (_) {
+      return const PrintOutcome.failed(PrintProblem.unreachable);
+    }
+  }
+
+  /// "Meine Abrechnung" von [staff], wie das Blatt sie für diese Person
+  /// zeigt: die Zahlen frisch aus `SettlementRepository.of`, der offene
+  /// Geschäftstag (ohne: jetzt) und "Trinkgeld über Karte wird bar
+  /// ausbezahlt" aus den Einstellungen. Wirft nie.
+  Future<PrintOutcome> printFor(Staff staff) async {
+    try {
+      final data = await _ref
+          .read(settlementRepositoryProvider)
+          .of(staff.id, name: staff.name);
+      final day = await _ref.read(dayRepositoryProvider).openDay();
+      final settings = await _ref.read(settingsRepositoryProvider).current();
+      return await print(
+        data,
+        openedAt: day?.openedAt ?? _ref.read(clockProvider).now(),
+        tipPayoutCash: settings.tipPayoutCash,
+      );
+    } catch (_) {
+      return const PrintOutcome.failed(PrintProblem.unreachable);
+    }
+  }
+}
+
+final settlementPrintProvider = Provider<SettlementPrintService>(
+  SettlementPrintService.new,
+);
 
 /// Die Taste (`settlement-print`). Solange [data] fehlt (die Zahlen laden),
 /// ist sie gesperrt, ebenso, solange der Druck läuft. Scheitert er, meldet
@@ -56,32 +123,14 @@ class _SettlementPrintButtonState extends ConsumerState<SettlementPrintButton> {
     if (_busy) return;
     setState(() => _busy = true);
     widget.onProblem(null);
-    PrintProblem? problem;
-    try {
-      final settings = await ref.read(settingsRepositoryProvider).current();
-      final catalog = await ref.read(catalogRepositoryProvider).current();
-      if (catalog == null) throw StateError('Keine Speisekarte');
-      final columns = settings.printerColumns;
-      final printedAt = ref.read(clockProvider).now();
-      final outcome = await ref
-          .read(receiptPrinterProvider)
-          .printRaster(
-            () async => encodeEscPos(
-              layoutSettlement(
-                data,
-                business: catalog.business,
-                dayLabel: settlementDayLabel(widget.openedAt),
-                printedAt: printedAt,
-                tipPayoutCash: widget.tipPayoutCash,
-                columns: columns,
-              ),
-              columns: columns,
-            ),
-          );
-      problem = outcome.ok ? null : outcome.problem;
-    } catch (_) {
-      problem = PrintProblem.unreachable;
-    }
+    final outcome = await ref
+        .read(settlementPrintProvider)
+        .print(
+          data,
+          openedAt: widget.openedAt,
+          tipPayoutCash: widget.tipPayoutCash,
+        );
+    final problem = outcome.ok ? null : outcome.problem;
     if (!mounted) return;
     setState(() => _busy = false);
     widget.onProblem(problem);

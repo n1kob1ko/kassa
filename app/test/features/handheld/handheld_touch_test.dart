@@ -489,8 +489,12 @@ void main() {
           );
         }
         if (screen.startsWith('Karte') || screen == 'Bestellt') {
-          // Der Balken: "Neu" und "Bestellen".
-          for (final k in ['hh-new-open', 'hh-place']) {
+          // Der Balken: "Neu" und "Bestellen"; auf "Karte" und "Bestellt"
+          // ist "Neu" leer und an Tisch 5 etwas offen: "Offen" und "Zahlen"
+          // (Stelle B).
+          for (final k in ['Karte', 'Bestellt'].contains(screen)
+              ? ['hh-order-open', 'hh-pay']
+              : ['hh-new-open', 'hh-place']) {
             final r = t.getRect(_key(k));
             expect(r.height, greaterThanOrEqualTo(56), reason: '$screen $k');
             expect(r.width, greaterThanOrEqualTo(56), reason: '$screen $k');
@@ -541,10 +545,14 @@ void main() {
             closeTo(13, 0.01),
           );
           // Der Bildschirm der Bestellung selbst (nicht unter einem Blatt
-          // "Stornieren" oder "Mehr"): "Bestellen" liegt ganz im Bild.
+          // "Stornieren" oder "Mehr"): "Bestellen" liegt ganz im Bild; auf
+          // "Karte" und "Bestellt" ("Neu" leer, etwas offen) ist es "Zahlen"
+          // (Stelle B).
           if (['Karte', 'Neu', 'Bestellt', 'Karte ohne Verbindung']
               .contains(screen)) {
-            final place = _key('hh-place');
+            final place = _key(
+              ['Karte', 'Bestellt'].contains(screen) ? 'hh-pay' : 'hh-place',
+            );
             expect(place, findsOneWidget, reason: screen);
             final r = t.getRect(place);
             expect(

@@ -1014,6 +1014,45 @@ class HandheldDraftRows extends Table {
   Set<Column> get primaryKey => {place};
 }
 
+/// Am Handgerät (Stufe 4b-2a): eine bar kassierte Zahlung, die das
+/// Handgerät an die Kassa geschickt hat, bis der Kellner sie mit "Fertig"
+/// bestätigt. Die Zeile steht, bevor der Auftrag hinausgeht, damit die
+/// Frage nach der Antwort einen Neustart übersteht. Kein Betrag wird daraus
+/// gebucht. An der Kassa bleibt die Tabelle leer.
+class HandheldPaymentRows extends Table {
+  @override
+  String get tableName => 'handheld_payments';
+
+  /// Die Kennung des Bons, die das Handgerät vergibt.
+  TextColumn get receiptId => text()();
+
+  /// Die Nummer des Auftrags.
+  TextColumn get commandId => text()();
+  TextColumn get orderId => text()();
+
+  /// `table` oder `counter` (`OrderKind.wire`).
+  TextColumn get orderKind => text()();
+  IntColumn get orderNumber => integer()();
+
+  /// Die bezahlten Stück: `[{"lineId": …, "quantity": …}]`.
+  TextColumn get unitsJson => text()();
+  IntColumn get dueCents => integer()();
+  IntColumn get givenCents => integer()();
+  TextColumn get staffId => text()();
+
+  /// Wann "Bar abschließen" getippt wurde (Uhr des Handgeräts).
+  DateTimeColumn get sentAt => dateTime()();
+
+  /// `sent`, `paid`, `notPaid` oder `check`.
+  TextColumn get state => text()();
+
+  /// Die Angaben der Kassa bei `paid`, als JSON.
+  TextColumn get answerJson => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {receiptId};
+}
+
 @DriftDatabase(
   tables: [
     BusinessRows,
@@ -1053,13 +1092,14 @@ class HandheldDraftRows extends Table {
     HandheldRows,
     HandheldCommandRows,
     HandheldDraftRows,
+    HandheldPaymentRows,
   ],
 )
 class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1267,6 +1307,10 @@ class KassaDatabase extends _$KassaDatabase {
         // Wie Schritt 13: ganz oder gar nicht, und wiederholbar. Jede Spalte
         // und jede Tabelle kommt nur dazu, wenn sie fehlt.
         await _stepTo14(m);
+      }
+      if (from < 15 && to >= 15) {
+        // Wiederholbar: die Tabelle kommt nur dazu, wenn sie fehlt.
+        await _stepTo15(m);
       }
     },
     beforeOpen: (details) async {
@@ -1540,6 +1584,22 @@ class KassaDatabase extends _$KassaDatabase {
       }
       if (!tables.contains('handheld_drafts')) {
         await m.createTable(handheldDraftRows);
+      }
+    });
+  }
+
+  /// Schritt 15 in einer Transaktion (Stufe 4b-2a): die Tabelle der
+  /// Zahlungen am Handgerät, leer. Sonst ändert sich nichts.
+  Future<void> _stepTo15(Migrator m) async {
+    await transaction(() async {
+      final tables = {
+        for (final t in await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        ).get())
+          t.read<String>('name'),
+      };
+      if (!tables.contains('handheld_payments')) {
+        await m.createTable(handheldPaymentRows);
       }
     });
   }

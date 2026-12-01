@@ -2017,6 +2017,16 @@ class L10nTr extends L10n {
   String get tablesKitchenMissing => 'Mutfak fişi eksik';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'El cihazından $name için $number numaralı fiş yazdırılmadı.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'El cihazından $number numaralı fiş yazdırılmadı.';
+  }
+
+  @override
   String get tablesInterim => 'Ara hesap';
 
   @override
@@ -2977,6 +2987,10 @@ class L10nTr extends L10n {
   String get handheldCardNeverSeen => 'bağlı değil';
 
   @override
+  String get handheldCardListenError =>
+      'Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.';
+
+  @override
   String get handheldCardRemove => 'Kaldır';
 
   @override
@@ -3166,4 +3180,115 @@ class L10nTr extends L10n {
 
   @override
   String get handheldSignInAgain => 'Lütfen yeniden giriş yapın.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.';
+
+  @override
+  String get handheldPayAtRegister => 'Lütfen kasada tahsil edin.';
+
+  @override
+  String get handheldPayTooLittle => 'Verilen tutar ödenecek tutardan az.';
+
+  @override
+  String get handheldPayOpen => 'Açık';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen / $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    return 'Bu hesap: $count adet';
+  }
+
+  @override
+  String get handheldSplitLess => 'Bir adet geri';
+
+  @override
+  String get handheldPayBooking => 'Kaydediliyor …';
+
+  @override
+  String get handheldPayWaiting => 'Kasa bekleniyor …';
+
+  @override
+  String get handheldCardAtRegister => 'Kart lütfen kasada.';
+
+  @override
+  String get handheldPaidPrinting => 'Fiş kasada yazdırılıyor.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'İnternet yok. Fiş kasada yazdırılıyor.';
+
+  @override
+  String get handheldPaidPrintAtRegister => 'Lütfen fişi kasada yazdırın.';
+
+  @override
+  String get handheldPayNotStored =>
+      'El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.';
+
+  @override
+  String get handheldPaidScan => 'Misafir kodu okutur.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Fiş $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: ödendi.';
+  }
+
+  @override
+  String get handheldPayInDoubt =>
+      'Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: ödendi. Para üstü $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'Lütfen kasada kontrol edin: $name ödendi mi?';
+  }
+
+  @override
+  String get handheldPayLineShow => 'Fişi göster';
+
+  @override
+  String get handheldPayLineOk => 'Anladım';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count tane daha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldSettlementReload => 'Yenile';
+
+  @override
+  String get handheldSettlementNoAnswer => 'Kasadan yanıt yok.';
+
+  @override
+  String get handheldSettlementPrinting => 'Hesap özeti kasada yazdırılıyor.';
 }

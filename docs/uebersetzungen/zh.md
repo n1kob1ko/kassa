@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 887 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 918 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -719,6 +719,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | seit {time} | {time} 起 | Tische: `tablesSince` |
 | Nicht bestellt | 未下单 | Tische: `tablesNotOrdered` |
 | Küchenbon fehlt | 厨房单未打印 | Tische: `tablesKitchenMissing` |
+| Bon {number} für {name} vom Handgerät ist nicht gedruckt. | 手持设备收款的{name}小票 {number} 未打印。 | Tische: `tablesHandheldReceiptMissing` |
+| Bon {number} vom Handgerät ist nicht gedruckt. | 手持设备收款的小票 {number} 未打印。 | Tische: `tablesHandheldReceiptMissingPlain` |
 | Zwischenrechnung | 预结单 | Tische: `tablesInterim` |
 | Kartenzahlung offen | 刷卡付款未完成 | Tische: `tablesCardPending` |
 | Tische | 桌台 | Tische: `tablesBackToTables` |
@@ -993,6 +995,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | verbunden | 已连接 | Handgerät: `handheldCardConnected` |
 | zuletzt gesehen um {time} | 最后在线时间 {time} | Handgerät: `handheldCardLastSeen` |
 | nicht verbunden | 未连接 | Handgerät: `handheldCardNeverSeen` |
+| Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | 收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。 | Handgerät: `handheldCardListenError` |
 | Entfernen | 移除 | Handgerät: `handheldCardRemove` |
 | Handgerät {number} entfernt. | 手持设备 {number} 已移除。 | Handgerät: `handheldCardRemoved` |
 | Handgerät {number} ist verbunden. | 手持设备 {number} 已连接。 | Handgerät: `handheldCardNowConnected` |
@@ -1039,6 +1042,34 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | 此手持设备已不再登记在收银机上。 | Handgerät: `handheldRemoved` |
 | Noch einmal versuchen | 重试 | Handgerät: `handheldTryAgain` |
 | Bitte neu anmelden. | 请重新登录。 | Handgerät: `handheldSignInAgain` |
+| Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | 收银机正在日结。请稍等。 | Handgerät: `handheldRefusedCounting` |
+| Bitte an der Kassa kassieren. | 请在收银机收款。 | Handgerät: `handheldPayAtRegister` |
+| Gegeben ist weniger als der Betrag. | 收款金额少于应付金额。 | Handgerät: `handheldPayTooLittle` |
+| Offen | 未付 | Handgerät: `handheldPayOpen` |
+| {chosen} von {open} | {chosen} / {open} | Handgerät: `handheldSplitCount` |
+| Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | 本张账单：{count} 件 | Handgerät: `handheldSplitSum` |
+| Ein Stück zurück | 退回一件 | Handgerät: `handheldSplitLess` |
+| Wird gebucht … | 正在入账… | Handgerät: `handheldPayBooking` |
+| Warte auf die Kassa … | 正在等待收银机… | Handgerät: `handheldPayWaiting` |
+| Karte bitte an der Kassa. | 刷卡请到收银机。 | Handgerät: `handheldCardAtRegister` |
+| Der Bon wird an der Kassa gedruckt. | 小票正在收银机打印。 | Handgerät: `handheldPaidPrinting` |
+| Kein Internet. Der Bon wird an der Kassa gedruckt. | 无网络。小票正在收银机打印。 | Handgerät: `handheldPaidOfflinePrinting` |
+| Bitte den Bon an der Kassa drucken. | 请在收银机打印小票。 | Handgerät: `handheldPaidPrintAtRegister` |
+| Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | 此手持设备无法保存付款。请在收银机收款。 | Handgerät: `handheldPayNotStored` |
+| Der Gast scannt den Code. | 请客人扫描二维码。 | Handgerät: `handheldPaidScan` |
+| {name} · Bon {number} | {name} · 小票 {number} | Handgerät: `handheldPaidTitle` |
+| {name}: bezahlt. | {name}：已付款。 | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | 付款是否已入账，将在收银机回应后显示。 | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}：付款是否已入账，将在收银机回应后显示。 | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}：已付款。找零 {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} 尚未付款。请再次点击“完成”。 | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | 请在收银机上查看 {name} 是否已付款。 | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | 显示小票 | Handgerät: `handheldPayLineShow` |
+| Verstanden | 知道了 | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Handgerät: `handheldPayLineMore` |
+| Neu laden | 重新加载 | Handgerät: `handheldSettlementReload` |
+| Keine Antwort von der Kassa. | 收银机没有回应。 | Handgerät: `handheldSettlementNoAnswer` |
+| Die Abrechnung wird an der Kassa gedruckt. | 结算单正在收银机打印。 | Handgerät: `handheldSettlementPrinting` |
 
 ## Verbindung zur Kassa
 
@@ -1161,3 +1192,33 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | 此手持设备已不再登记在收银机上。 | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "此手持设备已不再登记在收银机上。". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | 请重新登录。 | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das? |
 | Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | 请在收银机上查看 {name} 是否已下单。 | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "请在收银机上查看 桌 5 是否已下单。". Passt das? |
+| Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | 收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。 | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。". Passt "监听" für "lauschen"? |
+| Handgerät: `handheldRefusedCounting` | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | 收银机正在日结。请稍等。 | Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "收银机正在日结。请稍等。". Passt das? |
+| Handgerät: `handheldPayTooLittle` | Gegeben ist weniger als der Betrag. | 收款金额少于应付金额。 | Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "收款金额少于应付金额。". Passt das? |
+| Handgerät: `handheldPayOpen` | Offen | 未付 | Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "未付". Passt das für den offenen Betrag? |
+| Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} / {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das? |
+| Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | 本张账单：{count} 件 | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "本张账单：2 件". Passt das? |
+| Handgerät: `handheldSplitLess` | Ein Stück zurück | 退回一件 | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "退回一件". Passt das? |
+| Handgerät: `handheldPayBooking` | Wird gebucht … | 正在入账… | Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "正在入账…". Passt das? |
+| Handgerät: `handheldPayWaiting` | Warte auf die Kassa … | 正在等待收银机… | Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "正在等待收银机…". Passt das? |
+| Handgerät: `handheldCardAtRegister` | Karte bitte an der Kassa. | 刷卡请到收银机。 | Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "刷卡请到收银机。". Passt das? |
+| Handgerät: `handheldPaidPrinting` | Der Bon wird an der Kassa gedruckt. | 小票正在收银机打印。 | Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "小票正在收银机打印。". Passt das? |
+| Handgerät: `handheldPaidOfflinePrinting` | Kein Internet. Der Bon wird an der Kassa gedruckt. | 无网络。小票正在收银机打印。 | Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "无网络。小票正在收银机打印。". Passt das? |
+| Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | 请客人扫描二维码。 | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "请客人扫描二维码。". Passt das? |
+| Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · 小票 {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · 小票 {number}". Passt das? |
+| Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}：已付款。 | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}：已付款。". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | 付款是否已入账，将在收银机回应后显示。 | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "付款是否已入账，将在收银机回应后显示。". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}：付款是否已入账，将在收银机回应后显示。 | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}：付款是否已入账，将在收银机回应后显示。". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}：已付款。找零 {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}：已付款。找零 {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} 尚未付款。请再次点击“完成”。 | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} 尚未付款。请再次点击“完成”。". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | 请在收银机上查看 {name} 是否已付款。 | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "请在收银机上查看 {name} 是否已付款。". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | 显示小票 | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "显示小票". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | 知道了 | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "知道了". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{还有 {count} 条}}". Passt das? |
+| Handgerät: `handheldSettlementReload` | Neu laden | 重新加载 | Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "重新加载". Passt das? |
+| Handgerät: `handheldSettlementNoAnswer` | Keine Antwort von der Kassa. | 收银机没有回应。 | Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "收银机没有回应。". Passt das? |
+| Handgerät: `handheldSettlementPrinting` | Die Abrechnung wird an der Kassa gedruckt. | 结算单正在收银机打印。 | Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "结算单正在收银机打印。". Passt das? |
+| Handgerät: `handheldPaidPrintAtRegister` | Bitte den Bon an der Kassa drucken. | 请在收银机打印小票。 | Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "请在收银机打印小票。". Passt das? |
+| Handgerät: `handheldPayNotStored` | Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | 此手持设备无法保存付款。请在收银机收款。 | Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "此手持设备无法保存付款。请在收银机收款。". Passt das? |
+| Tische: `tablesHandheldReceiptMissing` | Bon {number} für {name} vom Handgerät ist nicht gedruckt. | 手持设备收款的{name}小票 {number} 未打印。 | Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "手持设备收款的{name}小票 {number} 未打印。". Passt das, auch die Stelle von {name} und {number}? |
+| Tische: `tablesHandheldReceiptMissingPlain` | Bon {number} vom Handgerät ist nicht gedruckt. | 手持设备收款的小票 {number} 未打印。 | Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "手持设备收款的小票 {number} 未打印。". Passt das? |

@@ -158,24 +158,31 @@ class OutboxRepository {
   /// der Liste steht. Ein abgelehnter Eintrag bleibt stehen und zählt als
   /// nicht gesendet. Liefert neu nach jeder Änderung der Liste, auch wenn ein
   /// Trigger einen Eintrag schreibt.
-  Stream<bool> watchSent({required String kind, required String ref}) => _db
-      .customSelect(
-        'SELECT COUNT(*) AS n FROM outbox WHERE kind = ? AND ref = ?',
-        variables: [Variable.withString(kind), Variable.withString(ref)],
-        readsFrom: {
-          _db.outboxRows,
-          _db.receiptRows,
-          _db.businessDayRows,
-          _db.cashMovementRows,
-          _db.rksvEntryRows,
-          _db.rksvCertificateRows,
-          _db.rksvChainRows,
-          _db.reportRows,
-        },
-      )
-      .watchSingle()
-      .map((r) => r.read<int>('n') == 0)
-      .distinct();
+  Stream<bool> watchSent({required String kind, required String ref}) =>
+      _sentQuery(kind, ref)
+          .watchSingle()
+          .map((r) => r.read<int>('n') == 0)
+          .distinct();
+
+  /// Wie [watchSent], einmal gelesen (Stufe 4b-2a: "Hat der Server den
+  /// Bon?" vom Handgerät, auch innerhalb einer Transaktion).
+  Future<bool> isSent({required String kind, required String ref}) =>
+      _sentQuery(kind, ref).getSingle().then((r) => r.read<int>('n') == 0);
+
+  Selectable<QueryRow> _sentQuery(String kind, String ref) => _db.customSelect(
+    'SELECT COUNT(*) AS n FROM outbox WHERE kind = ? AND ref = ?',
+    variables: [Variable.withString(kind), Variable.withString(ref)],
+    readsFrom: {
+      _db.outboxRows,
+      _db.receiptRows,
+      _db.businessDayRows,
+      _db.cashMovementRows,
+      _db.rksvEntryRows,
+      _db.rksvCertificateRows,
+      _db.rksvChainRows,
+      _db.reportRows,
+    },
+  );
 
   /// Merkt eine Änderung an einem Artikel. Eine noch wartende ältere
   /// Änderung desselben Feldes fällt weg: je Artikel und Feld bleibt eine mit

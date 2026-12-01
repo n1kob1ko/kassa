@@ -29,6 +29,8 @@ import '../orders/tables_filter.dart';
 import 'connection_bar.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart';
+import 'handheld_paid_line.dart';
+import 'handheld_payments.dart' show HandheldPayment;
 import 'handheld_table_tile.dart';
 
 /// Wohin ein Tipp auf den Tischen führt (für den Bildschirm der Bestellung).
@@ -83,30 +85,49 @@ class HandheldTarget {
 }
 
 /// Die Tische (`handheld-tables` setzt, wer sie zeigt). Oben der Kopf mit
-/// Punkt der Verbindung, Name und "Abmelden" (`hh-logout`); darunter
+/// Punkt der Verbindung, Name und "Abmelden" (`hh-logout`); Punkt und Name
+/// sind eine Taste (`hh-me`, mit kleinem Pfeil), die [onMe] ruft ("Meine
+/// Abrechnung", Stufe 4b-2a); darunter
 /// "Küchenbon fehlt" (`hh-slip-missing`), die Räume zum Wischen, "Alle" /
 /// "Meine", die Kacheln (`hh-table-<n>`, `hh-counter-<n>`) und "+ Bestellung
 /// an der Theke" (`hh-counter-new`). Ein Tipp ruft [onOpen], außer die Regel
 /// "Nur wer zuständig ist" sagt nein: dann steht unten kurz "Tisch 5 gehört
 /// Anna." (`hh-not-yours`). Mit [placed] steht dort beim Öffnen kurz dieser
-/// Satz ("Tisch 5: bestellt.", `hh-placed`).
+/// Satz ("Tisch 5: bestellt.", `hh-placed`; nach "Bezahlt" "Tisch 5:
+/// bezahlt." mit dem Schlüssel [placedKey], `hh-paid-toast`).
 ///
 /// Ohne Verbindung (der rote Balken steht darüber) ist der Stand
 /// abgeblendet ([StaleDim]); die Tische lassen sich öffnen ("Neu" geht
 /// weiter), "Drucken" ist gesperrt.
+///
+/// Zahlungen (Stufe 4b-2a, Spec 5.2): Ganz oben steht je Zahlung der
+/// angemeldeten Person, die dieses Gerät festgehalten hat, eine Zeile
+/// ([HandheldPaidLines], `hh-pay-line-<receiptId>`), die älteste zuerst,
+/// höchstens drei und "+ n weitere". "Beleg zeigen" ruft [onShowPaid];
+/// "Verstanden" bestätigt die Zahlung, und die Zeile geht weg. Die Zeilen
+/// anderer Personen bleiben gespeichert, stehen aber nicht da.
 class HandheldTablesScreen extends ConsumerStatefulWidget {
   const HandheldTablesScreen({
     super.key,
     required this.onOpen,
     this.placed,
+    this.placedKey = const Key('hh-placed'),
     this.toast,
     this.onLogout,
+    this.onShowPaid,
+    this.onMe,
   });
 
   final void Function(HandheldTarget target) onOpen;
 
+  /// "Beleg zeigen" in der Zeile einer gebuchten Zahlung.
+  final void Function(HandheldPayment payment)? onShowPaid;
+
   /// "Tisch 5: bestellt." nach "Bestellen" (Task 13).
   final String? placed;
+
+  /// Der Schlüssel des Satzes [placed].
+  final Key placedKey;
 
   /// Ein Hinweis der Wurzel unten (etwa "Tisch 5 gehört jetzt Ben." mit
   /// "Rückgängig"); steht statt der kurzen Sätze.
@@ -114,6 +135,9 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
 
   /// "Abmelden" (`hh-logout`); ohne: der Client meldet direkt ab.
   final VoidCallback? onLogout;
+
+  /// Der Tipp auf den eigenen Namen im Kopf (`hh-me`): "Meine Abrechnung".
+  final VoidCallback? onMe;
 
   @override
   ConsumerState<HandheldTablesScreen> createState() =>
@@ -211,12 +235,18 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     final mirror = ref.watch(mirrorProvider);
     final me = ref.watch(clientStateProvider.select((s) => s.staff));
     final drafts = ref.watch(handheldDraftsProvider).drafts;
+    final payments = ref.watch(handheldPaymentsProvider).open;
     if (mirror == null || me == null) {
       return ColoredBox(color: c.ground, child: const SizedBox.expand());
     }
-    return ValueListenableBuilder<Map<String, HandheldDraft>>(
-      valueListenable: drafts,
-      builder: (context, draftMap, _) => _build(context, mirror, draftMap),
+    return ValueListenableBuilder<List<HandheldPayment>>(
+      valueListenable: payments,
+      builder: (context, paymentList, _) =>
+          ValueListenableBuilder<Map<String, HandheldDraft>>(
+            valueListenable: drafts,
+            builder: (context, draftMap, _) =>
+                _build(context, mirror, draftMap, paymentList),
+          ),
     );
   }
 
@@ -224,6 +254,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     BuildContext context,
     RegisterMirror mirror,
     Map<String, HandheldDraft> draftMap,
+    List<HandheldPayment> paymentList,
   ) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
@@ -358,6 +389,13 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
     );
     final stale = ref.watch(handheldOfflineProvider);
 
+    // Nur die Zahlungen der angemeldeten Person; die anderen bleiben
+    // gespeichert.
+    final mine = [
+      for (final p in paymentList)
+        if (p.staffId == me.id) p,
+    ];
+
     final filterButtons = hasFilter
         ? TablesFilterButtons(
             key: const Key('tables-filter'),
@@ -371,7 +409,11 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(name: me.name, onLogout: widget.onLogout),
+          _Header(
+            name: me.name,
+            onLogout: widget.onLogout,
+            onMe: widget.onMe,
+          ),
           Expanded(
             child: Stack(
               children: [
@@ -388,6 +430,22 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (mine.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: KassaTokens.gridGap,
+                            ),
+                            child: HandheldPaidLines(
+                              payments: mine,
+                              onShow: (p) => widget.onShowPaid?.call(p),
+                              onOk: (p) => unawaited(
+                                ref
+                                    .read(handheldPaymentsProvider)
+                                    .acknowledge(p.receiptId)
+                                    .catchError((Object _) {}),
+                              ),
+                            ),
+                          ),
                         if (mirror.missingSlips.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(
@@ -485,7 +543,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                               )
                             : _placed != null
                             ? _NotYoursStrip(
-                                key: const Key('hh-placed'),
+                                key: widget.placedKey,
                                 text: _placed!,
                                 done: true,
                               )
@@ -522,10 +580,13 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
 
 /// Der Kopf: Punkt der Verbindung, wer angemeldet ist, "Abmelden".
 class _Header extends ConsumerWidget {
-  const _Header({required this.name, this.onLogout});
+  const _Header({required this.name, this.onLogout, this.onMe});
 
   final String name;
   final VoidCallback? onLogout;
+
+  /// Der Tipp auf den eigenen Namen (`hh-me`).
+  final VoidCallback? onMe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -548,20 +609,57 @@ class _Header extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          AnimatedContainer(
-            duration: KassaTokens.motionFade,
-            curve: KassaTokens.motionCurve,
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: KassaTokens.spaceLg),
+          // Der eigene Name ist die Taste zu "Meine Abrechnung" (Stufe 4b-2a):
+          // die ganze Breite bis "Abmelden" nimmt den Tipp.
           Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+            child: Pressable(
+              key: const Key('hh-me'),
+              onTap: onMe,
+              dimWhenDisabled: false,
+              semanticLabel: [
+                name,
+                l.settlementMine,
+              ].join(l.uiListSeparator),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: KassaTokens.handheldMinTap,
+                ),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: KassaTokens.motionFade,
+                      curve: KassaTokens.motionCurve,
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: dot,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: KassaTokens.spaceLg),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge!.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: KassaTokens.spaceXs),
+                    Icon(
+                      directionalIcon(
+                        context,
+                        ltr: LucideIcons.chevronRight,
+                        rtl: LucideIcons.chevronLeft,
+                      ),
+                      size: 20,
+                      color: c.ink2,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(width: KassaTokens.spaceMd),

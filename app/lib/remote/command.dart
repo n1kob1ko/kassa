@@ -126,6 +126,10 @@ sealed class RemoteCommand {
 
   Map<String, dynamic> _fields();
 
+  /// Wahr, wenn der Auftrag nichts verändert (nur Lesen): Er läuft auch,
+  /// während die Lade gezählt wird.
+  bool get readOnly => false;
+
   /// Wirft FormatException bei unbekannter Art, fehlendem Feld, falschem Typ,
   /// Menge unter 1 oder über 99 (und bei einem Gang außerhalb 0 bis 9 oder
   /// einem Tisch außerhalb 1 bis 99).
@@ -166,6 +170,15 @@ sealed class RemoteCommand {
         ),
         'interim' => PrintInterim(orderId: _string(json, 'orderId')),
         'printSlip' => PrintSlip(slipId: _string(json, 'slipId')),
+        'payCash' => _payCash(json),
+        'printReceipt' => PrintReceipt(
+          receiptId: _nonEmpty(json, 'receiptId'),
+          auto: _optionalBool(json, 'auto'),
+        ),
+        'receiptShown' => ReceiptShown(receiptId: _nonEmpty(json, 'receiptId')),
+        'receiptReady' => ReceiptReady(receiptId: _nonEmpty(json, 'receiptId')),
+        'settlement' => const GetSettlement(),
+        'printSettlement' => const PrintSettlement(),
         final k => throw FormatException('Unbekannter Auftrag: $k'),
       };
 
@@ -317,6 +330,177 @@ class PrintSlip extends RemoteCommand {
   Map<String, dynamic> _fields() => {'slipId': slipId};
 }
 
+/// Stück einer Bestellzeile in einer Zahlung.
+class PayUnit {
+  const PayUnit({required this.lineId, required this.quantity});
+
+  final String lineId;
+
+  /// 1 bis [maxQuantity].
+  final int quantity;
+
+  Map<String, dynamic> toJson() => {'lineId': lineId, 'quantity': quantity};
+
+  /// Liest nur die zwei Felder; alles andere (zum Beispiel ein Preis) fällt
+  /// weg.
+  static PayUnit fromJson(Object? json) {
+    final m = _map(json, 'unit');
+    final quantity = _int(m, 'quantity');
+    if (quantity < 1 || quantity > maxQuantity) {
+      throw FormatException('Menge außerhalb 1 bis $maxQuantity: $quantity');
+    }
+    return PayUnit(lineId: _nonEmpty(m, 'lineId'), quantity: quantity);
+  }
+}
+
+/// Die meisten Einträge in einer Zahlung.
+const maxPayUnits = 200;
+
+/// Der größte Betrag in Cent, den ein Auftrag nennt (99 999,99).
+const maxPayCents = 9999999;
+
+RemoteCommand _payCash(Map<String, dynamic> json) {
+  final raw = _list(json, 'units');
+  if (raw.isEmpty) throw const FormatException('units ist leer');
+  if (raw.length > maxPayUnits) {
+    throw FormatException('Mehr als $maxPayUnits Einträge: ${raw.length}');
+  }
+  final units = [for (final u in raw) PayUnit.fromJson(u)];
+  if (units.map((u) => u.lineId).toSet().length != units.length) {
+    throw const FormatException('Eine Zeile kommt doppelt vor');
+  }
+  final given = _int(json, 'givenCents');
+  if (given < 0 || given > maxPayCents) {
+    throw FormatException('Gegeben außerhalb 0 bis $maxPayCents: $given');
+  }
+  final due = _int(json, 'expectDueCents');
+  if (due < 1 || due > maxPayCents) {
+    throw FormatException('Summe außerhalb 1 bis $maxPayCents: $due');
+  }
+  return PayCash(
+    orderId: _nonEmpty(json, 'orderId'),
+    units: List.unmodifiable(units),
+    givenCents: given,
+    expectDueCents: due,
+    receiptId: _nonEmpty(json, 'receiptId'),
+  );
+}
+
+/// "Bar abschließen": bezahlt [units] der Bestellung [orderId]. Trägt die
+/// Kennung des Bons und die Summe, die das Handgerät erwartet; die Kassa
+/// rechnet selbst und bucht nichts, wenn sie abweicht.
+class PayCash extends RemoteCommand {
+  const PayCash({
+    required this.orderId,
+    required this.units,
+    required this.givenCents,
+    required this.expectDueCents,
+    required this.receiptId,
+  });
+
+  final String orderId, receiptId;
+
+  /// Nicht leer, keine lineId doppelt, höchstens [maxPayUnits].
+  final List<PayUnit> units;
+
+  /// 0 bis [maxPayCents].
+  final int givenCents;
+
+  /// Über 0.
+  final int expectDueCents;
+
+  /// Der Name dieses Auftrags ([kind]), so auch in `handheld_commands`.
+  static const wireKind = 'payCash';
+
+  @override
+  String get kind => wireKind;
+
+  @override
+  Map<String, dynamic> _fields() => {
+    'orderId': orderId,
+    'units': [for (final u in units) u.toJson()],
+    'givenCents': givenCents,
+    'expectDueCents': expectDueCents,
+    'receiptId': receiptId,
+  };
+}
+
+/// "Bon drucken" am Bondrucker der Kassa.
+class PrintReceipt extends RemoteCommand {
+  const PrintReceipt({required this.receiptId, this.auto = false});
+
+  final String receiptId;
+
+  /// Das Handgerät verlangt den Druck von selbst (der Code kam nicht, Spec
+  /// 11.3 Punkt 17), nicht nach einem Tipp auf "Bon drucken": Ist für den
+  /// Bon schon ein Beleg festgehalten, druckt die Kassa keinen zweiten. Im
+  /// JSON nur, wenn wahr.
+  final bool auto;
+
+  @override
+  String get kind => 'printReceipt';
+
+  @override
+  Map<String, dynamic> _fields() => {
+    'receiptId': receiptId,
+    if (auto) 'auto': true,
+  };
+}
+
+/// "Code gezeigt": der Gast hat den Beleg am Handgerät gesehen.
+class ReceiptShown extends RemoteCommand {
+  const ReceiptShown({required this.receiptId});
+
+  final String receiptId;
+
+  @override
+  String get kind => 'receiptShown';
+
+  @override
+  Map<String, dynamic> _fields() => {'receiptId': receiptId};
+}
+
+/// Fragt, ob der Server den Bon [receiptId] schon hat (nur Lesen).
+class ReceiptReady extends RemoteCommand {
+  const ReceiptReady({required this.receiptId});
+
+  final String receiptId;
+
+  @override
+  String get kind => 'receiptReady';
+
+  @override
+  bool get readOnly => true;
+
+  @override
+  Map<String, dynamic> _fields() => {'receiptId': receiptId};
+}
+
+/// "Meine Abrechnung" holen (nur Lesen).
+class GetSettlement extends RemoteCommand {
+  const GetSettlement();
+
+  @override
+  String get kind => 'settlement';
+
+  @override
+  bool get readOnly => true;
+
+  @override
+  Map<String, dynamic> _fields() => const {};
+}
+
+/// "Meine Abrechnung" am Bondrucker der Kassa drucken.
+class PrintSettlement extends RemoteCommand {
+  const PrintSettlement();
+
+  @override
+  String get kind => 'printSettlement';
+
+  @override
+  Map<String, dynamic> _fields() => const {};
+}
+
 /// Warum die Kassa einen Auftrag nicht ausführt.
 enum Refusal {
   notYours,
@@ -330,6 +514,15 @@ enum Refusal {
   nothingToOrder,
   noPrinter,
   failed,
+
+  /// Die Lade wird gezählt (Tagesabschluss).
+  counting,
+
+  /// Die Summe ist 0 oder darunter: nichts zu kassieren.
+  payAtRegister,
+
+  /// Gegeben liegt unter der Summe.
+  tooLittle,
 }
 
 /// Die Antwort der Kassa auf einen Auftrag.
@@ -382,6 +575,20 @@ Map<Object?, Object?> _map(Object? json, String what) {
 String _string(Map<Object?, Object?> m, String key) {
   final v = m[key];
   if (v is! String) throw FormatException('$key fehlt oder ist kein Text');
+  return v;
+}
+
+String _nonEmpty(Map<Object?, Object?> m, String key) {
+  final v = _string(m, key);
+  if (v.isEmpty) throw FormatException('$key ist leer');
+  return v;
+}
+
+/// Ein Schalter, der fehlen darf (dann falsch).
+bool _optionalBool(Map<Object?, Object?> m, String key) {
+  final v = m[key];
+  if (v == null) return false;
+  if (v is! bool) throw FormatException('$key ist kein Schalter');
   return v;
 }
 

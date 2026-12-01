@@ -3596,6 +3596,18 @@ abstract class L10n {
   /// **'Küchenbon fehlt'**
   String get tablesKitchenMissing;
 
+  /// Zeile über den Tischen an der Kassa: Ein Bon, den ein Handgerät bar kassiert hat, ist weder gedruckt noch digital gezeigt (der Druck scheiterte, oder die Kassa startete neu). Daneben die Taste "Drucken". {name} ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'Bon {number} für {name} vom Handgerät ist nicht gedruckt.'**
+  String tablesHandheldReceiptMissing(int number, String name);
+
+  /// Wie "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt.", wenn die Bestellung zum Bon nicht mehr bekannt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Bon {number} vom Handgerät ist nicht gedruckt.'**
+  String tablesHandheldReceiptMissingPlain(int number);
+
   /// Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt.
   ///
   /// In de, this message translates to:
@@ -5156,6 +5168,12 @@ abstract class L10n {
   /// **'nicht verbunden'**
   String get handheldCardNeverSeen;
 
+  /// Rote Zeile in der Karte "Handgeräte", nur wenn die Kassa im WLAN nicht lauschen kann (der Anschluss ist belegt). Daneben die Taste "Noch einmal versuchen".
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.'**
+  String get handheldCardListenError;
+
   /// Taste bei einem Handgerät in der Karte "Handgeräte": sperrt es sofort aus (mit "Rückgängig").
   ///
   /// In de, this message translates to:
@@ -5431,6 +5449,174 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Bitte neu anmelden.'**
   String get handheldSignInAgain;
+
+  /// Satz am Handgerät: Die Kassa zählt gerade die Lade (Tagesabschluss) und bucht nichts.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.'**
+  String get handheldRefusedCounting;
+
+  /// Satz am Handgerät: Die Summe ist 0 oder darunter; kassiert wird an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte an der Kassa kassieren.'**
+  String get handheldPayAtRegister;
+
+  /// Satz am Handgerät beim Barzahlen: Der Betrag Gegeben liegt unter der Summe.
+  ///
+  /// In de, this message translates to:
+  /// **'Gegeben ist weniger als der Betrag.'**
+  String get handheldPayTooLittle;
+
+  /// Zeile über "Zahlen" im Balken der Bestellung am Handgerät, wenn unter "Neu" nichts liegt: daneben der offene Betrag ("Offen · 61,00 €").
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get handheldPayOpen;
+
+  /// Am Handgerät beim getrennten Zahlen, am Ende einer Zeile: so viele Stück dieser Zeile liegen auf diesem Bon, von so vielen offenen ("2 von 3"). Ein Tipp darauf nimmt eines zurück.
+  ///
+  /// In de, this message translates to:
+  /// **'{chosen} von {open}'**
+  String handheldSplitCount(int chosen, int open);
+
+  /// Am Handgerät beim getrennten Zahlen, über "Weiter": wie viele Stück auf diesem Bon liegen. Daneben steht die Summe ("Dieser Bon: 2 Stück · 18,40 €").
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}}'**
+  String handheldSplitSum(int count);
+
+  /// Für Bildschirmleser: die Zahl "2 von 3" am Handgerät beim getrennten Zahlen; ein Tipp nimmt ein Stück von diesem Bon zurück.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Stück zurück'**
+  String get handheldSplitLess;
+
+  /// Haupttaste "Abschließen" bei "Bar" am Handgerät, solange die Zahlung zur Kassa unterwegs ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gebucht …'**
+  String get handheldPayBooking;
+
+  /// Gesperrte Haupttaste "Abschließen" bei "Bar" am Handgerät, solange keine Verbindung zur Kassa besteht.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf die Kassa …'**
+  String get handheldPayWaiting;
+
+  /// Kleiner Satz über der Haupttaste bei "Bar" am Handgerät: Kartenzahlung geht nur an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte bitte an der Kassa.'**
+  String get handheldCardAtRegister;
+
+  /// Bildschirm "Bezahlt" am Handgerät: Die Kassa druckt den Kundenbon.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bon wird an der Kassa gedruckt.'**
+  String get handheldPaidPrinting;
+
+  /// Bildschirm "Bezahlt" am Handgerät bei "Digital, Druck auf Wunsch": Der QR-Code kam nach fünf Sekunden nicht, die Kassa druckt den Bon.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Internet. Der Bon wird an der Kassa gedruckt.'**
+  String get handheldPaidOfflinePrinting;
+
+  /// Bildschirm "Bezahlt" am Handgerät bei "Digital, Druck auf Wunsch": Der QR-Code kam nicht, und der Auftrag zum Drucken ging nicht hinaus (keine Verbindung) oder die Kassa hat abgesagt. Der Bon ist bezahlt; der Kellner druckt ihn an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte den Bon an der Kassa drucken.'**
+  String get handheldPaidPrintAtRegister;
+
+  /// Satz über "Abschließen" bei "Bar" am Handgerät: Der eigene Speicher des Handgeräts ist kaputt oder voll; nichts ist gesendet, nichts gebucht.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.'**
+  String get handheldPayNotStored;
+
+  /// Bildschirm "Bezahlt" am Handgerät, unter dem QR-Code des Bons.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Gast scannt den Code.'**
+  String get handheldPaidScan;
+
+  /// Kopf des Bildschirms "Bezahlt" am Handgerät: der Tisch oder die Theke und die Nummer des Bons ("Tisch 5 · Bon 1042").
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · Bon {number}'**
+  String handheldPaidTitle(String name, int number);
+
+  /// Kurzer Satz unten über den Tischen am Handgerät nach "Fertig" auf "Bezahlt". name ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: bezahlt.'**
+  String handheldPaidDone(String name);
+
+  /// Satz über dem Balken der Bestellung am Handgerät: "Bar abschließen" ging hinaus, die Antwort fehlt. "Zahlen", "Bestellen" und "Neu" sind an dieser Bestellung gesperrt, bis die Kassa es sagt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.'**
+  String get handheldPayInDoubt;
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung ist im Zweifel (die Antwort der Kassa fehlt). name ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.'**
+  String handheldPayLineSent(String name);
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist gebucht. name ist der Tisch oder die Theke, change das Rückgeld ("1,60 €"). Daneben "Beleg zeigen".
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: bezahlt. Rückgeld {change}'**
+  String handheldPayLinePaid(String name, String change);
+
+  /// Zeile über den Tischen am Handgerät: die Kassa hat die Zahlung im Zweifel nicht gebucht. "abschließen" meint die Taste "Abschließen" auf "Bar". name ist der Tisch oder die Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist noch nicht bezahlt. Bitte noch einmal abschließen.'**
+  String handheldPayLineNotPaid(String name);
+
+  /// Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist älter als sechs Stunden, und die Kassa kennt sie nicht mehr. name ist der Tisch oder die Theke.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte an der Kassa nachsehen, ob {name} bezahlt ist.'**
+  String handheldPayLineCheck(String name);
+
+  /// Taste in der Zeile "Tisch 5: bezahlt. Rückgeld …" über den Tischen am Handgerät: öffnet "Bezahlt" mit Bon, Rückgeld und Beleg.
+  ///
+  /// In de, this message translates to:
+  /// **'Beleg zeigen'**
+  String get handheldPayLineShow;
+
+  /// Taste in der Zeile "… ist noch nicht bezahlt." oder "Bitte an der Kassa nachsehen, …" über den Tischen am Handgerät: die Zeile ist gelesen und geht weg.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden'**
+  String get handheldPayLineOk;
+
+  /// Taste unter den Zeilen zu Zahlungen über den Tischen am Handgerät, wenn mehr als drei da sind: so viele Zeilen sind noch nicht zu sehen; ein Tipp zeigt alle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, other{+ {count} weitere}}'**
+  String handheldPayLineMore(int count);
+
+  /// Taste unten in "Meine Abrechnung" am Handgerät: holt die Zahlen noch einmal von der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get handheldSettlementReload;
+
+  /// Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa beim Öffnen, auf "Neu laden" oder auf "Drucken" nicht geantwortet hat. Unten steht die Taste "Neu laden".
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Antwort von der Kassa.'**
+  String get handheldSettlementNoAnswer;
+
+  /// Satz in "Meine Abrechnung" am Handgerät, nachdem "Drucken" getippt wurde und die Kassa den Auftrag angenommen hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Abrechnung wird an der Kassa gedruckt.'**
+  String get handheldSettlementPrinting;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

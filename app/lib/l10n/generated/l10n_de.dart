@@ -2037,6 +2037,16 @@ class L10nDe extends L10n {
   String get tablesKitchenMissing => 'Küchenbon fehlt';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'Bon $number für $name vom Handgerät ist nicht gedruckt.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'Bon $number vom Handgerät ist nicht gedruckt.';
+  }
+
+  @override
   String get tablesInterim => 'Zwischenrechnung';
 
   @override
@@ -3000,6 +3010,10 @@ class L10nDe extends L10n {
   String get handheldCardNeverSeen => 'nicht verbunden';
 
   @override
+  String get handheldCardListenError =>
+      'Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.';
+
+  @override
   String get handheldCardRemove => 'Entfernen';
 
   @override
@@ -3192,4 +3206,123 @@ class L10nDe extends L10n {
 
   @override
   String get handheldSignInAgain => 'Bitte neu anmelden.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.';
+
+  @override
+  String get handheldPayAtRegister => 'Bitte an der Kassa kassieren.';
+
+  @override
+  String get handheldPayTooLittle => 'Gegeben ist weniger als der Betrag.';
+
+  @override
+  String get handheldPayOpen => 'Offen';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen von $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Stück',
+      one: '1 Stück',
+    );
+    return 'Dieser Bon: $_temp0';
+  }
+
+  @override
+  String get handheldSplitLess => 'Ein Stück zurück';
+
+  @override
+  String get handheldPayBooking => 'Wird gebucht …';
+
+  @override
+  String get handheldPayWaiting => 'Warte auf die Kassa …';
+
+  @override
+  String get handheldCardAtRegister => 'Karte bitte an der Kassa.';
+
+  @override
+  String get handheldPaidPrinting => 'Der Bon wird an der Kassa gedruckt.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'Kein Internet. Der Bon wird an der Kassa gedruckt.';
+
+  @override
+  String get handheldPaidPrintAtRegister =>
+      'Bitte den Bon an der Kassa drucken.';
+
+  @override
+  String get handheldPayNotStored =>
+      'Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.';
+
+  @override
+  String get handheldPaidScan => 'Der Gast scannt den Code.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Bon $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: bezahlt.';
+  }
+
+  @override
+  String get handheldPayInDoubt =>
+      'Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: bezahlt. Rückgeld $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name ist noch nicht bezahlt. Bitte noch einmal abschließen.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'Bitte an der Kassa nachsehen, ob $name bezahlt ist.';
+  }
+
+  @override
+  String get handheldPayLineShow => 'Beleg zeigen';
+
+  @override
+  String get handheldPayLineOk => 'Verstanden';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count weitere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldSettlementReload => 'Neu laden';
+
+  @override
+  String get handheldSettlementNoAnswer => 'Keine Antwort von der Kassa.';
+
+  @override
+  String get handheldSettlementPrinting =>
+      'Die Abrechnung wird an der Kassa gedruckt.';
 }

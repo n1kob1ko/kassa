@@ -10,7 +10,8 @@
 //       aad = "kassa-hh1-welcome" + deviceId + nonce der Begrüßung (12),
 //       JSON {"ok":true,"rnd":"<base64>","number":2,"name":"YICHI"}
 //         oder {"ok":false,"reason":"version","app":"1.17.0"})
-// Unbekanntes Gerät, falsches Siegel, entferntes Gerät, andere Installation:
+// Unbekanntes Gerät, falsches Siegel, entferntes Gerät, andere Installation,
+// eine Begrüßung, die die Kassa schon gesehen hat ([GreetingMemory]):
 // Die Kassa schließt, ohne ein Byte zu senden. Diese Prüfungen kommen vor
 // der Prüfung der Version. Eine Begrüßung über [maxHelloBytes]: ebenso still.
 // Weil die Nonce der Begrüßung im aad der Antwort steht, passt eine alte
@@ -334,12 +335,55 @@ Future<({SecureLink link, int number, String registerName})> openLink(
   return (link: link, number: number, registerName: name);
 }
 
+/// So lange merkt sich die Kassa eine Begrüßung.
+const greetingMemoryWindow = Duration(minutes: 10);
+
+/// So viele Begrüßungen merkt sie sich höchstens.
+const greetingMemorySize = 4096;
+
+/// Die Kassa merkt sich die Zufallswerte (rnd) der Begrüßungen, die die
+/// Prüfung mit dem Schlüssel des Geräts bestanden haben, für
+/// [greetingMemoryWindow], höchstens [greetingMemorySize] (die ältesten
+/// fallen heraus). Nur im Speicher.
+class GreetingMemory {
+  GreetingMemory({Duration Function()? elapsed})
+    : _elapsed = elapsed ?? _stopwatch();
+
+  final Duration Function() _elapsed;
+
+  /// Gerät und rnd, wann gesehen; die älteste vorn.
+  final _seen = <String, Duration>{};
+
+  /// true, wenn [rnd] von [deviceId] neu ist (und merkt es sich dann);
+  /// false, wenn die Kassa diese Begrüßung schon gesehen hat.
+  bool firstTime(String deviceId, Uint8List rnd) {
+    final now = _elapsed();
+    while (_seen.isNotEmpty) {
+      final oldest = _seen.entries.first;
+      if (now - oldest.value < greetingMemoryWindow) break;
+      _seen.remove(oldest.key);
+    }
+    final key = '$deviceId:${base64.encode(rnd)}';
+    if (_seen.containsKey(key)) return false;
+    if (_seen.length >= greetingMemorySize) _seen.remove(_seen.keys.first);
+    _seen[key] = now;
+    return true;
+  }
+}
+
+Duration Function() _stopwatch() {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+}
+
 /// Kassa: nimmt eine Begrüßung an. [lookup] gibt den Schlüssel des Geräts,
 /// null für unbekannt oder entfernt; [bind] bindet die Installation (false:
 /// ablehnen). null: abgelehnt, nichts gesendet, Verbindung zu. Nur bei
 /// anderer Version (nach gültigem Siegel, bekanntem Gerät und gebundener
 /// Installation) geht eine Ablehnung zurück. Eine Begrüßung über
-/// [maxHelloBytes] wird still abgelehnt.
+/// [maxHelloBytes] wird still abgelehnt. Mit [seen]: eine Begrüßung, deren
+/// rnd schon darin steht, wird still abgelehnt, ohne [bind] (gemerkt wird
+/// nur eine Begrüßung mit gültigem Siegel).
 ///
 /// [randomBytesForTesting] ist nur für Tests: feste Werte für Nonce und rnd.
 Future<({SecureLink link, String deviceId})?> acceptLink(
@@ -350,6 +394,7 @@ Future<({SecureLink link, String deviceId})?> acceptLink(
   required Future<({int number, String name})> Function(String deviceId) info,
   Duration timeout = _defaultTimeout,
   RandomBytes? randomBytesForTesting,
+  GreetingMemory? seen,
 }) async {
   final random = randomBytesForTesting ?? _secureRandomBytes;
   final (frame, sub) = await _firstFrame(channel, timeout);
@@ -390,6 +435,10 @@ Future<({SecureLink link, String deviceId})?> acceptLink(
         install is! String ||
         !_hex32.hasMatch(install) ||
         handheldRnd == null) {
+      return await refuse();
+    }
+    // Schon gesehen (aufgezeichnet und noch einmal geschickt): still.
+    if (seen != null && !seen.firstTime(deviceId, handheldRnd)) {
       return await refuse();
     }
     if (!await bind(deviceId, install)) return await refuse();

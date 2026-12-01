@@ -35,7 +35,10 @@ import 'handheld_modifier_screen.dart';
 import 'handheld_more_sheet.dart';
 import 'handheld_new_sheet.dart';
 import 'handheld_order_bar.dart';
+import 'handheld_paid_line.dart';
 import 'handheld_ordered_tab.dart';
+import 'handheld_pay_choice.dart';
+import 'handheld_split_screen.dart';
 import 'handheld_tables_screen.dart' show HandheldTarget;
 
 /// Eine Übergabe, die die Kassa ausgeführt hat: die Bestellung, ihr Name
@@ -76,6 +79,23 @@ typedef HandheldHandOver = ({
 /// abgeblendet. Ist "Bestellen" ohne Antwort geblieben (im Zweifel), steht
 /// über der Taste "Ob die Bestellung angekommen ist, zeigt sich, sobald die
 /// Kassa antwortet.", und "Neu" nimmt keinen Tipp, bis die Kassa es sagt.
+///
+/// Zahlen (Stufe 4b-2a, Spec 5.1): Ist "Neu" leer und an der Bestellung etwas
+/// offen, zeigt der Balken "Zahlen" (`hh-pay`) mit dem offenen Betrag.
+/// "Zahlen" ist gesperrt, mit dem Satz über dem Balken, wenn die Bestellung
+/// gesperrt ist (Kartenzahlung), die Person den Tisch nicht öffnen darf oder
+/// die Summe 0 oder darunter ist ("Bitte an der Kassa kassieren."); ohne
+/// Satz, solange an ihr eine Zahlung dieses Geräts im Zweifel ist. Ein Tipp
+/// führt zur Wahl "Alles" oder "Getrennt" ([HandheldPayChoice]); bei genau
+/// einem offenen Stück gleich weiter. "Getrennt" ist [HandheldSplitScreen].
+/// "Alles" und "Weiter" rufen [onPay] mit den Stück in der Reihenfolge der
+/// Bestellung und ihrer Summe, gerechnet wie an der Kassa. Ist währenddessen
+/// nichts mehr offen (an der Kassa bezahlt), geht es zu den Tischen.
+///
+/// Mit [startInSplit] beginnt der Bildschirm bei "Getrennt" (nach "Fertig"
+/// auf "Bezahlt", wenn noch etwas offen ist); mit [message] steht zu Beginn
+/// dieser Satz über dem Balken (eine Absage auf "Bar", etwa "Der Tisch hat
+/// sich geändert.").
 class HandheldOrderScreen extends ConsumerStatefulWidget {
   const HandheldOrderScreen({
     super.key,
@@ -85,6 +105,9 @@ class HandheldOrderScreen extends ConsumerStatefulWidget {
     this.onMoved,
     this.onHandedOver,
     this.toast,
+    this.onPay,
+    this.startInSplit = false,
+    this.message,
   });
 
   final HandheldTarget target;
@@ -93,6 +116,10 @@ class HandheldOrderScreen extends ConsumerStatefulWidget {
   final ValueChanged<HandheldTarget>? onMoved;
   final ValueChanged<HandheldHandOver>? onHandedOver;
   final Widget? toast;
+  final void Function(Order order, HandheldPayUnits units, int dueCents)?
+  onPay;
+  final bool startInSplit;
+  final String? message;
 
   @override
   ConsumerState<HandheldOrderScreen> createState() =>
@@ -103,6 +130,9 @@ enum _Tab { menu, ordered }
 
 /// Ein Auftrag außer "Bestellen", der gerade unterwegs ist.
 enum _Busy { course, cancel, interim, move, handOver }
+
+/// Wo das Zahlen steht: die Wahl "Alles" oder "Getrennt", oder "Getrennt".
+enum _PayStep { choice, split }
 
 class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
   _Tab _tab = _Tab.menu;
@@ -143,6 +173,13 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
   /// Der Bildschirm geht schon zu den Tischen.
   bool _leaving = false;
 
+  /// Zahlen ist offen ([HandheldPayChoice] oder [HandheldSplitScreen]).
+  _PayStep? _payStep;
+
+  /// Ein Satz auf der Wahl, etwa "Der Tisch hat sich geändert.", wenn ein
+  /// Tipp auf "Alles" zu einem älteren Stand gehörte.
+  String? _payNote;
+
   String get _place => widget.target.place;
 
   HandheldDrafts get _drafts => ref.read(handheldDraftsProvider);
@@ -151,6 +188,8 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
   void initState() {
     super.initState();
     _orderId = widget.target.orderId;
+    if (widget.startInSplit) _payStep = _PayStep.split;
+    _message = widget.message;
   }
 
   @override
@@ -325,6 +364,157 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
           ));
         },
       ),
+    );
+  }
+
+  /// Warum "Zahlen" für [order] gerade nicht geht, ohne die Summe: die
+  /// Bestellung ist gesperrt, die Person darf den Tisch nicht öffnen, oder
+  /// an ihr ist eine Zahlung dieses Geräts im Zweifel ("Ob die Zahlung
+  /// gebucht ist, …") oder alt und der Kassa unbekannt ("Bitte an der Kassa
+  /// nachsehen, …", bis "Verstanden" über den Tischen).
+  ({bool blocked, String? message}) _payBlock(
+    L10n l,
+    RegisterMirror mirror,
+    Order order,
+    Staff? me,
+  ) {
+    final place = _placeName(l, mirror);
+    if (order.isLocked) {
+      return (blocked: true, message: l.handheldRefusedLocked(place));
+    }
+    if (me != null &&
+        !canOpenOrder(
+          access: mirror.config.tableAccess,
+          staff: me,
+          ownerId: order.ownerId,
+          staffIds: {for (final p in mirror.staff) p.id},
+        )) {
+      return (
+        blocked: true,
+        message: l.tablesNotYours(
+          place,
+          nameIsolateIn(context, order.ownerName),
+        ),
+      );
+    }
+    final lock = _payLock(order);
+    if (lock != HandheldPayLock.none) {
+      return (blocked: true, message: handheldPayLockText(l, lock, place));
+    }
+    return (blocked: false, message: null);
+  }
+
+  /// Was eine Zahlung dieses Geräts an [order] oder an diesem Tisch für die
+  /// angemeldete Person sperrt (im Zweifel auch an einem Tisch, der frei
+  /// aussieht; siehe [handheldPayLockOf]).
+  HandheldPayLock _payLock(Order? order) {
+    final t = widget.target;
+    return handheldPayLockOf(
+      ref.read(handheldPaymentsProvider),
+      orderId: order?.id ?? _orderId,
+      table: t.kind == OrderKind.table ? order?.number ?? t.number : null,
+      staffId: ref.read(clientStateProvider).staff?.id,
+    );
+  }
+
+  /// "Zahlen": die Wahl "Alles" oder "Getrennt"; mit genau einem offenen
+  /// Stück gleich weiter (wie an der Kassa).
+  void _startPay(Order order) {
+    final units = allOpenUnits(order);
+    if (units.fold(0, (s, u) => s + u.quantity) == 1) {
+      _toCash(order, units);
+      return;
+    }
+    setState(() {
+      _closeSheets();
+      _message = null;
+      _dismissUndo();
+      _payStep = _PayStep.choice;
+      _payNote = null;
+    });
+  }
+
+  /// Weiter zu "Bar" mit [units] und ihrer Summe; nie mit einer Summe von 0
+  /// oder darunter. Gerechnet wird mit der Bestellung, wie sie jetzt im
+  /// Stand steht: Gehörte der Tipp zu einem älteren Bild und sind die Stück
+  /// nicht mehr offen, geht nichts weiter, und "Der Tisch hat sich
+  /// geändert." steht da (auf der Wahl, sonst über dem Balken; "Getrennt"
+  /// sagt es selbst, sobald die Auswahl schrumpft).
+  void _toCash(Order shown, HandheldPayUnits units) {
+    final order = ref
+        .read(mirrorProvider)
+        ?.orders
+        .where((o) => o.id == shown.id)
+        .firstOrNull;
+    final due = order == null ? null : handheldDueCents(order, units);
+    if (order == null || due == null) {
+      final changed = L10n.of(context).handheldRefusedChanged;
+      setState(() {
+        switch (_payStep) {
+          case null:
+            _message = changed;
+          case _PayStep.choice:
+            _payNote = changed;
+          case _PayStep.split:
+            break;
+        }
+      });
+      return;
+    }
+    if (due <= 0) return;
+    widget.onPay?.call(order, units, due);
+  }
+
+  /// Zahlen über den ganzen Bildschirm: die Wahl oder "Getrennt" für
+  /// [order], wie sie gerade im Stand steht.
+  Widget _payScreen(
+    L10n l,
+    RegisterMirror mirror,
+    Order order,
+    Staff? me,
+    _PayStep step,
+  ) {
+    final block = _payBlock(l, mirror, order, me);
+    final title = _placeName(l, mirror);
+    final all = allOpenUnits(order);
+    final allDue = handheldDueCents(order, all) ?? 0;
+    void back() => setState(() {
+      _payStep = null;
+      _payNote = null;
+    });
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
+      },
+      child: switch (step) {
+        _PayStep.choice => HandheldPayChoice(
+          title: title,
+          allCents: allDue,
+          message:
+              block.message ??
+              _payNote ??
+              (allDue <= 0 && !block.blocked ? l.handheldPayAtRegister : null),
+          onAll: block.blocked || allDue <= 0
+              ? null
+              : () => _toCash(order, all),
+          onSplit: block.blocked
+              ? null
+              : () => setState(() {
+                  _payStep = _PayStep.split;
+                  _payNote = null;
+                }),
+          onBack: back,
+        ),
+        _PayStep.split => HandheldSplitScreen(
+          order: order,
+          title: title,
+          blocked: block.blocked,
+          blockedMessage: block.message,
+          onNext: (units, _) => _toCash(order, units),
+          onBack: back,
+        ),
+      },
     );
   }
 
@@ -532,9 +722,15 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     if (mirror == null) {
       return ColoredBox(color: c.ground, child: const SizedBox.expand());
     }
-    return ValueListenableBuilder<Map<String, HandheldDraft>>(
-      valueListenable: drafts,
-      builder: (context, map, _) => _build(context, mirror, map[_place]),
+    // Eine Zahlung dieses Geräts im Zweifel sperrt "Zahlen".
+    final payments = ref.watch(handheldPaymentsProvider).open;
+    return ValueListenableBuilder<Object>(
+      valueListenable: payments,
+      builder: (context, _, _) =>
+          ValueListenableBuilder<Map<String, HandheldDraft>>(
+            valueListenable: drafts,
+            builder: (context, map, _) => _build(context, mirror, map[_place]),
+          ),
     );
   }
 
@@ -563,6 +759,22 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
 
     final cart = draft?.cart ?? const Cart.empty();
     final order = _orderIn(mirror);
+    final me = ref.watch(clientStateProvider.select((s) => s.staff));
+    final payStep = _payStep;
+    if (payStep != null) {
+      _leaveIfGone(mirror, draft, me);
+      if (order != null && order.hasOpen) {
+        return _payScreen(l, mirror, order, me, payStep);
+      }
+      // Nichts mehr offen (an der Kassa bezahlt): zu den Tischen.
+      if (!_leaving) {
+        _leaving = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onTables();
+        });
+      }
+      return ColoredBox(color: c.ground, child: const SizedBox.expand());
+    }
     final quantities = <String, int>{};
     for (final x in cart.lines) {
       quantities[x.item.id] = (quantities[x.item.id] ?? 0) + x.quantity;
@@ -573,13 +785,18 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     );
     final offline = ref.watch(handheldOfflineProvider);
     final inDoubt = draft?.inDoubt ?? false;
-    final locked = _sending || inDoubt;
+    // Eine Zahlung im Zweifel an dieser Bestellung sperrt wie ein
+    // "Bestellen" im Zweifel: "Neu", "Bestellen" und "Zahlen" (Spec 5.2).
+    final payLock = _payLock(order);
+    final locked = _sending || inDoubt || payLock != HandheldPayLock.none;
     final canPlace = !cart.isEmpty && !locked && online;
     // Im Zweifel nie "noch nicht in der Küche": vielleicht ist sie es.
     final waiting = offline && !locked && !cart.isEmpty
         ? l.handheldPlaceWaiting
         : null;
-    final barMessage = inDoubt && !_sending ? l.handheldInDoubt : _message;
+    final barMessage = inDoubt && !_sending
+        ? l.handheldInDoubt
+        : handheldPayLockText(l, payLock, _placeName(l, mirror)) ?? _message;
     final ordered =
         order?.lines.fold<int>(
           0,
@@ -594,7 +811,6 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     final instant = MediaQuery.disableAnimationsOf(context);
     final duration = instant ? Duration.zero : KassaTokens.motionFade;
 
-    final me = ref.watch(clientStateProvider.select((s) => s.staff));
     _leaveIfGone(mirror, draft, me);
     // Kartenzahlung offen: nichts an der Bestellung lässt sich ändern.
     final cardLocked = order?.isLocked ?? false;
@@ -696,6 +912,27 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
       ),
     };
 
+    final actions = cancelLine == null && !_moreOpen;
+    // "Zahlen" statt "Bestellen": "Neu" ist leer, an der Bestellung ist
+    // etwas offen (dieselbe Regel wie an der Kassa).
+    final payMode = cart.isEmpty && !inDoubt && (order?.hasOpen ?? false);
+    final int? payCents;
+    final bool payOk;
+    final String? payMessage;
+    if (payMode) {
+      final due = handheldDueCents(order!, allOpenUnits(order)) ?? 0;
+      final block = _payBlock(l, mirror, order, me);
+      payCents = due;
+      payOk = !block.blocked && due > 0 && _busy == null;
+      payMessage =
+          block.message ??
+          (!block.blocked && due <= 0 ? l.handheldPayAtRegister : null);
+    } else {
+      payCents = null;
+      payOk = false;
+      payMessage = null;
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -787,15 +1024,22 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
               ),
             ),
             HandheldOrderBar(
+              payCents: payCents,
+              onPay: payOk ? () => _startPay(order!) : null,
               count: count,
               totalCents: cart.totalCents,
               sheetOpen: _sheetOpen,
               sending: _sending,
-              message: barMessage,
+              // Der Grund der Sperre geht einem älteren Satz vor. Ist ein
+              // Blatt offen (Stornieren, Mehr), ist der Balken wie in
+              // 1.17.0: ohne Satz zum Zahlen.
+              message: payCents != null && actions
+                  ? payMessage ?? _message
+                  : barMessage,
               waiting: waiting,
               // Stornieren und "Mehr" haben ihre eigene Taste und brauchen
               // den Platz.
-              actions: cancelLine == null && !_moreOpen,
+              actions: actions,
               onToggleSheet: () => setState(() {
                 final open = !_sheetOpen;
                 _closeSheets();

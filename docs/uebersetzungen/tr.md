@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 887 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 918 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -719,6 +719,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | seit {time} | Açılış {time} | Tische: `tablesSince` |
 | Nicht bestellt | Sipariş verilmedi | Tische: `tablesNotOrdered` |
 | Küchenbon fehlt | Mutfak fişi eksik | Tische: `tablesKitchenMissing` |
+| Bon {number} für {name} vom Handgerät ist nicht gedruckt. | El cihazından {name} için {number} numaralı fiş yazdırılmadı. | Tische: `tablesHandheldReceiptMissing` |
+| Bon {number} vom Handgerät ist nicht gedruckt. | El cihazından {number} numaralı fiş yazdırılmadı. | Tische: `tablesHandheldReceiptMissingPlain` |
 | Zwischenrechnung | Ara hesap | Tische: `tablesInterim` |
 | Kartenzahlung offen | Kartlı ödeme açık | Tische: `tablesCardPending` |
 | Tische | Masalar | Tische: `tablesBackToTables` |
@@ -993,6 +995,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | verbunden | bağlı | Handgerät: `handheldCardConnected` |
 | zuletzt gesehen um {time} | son görülme {time} | Handgerät: `handheldCardLastSeen` |
 | nicht verbunden | bağlı değil | Handgerät: `handheldCardNeverSeen` |
+| Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor. | Handgerät: `handheldCardListenError` |
 | Entfernen | Kaldır | Handgerät: `handheldCardRemove` |
 | Handgerät {number} entfernt. | El terminali {number} kaldırıldı. | Handgerät: `handheldCardRemoved` |
 | Handgerät {number} ist verbunden. | El terminali {number} bağlandı. | Handgerät: `handheldCardNowConnected` |
@@ -1039,6 +1042,34 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | Bu el terminali artık kasada kayıtlı değil. | Handgerät: `handheldRemoved` |
 | Noch einmal versuchen | Tekrar dene | Handgerät: `handheldTryAgain` |
 | Bitte neu anmelden. | Lütfen yeniden giriş yapın. | Handgerät: `handheldSignInAgain` |
+| Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin. | Handgerät: `handheldRefusedCounting` |
+| Bitte an der Kassa kassieren. | Lütfen kasada tahsil edin. | Handgerät: `handheldPayAtRegister` |
+| Gegeben ist weniger als der Betrag. | Verilen tutar ödenecek tutardan az. | Handgerät: `handheldPayTooLittle` |
+| Offen | Açık | Handgerät: `handheldPayOpen` |
+| {chosen} von {open} | {chosen} / {open} | Handgerät: `handheldSplitCount` |
+| Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | Bu hesap: {count} adet | Handgerät: `handheldSplitSum` |
+| Ein Stück zurück | Bir adet geri | Handgerät: `handheldSplitLess` |
+| Wird gebucht … | Kaydediliyor … | Handgerät: `handheldPayBooking` |
+| Warte auf die Kassa … | Kasa bekleniyor … | Handgerät: `handheldPayWaiting` |
+| Karte bitte an der Kassa. | Kart lütfen kasada. | Handgerät: `handheldCardAtRegister` |
+| Der Bon wird an der Kassa gedruckt. | Fiş kasada yazdırılıyor. | Handgerät: `handheldPaidPrinting` |
+| Kein Internet. Der Bon wird an der Kassa gedruckt. | İnternet yok. Fiş kasada yazdırılıyor. | Handgerät: `handheldPaidOfflinePrinting` |
+| Bitte den Bon an der Kassa drucken. | Lütfen fişi kasada yazdırın. | Handgerät: `handheldPaidPrintAtRegister` |
+| Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin. | Handgerät: `handheldPayNotStored` |
+| Der Gast scannt den Code. | Misafir kodu okutur. | Handgerät: `handheldPaidScan` |
+| {name} · Bon {number} | {name} · Fiş {number} | Handgerät: `handheldPaidTitle` |
+| {name}: bezahlt. | {name}: ödendi. | Handgerät: `handheldPaidDone` |
+| Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Handgerät: `handheldPayInDoubt` |
+| {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Handgerät: `handheldPayLineSent` |
+| {name}: bezahlt. Rückgeld {change} | {name}: ödendi. Para üstü {change} | Handgerät: `handheldPayLinePaid` |
+| {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun. | Handgerät: `handheldPayLineNotPaid` |
+| Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Lütfen kasada kontrol edin: {name} ödendi mi? | Handgerät: `handheldPayLineCheck` |
+| Beleg zeigen | Fişi göster | Handgerät: `handheldPayLineShow` |
+| Verstanden | Anladım | Handgerät: `handheldPayLineOk` |
+| {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} tane daha}} | Handgerät: `handheldPayLineMore` |
+| Neu laden | Yenile | Handgerät: `handheldSettlementReload` |
+| Keine Antwort von der Kassa. | Kasadan yanıt yok. | Handgerät: `handheldSettlementNoAnswer` |
+| Die Abrechnung wird an der Kassa gedruckt. | Hesap özeti kasada yazdırılıyor. | Handgerät: `handheldSettlementPrinting` |
 
 ## Verbindung zur Kassa
 
@@ -1159,5 +1190,35 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | Bu el terminali artık kasada kayıtlı değil. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Lütfen yeniden giriş yapın. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das? |
 | Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Lütfen kasada kontrol edin: {name} sipariş edildi mi? | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das? |
+| Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor. | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"? |
+| Handgerät: `handheldRefusedCounting` | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin. | Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.". Passt das? |
+| Handgerät: `handheldPayTooLittle` | Gegeben ist weniger als der Betrag. | Verilen tutar ödenecek tutardan az. | Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "Verilen tutar ödenecek tutardan az.". Passt das? |
+| Handgerät: `handheldPayOpen` | Offen | Açık | Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "Açık". Passt das für den offenen Betrag, oder besser "Kalan"? |
+| Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} / {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das? |
+| Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | Bu hesap: {count} adet | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "Bu hesap: 2 adet". Passt das? |
+| Handgerät: `handheldSplitLess` | Ein Stück zurück | Bir adet geri | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "Bir adet geri". Passt das? |
+| Handgerät: `handheldPayBooking` | Wird gebucht … | Kaydediliyor … | Haupttaste bei "Bar" am Handgerät, solange die Zahlung unterwegs ist, "Wird gebucht …" (Wortliste): "Kaydediliyor …". Passt das? |
+| Handgerät: `handheldPayWaiting` | Warte auf die Kassa … | Kasa bekleniyor … | Gesperrte Haupttaste bei "Bar" am Handgerät ohne Verbindung, "Warte auf die Kassa …" (nicht in der Wortliste; wie der zweite Teil von "Noch nicht in der Küche. Warte auf die Kassa …"): "Kasa bekleniyor …". Passt das? |
+| Handgerät: `handheldCardAtRegister` | Karte bitte an der Kassa. | Kart lütfen kasada. | Kleiner Satz über der Haupttaste bei "Bar" am Handgerät, "Karte bitte an der Kassa." (Wortliste): "Kart lütfen kasada.". Passt das? |
+| Handgerät: `handheldPaidPrinting` | Der Bon wird an der Kassa gedruckt. | Fiş kasada yazdırılıyor. | Satz auf "Bezahlt" am Handgerät, "Der Bon wird an der Kassa gedruckt." (Wortliste): "Fiş kasada yazdırılıyor.". Passt das? |
+| Handgerät: `handheldPaidOfflinePrinting` | Kein Internet. Der Bon wird an der Kassa gedruckt. | İnternet yok. Fiş kasada yazdırılıyor. | Satz auf "Bezahlt" am Handgerät, wenn der Code nach fünf Sekunden nicht kam, "Kein Internet. Der Bon wird an der Kassa gedruckt." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "İnternet yok. Fiş kasada yazdırılıyor.". Passt das? |
+| Handgerät: `handheldPaidScan` | Der Gast scannt den Code. | Misafir kodu okutur. | Satz unter dem QR-Code auf "Bezahlt" am Handgerät, "Der Gast scannt den Code." (nicht in der Wortliste): "Misafir kodu okutur.". Passt das? |
+| Handgerät: `handheldPaidTitle` | {name} · Bon {number} | {name} · Fiş {number} | Kopf von "Bezahlt" am Handgerät, "Tisch 5 · Bon 1042" (nicht in der Wortliste; "Bon" wie bei den anderen Sätzen zum Beleg am Handgerät): "{name} · Fiş {number}". Passt das? |
+| Handgerät: `handheldPaidDone` | {name}: bezahlt. | {name}: ödendi. | Kurzer Satz über den Tischen am Handgerät nach "Fertig", "Tisch 5: bezahlt." (nicht in der Wortliste; "bezahlt" wie "Bezahlt" der Wortliste): "{name}: ödendi.". Passt das? |
+| Handgerät: `handheldPayInDoubt` | Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Satz über dem Balken der Bestellung am Handgerät, wenn "Abschließen" auf "Bar" ohne Antwort blieb, "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen" ohne Antwort): "Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das? |
+| Handgerät: `handheldPayLineSent` | {name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet. | {name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek. | Zeile über den Tischen am Handgerät, "Tisch 5: Ob die Zahlung gebucht ist, …" (nicht in der Wortliste; wie der Satz über dem Balken, mit dem Tisch davor): "{name}: Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.". Passt das? |
+| Handgerät: `handheldPayLinePaid` | {name}: bezahlt. Rückgeld {change} | {name}: ödendi. Para üstü {change} | Zeile über den Tischen am Handgerät, "Tisch 5: bezahlt. Rückgeld 1,60 €" (nicht in der Wortliste; "bezahlt" und "Rückgeld" wie an der Kassa): "{name}: ödendi. Para üstü {change}". Passt das? |
+| Handgerät: `handheldPayLineNotPaid` | {name} ist noch nicht bezahlt. Bitte noch einmal abschließen. | {name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun. | Zeile über den Tischen am Handgerät, "Tisch 5 ist noch nicht bezahlt. Bitte noch einmal abschließen." (nicht in der Wortliste; die Taste heißt wie an der Kassa "Abschließen"): "{name} henüz ödenmedi. Lütfen tekrar “Tamamla”ya dokunun.". Passt das? |
+| Handgerät: `handheldPayLineCheck` | Bitte an der Kassa nachsehen, ob {name} bezahlt ist. | Lütfen kasada kontrol edin: {name} ödendi mi? | Zeile über den Tischen am Handgerät, wenn eine Zahlung älter als sechs Stunden ist und die Kassa sie nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bezahlt ist." (nicht in der Wortliste; gebaut wie der Satz zum "Bestellen"): "Lütfen kasada kontrol edin: {name} ödendi mi?". Passt das? |
+| Handgerät: `handheldPayLineShow` | Beleg zeigen | Fişi göster | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Fişi göster". Passt das? |
+| Handgerät: `handheldPayLineOk` | Verstanden | Anladım | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Anladım". Passt das? |
+| Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{+ {count} tane daha}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} tane daha}}". Passt das? |
+| Handgerät: `handheldSettlementReload` | Neu laden | Yenile | Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "Yenile". Passt das? |
+| Handgerät: `handheldSettlementNoAnswer` | Keine Antwort von der Kassa. | Kasadan yanıt yok. | Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "Kasadan yanıt yok.". Passt das? |
+| Handgerät: `handheldSettlementPrinting` | Die Abrechnung wird an der Kassa gedruckt. | Hesap özeti kasada yazdırılıyor. | Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "Hesap özeti kasada yazdırılıyor.". Passt das? |
+| Handgerät: `handheldPaidPrintAtRegister` | Bitte den Bon an der Kassa drucken. | Lütfen fişi kasada yazdırın. | Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "Lütfen fişi kasada yazdırın.". Passt das? |
+| Handgerät: `handheldPayNotStored` | Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin. | Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.". Passt das? |
+| Tische: `tablesHandheldReceiptMissing` | Bon {number} für {name} vom Handgerät ist nicht gedruckt. | El cihazından {name} için {number} numaralı fiş yazdırılmadı. | Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "El cihazından {name} için {number} numaralı fiş yazdırılmadı.". Passt das, auch die Stelle von {name} und {number}? |
+| Tische: `tablesHandheldReceiptMissingPlain` | Bon {number} vom Handgerät ist nicht gedruckt. | El cihazından {number} numaralı fiş yazdırılmadı. | Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "El cihazından {number} numaralı fiş yazdırılmadı.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

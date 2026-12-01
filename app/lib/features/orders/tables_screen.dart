@@ -30,6 +30,7 @@ import '../kassa/cart_controller.dart';
 import '../login/session.dart';
 import 'floor_plan.dart';
 import 'floor_plan_arrange.dart';
+import 'handheld_receipt_missing.dart';
 import 'kitchen_missing_notice.dart';
 import 'order_kitchen.dart';
 import 'room_tabs.dart';
@@ -389,6 +390,12 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
           rows: true,
           except: withTile,
           margin: const EdgeInsets.only(bottom: KassaTokens.gridGap),
+        ),
+      // Stufe 4b-2a: ein Bon vom Handgerät ohne Beleg (Druck gescheitert,
+      // oder die Kassa startete neu). Ohne Handgerät steht hier nichts.
+      if (!widget.onlyOpen)
+        const HandheldReceiptMissingRows(
+          margin: EdgeInsets.only(bottom: KassaTokens.gridGap),
         ),
       if (withRooms)
         RoomTabs(

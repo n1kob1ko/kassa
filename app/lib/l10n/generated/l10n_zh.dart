@@ -1989,6 +1989,16 @@ class L10nZh extends L10n {
   String get tablesKitchenMissing => '厨房单未打印';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return '手持设备收款的$name小票 $number 未打印。';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return '手持设备收款的小票 $number 未打印。';
+  }
+
+  @override
   String get tablesInterim => '预结单';
 
   @override
@@ -2925,6 +2935,9 @@ class L10nZh extends L10n {
   String get handheldCardNeverSeen => '未连接';
 
   @override
+  String get handheldCardListenError => '收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。';
+
+  @override
   String get handheldCardRemove => '移除';
 
   @override
@@ -3105,4 +3118,111 @@ class L10nZh extends L10n {
 
   @override
   String get handheldSignInAgain => '请重新登录。';
+
+  @override
+  String get handheldRefusedCounting => '收银机正在日结。请稍等。';
+
+  @override
+  String get handheldPayAtRegister => '请在收银机收款。';
+
+  @override
+  String get handheldPayTooLittle => '收款金额少于应付金额。';
+
+  @override
+  String get handheldPayOpen => '未付';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen / $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    return '本张账单：$count 件';
+  }
+
+  @override
+  String get handheldSplitLess => '退回一件';
+
+  @override
+  String get handheldPayBooking => '正在入账…';
+
+  @override
+  String get handheldPayWaiting => '正在等待收银机…';
+
+  @override
+  String get handheldCardAtRegister => '刷卡请到收银机。';
+
+  @override
+  String get handheldPaidPrinting => '小票正在收银机打印。';
+
+  @override
+  String get handheldPaidOfflinePrinting => '无网络。小票正在收银机打印。';
+
+  @override
+  String get handheldPaidPrintAtRegister => '请在收银机打印小票。';
+
+  @override
+  String get handheldPayNotStored => '此手持设备无法保存付款。请在收银机收款。';
+
+  @override
+  String get handheldPaidScan => '请客人扫描二维码。';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · 小票 $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name：已付款。';
+  }
+
+  @override
+  String get handheldPayInDoubt => '付款是否已入账，将在收银机回应后显示。';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name：付款是否已入账，将在收银机回应后显示。';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name：已付款。找零 $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name 尚未付款。请再次点击“完成”。';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return '请在收银机上查看 $name 是否已付款。';
+  }
+
+  @override
+  String get handheldPayLineShow => '显示小票';
+
+  @override
+  String get handheldPayLineOk => '知道了';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 条',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldSettlementReload => '重新加载';
+
+  @override
+  String get handheldSettlementNoAnswer => '收银机没有回应。';
+
+  @override
+  String get handheldSettlementPrinting => '结算单正在收银机打印。';
 }

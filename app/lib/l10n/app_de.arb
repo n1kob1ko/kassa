@@ -2947,6 +2947,30 @@
   "@tablesKitchenMissing": {
     "description": "Zeichen auf einer Kachel: Ein Zettel für die Küche wurde nicht gedruckt (gescheitert, oder unklar nach einem Neustart)."
   },
+  "tablesHandheldReceiptMissing": "Bon {number} für {name} vom Handgerät ist nicht gedruckt.",
+  "@tablesHandheldReceiptMissing": {
+    "description": "Zeile über den Tischen an der Kassa: Ein Bon, den ein Handgerät bar kassiert hat, ist weder gedruckt noch digital gezeigt (der Druck scheiterte, oder die Kassa startete neu). Daneben die Taste \"Drucken\". {name} ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1042"
+      },
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "tablesHandheldReceiptMissingPlain": "Bon {number} vom Handgerät ist nicht gedruckt.",
+  "@tablesHandheldReceiptMissingPlain": {
+    "description": "Wie \"Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt.\", wenn die Bestellung zum Bon nicht mehr bekannt ist.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1042"
+      }
+    }
+  },
   "tablesInterim": "Zwischenrechnung",
   "@tablesInterim": {
     "description": "Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt."
@@ -4324,6 +4348,10 @@
   "@handheldCardNeverSeen": {
     "description": "Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das noch nie ganz verbunden war."
   },
+  "handheldCardListenError": "Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.",
+  "@handheldCardListenError": {
+    "description": "Rote Zeile in der Karte \"Handgeräte\", nur wenn die Kassa im WLAN nicht lauschen kann (der Anschluss ist belegt). Daneben die Taste \"Noch einmal versuchen\"."
+  },
   "handheldCardRemove": "Entfernen",
   "@handheldCardRemove": {
     "description": "Taste bei einem Handgerät in der Karte \"Handgeräte\": sperrt es sofort aus (mit \"Rückgängig\")."
@@ -4603,5 +4631,183 @@
   "handheldSignInAgain": "Bitte neu anmelden.",
   "@handheldSignInAgain": {
     "description": "Hinweis an der PIN-Eingabe des Handgeräts, wenn die Kassa die Anmeldung beendet hat (zum Beispiel nach einem Neustart der Kassa)."
+  },
+  "handheldRefusedCounting": "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.",
+  "@handheldRefusedCounting": {
+    "description": "Satz am Handgerät: Die Kassa zählt gerade die Lade (Tagesabschluss) und bucht nichts."
+  },
+  "handheldPayAtRegister": "Bitte an der Kassa kassieren.",
+  "@handheldPayAtRegister": {
+    "description": "Satz am Handgerät: Die Summe ist 0 oder darunter; kassiert wird an der Kassa."
+  },
+  "handheldPayTooLittle": "Gegeben ist weniger als der Betrag.",
+  "@handheldPayTooLittle": {
+    "description": "Satz am Handgerät beim Barzahlen: Der Betrag Gegeben liegt unter der Summe."
+  },
+  "handheldPayOpen": "Offen",
+  "@handheldPayOpen": {
+    "description": "Zeile über \"Zahlen\" im Balken der Bestellung am Handgerät, wenn unter \"Neu\" nichts liegt: daneben der offene Betrag (\"Offen · 61,00 €\")."
+  },
+  "handheldSplitCount": "{chosen} von {open}",
+  "@handheldSplitCount": {
+    "description": "Am Handgerät beim getrennten Zahlen, am Ende einer Zeile: so viele Stück dieser Zeile liegen auf diesem Bon, von so vielen offenen (\"2 von 3\"). Ein Tipp darauf nimmt eines zurück.",
+    "placeholders": {
+      "chosen": {
+        "type": "int",
+        "example": "2"
+      },
+      "open": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "handheldSplitSum": "Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}}",
+  "@handheldSplitSum": {
+    "description": "Am Handgerät beim getrennten Zahlen, über \"Weiter\": wie viele Stück auf diesem Bon liegen. Daneben steht die Summe (\"Dieser Bon: 2 Stück · 18,40 €\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "handheldSplitLess": "Ein Stück zurück",
+  "@handheldSplitLess": {
+    "description": "Für Bildschirmleser: die Zahl \"2 von 3\" am Handgerät beim getrennten Zahlen; ein Tipp nimmt ein Stück von diesem Bon zurück."
+  },
+  "handheldPayBooking": "Wird gebucht …",
+  "@handheldPayBooking": {
+    "description": "Haupttaste \"Abschließen\" bei \"Bar\" am Handgerät, solange die Zahlung zur Kassa unterwegs ist."
+  },
+  "handheldPayWaiting": "Warte auf die Kassa …",
+  "@handheldPayWaiting": {
+    "description": "Gesperrte Haupttaste \"Abschließen\" bei \"Bar\" am Handgerät, solange keine Verbindung zur Kassa besteht."
+  },
+  "handheldCardAtRegister": "Karte bitte an der Kassa.",
+  "@handheldCardAtRegister": {
+    "description": "Kleiner Satz über der Haupttaste bei \"Bar\" am Handgerät: Kartenzahlung geht nur an der Kassa."
+  },
+  "handheldPaidPrinting": "Der Bon wird an der Kassa gedruckt.",
+  "@handheldPaidPrinting": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät: Die Kassa druckt den Kundenbon."
+  },
+  "handheldPaidOfflinePrinting": "Kein Internet. Der Bon wird an der Kassa gedruckt.",
+  "@handheldPaidOfflinePrinting": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät bei \"Digital, Druck auf Wunsch\": Der QR-Code kam nach fünf Sekunden nicht, die Kassa druckt den Bon."
+  },
+  "handheldPaidPrintAtRegister": "Bitte den Bon an der Kassa drucken.",
+  "@handheldPaidPrintAtRegister": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät bei \"Digital, Druck auf Wunsch\": Der QR-Code kam nicht, und der Auftrag zum Drucken ging nicht hinaus (keine Verbindung) oder die Kassa hat abgesagt. Der Bon ist bezahlt; der Kellner druckt ihn an der Kassa."
+  },
+  "handheldPayNotStored": "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.",
+  "@handheldPayNotStored": {
+    "description": "Satz über \"Abschließen\" bei \"Bar\" am Handgerät: Der eigene Speicher des Handgeräts ist kaputt oder voll; nichts ist gesendet, nichts gebucht."
+  },
+  "handheldPaidScan": "Der Gast scannt den Code.",
+  "@handheldPaidScan": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät, unter dem QR-Code des Bons."
+  },
+  "handheldPaidTitle": "{name} · Bon {number}",
+  "@handheldPaidTitle": {
+    "description": "Kopf des Bildschirms \"Bezahlt\" am Handgerät: der Tisch oder die Theke und die Nummer des Bons (\"Tisch 5 · Bon 1042\").",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      },
+      "number": {
+        "type": "int",
+        "example": "1042"
+      }
+    }
+  },
+  "handheldPaidDone": "{name}: bezahlt.",
+  "@handheldPaidDone": {
+    "description": "Kurzer Satz unten über den Tischen am Handgerät nach \"Fertig\" auf \"Bezahlt\". name ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldPayInDoubt": "Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.",
+  "@handheldPayInDoubt": {
+    "description": "Satz über dem Balken der Bestellung am Handgerät: \"Bar abschließen\" ging hinaus, die Antwort fehlt. \"Zahlen\", \"Bestellen\" und \"Neu\" sind an dieser Bestellung gesperrt, bis die Kassa es sagt."
+  },
+  "handheldPayLineSent": "{name}: Ob die Zahlung gebucht ist, zeigt sich, sobald die Kassa antwortet.",
+  "@handheldPayLineSent": {
+    "description": "Zeile über den Tischen am Handgerät: eine Zahlung ist im Zweifel (die Antwort der Kassa fehlt). name ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldPayLinePaid": "{name}: bezahlt. Rückgeld {change}",
+  "@handheldPayLinePaid": {
+    "description": "Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist gebucht. name ist der Tisch oder die Theke, change das Rückgeld (\"1,60 €\"). Daneben \"Beleg zeigen\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      },
+      "change": {
+        "type": "String",
+        "example": "1,60 €"
+      }
+    }
+  },
+  "handheldPayLineNotPaid": "{name} ist noch nicht bezahlt. Bitte noch einmal abschließen.",
+  "@handheldPayLineNotPaid": {
+    "description": "Zeile über den Tischen am Handgerät: die Kassa hat die Zahlung im Zweifel nicht gebucht. \"abschließen\" meint die Taste \"Abschließen\" auf \"Bar\". name ist der Tisch oder die Theke.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldPayLineCheck": "Bitte an der Kassa nachsehen, ob {name} bezahlt ist.",
+  "@handheldPayLineCheck": {
+    "description": "Zeile über den Tischen am Handgerät: eine Zahlung im Zweifel ist älter als sechs Stunden, und die Kassa kennt sie nicht mehr. name ist der Tisch oder die Theke.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldPayLineShow": "Beleg zeigen",
+  "@handheldPayLineShow": {
+    "description": "Taste in der Zeile \"Tisch 5: bezahlt. Rückgeld …\" über den Tischen am Handgerät: öffnet \"Bezahlt\" mit Bon, Rückgeld und Beleg."
+  },
+  "handheldPayLineOk": "Verstanden",
+  "@handheldPayLineOk": {
+    "description": "Taste in der Zeile \"… ist noch nicht bezahlt.\" oder \"Bitte an der Kassa nachsehen, …\" über den Tischen am Handgerät: die Zeile ist gelesen und geht weg."
+  },
+  "handheldPayLineMore": "{count, plural, other{+ {count} weitere}}",
+  "@handheldPayLineMore": {
+    "description": "Taste unter den Zeilen zu Zahlungen über den Tischen am Handgerät, wenn mehr als drei da sind: so viele Zeilen sind noch nicht zu sehen; ein Tipp zeigt alle.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "handheldSettlementReload": "Neu laden",
+  "@handheldSettlementReload": {
+    "description": "Taste unten in \"Meine Abrechnung\" am Handgerät: holt die Zahlen noch einmal von der Kassa."
+  },
+  "handheldSettlementNoAnswer": "Keine Antwort von der Kassa.",
+  "@handheldSettlementNoAnswer": {
+    "description": "Satz in \"Meine Abrechnung\" am Handgerät, wenn die Kassa beim Öffnen, auf \"Neu laden\" oder auf \"Drucken\" nicht geantwortet hat. Unten steht die Taste \"Neu laden\"."
+  },
+  "handheldSettlementPrinting": "Die Abrechnung wird an der Kassa gedruckt.",
+  "@handheldSettlementPrinting": {
+    "description": "Satz in \"Meine Abrechnung\" am Handgerät, nachdem \"Drucken\" getippt wurde und die Kassa den Auftrag angenommen hat."
   }
 }

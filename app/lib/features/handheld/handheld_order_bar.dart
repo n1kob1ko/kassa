@@ -1,7 +1,8 @@
 // Stufe 4b-1 (Spec 5.3): der Balken unten in der Bestellung am Handgerät,
 // immer ganz zu sehen: der Satz einer Ablehnung (wenn es einen gibt),
 // Anzahl und Summe von "Neu" mit dem Pfeil zum Blatt, darunter "Bestellen"
-// über die volle Breite.
+// über die volle Breite. Stufe 4b-2a (Spec 5.1): Ist "Neu" leer und an der
+// Bestellung etwas offen, steht dort "Offen" mit dem Betrag und "Zahlen".
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/tokens.dart';
+import 'handheld_pay_choice.dart' show HandheldWarnLine;
 
 /// Der Balken (`hh-order-bar`). [count] und [totalCents] sind Anzahl und
 /// Summe von "Neu", gerechnet mit den Preisen aus dem Stand der Kassa
@@ -23,6 +25,11 @@ import '../../ui/tokens.dart';
 /// [message] gar nichts. Mit [waiting] (keine Verbindung) ist "Bestellen"
 /// gesperrt und trägt diesen Satz ("Noch nicht in der Küche. Warte auf die
 /// Kassa …") statt des Worts.
+///
+/// Mit [payCents] (Stufe 4b-2a: "Neu" ist leer, an der Bestellung ist etwas
+/// offen) steht statt Anzahl und Summe "Offen" mit diesem Betrag
+/// (`hh-order-open`) und statt "Bestellen" die Taste "Zahlen" (`hh-pay`),
+/// ohne [onPay] gesperrt.
 class HandheldOrderBar extends StatelessWidget {
   const HandheldOrderBar({
     super.key = const Key('hh-order-bar'),
@@ -35,6 +42,8 @@ class HandheldOrderBar extends StatelessWidget {
     this.message,
     this.actions = true,
     this.waiting,
+    this.payCents,
+    this.onPay,
   });
 
   final int count;
@@ -46,6 +55,8 @@ class HandheldOrderBar extends StatelessWidget {
   final String? message;
   final bool actions;
   final String? waiting;
+  final int? payCents;
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +90,25 @@ class HandheldOrderBar extends StatelessWidget {
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(top: KassaTokens.spaceSm),
-              child: _Message(key: const Key('hh-order-message'), text: message!),
+              child: HandheldWarnLine(
+                key: const Key('hh-order-message'),
+                text: message!,
+                maxLines: 4,
+                iconSize: 20,
+              ),
             ),
-          if (actions) ...[
+          if (actions && payCents != null) ...[
+            _OpenRow(cents: payCents!, style: style),
+            PrimaryButton(
+              key: const Key('hh-pay'),
+              label: l.orderPay,
+              icon: LucideIcons.wallet,
+              solid: true,
+              labelSize: 20,
+              height: KassaTokens.handheldPlaceHeight,
+              onPressed: onPay,
+            ),
+          ] else if (actions) ...[
             Pressable(
               key: const Key('hh-new-open'),
               onTap: onToggleSheet,
@@ -158,44 +185,41 @@ class HandheldOrderBar extends StatelessWidget {
   }
 }
 
-/// Der Satz einer Ablehnung über dem Balken.
-class _Message extends StatelessWidget {
-  const _Message({super.key, required this.text});
+/// "Offen · 61,00 €" über "Zahlen", so hoch wie die Zeile von "Neu".
+class _OpenRow extends StatelessWidget {
+  const _OpenRow({required this.cents, required this.style});
 
-  final String text;
+  final int cents;
+  final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: KassaTokens.spaceXl,
-          vertical: KassaTokens.spaceMd,
-        ),
-        decoration: BoxDecoration(
-          color: c.warnBg,
-          borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
-        ),
-        child: Row(
-          children: [
-            Icon(LucideIcons.triangleAlert, size: 20, color: c.warnInk),
-            const SizedBox(width: KassaTokens.spaceMd),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                  color: c.warnInk,
-                ),
-              ),
+    final l = L10n.of(context);
+    return Container(
+      key: const Key('hh-order-open'),
+      constraints: const BoxConstraints(minHeight: KassaTokens.handheldMinTap),
+      padding: const EdgeInsetsDirectional.only(start: KassaTokens.spaceXs),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              l.handheldPayOpen,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
             ),
-          ],
-        ),
+          ),
+          Text(' · ', style: style.copyWith(color: c.ink2)),
+          Ltr(
+            child: Text(
+              formatEuro(cents),
+              key: const Key('hh-order-open-total'),
+              maxLines: 1,
+              style: style.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
       ),
     );
   }

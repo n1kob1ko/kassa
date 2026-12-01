@@ -2034,6 +2034,16 @@ class L10nAr extends L10n {
   String get tablesKitchenMissing => 'تذكرة المطبخ لم تُطبع';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'الإيصال $number لـ$name من الجهاز المحمول لم يُطبع.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'الإيصال $number من الجهاز المحمول لم يُطبع.';
+  }
+
+  @override
   String get tablesInterim => 'فاتورة مؤقتة';
 
   @override
@@ -3021,6 +3031,10 @@ class L10nAr extends L10n {
   String get handheldCardNeverSeen => 'غير متصل';
 
   @override
+  String get handheldCardListenError =>
+      'لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.';
+
+  @override
   String get handheldCardRemove => 'إزالة';
 
   @override
@@ -3219,4 +3233,130 @@ class L10nAr extends L10n {
 
   @override
   String get handheldSignInAgain => 'يرجى تسجيل الدخول من جديد.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.';
+
+  @override
+  String get handheldPayAtRegister => 'الرجاء التحصيل عند الكاشير.';
+
+  @override
+  String get handheldPayTooLittle => 'المبلغ المدفوع أقل من المستحق.';
+
+  @override
+  String get handheldPayOpen => 'المتبقي';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen من $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+      zero: 'لا قطع',
+    );
+    return 'هذه الفاتورة: $_temp0';
+  }
+
+  @override
+  String get handheldSplitLess => 'إرجاع قطعة واحدة';
+
+  @override
+  String get handheldPayBooking => 'جارٍ التسجيل …';
+
+  @override
+  String get handheldPayWaiting => 'بانتظار الكاشير …';
+
+  @override
+  String get handheldCardAtRegister => 'البطاقة عند الكاشير من فضلك.';
+
+  @override
+  String get handheldPaidPrinting => 'تتم طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPaidPrintAtRegister => 'الرجاء طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPayNotStored =>
+      'تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.';
+
+  @override
+  String get handheldPaidScan => 'يمسح الضيف الرمز.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · الإيصال $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: تم الدفع.';
+  }
+
+  @override
+  String get handheldPayInDoubt =>
+      'سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: تم الدفع. الباقي $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name لم يُدفع بعد. يرجى النقر على «إتمام» مرة أخرى.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'يرجى التحقق لدى الكاشير مما إذا كان $name قد دُفع.';
+  }
+
+  @override
+  String get handheldPayLineShow => 'عرض الإيصال';
+
+  @override
+  String get handheldPayLineOk => 'حسنًا';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count سطر آخر',
+      many: '+ $count سطرًا آخر',
+      few: '+ $count أسطر أخرى',
+      two: '+ سطران آخران',
+      one: '+ سطر آخر',
+      zero: '+ $count أسطر أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldSettlementReload => 'إعادة التحميل';
+
+  @override
+  String get handheldSettlementNoAnswer => 'لا رد من الكاشير.';
+
+  @override
+  String get handheldSettlementPrinting => 'تتم طباعة التسوية عند الكاشير.';
 }

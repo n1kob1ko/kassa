@@ -2033,6 +2033,16 @@ class L10nEn extends L10n {
   String get tablesKitchenMissing => 'Kitchen ticket missing';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'Receipt $number for $name from a handheld is not printed.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'Receipt $number from a handheld is not printed.';
+  }
+
+  @override
   String get tablesInterim => 'Interim bill';
 
   @override
@@ -2992,6 +3002,10 @@ class L10nEn extends L10n {
   String get handheldCardNeverSeen => 'not connected';
 
   @override
+  String get handheldCardListenError =>
+      'The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.';
+
+  @override
   String get handheldCardRemove => 'Remove';
 
   @override
@@ -3184,4 +3198,123 @@ class L10nEn extends L10n {
 
   @override
   String get handheldSignInAgain => 'Please log in again.';
+
+  @override
+  String get handheldRefusedCounting =>
+      'The register is closing the day. Please wait a moment.';
+
+  @override
+  String get handheldPayAtRegister => 'Please take payment at the register.';
+
+  @override
+  String get handheldPayTooLittle => 'Given is less than the amount due.';
+
+  @override
+  String get handheldPayOpen => 'Open';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen of $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'This bill: $_temp0';
+  }
+
+  @override
+  String get handheldSplitLess => 'One item back';
+
+  @override
+  String get handheldPayBooking => 'Booking …';
+
+  @override
+  String get handheldPayWaiting => 'Waiting for the register …';
+
+  @override
+  String get handheldCardAtRegister => 'Card at the register, please.';
+
+  @override
+  String get handheldPaidPrinting => 'The receipt is printing at the register.';
+
+  @override
+  String get handheldPaidOfflinePrinting =>
+      'No internet. The receipt is printing at the register.';
+
+  @override
+  String get handheldPaidPrintAtRegister =>
+      'Please print the receipt at the register.';
+
+  @override
+  String get handheldPayNotStored =>
+      'This handheld could not save the payment. Please take payment at the register.';
+
+  @override
+  String get handheldPaidScan => 'The guest scans the code.';
+
+  @override
+  String handheldPaidTitle(String name, int number) {
+    return '$name · Receipt $number';
+  }
+
+  @override
+  String handheldPaidDone(String name) {
+    return '$name: paid.';
+  }
+
+  @override
+  String get handheldPayInDoubt =>
+      'Whether the payment was booked will show as soon as the register answers.';
+
+  @override
+  String handheldPayLineSent(String name) {
+    return '$name: Whether the payment was booked will show as soon as the register answers.';
+  }
+
+  @override
+  String handheldPayLinePaid(String name, String change) {
+    return '$name: paid. Change $change';
+  }
+
+  @override
+  String handheldPayLineNotPaid(String name) {
+    return '$name is not paid yet. Please tap Complete again.';
+  }
+
+  @override
+  String handheldPayLineCheck(String name) {
+    return 'Please check at the register whether $name is paid.';
+  }
+
+  @override
+  String get handheldPayLineShow => 'Show receipt';
+
+  @override
+  String get handheldPayLineOk => 'Got it';
+
+  @override
+  String handheldPayLineMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+ $count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get handheldSettlementReload => 'Reload';
+
+  @override
+  String get handheldSettlementNoAnswer => 'No answer from the register.';
+
+  @override
+  String get handheldSettlementPrinting =>
+      'The settlement is printing at the register.';
 }

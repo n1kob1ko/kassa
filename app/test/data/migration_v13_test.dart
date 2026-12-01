@@ -49,6 +49,9 @@ void main() {
   /// Die neuen Tabellen von Schritt 14 (1.17.0).
   const step14Tables = {'handhelds', 'handheld_commands', 'handheld_drafts'};
 
+  /// Die neue Tabelle von Schritt 15 (1.18.0).
+  const step15Tables = {'handheld_payments'};
+
   /// Die neuen Spalten von Schritt 14 (1.17.0), je Tabelle.
   const step14Columns = {
     'settings': {
@@ -125,7 +128,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 14);
+    expect(await userVersion(db), 15);
     expect(
       await rows(
         db,
@@ -144,6 +147,10 @@ void main() {
     // Schritt 14 (1.17.0) läuft danach auch: seine neuen Tabellen und
     // Spalten gab es vorher nicht (wie in migration_v14_test.dart).
     for (final table in step14Tables) {
+      expect(after.remove(table), isEmpty, reason: table);
+    }
+    // Ebenso Schritt 15 (1.18.0): seine neue Tabelle gab es vorher nicht.
+    for (final table in step15Tables) {
       expect(after.remove(table), isEmpty, reason: table);
     }
     for (final MapEntry(key: table, value: names) in step14Columns.entries) {
@@ -192,8 +199,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v12.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 14);
-    expect(await userVersion(migrated), 14);
+    expect(await userVersion(fresh), 15);
+    expect(await userVersion(migrated), 15);
     final tables = await rows(fresh, tablesSql);
     expect(await rows(migrated, tablesSql), tables);
     for (final t in tables) {
@@ -234,11 +241,11 @@ void main() {
   });
 
   test('Schritt 13 ein zweites Mal ändert nichts; halb fertig (Spalten da, '
-      'Version 12) kommt auf 13', () async {
+      'Version 12) kommt auf 15', () async {
     // Ein zweites Mal: Version zurück auf 12, gesetzte Werte bleiben.
     final file = await copyFixture('kassa_v12.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 14);
+    expect(await userVersion(first), 15);
     await first.customStatement(
       "UPDATE orders SET owner_id = 'staff-x', owner_name = 'Xaver' "
       "WHERE id = 'bestellung-tisch-3'",
@@ -263,7 +270,7 @@ void main() {
     raw.close();
 
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 14);
+    expect(await userVersion(again), 15);
     expect(await everything((sql) => rows(again, sql)), everythingFirst);
     expect(
       await rows(
@@ -301,7 +308,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 14);
+    expect(await userVersion(db), 15);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [
@@ -331,7 +338,7 @@ void main() {
     );
   });
 
-  test('Update von kassa_v11.sqlite erreicht 13', () async {
+  test('Update von kassa_v11.sqlite erreicht 15', () async {
     final file = await copyFixture('kassa_v11.sqlite');
     final raw = sqlite.sqlite3.open(file.path);
     expect(raw.select('PRAGMA user_version').single.values.single, 11);
@@ -344,7 +351,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 14);
+    expect(await userVersion(db), 15);
     expect(
       await rows(db, 'SELECT id, owner_id, owner_name FROM orders ORDER BY id'),
       [
