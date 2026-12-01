@@ -3125,4 +3125,40 @@ class L10nTr extends L10n {
 
   @override
   String get handheldOrderedEmpty => 'Henüz sipariş yok.';
+
+  @override
+  String handheldStaleAt(String time) {
+    return '$time itibarıyla durum';
+  }
+
+  @override
+  String get handheldPlaceWaiting => 'Henüz mutfakta değil. Kasa bekleniyor …';
+
+  @override
+  String get handheldInDoubt =>
+      'Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.';
+
+  @override
+  String handheldNotPlacedYet(String name) {
+    return '$name henüz sipariş edilmedi. Lütfen tekrar “Sipariş ver”e dokunun.';
+  }
+
+  @override
+  String get handheldNotFound =>
+      'Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?';
+
+  @override
+  String get handheldSearchAgain => 'Yeniden ara';
+
+  @override
+  String get handheldRescan => 'Yeniden tara';
+
+  @override
+  String get handheldRemoved => 'Bu el terminali artık kasada kayıtlı değil.';
+
+  @override
+  String get handheldTryAgain => 'Tekrar dene';
+
+  @override
+  String get handheldSignInAgain => 'Lütfen yeniden giriş yapın.';
 }

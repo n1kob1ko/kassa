@@ -3141,4 +3141,42 @@ class L10nEn extends L10n {
 
   @override
   String get handheldOrderedEmpty => 'Nothing ordered yet.';
+
+  @override
+  String handheldStaleAt(String time) {
+    return 'As of $time';
+  }
+
+  @override
+  String get handheldPlaceWaiting =>
+      'Not in the kitchen yet. Waiting for the register …';
+
+  @override
+  String get handheldInDoubt =>
+      'Whether the order arrived will show as soon as the register answers.';
+
+  @override
+  String handheldNotPlacedYet(String name) {
+    return '$name is not ordered yet. Please tap Send order again.';
+  }
+
+  @override
+  String get handheldNotFound =>
+      'Register not found. Is the register on and on the same Wi-Fi?';
+
+  @override
+  String get handheldSearchAgain => 'Search again';
+
+  @override
+  String get handheldRescan => 'Scan again';
+
+  @override
+  String get handheldRemoved =>
+      'This handheld is no longer signed in at the register.';
+
+  @override
+  String get handheldTryAgain => 'Try again';
+
+  @override
+  String get handheldSignInAgain => 'Please log in again.';
 }

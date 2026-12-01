@@ -875,5 +875,15 @@
   "handheldNoAnswer": "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.",
   "handheldInterimSent": "تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير.",
   "handheldInterimFailed": "لم تُطبع الفاتورة المؤقتة لـ{name}.",
-  "handheldOrderedEmpty": "لم يُطلب شيء بعد."
+  "handheldOrderedEmpty": "لم يُطلب شيء بعد.",
+  "handheldStaleAt": "الحالة حتى {time}",
+  "handheldPlaceWaiting": "لم يصل إلى المطبخ بعد. بانتظار الكاشير …",
+  "handheldInDoubt": "سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.",
+  "handheldNotPlacedYet": "{name} لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى.",
+  "handheldNotFound": "لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟",
+  "handheldSearchAgain": "البحث مرة أخرى",
+  "handheldRescan": "المسح من جديد",
+  "handheldRemoved": "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.",
+  "handheldTryAgain": "حاول مرة أخرى",
+  "handheldSignInAgain": "يرجى تسجيل الدخول من جديد."
 }

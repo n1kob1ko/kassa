@@ -186,6 +186,18 @@ class KassaTokens {
   /// die Einträge in "Mehr").
   static const double handheldActionIcon = 24.0;
 
+  /// Handgerät ohne Verbindung: Deckkraft des Stands unter dem roten Balken
+  /// (abgeblendet, aber lesbar).
+  static const double handheldStaleOpacity = 0.55;
+
+  /// Handgerät: Durchmesser des runden Zeichens über einem Satz, der den
+  /// ganzen Bildschirm füllt ("Kassa nicht gefunden.", "nicht mehr
+  /// angemeldet", Version).
+  static const double handheldBlockedBadge = 64.0;
+
+  /// Handgerät: Größe des Zeichens darin.
+  static const double handheldBlockedIcon = 30.0;
+
   // Schrift
   static const String fontFamily = 'Figtree';
 

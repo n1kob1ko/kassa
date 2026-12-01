@@ -875,5 +875,15 @@
   "handheldNoAnswer": "收银机没有回应。以屏幕显示的状态为准。",
   "handheldInterimSent": "{name}的预结单正在收银机打印。",
   "handheldInterimFailed": "{name}的预结单未打印。",
-  "handheldOrderedEmpty": "尚未下单。"
+  "handheldOrderedEmpty": "尚未下单。",
+  "handheldStaleAt": "{time} 时的状态",
+  "handheldPlaceWaiting": "尚未送到厨房。正在等待收银机…",
+  "handheldInDoubt": "订单是否已送达，将在收银机回应后显示。",
+  "handheldNotPlacedYet": "{name} 尚未下单。请再次点击“下单”。",
+  "handheldNotFound": "未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？",
+  "handheldSearchAgain": "重新搜索",
+  "handheldRescan": "重新扫描",
+  "handheldRemoved": "此手持设备已不再登记在收银机上。",
+  "handheldTryAgain": "重试",
+  "handheldSignInAgain": "请重新登录。"
 }

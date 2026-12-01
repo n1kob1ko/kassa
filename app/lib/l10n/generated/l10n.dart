@@ -5365,6 +5365,66 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Noch nichts bestellt.'**
   String get handheldOrderedEmpty;
+
+  /// Zeile im roten Balken am Handgerät ohne Verbindung: von wann der abgeblendete Stand ist, nach der Uhr der Kassa. {time} ist "19:42".
+  ///
+  /// In de, this message translates to:
+  /// **'Stand von {time}'**
+  String handheldStaleAt(String time);
+
+  /// Die gesperrte Taste "Bestellen" am Handgerät ohne Verbindung: "Neu" ist noch nicht an der Kassa. Gesendet wird erst nach einem neuen Tipp, wenn die Verbindung wieder steht.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht in der Küche. Warte auf die Kassa …'**
+  String get handheldPlaceWaiting;
+
+  /// Satz über "Bestellen" am Handgerät: "Bestellen" ging hinaus, die Antwort fehlt. Die Runde ist vielleicht schon in der Küche; "Neu" ist gesperrt, bis die Kassa es sagt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet.'**
+  String get handheldInDoubt;
+
+  /// Hinweis am Handgerät, nachdem die Kassa gesagt hat, dass ein "Bestellen" ohne Antwort nicht angekommen ist. name ist "Tisch 5". "Bestellen" ist die Taste.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen.'**
+  String handheldNotPlacedYet(String name);
+
+  /// Am Handgerät, wenn niemand angemeldet ist und es die Kassa nach zehn Sekunden Suche im WLAN nicht findet.
+  ///
+  /// In de, this message translates to:
+  /// **'Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?'**
+  String get handheldNotFound;
+
+  /// Taste unter "Kassa nicht gefunden.": sucht die Kassa sofort noch einmal im WLAN.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch einmal suchen'**
+  String get handheldSearchAgain;
+
+  /// Taste am Handgerät: öffnet die Kamera, um einen neuen Code der Kassa zu scannen. "Neu" am Gerät bleibt.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu scannen'**
+  String get handheldRescan;
+
+  /// Am Handgerät, wenn es an der Kassa entfernt wurde (oder die Kassa es nicht mehr kennt). Darunter "Noch einmal versuchen" und "Neu scannen".
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Handgerät ist an der Kassa nicht mehr angemeldet.'**
+  String get handheldRemoved;
+
+  /// Taste am Handgerät (entfernt oder andere Version): versucht sofort noch einmal, die Kassa zu erreichen.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch einmal versuchen'**
+  String get handheldTryAgain;
+
+  /// Hinweis an der PIN-Eingabe des Handgeräts, wenn die Kassa die Anmeldung beendet hat (zum Beispiel nach einem Neustart der Kassa).
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte neu anmelden.'**
+  String get handheldSignInAgain;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

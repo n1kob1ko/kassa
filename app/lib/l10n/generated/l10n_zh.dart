@@ -3066,4 +3066,38 @@ class L10nZh extends L10n {
 
   @override
   String get handheldOrderedEmpty => '尚未下单。';
+
+  @override
+  String handheldStaleAt(String time) {
+    return '$time 时的状态';
+  }
+
+  @override
+  String get handheldPlaceWaiting => '尚未送到厨房。正在等待收银机…';
+
+  @override
+  String get handheldInDoubt => '订单是否已送达，将在收银机回应后显示。';
+
+  @override
+  String handheldNotPlacedYet(String name) {
+    return '$name 尚未下单。请再次点击“下单”。';
+  }
+
+  @override
+  String get handheldNotFound => '未找到收银机。收银机是否已开启并连接在同一 Wi-Fi？';
+
+  @override
+  String get handheldSearchAgain => '重新搜索';
+
+  @override
+  String get handheldRescan => '重新扫描';
+
+  @override
+  String get handheldRemoved => '此手持设备已不再登记在收银机上。';
+
+  @override
+  String get handheldTryAgain => '重试';
+
+  @override
+  String get handheldSignInAgain => '请重新登录。';
 }

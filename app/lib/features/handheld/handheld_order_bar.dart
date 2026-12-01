@@ -20,7 +20,9 @@ import '../../ui/tokens.dart';
 /// [onPlace] gesperrt; mit [sending] sagt sie "Wird gesendet …". [message]
 /// steht darüber (`hh-order-message`). Ohne [actions] (ein anderes Blatt
 /// ist offen und hat seine eigene Taste) steht nur [message] da, ohne
-/// [message] gar nichts.
+/// [message] gar nichts. Mit [waiting] (keine Verbindung) ist "Bestellen"
+/// gesperrt und trägt diesen Satz ("Noch nicht in der Küche. Warte auf die
+/// Kassa …") statt des Worts.
 class HandheldOrderBar extends StatelessWidget {
   const HandheldOrderBar({
     super.key = const Key('hh-order-bar'),
@@ -32,6 +34,7 @@ class HandheldOrderBar extends StatelessWidget {
     this.sending = false,
     this.message,
     this.actions = true,
+    this.waiting,
   });
 
   final int count;
@@ -42,6 +45,7 @@ class HandheldOrderBar extends StatelessWidget {
   final bool sending;
   final String? message;
   final bool actions;
+  final String? waiting;
 
   @override
   Widget build(BuildContext context) {
@@ -127,14 +131,26 @@ class HandheldOrderBar extends StatelessWidget {
                 ),
               ),
             ),
-            PrimaryButton(
-              key: const Key('hh-place'),
-              label: sending ? l.handheldSending : l.orderPlace,
-              icon: LucideIcons.send,
-              labelSize: 20,
-              height: KassaTokens.handheldPlaceHeight,
-              onPressed: onPlace,
-            ),
+            if (waiting case final w? when !sending)
+              PrimaryButton(
+                key: const Key('hh-place'),
+                label: w,
+                icon: LucideIcons.hourglass,
+                labelSize: 16,
+                maxLines: 2,
+                muted: true,
+                height: KassaTokens.handheldPlaceHeight,
+                onPressed: null,
+              )
+            else
+              PrimaryButton(
+                key: const Key('hh-place'),
+                label: sending ? l.handheldSending : l.orderPlace,
+                icon: LucideIcons.send,
+                labelSize: 20,
+                height: KassaTokens.handheldPlaceHeight,
+                onPressed: onPlace,
+              ),
           ],
         ],
       ),

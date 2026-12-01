@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 876 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 886 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1028,6 +1028,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung für {name} wird an der Kassa gedruckt. | تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير. | Handgerät: `handheldInterimSent` |
 | Zwischenrechnung für {name} wurde nicht gedruckt. | لم تُطبع الفاتورة المؤقتة لـ{name}. | Handgerät: `handheldInterimFailed` |
 | Noch nichts bestellt. | لم يُطلب شيء بعد. | Handgerät: `handheldOrderedEmpty` |
+| Stand von {time} | الحالة حتى {time} | Handgerät: `handheldStaleAt` |
+| Noch nicht in der Küche. Warte auf die Kassa … | لم يصل إلى المطبخ بعد. بانتظار الكاشير … | Handgerät: `handheldPlaceWaiting` |
+| Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير. | Handgerät: `handheldInDoubt` |
+| {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى. | Handgerät: `handheldNotPlacedYet` |
+| Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟ | Handgerät: `handheldNotFound` |
+| Noch einmal suchen | البحث مرة أخرى | Handgerät: `handheldSearchAgain` |
+| Neu scannen | المسح من جديد | Handgerät: `handheldRescan` |
+| Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير. | Handgerät: `handheldRemoved` |
+| Noch einmal versuchen | حاول مرة أخرى | Handgerät: `handheldTryAgain` |
+| Bitte neu anmelden. | يرجى تسجيل الدخول من جديد. | Handgerät: `handheldSignInAgain` |
 
 ## Verbindung zur Kassa
 
@@ -1143,3 +1153,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldNoAnswer` | Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | لا رد من الكاشير. الحالة المعروضة هي المعتمدة. | Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.". Passt das? |
 | Handgerät: `handheldInterimSent` | Zwischenrechnung für {name} wird an der Kassa gedruckt. | تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير. | Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste, mit "لـ" vor dem Namen des Tischs): "تُطبع الفاتورة المؤقتة لـطاولة 5 عند الكاشير.". Passt das? |
 | Handgerät: `handheldRefusedTableTaken` | {name} ist besetzt. | {name} مشغولة. | Satz "Tisch 7 ist besetzt." (weiblich wie طاولة; für eine Theke passt es nicht, kommt aber nur bei Tischen): "طاولة 7 مشغولة.". Passt das? |
+| Handgerät: `handheldStaleAt` | Stand von {time} | الحالة حتى {time} | Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste, Uhrzeit in lateinischen Ziffern): "الحالة حتى 19:42". Passt das? |
+| Handgerät: `handheldPlaceWaiting` | Noch nicht in der Küche. Warte auf die Kassa … | لم يصل إلى المطبخ بعد. بانتظار الكاشير … | Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "لم يصل إلى المطبخ بعد. بانتظار الكاشير …". Passt das? |
+| Handgerät: `handheldInDoubt` | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير. | Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.". Passt das? |
+| Handgerät: `handheldNotPlacedYet` | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى. | Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. …" (nicht in der Wortliste; die Taste heißt "إرسال الطلب"): "طاولة 5 لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى.". Passt das, auch für die Theke? |
+| Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟ | Zweiter Satz nach "لم يُعثر على الكاشير." (nicht in der Wortliste): "هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟". Passt das? |
+| Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.". Passt das? |
+| Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | يرجى تسجيل الدخول من جديد. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das? |

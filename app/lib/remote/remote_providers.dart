@@ -128,7 +128,10 @@ final Provider<HandheldClient> handheldClientProvider = Provider((ref) {
       if (disposed) return;
       try {
         // "Neu" liest seine Entwürfe vor dem Start (HandheldDrafts.load).
-        await ref.read(handheldDraftsProvider).load();
+        // Über den Container: "Neu" hängt vom Client ab, und ref.read meldet
+        // das im Debug-Modus als Kreis (load fiel dann still aus, und ein
+        // gespeichertes "Neu" kam nach einem Neustart der App nicht zurück).
+        await ref.container.read(handheldDraftsProvider).load();
       } on Object {
         // Die Entwürfe kommen dann mit dem nächsten Stand.
       }

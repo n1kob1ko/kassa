@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 876 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 886 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1028,6 +1028,16 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Zwischenrechnung für {name} wird an der Kassa gedruckt. | Interim bill for {name} is printing at the register. | Handgerät: `handheldInterimSent` |
 | Zwischenrechnung für {name} wurde nicht gedruckt. | Interim bill for {name} was not printed. | Handgerät: `handheldInterimFailed` |
 | Noch nichts bestellt. | Nothing ordered yet. | Handgerät: `handheldOrderedEmpty` |
+| Stand von {time} | As of {time} | Handgerät: `handheldStaleAt` |
+| Noch nicht in der Küche. Warte auf die Kassa … | Not in the kitchen yet. Waiting for the register … | Handgerät: `handheldPlaceWaiting` |
+| Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | Whether the order arrived will show as soon as the register answers. | Handgerät: `handheldInDoubt` |
+| {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} is not ordered yet. Please tap Send order again. | Handgerät: `handheldNotPlacedYet` |
+| Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Register not found. Is the register on and on the same Wi-Fi? | Handgerät: `handheldNotFound` |
+| Noch einmal suchen | Search again | Handgerät: `handheldSearchAgain` |
+| Neu scannen | Scan again | Handgerät: `handheldRescan` |
+| Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | This handheld is no longer signed in at the register. | Handgerät: `handheldRemoved` |
+| Noch einmal versuchen | Try again | Handgerät: `handheldTryAgain` |
+| Bitte neu anmelden. | Please log in again. | Handgerät: `handheldSignInAgain` |
 
 ## Verbindung zur Kassa
 
@@ -1130,5 +1140,12 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | The table has changed. | Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das? |
 | Handgerät: `handheldNoAnswer` | Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | No answer from the register. The screen shows what applies. | Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "No answer from the register. The screen shows what applies.". Passt das? |
 | Handgerät: `handheldInterimSent` | Zwischenrechnung für {name} wird an der Kassa gedruckt. | Interim bill for {name} is printing at the register. | Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste): "Interim bill for Table 5 is printing at the register.". Passt das? |
+| Handgerät: `handheldStaleAt` | Stand von {time} | As of {time} | Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste): "As of 19:42". Passt das? |
+| Handgerät: `handheldPlaceWaiting` | Noch nicht in der Küche. Warte auf die Kassa … | Not in the kitchen yet. Waiting for the register … | Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "Not in the kitchen yet. Waiting for the register …". Passt das? |
+| Handgerät: `handheldInDoubt` | Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet. | Whether the order arrived will show as soon as the register answers. | Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "Whether the order arrived will show as soon as the register answers.". Passt das? |
+| Handgerät: `handheldNotPlacedYet` | {name} ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen. | {name} is not ordered yet. Please tap Send order again. | Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen." (nicht in der Wortliste; die Taste heißt "Send order"): "Table 5 is not ordered yet. Please tap Send order again.". Passt das? |
+| Handgerät: `handheldNotFound` | Kassa nicht gefunden. Ist die Kassa an und im selben WLAN? | Register not found. Is the register on and on the same Wi-Fi? | Zweiter Satz nach "Register not found." (nicht in der Wortliste): "Is the register on and on the same Wi-Fi?". Passt das? |
+| Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | This handheld is no longer signed in at the register. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"? |
+| Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Please log in again. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

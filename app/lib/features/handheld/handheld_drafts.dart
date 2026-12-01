@@ -97,6 +97,18 @@ class Blocked extends PlaceOutcome {
   final List<String> droppedNames;
 }
 
+/// Ein Platz in Zweifel ist mit der Kassa geklärt ([HandheldDrafts.resolved]):
+/// [placed] heißt, die Runde ist an der Kassa ("Neu" ist leer; [data] ist die
+/// Antwort der Kassa mit `orderId`, `kind`, `number`); sonst ist sie nicht
+/// ausgeführt, und "Neu" ist wieder frei.
+class DoubtResolved {
+  const DoubtResolved(this.place, {required this.placed, this.data = const {}});
+
+  final String place;
+  final bool placed;
+  final Map<String, dynamic> data;
+}
+
 /// "Neu" je Platz am Handgerät: im Speicher und in handheld_drafts.
 class HandheldDrafts {
   HandheldDrafts({
@@ -118,6 +130,7 @@ class HandheldDrafts {
   Timer? _askTimer;
 
   final _drafts = ValueNotifier<Map<String, HandheldDraft>>(const {});
+  final _resolved = StreamController<DoubtResolved>.broadcast();
 
   /// Gelesen, aber noch ohne Speisekarte (der Stand fehlt noch).
   List<StoredDraft>? _unbound;
@@ -138,6 +151,10 @@ class HandheldDrafts {
   bool _disposed = false;
 
   ValueListenable<Map<String, HandheldDraft>> get drafts => _drafts;
+
+  /// Je Platz in Zweifel, sobald [resolveDoubts] ihn geklärt hat (nur von
+  /// dort; ein "Bestellen" mit Antwort meldet sich hier nicht).
+  Stream<DoubtResolved> get resolved => _resolved.stream;
 
   /// Beim Start (vor `client.start`): liest alle, mit der Speisekarte des
   /// Stands, sobald er da ist.
@@ -278,8 +295,10 @@ class HandheldDrafts {
         again = true;
       } else if (result.known && answer!.ok) {
         await _cleared(place);
+        _tell(DoubtResolved(place, placed: true, data: answer.data));
       } else {
         await _freed(place);
+        _tell(DoubtResolved(place, placed: false));
       }
     }
     if (again &&
@@ -303,6 +322,11 @@ class HandheldDrafts {
     _askTimer?.cancel();
     _askTimer = null;
     _client.state.removeListener(_onClient);
+    unawaited(_resolved.close());
+  }
+
+  void _tell(DoubtResolved r) {
+    if (!_disposed && !_resolved.isClosed) _resolved.add(r);
   }
 
   // --- intern ---

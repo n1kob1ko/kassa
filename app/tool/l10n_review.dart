@@ -178,6 +178,13 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das?',
     'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "No answer from the register. The screen shows what applies.". Passt das?',
     'handheldInterimSent': 'Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste): "Interim bill for Table 5 is printing at the register.". Passt das?',
+    'handheldStaleAt': 'Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste): "As of 19:42". Passt das?',
+    'handheldPlaceWaiting': 'Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "Not in the kitchen yet. Waiting for the register …". Passt das?',
+    'handheldInDoubt': 'Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "Whether the order arrived will show as soon as the register answers.". Passt das?',
+    'handheldNotPlacedYet': 'Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen." (nicht in der Wortliste; die Taste heißt "Send order"): "Table 5 is not ordered yet. Please tap Send order again.". Passt das?',
+    'handheldNotFound': 'Zweiter Satz nach "Register not found." (nicht in der Wortliste): "Is the register on and on the same Wi-Fi?". Passt das?',
+    'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"?',
+    'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -312,6 +319,13 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "该桌已有变动。". Passt das?',
     'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "收银机没有回应。以屏幕显示的状态为准。". Passt das?',
     'handheldRefusedTableTaken': 'Satz "Tisch 7 ist besetzt." nach "Tisch wechseln" (nicht in der Wortliste): "桌 7已被占用。". Passt das?',
+    'handheldStaleAt': 'Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste): "19:42 时的状态". Passt das?',
+    'handheldPlaceWaiting': 'Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "尚未送到厨房。正在等待收银机…". Passt das?',
+    'handheldInDoubt': 'Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "订单是否已送达，将在收银机回应后显示。". Passt das?',
+    'handheldNotPlacedYet': 'Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. …" (nicht in der Wortliste; die Taste heißt "下单"): "桌 5 尚未下单。请再次点击“下单”。". Passt das?',
+    'handheldNotFound': 'Zweiter Satz nach "未找到收银机。" (nicht in der Wortliste): "收银机是否已开启并连接在同一 Wi-Fi？". Passt das?',
+    'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "此手持设备已不再登记在收银机上。". Passt das?',
+    'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -449,6 +463,13 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "Masa değişti.". Passt das?',
     'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.". Passt das?',
     'handheldInterimFailed': 'Hinweis am Handgerät, wenn die Zwischenrechnung an der Kassa nicht gedruckt wurde (nicht in der Wortliste): "Masa 5 için ara hesap yazdırılamadı.". Passt das?',
+    'handheldStaleAt': 'Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste): "19:42 itibarıyla durum". Passt das?',
+    'handheldPlaceWaiting': 'Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "Henüz mutfakta değil. Kasa bekleniyor …". Passt das?',
+    'handheldInDoubt': 'Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.". Passt das?',
+    'handheldNotPlacedYet': 'Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. …" (nicht in der Wortliste; die Taste heißt "Sipariş ver", mit Endung -e): "Masa 5 henüz sipariş edilmedi. Lütfen tekrar “Sipariş ver”e dokunun.". Passt das?',
+    'handheldNotFound': 'Zweiter Satz nach "Kasa bulunamadı." (nicht in der Wortliste): "Kasa açık ve aynı Wi-Fi ağında mı?". Passt das?',
+    'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das?',
+    'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -586,6 +607,13 @@ const _unsure = <String, Map<String, String>>{
     'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.". Passt das?',
     'handheldInterimSent': 'Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste, mit "لـ" vor dem Namen des Tischs): "تُطبع الفاتورة المؤقتة لـطاولة 5 عند الكاشير.". Passt das?',
     'handheldRefusedTableTaken': 'Satz "Tisch 7 ist besetzt." (weiblich wie طاولة; für eine Theke passt es nicht, kommt aber nur bei Tischen): "طاولة 7 مشغولة.". Passt das?',
+    'handheldStaleAt': 'Zeile im roten Balken ohne Verbindung, "Stand von 19:42" (nicht in der Wortliste, Uhrzeit in lateinischen Ziffern): "الحالة حتى 19:42". Passt das?',
+    'handheldPlaceWaiting': 'Gesperrte Taste "Bestellen" ohne Verbindung (nicht in der Wortliste): "لم يصل إلى المطبخ بعد. بانتظار الكاشير …". Passt das?',
+    'handheldInDoubt': 'Satz, wenn "Bestellen" ohne Antwort blieb (nicht in der Wortliste): "سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.". Passt das?',
+    'handheldNotPlacedYet': 'Hinweis nach dem Klären, "Tisch 5 ist noch nicht bestellt. …" (nicht in der Wortliste; die Taste heißt "إرسال الطلب"): "طاولة 5 لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى.". Passt das, auch für die Theke?',
+    'handheldNotFound': 'Zweiter Satz nach "لم يُعثر على الكاشير." (nicht in der Wortliste): "هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟". Passt das?',
+    'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.". Passt das?',
+    'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das?',
   },
 };
 

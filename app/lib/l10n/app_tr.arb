@@ -875,5 +875,15 @@
   "handheldNoAnswer": "Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.",
   "handheldInterimSent": "{name} için ara hesap kasada yazdırılıyor.",
   "handheldInterimFailed": "{name} için ara hesap yazdırılamadı.",
-  "handheldOrderedEmpty": "Henüz sipariş yok."
+  "handheldOrderedEmpty": "Henüz sipariş yok.",
+  "handheldStaleAt": "{time} itibarıyla durum",
+  "handheldPlaceWaiting": "Henüz mutfakta değil. Kasa bekleniyor …",
+  "handheldInDoubt": "Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.",
+  "handheldNotPlacedYet": "{name} henüz sipariş edilmedi. Lütfen tekrar “Sipariş ver”e dokunun.",
+  "handheldNotFound": "Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?",
+  "handheldSearchAgain": "Yeniden ara",
+  "handheldRescan": "Yeniden tara",
+  "handheldRemoved": "Bu el terminali artık kasada kayıtlı değil.",
+  "handheldTryAgain": "Tekrar dene",
+  "handheldSignInAgain": "Lütfen yeniden giriş yapın."
 }

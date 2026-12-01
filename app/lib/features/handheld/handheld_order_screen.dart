@@ -26,6 +26,7 @@ import '../../ui/menu_text.dart';
 import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart' show UndoToastView;
+import 'connection_bar.dart';
 import 'handheld_cancel_sheet.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart';
@@ -67,6 +68,14 @@ typedef HandheldHandOver = ({
 /// oder darf die Person sie nicht mehr öffnen, und liegt unter "Neu" nichts,
 /// geht er von selbst zu den Tischen ([onTables]). [toast] (etwa "Tisch 5
 /// gehört jetzt Ben." mit "Rückgängig") steht unten über dem Balken.
+///
+/// Ohne Verbindung (Task 15): Artikel gehen weiter in "Neu"; "Bestellen"
+/// ist gesperrt und sagt nach einer Sekunde "Noch nicht in der Küche. Warte
+/// auf die Kassa …"; Stornieren, Gang abrufen und "Mehr" starten nichts
+/// (ein offenes Blatt dazu schließt sich). Karte und Bestelltes sind
+/// abgeblendet. Ist "Bestellen" ohne Antwort geblieben (im Zweifel), steht
+/// über der Taste "Ob die Bestellung angekommen ist, zeigt sich, sobald die
+/// Kassa antwortet.", und "Neu" nimmt keinen Tipp, bis die Kassa es sagt.
 class HandheldOrderScreen extends ConsumerStatefulWidget {
   const HandheldOrderScreen({
     super.key,
@@ -182,6 +191,8 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     bool always = false,
   }) async {
     if (_busy != null) return;
+    // Ohne Verbindung startet kein Auftrag.
+    if (ref.read(clientStateProvider).phase != LinkPhase.online) return;
     final l = L10n.of(context);
     final menuText = ref.read(menuTextProvider);
     String person(String n) => nameIsolateIn(context, n);
@@ -509,6 +520,15 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     final c = KassaColors.of(context);
     final mirror = ref.watch(mirrorProvider);
     final drafts = ref.watch(handheldDraftsProvider).drafts;
+    // Ohne Verbindung schließen Stornieren und "Mehr" (sie senden nichts).
+    ref.listen(handheldOfflineProvider, (_, offline) {
+      if (offline && (_cancelLineId != null || _moreOpen)) {
+        setState(() {
+          _cancelLineId = null;
+          _moreOpen = false;
+        });
+      }
+    });
     if (mirror == null) {
       return ColoredBox(color: c.ground, child: const SizedBox.expand());
     }
@@ -551,9 +571,15 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     final online = ref.watch(
       clientStateProvider.select((s) => s.phase == LinkPhase.online),
     );
+    final offline = ref.watch(handheldOfflineProvider);
     final inDoubt = draft?.inDoubt ?? false;
     final locked = _sending || inDoubt;
     final canPlace = !cart.isEmpty && !locked && online;
+    // Im Zweifel nie "noch nicht in der Küche": vielleicht ist sie es.
+    final waiting = offline && !locked && !cart.isEmpty
+        ? l.handheldPlaceWaiting
+        : null;
+    final barMessage = inDoubt && !_sending ? l.handheldInDoubt : _message;
     final ordered =
         order?.lines.fold<int>(
           0,
@@ -657,14 +683,14 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
         order: order,
         chefOnly: chefOnly,
         calling: _busy == _Busy.course,
-        onTapLine: cardLocked || order == null
+        onTapLine: cardLocked || order == null || !online
             ? null
             : (line) => setState(() {
                 _closeSheets();
                 _cancelLineId = line.id;
                 _message = null;
               }),
-        onCallCourse: cardLocked || order == null || _busy != null
+        onCallCourse: cardLocked || order == null || _busy != null || !online
             ? null
             : () => _callCourse(order),
       ),
@@ -693,7 +719,7 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
               onBack: widget.onTables,
               // "Mehr" gibt es erst, wenn etwas bestellt ist.
               showMore: hasOrdered,
-              onMore: cardLocked
+              onMore: cardLocked || !online
                   ? null
                   : () => setState(() {
                       final open = !_moreOpen;
@@ -726,7 +752,9 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned.fill(child: content),
+                  Positioned.fill(
+                    child: StaleDim(dimmed: offline, child: content),
+                  ),
                   Positioned.fill(
                     child: AnimatedSwitcher(
                       duration: duration,
@@ -762,8 +790,9 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
               count: count,
               totalCents: cart.totalCents,
               sheetOpen: _sheetOpen,
-              sending: locked,
-              message: _message,
+              sending: _sending,
+              message: barMessage,
+              waiting: waiting,
               // Stornieren und "Mehr" haben ihre eigene Taste und brauchen
               // den Platz.
               actions: cancelLine == null && !_moreOpen,

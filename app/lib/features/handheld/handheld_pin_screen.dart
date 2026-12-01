@@ -18,9 +18,13 @@ import '../login/pin_screen.dart';
 /// ruft `client.login`. Falsche PIN: wie an der Kassa. Nach fünf falschen sagt die Kassa, wie lange die Pause
 /// dauert: "Zu viele falsche PINs. Noch 60 Sekunden.", die Ziffern sind
 /// gesperrt und die Zahl zählt herunter. Ohne Verbindung sind die Ziffern
-/// gesperrt, und es steht "Keine Verbindung zur Kassa".
+/// gesperrt, und es steht "Keine Verbindung zur Kassa". Mit [signInAgain]
+/// (die Kassa hat die Anmeldung beendet, etwa nach ihrem Neustart) steht
+/// "Bitte neu anmelden." statt des gewohnten Satzes.
 class HandheldPinScreen extends ConsumerStatefulWidget {
-  const HandheldPinScreen({super.key});
+  const HandheldPinScreen({super.key, this.signInAgain = false});
+
+  final bool signInAgain;
 
   @override
   ConsumerState<HandheldPinScreen> createState() => _HandheldPinScreenState();
@@ -123,6 +127,8 @@ class _HandheldPinScreenState extends ConsumerState<HandheldPinScreen> {
       (hint, error) = (l.loginFailed, true);
     } else if (_wrong) {
       (hint, error) = (l.loginWrongPin, true);
+    } else if (widget.signInAgain) {
+      (hint, error) = (l.handheldSignInAgain, false);
     } else {
       (hint, error) = (l.loginHint, false);
     }

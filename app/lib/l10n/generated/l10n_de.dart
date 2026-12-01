@@ -3149,4 +3149,42 @@ class L10nDe extends L10n {
 
   @override
   String get handheldOrderedEmpty => 'Noch nichts bestellt.';
+
+  @override
+  String handheldStaleAt(String time) {
+    return 'Stand von $time';
+  }
+
+  @override
+  String get handheldPlaceWaiting =>
+      'Noch nicht in der Küche. Warte auf die Kassa …';
+
+  @override
+  String get handheldInDoubt =>
+      'Ob die Bestellung angekommen ist, zeigt sich, sobald die Kassa antwortet.';
+
+  @override
+  String handheldNotPlacedYet(String name) {
+    return '$name ist noch nicht bestellt. Bitte noch einmal auf Bestellen tippen.';
+  }
+
+  @override
+  String get handheldNotFound =>
+      'Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?';
+
+  @override
+  String get handheldSearchAgain => 'Noch einmal suchen';
+
+  @override
+  String get handheldRescan => 'Neu scannen';
+
+  @override
+  String get handheldRemoved =>
+      'Dieses Handgerät ist an der Kassa nicht mehr angemeldet.';
+
+  @override
+  String get handheldTryAgain => 'Noch einmal versuchen';
+
+  @override
+  String get handheldSignInAgain => 'Bitte neu anmelden.';
 }

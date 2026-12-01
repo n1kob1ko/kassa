@@ -289,7 +289,10 @@ class RegisterUnderTest {
 
   /// false: keine Verbindung kommt an (Neustart, Absturz).
   bool reachable = true;
-  final address = harnessAddress;
+
+  /// Die Adresse der Kassa im Netz; ein Test kann sie ändern (der Router
+  /// vergibt eine neue, Stufe 4b-1, Task 15).
+  String address = harnessAddress;
 
   /// Jede Leitung zur Kassa: (Handgerät, Kassa).
   final links = <(MemoryFrameChannel, MemoryFrameChannel)>[];
@@ -987,12 +990,13 @@ Future<void> startPairedHandheld(
   double textScale = 1.0,
   Future<void> Function(ProviderContainer c)? prepare,
   List<Override> extraOverrides = const [],
+  FakeCamera? camera,
 }) async {
   final paired = await pairedIdentity(t, register);
   await startHandheldApp(
     t,
     register,
-    camera: FakeCamera(),
+    camera: camera ?? FakeCamera(),
     ids: paired.ids,
     size: size,
     brightness: brightness,
@@ -1053,6 +1057,7 @@ Future<void> startLoggedInHandheld(
   double textScale = 1.0,
   Future<void> Function(ProviderContainer c)? prepare,
   List<Override> extraOverrides = const [],
+  FakeCamera? camera,
 }) async {
   await startPairedHandheld(
     t,
@@ -1062,6 +1067,7 @@ Future<void> startLoggedInHandheld(
     textScale: textScale,
     prepare: prepare,
     extraOverrides: extraOverrides,
+    camera: camera,
   );
   await enterHandheldPin(t, pin);
   await handheldUntil(t, find.byKey(const Key('handheld-tables')));

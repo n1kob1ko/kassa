@@ -875,5 +875,15 @@
   "handheldNoAnswer": "No answer from the register. The screen shows what applies.",
   "handheldInterimSent": "Interim bill for {name} is printing at the register.",
   "handheldInterimFailed": "Interim bill for {name} was not printed.",
-  "handheldOrderedEmpty": "Nothing ordered yet."
+  "handheldOrderedEmpty": "Nothing ordered yet.",
+  "handheldStaleAt": "As of {time}",
+  "handheldPlaceWaiting": "Not in the kitchen yet. Waiting for the register …",
+  "handheldInDoubt": "Whether the order arrived will show as soon as the register answers.",
+  "handheldNotPlacedYet": "{name} is not ordered yet. Please tap Send order again.",
+  "handheldNotFound": "Register not found. Is the register on and on the same Wi-Fi?",
+  "handheldSearchAgain": "Search again",
+  "handheldRescan": "Scan again",
+  "handheldRemoved": "This handheld is no longer signed in at the register.",
+  "handheldTryAgain": "Try again",
+  "handheldSignInAgain": "Please log in again."
 }

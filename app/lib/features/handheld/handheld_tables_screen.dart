@@ -26,6 +26,7 @@ import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../orders/room_tabs.dart';
 import '../orders/tables_filter.dart';
+import 'connection_bar.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart';
 import 'handheld_table_tile.dart';
@@ -89,12 +90,17 @@ class HandheldTarget {
 /// "Nur wer zuständig ist" sagt nein: dann steht unten kurz "Tisch 5 gehört
 /// Anna." (`hh-not-yours`). Mit [placed] steht dort beim Öffnen kurz dieser
 /// Satz ("Tisch 5: bestellt.", `hh-placed`).
+///
+/// Ohne Verbindung (der rote Balken steht darüber) ist der Stand
+/// abgeblendet ([StaleDim]); die Tische lassen sich öffnen ("Neu" geht
+/// weiter), "Drucken" ist gesperrt.
 class HandheldTablesScreen extends ConsumerStatefulWidget {
   const HandheldTablesScreen({
     super.key,
     required this.onOpen,
     this.placed,
     this.toast,
+    this.onLogout,
   });
 
   final void Function(HandheldTarget target) onOpen;
@@ -105,6 +111,9 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
   /// Ein Hinweis der Wurzel unten (etwa "Tisch 5 gehört jetzt Ben." mit
   /// "Rückgängig"); steht statt der kurzen Sätze.
   final Widget? toast;
+
+  /// "Abmelden" (`hh-logout`); ohne: der Client meldet direkt ab.
+  final VoidCallback? onLogout;
 
   @override
   ConsumerState<HandheldTablesScreen> createState() =>
@@ -162,6 +171,8 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   /// Satz, ohne Antwort steht "Keine Antwort von der Kassa.".
   Future<void> _print(String slipId, String place) async {
     if (_printing.contains(slipId)) return;
+    // Ohne Verbindung startet kein Auftrag.
+    if (ref.read(clientStateProvider).phase != LinkPhase.online) return;
     final l = L10n.of(context);
     setState(() => _printing.add(slipId));
     RemoteAnswer? answer;
@@ -342,6 +353,11 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
         ? 2
         : 3;
 
+    final online = ref.watch(
+      clientStateProvider.select((s) => s.phase == LinkPhase.online),
+    );
+    final stale = ref.watch(handheldOfflineProvider);
+
     final filterButtons = hasFilter
         ? TablesFilterButtons(
             key: const Key('tables-filter'),
@@ -355,12 +371,14 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(name: me.name),
+          _Header(name: me.name, onLogout: widget.onLogout),
           Expanded(
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: SingleChildScrollView(
+                  child: StaleDim(
+                    dimmed: stale,
+                    child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(
                       KassaTokens.spaceXl,
                       0,
@@ -387,6 +405,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                                     key: ValueKey(s.slipId),
                                     text: _slipText(l, s, byId[s.orderId]),
                                     sending: _printing.contains(s.slipId),
+                                    enabled: online,
                                     onPrint: () => unawaited(
                                       _print(
                                         s.slipId,
@@ -428,6 +447,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                         ),
                       ],
                     ),
+                  ),
                   ),
                 ),
                 if (widget.toast case final toast?)
@@ -502,9 +522,10 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
 
 /// Der Kopf: Punkt der Verbindung, wer angemeldet ist, "Abmelden".
 class _Header extends ConsumerWidget {
-  const _Header({required this.name});
+  const _Header({required this.name, this.onLogout});
 
   final String name;
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -546,10 +567,12 @@ class _Header extends ConsumerWidget {
           const SizedBox(width: KassaTokens.spaceMd),
           Pressable(
             key: const Key('hh-logout'),
-            onTap: () {
-              // Die Kassa erfährt es; "Neu" bleibt an diesem Gerät.
-              ref.read(handheldClientProvider).logout();
-            },
+            onTap:
+                onLogout ??
+                () {
+                  // Die Kassa erfährt es; "Neu" bleibt an diesem Gerät.
+                  ref.read(handheldClientProvider).logout();
+                },
             semanticLabel: l.handheldLogout,
             child: Container(
               constraints: const BoxConstraints(
@@ -626,18 +649,21 @@ class _Grid extends StatelessWidget {
 }
 
 /// Eine Zeile "Küchenbon fehlt: Tisch 5" mit "Drucken" (`hh-slip-print`);
-/// mit [sending] "Wird gesendet …" und kein Tipp.
+/// mit [sending] "Wird gesendet …" und kein Tipp; ohne [enabled] (keine
+/// Verbindung) gesperrt.
 class _SlipRow extends StatelessWidget {
   const _SlipRow({
     super.key,
     required this.text,
     required this.onPrint,
     this.sending = false,
+    this.enabled = true,
   });
 
   final String text;
   final VoidCallback onPrint;
   final bool sending;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -676,7 +702,7 @@ class _SlipRow extends StatelessWidget {
             const SizedBox(width: KassaTokens.spaceMd),
             Pressable(
               key: const Key('hh-slip-print'),
-              onTap: sending ? null : onPrint,
+              onTap: sending || !enabled ? null : onPrint,
               child: Container(
                 constraints: const BoxConstraints(
                   minWidth: KassaTokens.handheldMinTap,

@@ -9,7 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart' show translationRepositoryProvider;
+import '../../domain/order.dart' show OrderKind;
 import '../../l10n/generated/l10n.dart';
+import '../../remote/client.dart' show LinkPhase;
 import '../../remote/command.dart';
 import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
@@ -19,10 +21,13 @@ import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart' show UndoToastView;
 import '../login/pin_screen.dart' show LoginLanguageButton;
 import '../login/session.dart';
+import 'connection_bar.dart';
+import 'handheld_blocked_screens.dart';
 import 'handheld_commands.dart';
-import 'handheld_drafts.dart' show Placed;
+import 'handheld_drafts.dart' show DoubtResolved, HandheldDrafts, Placed;
 import 'handheld_order_screen.dart';
 import 'handheld_pin_screen.dart';
+import 'handheld_scan_screen.dart';
 import 'handheld_tables_screen.dart';
 import 'link_status.dart';
 
@@ -41,6 +46,16 @@ import 'link_status.dart';
 /// und wenn die Kassa meldet, dass eine Zwischenrechnung nicht gedruckt
 /// wurde (`notice interimFailed`), "Zwischenrechnung für Tisch 5 wurde
 /// nicht gedruckt." mit einem kurzen Brummen.
+///
+/// Ohne Verbindung (Task 15): Über Tischen und Bestellung steht nach einer
+/// Sekunde der rote Balken ([ConnectionBar]); das Gerät sucht still weiter.
+/// Ohne Anmeldung steht nach zehn Sekunden "Kassa nicht gefunden"
+/// ([HandheldNotFoundView]). Entfernt oder unbekannt:
+/// [HandheldRemovedScreen]; eine andere Version: [HandheldVersionScreen].
+/// Klärt sich ein "Bestellen" ohne Antwort, sagt die Wurzel es einmal:
+/// "Tisch 5: bestellt." oder "Tisch 5 ist noch nicht bestellt. …" (ist
+/// niemand angemeldet, nach der Anmeldung). Beendet die Kassa die Anmeldung
+/// (nicht das Gerät selbst), steht an der PIN "Bitte neu anmelden.".
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -71,6 +86,111 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// "Rückgängig" ist unterwegs.
   bool _undoing = false;
   StreamSubscription<HandheldNotice>? _notices;
+  StreamSubscription<DoubtResolved>? _resolved;
+  HandheldDrafts? _resolvedOf;
+
+  /// Der Satz zu einem geklärten Zweifel, der auf die Anmeldung wartet.
+  String? _afterLogin;
+
+  /// Das Gerät selbst hat abgemeldet ("Abmelden", nach dem Bestellen).
+  bool _selfLogout = false;
+
+  /// Die Kassa hat die Anmeldung beendet: "Bitte neu anmelden." an der PIN.
+  bool _signInAgain = false;
+
+  /// Entfernt, unbekannt oder andere Version: gilt, bis die Verbindung
+  /// wieder steht.
+  LinkPhase? _blockedBy;
+
+  /// Meldet ab; die Kassa erfährt es. "Neu" bleibt an diesem Gerät.
+  void _logout() {
+    _selfLogout = true;
+    ref.read(handheldClientProvider).logout();
+  }
+
+  /// "Noch einmal suchen" und "Noch einmal versuchen": sofort.
+  void _retry() => ref.read(handheldClientProvider).searchAgain();
+
+  /// "Neu scannen": die Kamera. Ein neuer Code ersetzt Kennung und Schlüssel
+  /// (der Bildschirm schreibt sie); danach gleich neu verbinden.
+  Future<void> _rescan() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const HandheldScanScreen()),
+    );
+    if (!mounted) return;
+    _retry();
+  }
+
+  /// Hört auf geklärte Zweifel ([HandheldDrafts.resolved]), einmal je
+  /// "Neu".
+  void _listenResolved() {
+    final drafts = ref.read(handheldDraftsProvider);
+    if (identical(drafts, _resolvedOf)) return;
+    _resolvedOf = drafts;
+    unawaited(_resolved?.cancel());
+    _resolved = drafts.resolved.listen(_onResolved);
+  }
+
+  /// Ein "Bestellen" ohne Antwort ist geklärt. Ist die Bestellung dieses
+  /// Platzes offen und die Runde angekommen, geht es wie nach "Bestellen"
+  /// zu den Tischen; sonst steht der Satz unten. Ohne Anmeldung wartet er.
+  void _onResolved(DoubtResolved r) {
+    if (!mounted) return;
+    final l = L10n.of(context);
+    final staff = ref.read(clientStateProvider).staff;
+    final kind = _kindOf(r.data['kind']);
+    final number = r.data['number'], orderId = r.data['orderId'];
+    if (r.placed &&
+        staff != null &&
+        _target?.place == r.place &&
+        kind != null &&
+        number is int &&
+        orderId is String) {
+      _onPlaced(Placed(orderId, kind, number));
+      return;
+    }
+    final name = _nameOf(l, r);
+    final message = r.placed
+        ? l.handheldPlaced(name)
+        : l.handheldNotPlacedYet(name);
+    if (staff == null) {
+      _afterLogin = message;
+      return;
+    }
+    _showToast(message);
+  }
+
+  static OrderKind? _kindOf(Object? wire) {
+    if (wire is! String) return null;
+    try {
+      return OrderKind.fromWire(wire);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// "Tisch 5", "Theke 3" oder "Bestellung an der Theke" für den Platz.
+  String _nameOf(L10n l, DoubtResolved r) {
+    final kind = _kindOf(r.data['kind']), number = r.data['number'];
+    if (kind != null && number is int) {
+      return handheldPlaceName(l, kind, number);
+    }
+    final place = r.place;
+    if (place.startsWith('table:')) {
+      final n = int.tryParse(place.substring('table:'.length));
+      if (n != null) return l.tablesTable(n);
+    }
+    if (place.startsWith('order:')) {
+      final id = place.substring('order:'.length);
+      final o = ref
+          .read(mirrorProvider)
+          ?.orders
+          .where((o) => o.id == id)
+          .firstOrNull;
+      if (o != null) return handheldPlaceName(l, o.kind, o.number);
+    }
+    return l.handheldCounterNew;
+  }
 
   void _showToast(String message, {VoidCallback? onUndo}) {
     _toastTimer?.cancel();
@@ -162,6 +282,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   void dispose() {
     _toastTimer?.cancel();
     unawaited(_notices?.cancel());
+    unawaited(_resolved?.cancel());
     super.dispose();
   }
 
@@ -169,6 +290,15 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   void initState() {
     super.initState();
     _notices = ref.read(handheldNoticesProvider).stream.listen(_onNotice);
+    // "Neu" erst lesen, wenn der Client verbunden ist: Der Client lädt "Neu"
+    // selbst vor dem Start (ein früheres Lesen hier ginge diesem Laden vor).
+    ref.listenManual(
+      clientStateProvider.select((s) => s.phase == LinkPhase.online),
+      (_, online) {
+        if (online) _listenResolved();
+      },
+      fireImmediately: true,
+    );
     // Das Wörterbuch der Kassa ersetzt das eigene, damit die Namen der
     // Speisekarte in der Sprache des Geräts stehen.
     ref.listenManual(mirrorProvider.select((m) => m?.dictionary), (_, d) {
@@ -183,18 +313,21 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   }
 
   /// Die Kassa hat die Runde gespeichert: zurück zu den Tischen mit "Tisch
-  /// 5: bestellt."; gilt "Nach jeder Bestellung abmelden", zur PIN.
+  /// 5: bestellt."; gilt "Nach jeder Bestellung abmelden", zur PIN. Ein
+  /// Hinweis ohne "Rückgängig" (etwa "… ist noch nicht bestellt.") ist damit
+  /// überholt und geht weg.
   void _onPlaced(Placed p) {
     final l = L10n.of(context);
     final logout =
         ref.read(mirrorProvider)?.config.logoutAfterOrder ?? false;
     setState(() {
+      if (_toast != null && _toast!.onUndo == null) _hideToast();
       _target = null;
       _placed = logout
           ? null
           : l.handheldPlaced(handheldPlaceName(l, p.kind, p.number));
     });
-    if (logout) ref.read(handheldClientProvider).logout();
+    if (logout) _logout();
   }
 
   @override
@@ -202,9 +335,25 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     final c = KassaColors.of(context);
     // Die Person der Kassa gilt am Gerät; abgemeldet (auch von der Kassa
     // aus): zurück zur PIN.
-    ref.listen(clientStateProvider.select((s) => s.staff), (_, staff) {
+    ref.listen(clientStateProvider.select((s) => s.staff), (before, staff) {
       ref.read(sessionProvider.notifier).adopt(staff);
+      if (staff != null) {
+        _signInAgain = false;
+        _selfLogout = false;
+        // Ein Zweifel, der sich vor der Anmeldung geklärt hat.
+        final note = _afterLogin;
+        _afterLogin = null;
+        if (note != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _showToast(note);
+          });
+        }
+      }
       if (staff == null) {
+        // Nicht das Gerät hat abgemeldet: die Kassa (Neustart, Person
+        // gelöscht).
+        if (before != null) _signInAgain = !_selfLogout;
+        _selfLogout = false;
         _knownSlips = null;
         _placed = null;
         if (_target != null || _toast != null) {
@@ -238,6 +387,36 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     final target = _target;
     final instant = MediaQuery.disableAnimationsOf(context);
     final duration = instant ? Duration.zero : KassaTokens.motionFade;
+    // Beide Fristen laufen ab dem Start, auch solange niemand sie zeigt.
+    ref.watch(handheldOfflineProvider);
+    final notFound = ref.watch(handheldNotFoundProvider);
+    final phase = ref.watch(clientStateProvider.select((s) => s.phase));
+    // Ausgesperrt bleibt ausgesperrt, bis die Verbindung wieder steht (auch
+    // während "Noch einmal versuchen" läuft).
+    switch (phase) {
+      case LinkPhase.removed ||
+          LinkPhase.unknownDevice ||
+          LinkPhase.versionMismatch:
+        _blockedBy = phase;
+      case LinkPhase.online:
+        _blockedBy = null;
+      case LinkPhase.connecting || LinkPhase.offline || LinkPhase.notFound:
+        break;
+    }
+    final blocked = _blockedBy;
+    if (blocked == LinkPhase.removed || blocked == LinkPhase.unknownDevice) {
+      return HandheldRemovedScreen(
+        onRetry: _retry,
+        onRescan: () => unawaited(_rescan()),
+      );
+    }
+    if (blocked == LinkPhase.versionMismatch) {
+      return HandheldVersionScreen(
+        version:
+            ref.watch(clientStateProvider.select((s) => s.requiredApp)) ?? '',
+        onRetry: _retry,
+      );
+    }
     if (!hasMirror || staff == null) {
       // Verbinden und PIN: der Zustand der Verbindung steht oben fest (mit
       // der PIN daneben die Sprachtaste wie an der Kassa).
@@ -279,8 +458,17 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
               Expanded(
                 child: AnimatedSwitcher(
                   duration: duration,
-                  child: hasMirror
-                      ? const HandheldPinScreen(key: Key('handheld-pin'))
+                  // "Kassa nicht gefunden" nur ohne Anmeldung.
+                  child: notFound
+                      ? HandheldNotFoundView(
+                          onSearchAgain: _retry,
+                          onRescan: () => unawaited(_rescan()),
+                        )
+                      : hasMirror
+                      ? HandheldPinScreen(
+                          key: const Key('handheld-pin'),
+                          signInAgain: _signInAgain,
+                        )
                       : const _Connecting(key: Key('handheld-connecting')),
                 ),
               ),
@@ -320,6 +508,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             key: const Key('handheld-tables'),
             placed: placed,
             toast: toast,
+            onLogout: _logout,
             onOpen: (t) => setState(() {
               _target = t;
               _placed = null;
@@ -328,7 +517,20 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     return Scaffold(
       backgroundColor: c.ground,
       body: SafeArea(
-        child: AnimatedSwitcher(duration: duration, child: body),
+        // Ohne Verbindung oben der rote Balken; mit Verbindung nimmt er
+        // keinen Platz ein.
+        // Ein eigener Schlüssel: die Bestellung und die Tische übernehmen
+        // nichts vom Bildschirm der PIN (kein Überblenden).
+        child: Column(
+          key: const ValueKey('hh-signed-in'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ConnectionBar(),
+            Expanded(
+              child: AnimatedSwitcher(duration: duration, child: body),
+            ),
+          ],
+        ),
       ),
     );
   }

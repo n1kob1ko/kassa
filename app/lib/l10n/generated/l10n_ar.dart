@@ -3177,4 +3177,41 @@ class L10nAr extends L10n {
 
   @override
   String get handheldOrderedEmpty => 'لم يُطلب شيء بعد.';
+
+  @override
+  String handheldStaleAt(String time) {
+    return 'الحالة حتى $time';
+  }
+
+  @override
+  String get handheldPlaceWaiting => 'لم يصل إلى المطبخ بعد. بانتظار الكاشير …';
+
+  @override
+  String get handheldInDoubt =>
+      'سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.';
+
+  @override
+  String handheldNotPlacedYet(String name) {
+    return '$name لم يُطلب بعد. يرجى النقر على «إرسال الطلب» مرة أخرى.';
+  }
+
+  @override
+  String get handheldNotFound =>
+      'لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟';
+
+  @override
+  String get handheldSearchAgain => 'البحث مرة أخرى';
+
+  @override
+  String get handheldRescan => 'المسح من جديد';
+
+  @override
+  String get handheldRemoved =>
+      'لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.';
+
+  @override
+  String get handheldTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get handheldSignInAgain => 'يرجى تسجيل الدخول من جديد.';
 }

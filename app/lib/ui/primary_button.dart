@@ -23,6 +23,7 @@ class PrimaryButton extends StatelessWidget {
     this.leading,
     this.labelSize,
     this.height = KassaTokens.primaryActionHeight,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -37,6 +38,10 @@ class PrimaryButton extends StatelessWidget {
   final Widget? leading;
   final double? labelSize;
   final double height;
+
+  /// Zeilen der Beschriftung (ein Satz statt eines Worts, etwa an der
+  /// gesperrten Taste "Bestellen" des Handgeräts).
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +77,7 @@ class PrimaryButton extends StatelessWidget {
     final text = Text(
       label,
       textAlign: TextAlign.center,
-      maxLines: 1,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       style: labelStyle,
     );
