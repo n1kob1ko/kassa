@@ -433,15 +433,34 @@ void main() {
       _unit(seen, 'teigtaschen'),
       _unit(seen, 'leitungswasser'),
     ];
-    final outs = await Future.wait([
-      anna.pay(t7, units: annaUnits, extraCents: 35),
-      ben.pay(seen, units: benUnits, extraCents: 35),
-    ]);
+    // Echte Überlappung: Annas Auftrag hängt in der Kassa (vor der
+    // Warteschlange), Bens Auftrag kommt an und wird zuerst gebucht; dann
+    // läuft Annas weiter, an derselben Bestellung mit dem neuen Stand.
+    final gate = r.runner.holdNextPay();
+    final annaPaying = anna.pay(t7, units: annaUnits, extraCents: 35);
+    await gate.reached;
+    final benPaying = ben.pay(seen, units: benUnits, extraCents: 35);
+    await until(
+      () =>
+          ben.client.pays.isNotEmpty &&
+          r.runner.runs.contains(
+            ben.client.sends.lastWhere((x) => x.$2 is PayCash).$1,
+          ),
+      what: 'Bens Auftrag ist an der Kassa',
+    );
+    final annaBon = anna.client.pays.single.receiptId;
+    expect(
+      (await r.receiptRows()).map((x) => x.id),
+      isNot(contains(annaBon)),
+      reason: 'Annas Auftrag hängt noch, als Bens ankommt',
+    );
+    gate.release();
+    final outs = await Future.wait([annaPaying, benPaying]);
     final a = _paid(outs[0]), b = _paid(outs[1]);
     expect(a.dueCents, 965);
     expect(b.dueCents, 965);
-    expect({a.orderOpen, b.orderOpen}, {true, false});
-    expect(a.number, isNot(b.number));
+    expect((b.number, b.orderOpen), (1, true), reason: 'Ben zuerst');
+    expect((a.number, a.orderOpen), (2, false), reason: 'Anna danach');
 
     final rows = await r.receiptRows();
     expect(rows, hasLength(2));

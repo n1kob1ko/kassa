@@ -166,17 +166,28 @@ void main() {
 
     /// Eine Störung vor oder während des Auftrags; gibt zurück, was nach dem
     /// Senden noch geschieht.
-    void Function()? fault(PayHandheld h, _HandPlan p) {
+    /// Bei einer Zahlung ([pay]) zielen "Antwort verloren" und "Auftrag
+    /// verloren" genau auf das `payCash`; was wirklich traf, hält
+    /// [PayHandheld.payHits] fest.
+    void Function()? fault(PayHandheld h, _HandPlan p, {required bool pay}) {
       switch (p.fault) {
         case 0:
           count(faults, 'Leitung vorher ab');
           h.cutWire();
         case 1:
           count(faults, 'Antwort verloren');
-          h.dropAnswers(1);
+          if (pay) {
+            h.dropNextPayAnswer();
+          } else {
+            h.dropAnswers(1);
+          }
         case 2:
           count(faults, 'Auftrag verloren');
-          h.dropCommands(1);
+          if (pay) {
+            h.dropNextPayCommand();
+          } else {
+            h.dropCommands(1);
+          }
         case 3:
           count(faults, 'Leitung währenddessen ab');
           final wait = p.wait;
@@ -223,7 +234,11 @@ void main() {
         await h.restartPayments();
         return;
       }
-      final after = fault(h, p);
+      final after = fault(
+        h,
+        p,
+        pay: !(kind < 5 || open.isEmpty) && kind != 10,
+      );
       if (kind < 5 || open.isEmpty) {
         final place = p.counter ? 'counter:new' : 'table:${p.table}';
         final target = p.counter
@@ -426,7 +441,16 @@ void main() {
           final actor = schedule.nextInt(4);
           if (!who.add(actor)) continue;
           final i = step++;
-          batch.add(actor == 3 ? registerStep(i) : handheldStep(i, actor));
+          batch.add(
+            actor == 3
+                ? registerStep(i)
+                // Was auf eine Zahlung zielte und nicht traf, gilt nicht für
+                // den nächsten Schritt.
+                : handheldStep(
+                    i,
+                    actor,
+                  ).whenComplete(hands[actor].disarmPayFaults),
+          );
         }
         await Future.wait(batch);
       }
@@ -514,6 +538,57 @@ void main() {
           isEmpty,
         );
       }
+      // Was eine Störung an einer Zahlung wirklich traf, und wie sie sich
+      // klärte: verlorener Auftrag oder keine Leitung beim Senden -> die
+      // Kassa sah ihn nie, nicht bezahlt, kein Bon; verlorene Antwort -> die
+      // Kassa führte ihn aus; war ihre Antwort ok: bezahlt mit Bon, sonst
+      // nicht bezahlt ohne Bon.
+      final hits = <String, int>{};
+      final ran = r.runner.runs.toSet();
+      for (final h in hands) {
+        final records = {for (final x in await h.store.all()) x.receiptId: x};
+        final commandOf = {
+          for (final (id, c) in h.client.sends)
+            if (c is PayCash) c.receiptId: id,
+        };
+        for (final e in h.payHits.entries) {
+          final id = e.key;
+          final rec = records[id];
+          final reason = 'Handgerät ${h.number}, ${e.value.name}, Zahlung $id';
+          switch (e.value) {
+            case PayHit.commandLost || PayHit.wireDown:
+              count(hits, e.value.name);
+              expect(ran, isNot(contains(commandOf[id])), reason: reason);
+              expect(rec?.state, HandheldPaymentState.notPaid, reason: reason);
+              expect(byId[id], isNull, reason: reason);
+            case PayHit.answerLost:
+              final ok = h.lostAnswerOk[id]!;
+              count(hits, ok ? 'answerLost ok' : 'answerLost abgelehnt');
+              expect(ran, contains(commandOf[id]), reason: reason);
+              expect(
+                rec?.state,
+                ok ? HandheldPaymentState.paid : HandheldPaymentState.notPaid,
+                reason: reason,
+              );
+              expect(byId.containsKey(id), ok, reason: reason);
+          }
+        }
+      }
+      // ignore: avoid_print
+      print('Getroffen $hits; wiederholt ${replays.length}');
+      // Untergrenzen bei etwa der Hälfte des Gemessenen (fünf Läufe:
+      // commandLost 25 bis 30, wireDown 21 bis 26, answerLost ok 8 bis 12,
+      // abgelehnt 7 bis 14, wiederholt 59 bis 64; was trifft, hängt von der
+      // Zeit ab, nicht nur vom Samen).
+      expect(hits['commandLost'] ?? 0, greaterThanOrEqualTo(12));
+      expect(hits['wireDown'] ?? 0, greaterThanOrEqualTo(10));
+      expect(hits['answerLost ok'] ?? 0, greaterThanOrEqualTo(4));
+      expect(
+        (hits['answerLost ok'] ?? 0) + (hits['answerLost abgelehnt'] ?? 0),
+        greaterThanOrEqualTo(8),
+      );
+      expect(replays.length, greaterThanOrEqualTo(30));
+
       // Wiederholte Aufträge: dieselbe Antwort, kein zweiter Bon.
       for (final e in replays.entries) {
         for (final a in e.value) {
@@ -658,7 +733,6 @@ void main() {
         outcomes.keys.where((k) => k.startsWith('Zahlung abgelehnt')),
         isNotEmpty,
       );
-      expect(replays, isNotEmpty);
     } on TestFailure catch (e) {
       fail('${where()}\n${e.message}');
     }

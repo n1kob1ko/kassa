@@ -620,6 +620,9 @@ class RelayRunner extends CommandRunner {
       handheldId: handheldId,
       staff: staff,
     );
+    // Ohne await bis zur Antwort an die Zentrale: Was dieser Haken auf die
+    // Leitung legt, trifft die Antwort dieses Auftrags.
+    answerHooks.remove(commandId)?.call(answer);
     final hook = afterRun;
     if (hook != null) {
       afterRun = null;
@@ -628,11 +631,19 @@ class RelayRunner extends CommandRunner {
     return answer;
   }
 
+  /// Je Nummer eines Auftrags einmal: läuft mit seiner Antwort, gleich bevor
+  /// sie zur Zentrale zurückgeht (siehe [PayHandheld.dropNextPayAnswer]).
+  final answerHooks = <String, void Function(RemoteAnswer answer)>{};
+
   @override
   Future<RemoteAnswer?> known(String commandId) => inner.known(commandId);
 }
 
 /// Die Kassa im Test, die bar kassiert (siehe oben).
+///
+/// Zwilling von `RegisterUnderTest` in test/support/remote_harness.dart;
+/// Änderungen an der Mechanik (Leitungen, Absturz, Neustart) an beiden
+/// Stellen.
 class PayRegister {
   PayRegister._(this.file);
 
@@ -905,6 +916,8 @@ class PayRegister {
   }
 }
 
+/// Zwilling von `_HarnessFinder` in test/support/remote_harness.dart;
+/// Änderungen an der Mechanik an beiden Stellen.
 class _PayFinder implements RegisterFinder {
   _PayFinder(this.register);
 
@@ -921,7 +934,48 @@ class _PayFinder implements RegisterFinder {
   }
 }
 
+/// Wie eine Störung eine Zahlung wirklich traf (siehe [PayHandheld.payHits]).
+enum PayHit {
+  /// Der Auftrag `payCash` selbst ging auf der Leitung verloren.
+  commandLost,
+
+  /// Die Kassa hat ihn ausgeführt, ihre Antwort ging verloren.
+  answerLost,
+
+  /// Beim Senden war keine Leitung da (abgerissen oder offline).
+  wireDown,
+}
+
+/// Ein [CountingClient], der vor jedem `send` [beforeSend] ruft, gleich
+/// bevor der Auftrag auf die Leitung geht (ohne await dazwischen).
+class PayCountingClient extends CountingClient {
+  PayCountingClient({
+    required super.dial,
+    required super.identities,
+    required super.finder,
+    required super.appVersion,
+    required super.onAddress,
+    super.ping,
+    super.silence,
+    super.answer,
+    super.retry,
+    super.searchEvery,
+  });
+
+  void Function(String commandId, RemoteCommand command)? beforeSend;
+
+  @override
+  Future<RemoteAnswer?> send(String commandId, RemoteCommand command) {
+    beforeSend?.call(commandId, command);
+    return super.send(commandId, command);
+  }
+}
+
 /// Ein Handgerät im Test, das bestellt und bar kassiert.
+///
+/// Zwilling von `HandheldUnderTest` in test/support/remote_harness.dart (dazu
+/// HandheldPayments); Änderungen an der Mechanik (Koppeln, Leitungen,
+/// Störungen) an beiden Stellen.
 class PayHandheld {
   PayHandheld._(this.register, this.identities, this.number, this.pin);
 
@@ -934,7 +988,7 @@ class PayHandheld {
 
   /// Die Uhr des Handgeräts.
   final clock = FixedClock(DateTime(2026, 12, 1, 17));
-  late final CountingClient client;
+  late final PayCountingClient client;
   late final HandheldDrafts drafts;
   late HandheldPayments payments;
   late final KassaDatabase db;
@@ -947,6 +1001,57 @@ class PayHandheld {
 
   MemoryFrameChannel? wire;
   MemoryFrameChannel? _registerEnd;
+
+  /// Leitungen, die [cutWire] getrennt hat.
+  final _cutWires = <MemoryFrameChannel>{};
+
+  /// Je Kennung des Bons: wie eine Störung die Zahlung beim ersten Senden
+  /// wirklich traf. Keine Zeile: nicht getroffen.
+  final payHits = <String, PayHit>{};
+
+  /// Bei [PayHit.answerLost]: ob die verlorene Antwort `ok` war.
+  final lostAnswerOk = <String, bool>{};
+  final _payFirstSent = <String>{};
+  bool _dropPayCommand = false, _dropPayAnswer = false;
+
+  /// Das nächste `payCash` geht auf der Leitung verloren (die nächste
+  /// Nachricht ist genau dieser Auftrag).
+  void dropNextPayCommand() => _dropPayCommand = true;
+
+  /// Die Antwort auf das nächste `payCash` geht verloren: Die Kassa führt
+  /// ihn aus, die nächste Nachricht der Kassa auf seiner Leitung (seine
+  /// Antwort, oder davor eine, deren Lücke die Leitung beim Gerät beendet)
+  /// verschwindet.
+  void dropNextPayAnswer() => _dropPayAnswer = true;
+
+  /// Hebt [dropNextPayCommand] und [dropNextPayAnswer] auf, wenn sie nicht
+  /// trafen.
+  void disarmPayFaults() => _dropPayCommand = _dropPayAnswer = false;
+
+  void _beforeSend(String commandId, RemoteCommand command) {
+    if (command is! PayCash) return;
+    final id = command.receiptId;
+    // Nur das erste Senden (ein wiederholter Auftrag zählt nicht).
+    if (!_payFirstSent.add(id)) return;
+    final w = wire;
+    if (state.phase != LinkPhase.online || w == null || _cutWires.contains(w)) {
+      payHits[id] = PayHit.wireDown;
+      return;
+    }
+    if (_dropPayCommand) {
+      _dropPayCommand = false;
+      w.dropNext(1);
+      payHits[id] = PayHit.commandLost;
+    } else if (_dropPayAnswer) {
+      _dropPayAnswer = false;
+      final end = _registerEnd;
+      register.runner.answerHooks[commandId] = (answer) {
+        end?.dropNext(1);
+        payHits[id] = PayHit.answerLost;
+        lostAnswerOk[id] = answer.ok;
+      };
+    }
+  }
 
   /// Koppelt ein neues Gerät, startet es, wartet bis online und meldet die
   /// Person mit [pin] an.
@@ -970,7 +1075,7 @@ class PayHandheld {
     final h = PayHandheld._(register, ids, code.number, pin);
     h.db = KassaDatabase(NativeDatabase.memory());
     h.store = HandheldPaymentRepository(h.db);
-    h.client = CountingClient(
+    h.client = PayCountingClient(
       dial: h._dial,
       identities: ids,
       finder: _PayFinder(register),
@@ -982,6 +1087,7 @@ class PayHandheld {
       retry: payRetry,
       searchEvery: paySearchEvery,
     );
+    h.client.beforeSend = h._beforeSend;
     h.drafts = HandheldDrafts(
       repo: HandheldDraftRepository(h.db, h.clock),
       client: h.client,
@@ -1038,7 +1144,12 @@ class PayHandheld {
   Staff? get staff => state.staff;
 
   /// Die Leitung reißt ab (beide Enden zu).
-  void cutWire() => wire?.cut();
+  void cutWire() {
+    final w = wire;
+    if (w == null) return;
+    _cutWires.add(w);
+    w.cut();
+  }
 
   /// Die nächsten [n] Nachrichten der Kassa an dieses Gerät gehen verloren.
   void dropAnswers(int n) => _registerEnd?.dropNext(n);
@@ -1155,6 +1266,9 @@ int shownDueCents(Order order, List<({OrderLine line, int quantity})> units) {
 }
 
 /// true, wenn der Stand von [h] gleich dem der Datenbank der Kassa ist.
+///
+/// Zwilling von `sameState` in test/support/remote_harness.dart; Änderungen
+/// an der Mechanik an beiden Stellen.
 Future<bool> paySameState(PayRegister r, PayHandheld h) async {
   final m = h.mirror;
   if (m == null) return false;
@@ -1162,6 +1276,9 @@ Future<bool> paySameState(PayRegister r, PayHandheld h) async {
 }
 
 /// Wartet, bis jedes Gerät von [hands] den Stand der Kassa hat.
+///
+/// Zwilling von `untilSameState` in test/support/remote_harness.dart;
+/// Änderungen an der Mechanik an beiden Stellen.
 Future<void> untilPaySameState(
   PayRegister r,
   List<PayHandheld> hands, {
@@ -1174,6 +1291,9 @@ Future<void> untilPaySameState(
 }, limit: limit, what: 'derselbe Stand an allen Geräten');
 
 /// Wartet, bis [check] wahr liefert (höchstens [limit]); wirft sonst.
+///
+/// Zwilling von `_poll` in test/support/remote_harness.dart; Änderungen an
+/// der Mechanik an beiden Stellen.
 Future<void> pollUntil(
   Future<bool> Function() check, {
   Duration limit = const Duration(seconds: 10),

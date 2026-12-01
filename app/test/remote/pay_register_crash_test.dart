@@ -102,13 +102,28 @@ void main() {
 
     // (2) Mitten in der Transaktion: Der Bon ist geschrieben, die Antwort
     // noch nicht; so liegen Datei und Journal jetzt auf der Platte.
+    //
+    // Die App setzt keinen Journalmodus (`driftDatabase` ohne `setup` in
+    // lib/data/providers.dart), also gilt wie hier der Vorgabewert von
+    // SQLite: `delete`, ein Rücklauf-Journal neben der Datei, kein `-wal`.
+    // In diesem Modus schreibt SQLite die alten Seiten zuerst ins
+    // `-journal` und erst dann die neuen in die Hauptdatei (oder hält sie
+    // noch im Speicher). Während des Hakens steht die Transaktion (sie
+    // wartet auf ihn), es wird also nichts geschrieben: Die Kopie von
+    // Hauptdatei und `-journal` ist genau der Stand mitten in der
+    // Transaktion. Beim Öffnen der Kopie findet SQLite das heiße Journal
+    // und rollt zurück, wie nach einem echten Absturz.
+    final mode = await r.db.customSelect('PRAGMA journal_mode').getSingle();
+    expect(mode.data.values.single, 'delete');
+    expect(await File('${file.path}-wal').exists(), isFalse);
     final t5 = await table(5);
     final snapshot = File('${dir.path}/absturz.sqlite');
     final snapshotJournal = File('${snapshot.path}-journal');
-    var inTransaction = false;
+    var inTransaction = false, hotJournal = false;
     r.handhelds.beforeSaveAnswer = () async {
       inTransaction = await receiptThere(anna.client.pays.last.receiptId);
       await _copyOrNone(journal, snapshotJournal);
+      hotJournal = await snapshotJournal.exists();
       await file.copy(snapshot.path);
       r.halt();
     };
@@ -117,6 +132,7 @@ void main() {
     final p2 = (second as PayNoAnswer).payment;
     final command2 = await commandOf(p2.receiptId);
     expect(inTransaction, isTrue, reason: 'der Bon stand schon');
+    expect(hotJournal, isTrue, reason: 'das Journal der offenen Transaktion');
     await r.crash();
     await snapshot.copy(file.path);
     await _copyOrNone(snapshotJournal, journal);
