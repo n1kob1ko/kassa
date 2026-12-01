@@ -73,6 +73,17 @@ class _Watched implements FrameChannel {
   String? get remoteAddress => _inner.remoteAddress;
 }
 
+/// Der Weg zum Scannen. Mit weniger Bewegung (disableAnimations) ohne
+/// Übergang; sonst wie bisher.
+Route<void> handheldScanRoute(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? PageRouteBuilder<void>(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, _, _) => const HandheldScanScreen(),
+      )
+    : MaterialPageRoute<void>(builder: (_) => const HandheldScanScreen());
+
 class HandheldScanScreen extends ConsumerStatefulWidget {
   const HandheldScanScreen({super.key});
 
@@ -296,7 +307,9 @@ class _HandheldScanState extends ConsumerState<HandheldScanScreen> {
                 const SizedBox(height: KassaTokens.spaceXxl),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: KassaTokens.motionFade,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : KassaTokens.motionFade,
                     child: stage,
                   ),
                 ),
@@ -369,7 +382,9 @@ class _CameraStage extends StatelessWidget {
           ),
           AnimatedOpacity(
             opacity: connecting ? 1 : 0,
-            duration: KassaTokens.motionFade,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : KassaTokens.motionFade,
             child: IgnorePointer(
               ignoring: !connecting,
               child: ColoredBox(

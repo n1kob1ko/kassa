@@ -15,6 +15,8 @@ import 'package:kassa/devices/printer.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/remote/client.dart' show LinkPhase;
+import 'package:kassa/remote/handheld_keys.dart' show MemoryIdentityStore;
+import 'package:kassa/remote/secure_link.dart' show pairingValid;
 import 'package:kassa/remote/remote_providers.dart';
 import 'package:kassa/ui/pressable.dart';
 import 'package:kassa/ui/tokens.dart';
@@ -81,26 +83,39 @@ Future<void> Function(ProviderContainer c) _language(AppLanguage lang) =>
       await settings.save((await settings.current()).copyWith(language: lang));
     };
 
-/// Wie lange ein Bildschirm höchstens in Bewegung sein darf (mit weniger
-/// Bewegung kürzer).
-Duration _settleLimit = const Duration(minutes: 10);
+/// Mit weniger Bewegung: nach jedem Bild darf keine Animation mehr laufen
+/// (kein Ticker). [_settle] und [_tap] prüfen das dann nach jedem einzelnen
+/// Bild, nicht erst, wenn alles ruht.
+bool _noMotion = false;
 
-Future<void> _settle(WidgetTester t) async {
+/// Wo zuletzt eine Animation lief, obwohl [_noMotion] gilt.
+final _moving = <String>[];
+
+void _expectStill(WidgetTester t, String where) {
+  if (_noMotion && t.binding.transientCallbackCount > 0) _moving.add(where);
+}
+
+/// Die Uhren laufen ein Stück (Antworten der Kassa kommen an), dann ruht
+/// jede Bewegung.
+Future<void> _settle(WidgetTester t, [String where = '']) async {
   for (var i = 0; i < 6; i++) {
     await handheldTick(t);
+    _expectStill(t, '$where (Schritt $i)');
   }
   await t.pumpAndSettle(
     const Duration(milliseconds: 100),
     EnginePhase.sendSemanticsUpdate,
-    _settleLimit,
   );
 }
 
 Future<void> _tap(WidgetTester t, String key) async {
   await t.ensureVisible(_key(key));
-  await _settle(t);
+  await _settle(t, 'vor $key');
   await t.tap(_key(key));
-  await _settle(t);
+  // Genau ein Bild ohne Dauer: mit weniger Bewegung steht alles schon.
+  await t.pump();
+  _expectStill(t, 'Tipp auf $key');
+  await _settle(t, 'nach $key');
 }
 
 LinkPhase _phase(WidgetTester t) =>
@@ -214,6 +229,51 @@ Future<void> _run(
   double textScale = 1.0,
   Brightness brightness = Brightness.light,
 }) async {
+  // Erster Start: der erste Bildschirm, Scannen, Kamera verweigert, Code
+  // gilt nicht mehr, verbunden.
+  final first = await startRegister(t);
+  final hub = first.ensureHub();
+  final lens = FakeCamera();
+  await startHandheldApp(
+    t,
+    first,
+    camera: lens,
+    ids: MemoryIdentityStore(),
+    size: _phone,
+    textScale: textScale,
+    brightness: brightness,
+    prepare: _language(lang),
+  );
+  await handheldUntil(t, _key('setup-handheld'));
+  await _settle(t);
+  await check('Einrichtung');
+  await _tap(t, 'setup-handheld');
+  await handheldUntil(t, _key('fake-camera'));
+  await _settle(t);
+  await check('Scannen');
+  lens.deny();
+  await _settle(t);
+  expect(_key('camera-retry'), findsOneWidget);
+  await check('Kamera verweigert');
+  await _tap(t, 'camera-retry');
+  await handheldUntil(t, _key('fake-camera'));
+  final old = await newPairing(t, hub);
+  first.clock.value = first.clock.value.add(
+    pairingValid + const Duration(seconds: 1),
+  );
+  lens.read(old.encode());
+  await handheldUntil(t, _key('scan-again'));
+  await _settle(t);
+  await check('Code gilt nicht mehr');
+  await _tap(t, 'scan-again');
+  await handheldUntil(t, _key('fake-camera'));
+  final code = await newPairing(t, hub);
+  lens.read(code.encode());
+  await handheldUntil(t, _key('handheld-paired'));
+  await _settle(t);
+  await check('Verbunden');
+  await endHandheldApp(t, first);
+
   final register = await startRegister(t);
   await _twoRounds(t, register);
   await startPairedHandheld(
@@ -297,12 +357,20 @@ Future<void> _run(
   await _tap(t, 'hh-rescan');
   await handheldUntil(t, _key('fake-camera'));
   await _settle(t);
-  await check('Scannen');
+  await check('Neu scannen');
   await endHandheldApp(t, r);
 }
 
+/// Die Tasten der drei alten Wege am ersten Bildschirm (die Kassa).
+const _oldWays = {'setup-pair', 'setup-no-server', 'setup-file', 'setup-demo'};
+
 /// Die Bildschirme in der Reihenfolge von [_run].
 const _allScreens = [
+  'Einrichtung',
+  'Scannen',
+  'Kamera verweigert',
+  'Code gilt nicht mehr',
+  'Verbunden',
   'PIN',
   'Sprache',
   'Tische',
@@ -321,7 +389,7 @@ const _allScreens = [
   'Kassa nicht gefunden',
   'Version',
   'Entfernt',
-  'Scannen',
+  'Neu scannen',
 ];
 
 /// Das Rechteck auf dem Bildschirm, das einen Tipp annimmt: die Fläche des
@@ -332,8 +400,10 @@ Rect _tapRect(WidgetTester t, Element e) {
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-/// Jede Fläche, die gerade einen Tipp annimmt (onTap oder onLongPress),
-/// mit einem Namen für die Meldung.
+/// Jede Taste mit einem Namen für die Meldung: jede [Pressable], auch eine
+/// gesperrte (sie nimmt den Tipp an, sobald sie frei ist; gemessen wird ihr
+/// GestureDetector), und jede andere Fläche, die gerade einen Tipp annimmt
+/// (GestureDetector oder InkResponse mit onTap oder onLongPress).
 List<(String, Rect)> _tapTargets(WidgetTester t) {
   final out = <(String, Rect)>[];
   final tappable = find.byWidgetPredicate(
@@ -343,7 +413,18 @@ List<(String, Rect)> _tapTargets(WidgetTester t) {
       _ => false,
     },
   );
-  for (final e in tappable.evaluate()) {
+  final elements = <Element>{
+    ...tappable.evaluate(),
+    for (final p in find.byType(Pressable).evaluate())
+      find
+          .descendant(
+            of: find.byElementPredicate((e) => identical(e, p)),
+            matching: find.byType(GestureDetector),
+          )
+          .evaluate()
+          .first,
+  };
+  for (final e in elements) {
     final rect = _tapRect(t, e);
     // Der Name: der eigene Schlüssel oder der nächste darüber.
     String name = '';
@@ -377,12 +458,36 @@ void main() {
         }
         final small = [
           for (final (name, r) in targets)
+            // Die drei alten Wege am ersten Bildschirm gehören der Kassa
+            // (Tablet quer, Stelle S) und werden hier nicht gemessen; nur
+            // "Als Handgerät verbinden" muss am Telefon 56 dp haben. Fund:
+            // setup-demo ist hochkant nur 48 dp hoch (siehe Bericht).
+            if (!(screen == 'Einrichtung' && _oldWays.contains(name)))
             if (r.width < KassaTokens.handheldMinTap - 0.01 ||
                 r.height < KassaTokens.handheldMinTap - 0.01)
               '$name ${r.width.toStringAsFixed(1)} x '
                   '${r.height.toStringAsFixed(1)}',
         ];
         expect(small, isEmpty, reason: 'zu klein auf "$screen"');
+        // Gesperrte Tasten zählen mit: auf "Stornieren" (Menge 1, noch kein
+        // Grund) sind Minus, Plus und "Stornieren" gesperrt, in "Neu" das
+        // Minus der Zeile mit Menge 1.
+        final names = {for (final (name, _) in targets) name};
+        if (screen == 'Stornieren') {
+          for (final k in [
+            'hh-cancel-minus',
+            'hh-cancel-plus',
+            'hh-cancel-confirm',
+          ]) {
+            expect(names, contains(k), reason: screen);
+          }
+        }
+        if (screen == 'Neu') {
+          expect(
+            names.where((n) => n.startsWith('hh-line-minus-')),
+            isNotEmpty,
+          );
+        }
         if (screen.startsWith('Karte') || screen == 'Bestellt') {
           // Der Balken: "Neu" und "Bestellen".
           for (final k in ['hh-new-open', 'hh-place']) {
@@ -424,7 +529,11 @@ void main() {
           final home = find.byType(Scaffold).last;
           expect(
             Directionality.of(t.element(home)),
-            lang.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            // Die Einrichtung bleibt Deutsch, von links nach rechts (app.dart,
+            // Task 10); alles danach folgt der Sprache.
+            lang.isRtl && screen != 'Einrichtung'
+                ? TextDirection.rtl
+                : TextDirection.ltr,
             reason: screen,
           );
           expect(
@@ -517,10 +626,9 @@ void main() {
       t.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      // Jeder Übergang ist nach einer Sekunde vorbei (sonst scheitert
-      // pumpAndSettle).
-      _settleLimit = const Duration(seconds: 1);
-      addTearDown(() => _settleLimit = const Duration(minutes: 10));
+      _noMotion = true;
+      _moving.clear();
+      addTearDown(() => _noMotion = false);
       var seen = 0;
       await _run(t, (screen) async {
         seen++;
@@ -528,10 +636,46 @@ void main() {
           MediaQuery.disableAnimationsOf(t.element(find.byType(Scaffold).last)),
           isTrue,
         );
-        // Keine Animation läuft mehr.
-        expect(t.binding.transientCallbackCount, 0, reason: screen);
+        _expectStill(t, screen);
       });
       expect(seen, _allScreens.length);
+      // Nach keinem Tipp und keinem Bild lief noch eine Animation. Der
+      // Übergang vom ersten Bildschirm zum Scannen (setup_screen.dart, ein
+      // Baustein der Kassa) ist offen und hat seinen eigenen Test unten.
+      expect(
+        _moving.where((m) => !m.contains('setup-handheld')),
+        isEmpty,
+      );
+    },
+  );
+
+  testWidgets(
+    'weniger Bewegung: "Als Handgerät verbinden" am ersten Bildschirm öffnet '
+    'das Scannen ohne Übergang (offen: der Übergang kommt aus '
+    'setup_screen.dart, einem Baustein der Kassa)',
+    (t) async {
+      t.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final r = await startRegister(t);
+      await startHandheldApp(
+        t,
+        r,
+        camera: FakeCamera(),
+        ids: MemoryIdentityStore(),
+        size: _phone,
+      );
+      await handheldUntil(t, _key('setup-handheld'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(_key('setup-handheld'));
+      await t.pumpAndSettle();
+      await t.tap(_key('setup-handheld'));
+      await t.pump();
+      await t.pump();
+      expect(_key('fake-camera'), findsOneWidget);
+      expect(t.binding.transientCallbackCount, 0);
+      await t.pumpAndSettle();
+      await endHandheldApp(t, r);
     },
   );
 }

@@ -118,9 +118,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// "Neu scannen": die Kamera. Ein neuer Code ersetzt Kennung und Schlüssel
   /// (der Bildschirm schreibt sie); danach gleich neu verbinden.
   Future<void> _rescan() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const HandheldScanScreen()),
-    );
+    await Navigator.of(context).push(handheldScanRoute(context));
     if (!mounted) return;
     _retry();
   }
