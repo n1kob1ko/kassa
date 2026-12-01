@@ -155,10 +155,15 @@ class UndoToastView extends StatelessWidget {
     super.key = const Key('undo-toast'),
     required this.message,
     this.onUndo,
+    this.undoTapSize = KassaTokens.minTap,
   });
 
   final String message;
   final VoidCallback? onUndo;
+
+  /// Höhe der Taste "Rückgängig" (an der Kassa [KassaTokens.minTap], am
+  /// Handgerät [KassaTokens.handheldMinTap]).
+  final double undoTapSize;
 
   @override
   Widget build(BuildContext context) {
@@ -200,9 +205,9 @@ class UndoToastView extends StatelessWidget {
               Pressable(
                 key: const Key('undo'),
                 onTap: onUndo,
-                minTapSize: const Size(0, KassaTokens.minTap),
+                minTapSize: Size(0, undoTapSize),
                 child: Container(
-                  height: KassaTokens.minTap,
+                  height: undoTapSize,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   alignment: Alignment.center,
                   child: Text(

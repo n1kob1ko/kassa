@@ -873,6 +873,7 @@ Future<void> startHandheldApp(
   String Function()? version,
   Completer<void> Function()? dialGate,
   Future<void> Function(ProviderContainer c)? prepare,
+  List<Override> extraOverrides = const [],
 }) async {
   final overrides = [
     ...await memoryOverrides(seeded: false),
@@ -883,6 +884,7 @@ Future<void> startHandheldApp(
       version: version,
       dialGate: dialGate,
     ),
+    ...extraOverrides,
   ];
   if (prepare != null) {
     final c = ProviderContainer(overrides: overrides);
@@ -941,6 +943,7 @@ Future<void> startPairedHandheld(
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
   Future<void> Function(ProviderContainer c)? prepare,
+  List<Override> extraOverrides = const [],
 }) async {
   final paired = await pairedIdentity(t, register);
   await startHandheldApp(
@@ -951,6 +954,7 @@ Future<void> startPairedHandheld(
     size: size,
     brightness: brightness,
     textScale: textScale,
+    extraOverrides: extraOverrides,
     prepare: (c) async {
       await c
           .read(settingsRepositoryProvider)
@@ -1005,6 +1009,7 @@ Future<void> startLoggedInHandheld(
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
   Future<void> Function(ProviderContainer c)? prepare,
+  List<Override> extraOverrides = const [],
 }) async {
   await startPairedHandheld(
     t,
@@ -1013,6 +1018,7 @@ Future<void> startLoggedInHandheld(
     brightness: brightness,
     textScale: textScale,
     prepare: prepare,
+    extraOverrides: extraOverrides,
   );
   await enterHandheldPin(t, pin);
   await handheldUntil(t, find.byKey(const Key('handheld-tables')));

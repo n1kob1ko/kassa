@@ -135,7 +135,16 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
       _message = null;
       _dismissUndo();
     });
-    final outcome = await _drafts.place(_place, widget.target.remote);
+    final PlaceOutcome outcome;
+    try {
+      outcome = await _drafts.place(_place, widget.target.remote);
+    } on Object {
+      // Ein Fehler beim Schreiben in die eigene Datenbank: kein Weg zur
+      // Kassa wird wiederholt; was der Bildschirm sagt, folgt dem Zustand,
+      // den HandheldDrafts hinterlassen hat.
+      if (mounted) _afterError();
+      return;
+    }
     if (!mounted) return;
     final l = L10n.of(context);
     final menuText = ref.read(menuTextProvider);
@@ -175,6 +184,33 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
         widget.onTables();
       }
     }
+  }
+
+  /// "Bestellen" endete mit einem Fehler am Handgerät selbst. Drei Fälle,
+  /// je nach dem, wo [HandheldDrafts.place] stehen blieb:
+  /// - "Neu" ist weg: die Kassa hat die Runde gespeichert (nur das Löschen
+  ///   am Gerät scheiterte). Zurück zu den Tischen, ohne Satz; die Kachel
+  ///   zeigt die Bestellung.
+  /// - "Neu" ist in Zweifel: der Auftrag ging hinaus, die Antwort fehlt. Die
+  ///   Taste bleibt gesperrt wie bei keiner Antwort; HandheldDrafts fragt die
+  ///   Kassa (sendet den Auftrag nicht noch einmal).
+  /// - sonst ist nichts ausgeführt: der Satz für `failed`, "Neu" bleibt.
+  void _afterError() {
+    final draft = _drafts.drafts.value[_place];
+    if (draft == null) {
+      setState(() => _sending = false);
+      widget.onTables();
+      return;
+    }
+    if (draft.inDoubt) {
+      setState(() => _sending = false);
+      unawaited(_drafts.resolveDoubts().catchError((Object _) {}));
+      return;
+    }
+    setState(() {
+      _sending = false;
+      _message = L10n.of(context).handheldRefusedFailed;
+    });
   }
 
   /// Die offene Bestellung an diesem Platz im Stand der Kassa.
@@ -349,6 +385,7 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
                           child: UndoToastView(
                             message: undo.message,
                             onUndo: _restore,
+                            undoTapSize: KassaTokens.handheldMinTap,
                           ),
                         ),
                       ),

@@ -94,6 +94,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
       ref.read(sessionProvider.notifier).adopt(staff);
       if (staff == null) {
         _knownSlips = null;
+        _placed = null;
         if (_target != null) setState(() => _target = null);
       }
     });
@@ -171,6 +172,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         ),
       );
     }
+    // Der Satz geht genau einmal an die Tische, die jetzt entstehen; nie an
+    // eine spätere Anmeldung oder nach einem neuen Verbinden.
+    final placed = target == null ? _placed : null;
+    _placed = null;
     final Widget body = target != null
         ? HandheldOrderScreen(
             key: const Key('handheld-order'),
@@ -180,7 +185,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
           )
         : HandheldTablesScreen(
             key: const Key('handheld-tables'),
-            placed: _placed,
+            placed: placed,
             onOpen: (t) => setState(() {
               _target = t;
               _placed = null;
