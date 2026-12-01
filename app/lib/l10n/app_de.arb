@@ -4619,5 +4619,37 @@
   "handheldPayTooLittle": "Gegeben ist weniger als der Betrag.",
   "@handheldPayTooLittle": {
     "description": "Satz am Handgerät beim Barzahlen: Der Betrag Gegeben liegt unter der Summe."
+  },
+  "handheldPayOpen": "Offen",
+  "@handheldPayOpen": {
+    "description": "Zeile über \"Zahlen\" im Balken der Bestellung am Handgerät, wenn unter \"Neu\" nichts liegt: daneben der offene Betrag (\"Offen · 61,00 €\")."
+  },
+  "handheldSplitCount": "{chosen} von {open}",
+  "@handheldSplitCount": {
+    "description": "Am Handgerät beim getrennten Zahlen, am Ende einer Zeile: so viele Stück dieser Zeile liegen auf diesem Bon, von so vielen offenen (\"2 von 3\"). Ein Tipp darauf nimmt eines zurück.",
+    "placeholders": {
+      "chosen": {
+        "type": "int",
+        "example": "2"
+      },
+      "open": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "handheldSplitSum": "Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}}",
+  "@handheldSplitSum": {
+    "description": "Am Handgerät beim getrennten Zahlen, über \"Weiter\": wie viele Stück auf diesem Bon liegen. Daneben steht die Summe (\"Dieser Bon: 2 Stück · 18,40 €\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "handheldSplitLess": "Ein Stück zurück",
+  "@handheldSplitLess": {
+    "description": "Für Bildschirmleser: die Zahl \"2 von 3\" am Handgerät beim getrennten Zahlen; ein Tipp nimmt ein Stück von diesem Bon zurück."
   }
 }

@@ -9,7 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart' show translationRepositoryProvider;
-import '../../domain/order.dart' show OrderKind;
+import '../../core/money.dart';
+import '../../domain/order.dart' show Order, OrderKind;
 import '../../l10n/generated/l10n.dart';
 import '../../remote/client.dart' show LinkPhase;
 import '../../remote/command.dart';
@@ -17,7 +18,7 @@ import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
 import '../../remote/secure_link.dart' show DeviceIdentity;
 import '../../ui/kassa_logo.dart';
-import '../../ui/ltr.dart' show nameIsolateIn;
+import '../../ui/ltr.dart' show Ltr, nameIsolateIn;
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart' show UndoToastView;
 import '../login/pin_screen.dart' show LoginLanguageButton;
@@ -27,6 +28,7 @@ import 'handheld_blocked_screens.dart';
 import 'handheld_commands.dart';
 import 'handheld_drafts.dart' show DoubtResolved, HandheldDrafts, Placed;
 import 'handheld_order_screen.dart';
+import 'handheld_pay_choice.dart';
 import 'handheld_pin_screen.dart';
 import 'handheld_scan_screen.dart';
 import 'handheld_tables_screen.dart';
@@ -59,6 +61,11 @@ import 'link_status.dart';
 /// nachsehen, ob Tisch 5 bestellt ist." (ist niemand angemeldet, nach der
 /// Anmeldung). Beendet die Kassa die Anmeldung
 /// (nicht das Gerät selbst), steht an der PIN "Bitte neu anmelden.".
+///
+/// Zahlen (Stufe 4b-2a): "Alles" und "Weiter" in der Bestellung führen zu
+/// "Bar" mit den gewählten Stück und ihrer Summe; bis Task 11 steht dort
+/// [HandheldCashPlaceholder] (`hh-cash`), dessen "Zurück" wieder zur
+/// Bestellung führt.
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -69,6 +76,9 @@ class HandheldHome extends ConsumerStatefulWidget {
 class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// Der Tisch (oder die Theke), der gerade offen ist.
   HandheldTarget? _target;
+
+  /// "Bar" für diese Stück der Bestellung an [_target].
+  ({Order order, HandheldPayUnits units, int dueCents})? _cash;
 
   /// "Tisch 5: bestellt." für die Tische, nach "Bestellen".
   String? _placed;
@@ -361,6 +371,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     setState(() {
       if (_toast != null && _toastFromDoubt) _hideToast();
       _target = null;
+      _cash = null;
       _placed = logout
           ? null
           : l.handheldPlaced(handheldPlaceName(l, p.kind, p.number));
@@ -397,6 +408,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         if (_target != null || _toast != null) {
           setState(() {
             _target = null;
+            _cash = null;
             _hideToast();
           });
         }
@@ -532,14 +544,29 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
               undoTapSize: KassaTokens.handheldMinTap,
             ),
           );
-    final Widget body = target != null
+    final cash = _cash;
+    final Widget body = target != null && cash != null
+        ? HandheldCashPlaceholder(
+            key: const Key('hh-cash'),
+            order: cash.order,
+            units: cash.units,
+            dueCents: cash.dueCents,
+            onBack: () => setState(() => _cash = null),
+          )
+        : target != null
         ? HandheldOrderScreen(
             key: const Key('handheld-order'),
             target: target,
-            onTables: () => setState(() => _target = null),
+            onTables: () => setState(() {
+              _target = null;
+              _cash = null;
+            }),
             onPlaced: _onPlaced,
             onMoved: (next) => setState(() => _target = next),
             onHandedOver: _onHandedOver,
+            onPay: (order, units, dueCents) => setState(
+              () => _cash = (order: order, units: units, dueCents: dueCents),
+            ),
             toast: toast,
           )
         : HandheldTablesScreen(
@@ -549,6 +576,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             onLogout: _logout,
             onOpen: (t) => setState(() {
               _target = t;
+              _cash = null;
               _placed = null;
             }),
           );
@@ -566,6 +594,69 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             const ConnectionBar(),
             Expanded(
               child: AnimatedSwitcher(duration: duration, child: body),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bis Task 11 der Platz von "Bar" (`hh-cash`): oben "Zurück"
+/// (`hh-cash-back`, [onBack]) und der Platz, darunter "Zu zahlen" mit
+/// [dueCents]. [order] und [units] sind, was "Bar abschließen" bezahlen
+/// wird.
+class HandheldCashPlaceholder extends StatelessWidget {
+  const HandheldCashPlaceholder({
+    super.key,
+    required this.order,
+    required this.units,
+    required this.dueCents,
+    required this.onBack,
+  });
+
+  final Order order;
+  final HandheldPayUnits units;
+  final int dueCents;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final l = L10n.of(context);
+    final style = Theme.of(context).textTheme.titleLarge!.copyWith(
+      fontWeight: FontWeight.w800,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack();
+      },
+      child: ColoredBox(
+        color: c.ground,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HandheldScreenHeader(
+              backKey: const Key('hh-cash-back'),
+              title: handheldPlaceName(l, order.kind, order.number),
+              onBack: onBack,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(KassaTokens.spaceXl),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l.kassaAmountDue, style: style)),
+                  Ltr(
+                    child: Text(
+                      formatEuro(dueCents),
+                      key: const Key('hh-cash-due'),
+                      style: style,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

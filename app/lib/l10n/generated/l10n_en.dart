@@ -3198,4 +3198,26 @@ class L10nEn extends L10n {
 
   @override
   String get handheldPayTooLittle => 'Given is less than the amount due.';
+
+  @override
+  String get handheldPayOpen => 'Open';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen of $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'This bill: $_temp0';
+  }
+
+  @override
+  String get handheldSplitLess => 'One item back';
 }

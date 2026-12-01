@@ -187,6 +187,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Please check at the register whether Table 5 is ordered.". Passt das?',
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.". Passt "listen" für "lauschen"?',
+    'handheldPayOpen': 'Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste): "Open". Passt "Open" für den offenen Betrag, oder besser "Due"?',
+    'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste): "2 of 3". Passt das?',
+    'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste; "Bon" wie bei "Diese Rechnung" als "bill"): "This bill: 2 items". Passt das?',
+    'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste): "One item back". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -332,6 +336,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。". Passt "监听" für "lauschen"?',
     'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "收银机正在日结。请稍等。". Passt das?',
     'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "收款金额少于应付金额。". Passt das?',
+    'handheldPayOpen': 'Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "未付". Passt das für den offenen Betrag?',
+    'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das?',
+    'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "本张账单：2 件". Passt das?',
+    'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "退回一件". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -480,6 +488,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"?',
     'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.". Passt das?',
     'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "Verilen tutar ödenecek tutardan az.". Passt das?',
+    'handheldPayOpen': 'Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "Açık". Passt das für den offenen Betrag, oder besser "Kalan"?',
+    'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das?',
+    'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "Bu hesap: 2 adet". Passt das?',
+    'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "Bir adet geri". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -628,6 +640,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.". Passt "الاستماع" für "lauschen"?',
     'handheldRefusedCounting': 'Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.". Passt das?',
     'handheldPayTooLittle': 'Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "المبلغ المدفوع أقل من المستحق.". Passt das?',
+    'handheldPayOpen': 'Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "المتبقي" (das Verbleibende). Passt das für den offenen Betrag?',
+    'handheldSplitCount': 'Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 من 3". Passt das?',
+    'handheldSplitSum': 'Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"; Mehrzahl nach den arabischen Formen): "هذه الفاتورة: قطعتان". Passt das?',
+    'handheldSplitLess': 'Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "إرجاع قطعة واحدة". Passt das?',
   },
 };
 

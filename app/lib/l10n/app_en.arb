@@ -890,5 +890,9 @@
   "handheldSignInAgain": "Please log in again.",
   "handheldRefusedCounting": "The register is closing the day. Please wait a moment.",
   "handheldPayAtRegister": "Please take payment at the register.",
-  "handheldPayTooLittle": "Given is less than the amount due."
+  "handheldPayTooLittle": "Given is less than the amount due.",
+  "handheldPayOpen": "Open",
+  "handheldSplitCount": "{chosen} of {open}",
+  "handheldSplitSum": "This bill: {count, plural, =1{1 item} other{{count} items}}",
+  "handheldSplitLess": "One item back"
 }

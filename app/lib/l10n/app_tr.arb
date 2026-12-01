@@ -890,5 +890,9 @@
   "handheldSignInAgain": "Lütfen yeniden giriş yapın.",
   "handheldRefusedCounting": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.",
   "handheldPayAtRegister": "Lütfen kasada tahsil edin.",
-  "handheldPayTooLittle": "Verilen tutar ödenecek tutardan az."
+  "handheldPayTooLittle": "Verilen tutar ödenecek tutardan az.",
+  "handheldPayOpen": "Açık",
+  "handheldSplitCount": "{chosen} / {open}",
+  "handheldSplitSum": "Bu hesap: {count} adet",
+  "handheldSplitLess": "Bir adet geri"
 }

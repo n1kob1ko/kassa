@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 891 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 895 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1043,6 +1043,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin. | Handgerät: `handheldRefusedCounting` |
 | Bitte an der Kassa kassieren. | Lütfen kasada tahsil edin. | Handgerät: `handheldPayAtRegister` |
 | Gegeben ist weniger als der Betrag. | Verilen tutar ödenecek tutardan az. | Handgerät: `handheldPayTooLittle` |
+| Offen | Açık | Handgerät: `handheldPayOpen` |
+| {chosen} von {open} | {chosen} / {open} | Handgerät: `handheldSplitCount` |
+| Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | Bu hesap: {count} adet | Handgerät: `handheldSplitSum` |
+| Ein Stück zurück | Bir adet geri | Handgerät: `handheldSplitLess` |
 
 ## Verbindung zur Kassa
 
@@ -1166,5 +1170,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor. | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"? |
 | Handgerät: `handheldRefusedCounting` | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin. | Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.". Passt das? |
 | Handgerät: `handheldPayTooLittle` | Gegeben ist weniger als der Betrag. | Verilen tutar ödenecek tutardan az. | Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "Verilen tutar ödenecek tutardan az.". Passt das? |
+| Handgerät: `handheldPayOpen` | Offen | Açık | Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "Açık". Passt das für den offenen Betrag, oder besser "Kalan"? |
+| Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} / {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das? |
+| Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | Bu hesap: {count} adet | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "Bu hesap: 2 adet". Passt das? |
+| Handgerät: `handheldSplitLess` | Ein Stück zurück | Bir adet geri | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "Bir adet geri". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

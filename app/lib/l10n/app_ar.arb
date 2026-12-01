@@ -890,5 +890,9 @@
   "handheldSignInAgain": "يرجى تسجيل الدخول من جديد.",
   "handheldRefusedCounting": "الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.",
   "handheldPayAtRegister": "الرجاء التحصيل عند الكاشير.",
-  "handheldPayTooLittle": "المبلغ المدفوع أقل من المستحق."
+  "handheldPayTooLittle": "المبلغ المدفوع أقل من المستحق.",
+  "handheldPayOpen": "المتبقي",
+  "handheldSplitCount": "{chosen} من {open}",
+  "handheldSplitSum": "هذه الفاتورة: {count, plural, zero{لا قطع} one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "handheldSplitLess": "إرجاع قطعة واحدة"
 }

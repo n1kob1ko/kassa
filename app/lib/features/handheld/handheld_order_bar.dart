@@ -1,7 +1,8 @@
 // Stufe 4b-1 (Spec 5.3): der Balken unten in der Bestellung am Handgerät,
 // immer ganz zu sehen: der Satz einer Ablehnung (wenn es einen gibt),
 // Anzahl und Summe von "Neu" mit dem Pfeil zum Blatt, darunter "Bestellen"
-// über die volle Breite.
+// über die volle Breite. Stufe 4b-2a (Spec 5.1): Ist "Neu" leer und an der
+// Bestellung etwas offen, steht dort "Offen" mit dem Betrag und "Zahlen".
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,11 @@ import '../../ui/tokens.dart';
 /// [message] gar nichts. Mit [waiting] (keine Verbindung) ist "Bestellen"
 /// gesperrt und trägt diesen Satz ("Noch nicht in der Küche. Warte auf die
 /// Kassa …") statt des Worts.
+///
+/// Mit [payCents] (Stufe 4b-2a: "Neu" ist leer, an der Bestellung ist etwas
+/// offen) steht statt Anzahl und Summe "Offen" mit diesem Betrag
+/// (`hh-order-open`) und statt "Bestellen" die Taste "Zahlen" (`hh-pay`),
+/// ohne [onPay] gesperrt.
 class HandheldOrderBar extends StatelessWidget {
   const HandheldOrderBar({
     super.key = const Key('hh-order-bar'),
@@ -35,6 +41,8 @@ class HandheldOrderBar extends StatelessWidget {
     this.message,
     this.actions = true,
     this.waiting,
+    this.payCents,
+    this.onPay,
   });
 
   final int count;
@@ -46,6 +54,8 @@ class HandheldOrderBar extends StatelessWidget {
   final String? message;
   final bool actions;
   final String? waiting;
+  final int? payCents;
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +91,18 @@ class HandheldOrderBar extends StatelessWidget {
               padding: const EdgeInsets.only(top: KassaTokens.spaceSm),
               child: _Message(key: const Key('hh-order-message'), text: message!),
             ),
-          if (actions) ...[
+          if (actions && payCents != null) ...[
+            _OpenRow(cents: payCents!, style: style),
+            PrimaryButton(
+              key: const Key('hh-pay'),
+              label: l.orderPay,
+              icon: LucideIcons.wallet,
+              solid: true,
+              labelSize: 20,
+              height: KassaTokens.handheldPlaceHeight,
+              onPressed: onPay,
+            ),
+          ] else if (actions) ...[
             Pressable(
               key: const Key('hh-new-open'),
               onTap: onToggleSheet,
@@ -152,6 +173,46 @@ class HandheldOrderBar extends StatelessWidget {
                 onPressed: onPlace,
               ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Offen · 61,00 €" über "Zahlen", so hoch wie die Zeile von "Neu".
+class _OpenRow extends StatelessWidget {
+  const _OpenRow({required this.cents, required this.style});
+
+  final int cents;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final l = L10n.of(context);
+    return Container(
+      key: const Key('hh-order-open'),
+      constraints: const BoxConstraints(minHeight: KassaTokens.handheldMinTap),
+      padding: const EdgeInsetsDirectional.only(start: KassaTokens.spaceXs),
+      child: Row(
+        children: [
+          Flexible(
+            child: Text(
+              l.handheldPayOpen,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+          Text(' · ', style: style.copyWith(color: c.ink2)),
+          Ltr(
+            child: Text(
+              formatEuro(cents),
+              key: const Key('hh-order-open-total'),
+              maxLines: 1,
+              style: style.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
         ],
       ),
     );

@@ -5455,6 +5455,30 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Gegeben ist weniger als der Betrag.'**
   String get handheldPayTooLittle;
+
+  /// Zeile über "Zahlen" im Balken der Bestellung am Handgerät, wenn unter "Neu" nichts liegt: daneben der offene Betrag ("Offen · 61,00 €").
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get handheldPayOpen;
+
+  /// Am Handgerät beim getrennten Zahlen, am Ende einer Zeile: so viele Stück dieser Zeile liegen auf diesem Bon, von so vielen offenen ("2 von 3"). Ein Tipp darauf nimmt eines zurück.
+  ///
+  /// In de, this message translates to:
+  /// **'{chosen} von {open}'**
+  String handheldSplitCount(int chosen, int open);
+
+  /// Am Handgerät beim getrennten Zahlen, über "Weiter": wie viele Stück auf diesem Bon liegen. Daneben steht die Summe ("Dieser Bon: 2 Stück · 18,40 €").
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}}'**
+  String handheldSplitSum(int count);
+
+  /// Für Bildschirmleser: die Zahl "2 von 3" am Handgerät beim getrennten Zahlen; ein Tipp nimmt ein Stück von diesem Bon zurück.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Stück zurück'**
+  String get handheldSplitLess;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

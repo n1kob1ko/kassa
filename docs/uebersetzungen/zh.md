@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 891 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 895 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1043,6 +1043,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | 收银机正在日结。请稍等。 | Handgerät: `handheldRefusedCounting` |
 | Bitte an der Kassa kassieren. | 请在收银机收款。 | Handgerät: `handheldPayAtRegister` |
 | Gegeben ist weniger als der Betrag. | 收款金额少于应付金额。 | Handgerät: `handheldPayTooLittle` |
+| Offen | 未付 | Handgerät: `handheldPayOpen` |
+| {chosen} von {open} | {chosen} / {open} | Handgerät: `handheldSplitCount` |
+| Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | 本张账单：{count} 件 | Handgerät: `handheldSplitSum` |
+| Ein Stück zurück | 退回一件 | Handgerät: `handheldSplitLess` |
 
 ## Verbindung zur Kassa
 
@@ -1168,3 +1172,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | 收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。 | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。". Passt "监听" für "lauschen"? |
 | Handgerät: `handheldRefusedCounting` | Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten. | 收银机正在日结。请稍等。 | Satz am Handgerät, wenn die Kassa gerade die Lade zählt (nicht in der Wortliste, neu): "Die Kassa macht gerade den Tagesabschluss. Bitte kurz warten.": "收银机正在日结。请稍等。". Passt das? |
 | Handgerät: `handheldPayTooLittle` | Gegeben ist weniger als der Betrag. | 收款金额少于应付金额。 | Satz am Handgerät, wenn Gegeben unter der Summe liegt (nicht in der Wortliste, neu): "Gegeben ist weniger als der Betrag.": "收款金额少于应付金额。". Passt das? |
+| Handgerät: `handheldPayOpen` | Offen | 未付 | Zeile über "Zahlen" am Handgerät, "Offen · 61,00 €" (nicht in der Wortliste, neu): "未付". Passt das für den offenen Betrag? |
+| Handgerät: `handheldSplitCount` | {chosen} von {open} | {chosen} / {open} | Zahl am Ende einer Zeile beim getrennten Zahlen am Handgerät, "2 von 3" (nicht in der Wortliste, neu): "2 / 3". Passt das? |
+| Handgerät: `handheldSplitSum` | Dieser Bon: {count, plural, =1{1 Stück} other{{count} Stück}} | 本张账单：{count} 件 | Zeile über "Weiter" beim getrennten Zahlen am Handgerät, "Dieser Bon: 2 Stück" (nicht in der Wortliste, neu; "Bon" wie bei "Diese Rechnung"): "本张账单：2 件". Passt das? |
+| Handgerät: `handheldSplitLess` | Ein Stück zurück | 退回一件 | Für den Bildschirmleser an der Zahl "2 von 3" (nicht in der Wortliste, neu): "退回一件". Passt das? |

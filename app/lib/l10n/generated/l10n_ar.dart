@@ -3233,4 +3233,30 @@ class L10nAr extends L10n {
 
   @override
   String get handheldPayTooLittle => 'المبلغ المدفوع أقل من المستحق.';
+
+  @override
+  String get handheldPayOpen => 'المتبقي';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen من $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قطعة',
+      many: '$count قطعة',
+      few: '$count قطع',
+      two: 'قطعتان',
+      one: 'قطعة واحدة',
+      zero: 'لا قطع',
+    );
+    return 'هذه الفاتورة: $_temp0';
+  }
+
+  @override
+  String get handheldSplitLess => 'إرجاع قطعة واحدة';
 }

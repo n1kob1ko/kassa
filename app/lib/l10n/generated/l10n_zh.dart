@@ -3117,4 +3117,20 @@ class L10nZh extends L10n {
 
   @override
   String get handheldPayTooLittle => '收款金额少于应付金额。';
+
+  @override
+  String get handheldPayOpen => '未付';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen / $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    return '本张账单：$count 件';
+  }
+
+  @override
+  String get handheldSplitLess => '退回一件';
 }

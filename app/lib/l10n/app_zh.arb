@@ -890,5 +890,9 @@
   "handheldSignInAgain": "请重新登录。",
   "handheldRefusedCounting": "收银机正在日结。请稍等。",
   "handheldPayAtRegister": "请在收银机收款。",
-  "handheldPayTooLittle": "收款金额少于应付金额。"
+  "handheldPayTooLittle": "收款金额少于应付金额。",
+  "handheldPayOpen": "未付",
+  "handheldSplitCount": "{chosen} / {open}",
+  "handheldSplitSum": "本张账单：{count} 件",
+  "handheldSplitLess": "退回一件"
 }

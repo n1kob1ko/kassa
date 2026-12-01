@@ -3180,4 +3180,20 @@ class L10nTr extends L10n {
 
   @override
   String get handheldPayTooLittle => 'Verilen tutar ödenecek tutardan az.';
+
+  @override
+  String get handheldPayOpen => 'Açık';
+
+  @override
+  String handheldSplitCount(int chosen, int open) {
+    return '$chosen / $open';
+  }
+
+  @override
+  String handheldSplitSum(int count) {
+    return 'Bu hesap: $count adet';
+  }
+
+  @override
+  String get handheldSplitLess => 'Bir adet geri';
 }
