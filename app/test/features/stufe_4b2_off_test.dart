@@ -8,13 +8,19 @@
 // stecken in denselben Bytes), die Zahlungen, das Protokoll und der Entwurf
 // jeder Bestellung sind Byte für Byte wie in `stufe_4b2_off_expected.json`.
 // Diese Datei hat der Test selbst mit dem Code von 1.17.0 aufgezeichnet (vor
-// jeder anderen Änderung der Stufe 4b-2a an der Datenbank), mit
+// jeder anderen Änderung der Stufe 4b-2a an der Datenbank): am Stand
+// `4aff455`, der sich unter `lib/data`, `lib/features/kassa`,
+// `lib/features/orders`, `lib/features/close` und `lib/devices` nicht von
+// 1.17.0 (`0cee8e8`) unterscheidet. Aufgerufen mit
 //
 //   KASSA_RECORD_4B2_OFF=1 flutter test test/features/stufe_4b2_off_test.dart
 //
 // Danach wird nie mehr aufgezeichnet. Kennungen, die der Zufall vergibt
 // (UUIDs von Personen, Zeilen, Tagen und Bons), werden in der Reihenfolge
 // ihres ersten Auftretens durch `<id1>`, `<id2>` … ersetzt.
+//
+// Am Ende jedes Abends sind die Tabellen `handhelds` und
+// `handheld_payments` leer (dieser Teil kam nach der Aufzeichnung dazu).
 
 import 'dart:convert';
 import 'dart:io';
@@ -149,6 +155,16 @@ Future<Map<String, Object?>> _evening(
       (await container.read(reportPrintProvider).printDay(closed!)).ok,
       isTrue,
     );
+
+    // Ohne Handgerät bleiben an der Kassa die Handgeräte und die Zahlungen
+    // am Handgerät leer (nach der Aufzeichnung dazugekommen, nicht Teil der
+    // festgehaltenen Werte).
+    for (final table in const ['handhelds', 'handheld_payments']) {
+      final rows = await shop.db
+          .customSelect('SELECT COUNT(*) AS c FROM "$table"')
+          .getSingle();
+      expect(rows.read<int>('c'), 0, reason: '$kind: $table');
+    }
 
     final names = <String, String>{};
     final orders = container.read(orderRepositoryProvider);

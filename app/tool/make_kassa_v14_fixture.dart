@@ -6,7 +6,10 @@
 // `HandheldRepository` und `HandheldDraftRepository`, damit sie genau die
 // Form haben, die 1.17.0 schreibt. Darum läuft es nur, solange
 // `KassaDatabase.schemaVersion` 14 ist (sonst bricht es ab); später mit dem
-// Stand von 1.17.0 (Commit 0cee8e8). Aufruf aus `app/`:
+// Stand von 1.17.0 (Commit 0cee8e8). Die eingecheckte Datei entstand am Stand
+// `4aff455`, der sich unter `lib/data`, `lib/features/kassa`,
+// `lib/features/orders`, `lib/features/close` und `lib/devices` nicht von
+// 1.17.0 (`0cee8e8`) unterscheidet. Aufruf aus `app/`:
 //
 //   flutter test tool/make_kassa_v14_fixture.dart
 //

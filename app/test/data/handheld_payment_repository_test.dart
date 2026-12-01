@@ -79,7 +79,13 @@ void main() {
     // Dieselbe Kennung eines Bons ein zweites Mal: wirft, nichts ändert sich.
     await expectLater(
       repo.insert(record('bon-a', sentAt: t2, number: 9)),
-      throwsA(anything),
+      throwsA(
+        isA<SqliteException>().having(
+          (e) => e.message,
+          'message',
+          contains('UNIQUE constraint failed: handheld_payments.receipt_id'),
+        ),
+      ),
     );
     expect((await repo.all()).map(flat).toList(), [flat(b), flat(a)]);
 
