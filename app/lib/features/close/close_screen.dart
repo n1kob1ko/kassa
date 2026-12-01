@@ -8,6 +8,8 @@ import '../../data/providers.dart';
 import '../../devices/printer.dart';
 import '../../domain/day.dart';
 import '../../l10n/generated/l10n.dart';
+import '../../remote/remote_providers.dart'
+    show DrawerCounting, drawerCountingProvider;
 import '../../rksv/rksv_state.dart';
 import '../../ui/dates_text.dart';
 import '../../ui/print_problem_text.dart';
@@ -248,33 +250,39 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
         showTip: settings?.cardTipEnabled ?? false,
       );
     } else if (_leaving) {
-      column = LeaveInDrawerSheet(
-        drawer: drawer,
-        countedCents: _counted,
-        expectedCents: summary.expectedCashCents,
-        input: _leaveInput,
-        onKey: (k) => setState(() => _leaveInput = _leaveInput.tap(k)),
-        onBack: () => setState(() {
-          _leaving = false;
-          _failed = false;
-        }),
-        onClose: _closeDay,
-        failed: _failed,
-        soldOutCount: ref.watch(soldOutCountProvider).value ?? 0,
+      column = _DrawerCountingMark(
+        child: LeaveInDrawerSheet(
+          drawer: drawer,
+          countedCents: _counted,
+          expectedCents: summary.expectedCashCents,
+          input: _leaveInput,
+          onKey: (k) => setState(() => _leaveInput = _leaveInput.tap(k)),
+          onBack: () => setState(() {
+            _leaving = false;
+            _failed = false;
+          }),
+          onClose: _closeDay,
+          failed: _failed,
+          soldOutCount: ref.watch(soldOutCountProvider).value ?? 0,
+        ),
       );
     } else {
-      column = CountCashSheet(
-        drawer: drawer,
-        expectedCents: summary.expectedCashCents,
-        input: _countInput,
-        onKey: (k) => setState(() => _countInput = _countInput.tap(k)),
-        onNext: () => setState(() {
-          _counted = _countInput.cents;
-          _leaveInput = _entry;
-          _leaving = true;
-          _failed = false;
-        }),
-        failed: _failed,
+      // Schritt 1 und 2 in derselben Hülle an derselben Stelle: Der Wechsel
+      // zwischen ihnen gibt die Sperre nicht kurz frei.
+      column = _DrawerCountingMark(
+        child: CountCashSheet(
+          drawer: drawer,
+          expectedCents: summary.expectedCashCents,
+          input: _countInput,
+          onKey: (k) => setState(() => _countInput = _countInput.tap(k)),
+          onNext: () => setState(() {
+            _counted = _countInput.cents;
+            _leaveInput = _entry;
+            _leaving = true;
+            _failed = false;
+          }),
+          failed: _failed,
+        ),
       );
     }
 
@@ -348,6 +356,45 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
       ],
     );
   }
+}
+
+/// Hält [drawerCountingProvider] wahr, solange es im Baum steht: um die
+/// Blätter zum Zählen der Lade. Verschwindet es, auf welchem Weg auch immer
+/// (Bargeld-Bewegung, Tag abgeschlossen, "Monat", ein anderer Bereich,
+/// Abmelden), nimmt die Kassa wieder Zahlungen der Handgeräte an.
+class _DrawerCountingMark extends ConsumerStatefulWidget {
+  const _DrawerCountingMark({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_DrawerCountingMark> createState() =>
+      _DrawerCountingMarkState();
+}
+
+class _DrawerCountingMarkState extends ConsumerState<_DrawerCountingMark> {
+  late final DrawerCounting _counting;
+
+  @override
+  void initState() {
+    super.initState();
+    _counting = ref.read(drawerCountingProvider.notifier);
+    _later(_counting.opened);
+  }
+
+  @override
+  void dispose() {
+    _later(_counting.closed);
+    super.dispose();
+  }
+
+  /// Riverpod erlaubt keine Änderung, während der Baum gebaut wird; eine
+  /// Mikroaufgabe läuft gleich nach dem Bild, vor jeder Nachricht eines
+  /// Handgeräts.
+  void _later(void Function() change) => scheduleMicrotask(change);
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Die Karte "Bestellungen" mit Abstand unter Einnahmen und Geldlade, weil

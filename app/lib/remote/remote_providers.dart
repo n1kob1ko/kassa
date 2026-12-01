@@ -27,6 +27,7 @@ import '../core/app_language.dart' show RegisterKind;
 import '../data/providers.dart';
 import '../devices/screen_on.dart';
 import '../domain/device_role.dart';
+import '../features/close/settlement_print.dart' show settlementPrintProvider;
 import '../features/handheld/handheld_drafts.dart';
 import '../features/kassa/sale_service.dart';
 import '../features/orders/interim_print.dart';
@@ -224,6 +225,39 @@ final handheldsWantedProvider = Provider.autoDispose<bool>((ref) {
   return ref.watch(handheldLiveCountProvider.select((c) => (c.value ?? 0) > 0));
 });
 
+/// Wahr, solange an der Kassa im Abschluss die Lade gezählt wird (Schritt 1
+/// "Geldlade zählen" oder Schritt 2 "In der Lade lassen" steht da). Dann
+/// bucht der Runner keine Zahlung eines Handgeräts (Spec 5.3 "Absagen"): So
+/// ändert sich das Soll nicht, während der Chef zählt. Der Abschluss meldet
+/// das Blatt an und ab, wenn es in den Baum kommt und ihn verlässt, auf
+/// welchem Weg auch immer.
+final drawerCountingProvider = NotifierProvider<DrawerCounting, bool>(
+  DrawerCounting.new,
+);
+
+class DrawerCounting extends Notifier<bool> {
+  /// Wie viele Blätter zum Zählen gerade stehen (eines; gezählt, damit ein
+  /// neues und ein altes im selben Bild sich nicht stören).
+  int _open = 0;
+
+  @override
+  bool build() => false;
+
+  /// Ein Blatt zum Zählen steht da. Ist die Kassa schon zu, tut es nichts.
+  void opened() {
+    if (!ref.mounted) return;
+    _open++;
+    state = true;
+  }
+
+  /// Ein Blatt zum Zählen ist weg. Ist die Kassa schon zu, tut es nichts.
+  void closed() {
+    if (!ref.mounted) return;
+    if (_open > 0) _open--;
+    state = _open > 0;
+  }
+}
+
 /// Die Zentrale, die gerade läuft, für den Runner (der sie nicht selbst
 /// lesen kann: sie hängt von ihm ab).
 class _HubSlot {
@@ -244,6 +278,7 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
   // demselben Dienst für Druck und Beleg wie an der Kassa.
   final sales = ref.watch(saleServiceProvider);
   final outbox = ref.watch(outboxRepositoryProvider);
+  final settlementPrint = ref.watch(settlementPrintProvider);
   var disposed = false;
   ref.onDispose(() => disposed = true);
   return CommandRunner(
@@ -288,6 +323,11 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
     remoteShown: (receiptId) => unawaited(sales.remoteShown(receiptId)),
     // Dieselbe Abfrage wie receiptSentProvider, einmal gelesen.
     receiptSent: (receiptId) => outbox.isSent(kind: 'receipt', ref: receiptId),
+    // Gelesen bei jedem Auftrag payCash, in der Warteschlange des Runners.
+    countingDrawer: () => ref.read(drawerCountingProvider),
+    settlements: ref.watch(settlementRepositoryProvider),
+    // Derselbe Ausdruck wie "Drucken" im Blatt "Abrechnung" der Kassa.
+    printSettlement: (staff) => unawaited(settlementPrint.printFor(staff)),
   );
 });
 

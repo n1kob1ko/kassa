@@ -21,6 +21,7 @@ import '../data/kitchen_slip_repository.dart';
 import '../data/order_repository.dart';
 import '../data/receipt_repository.dart';
 import '../data/settings_repository.dart';
+import '../data/settlement_repository.dart';
 import '../data/sold_out_repository.dart';
 import '../data/staff_repository.dart';
 import '../domain/cart.dart';
@@ -52,6 +53,12 @@ class CommandRunner {
   /// oder [receipts] endet `PrintReceipt`, ohne [remoteShown] oder
   /// [receipts] `ReceiptShown`, ohne [receiptSent] `ReceiptReady` mit
   /// `notAllowed`.
+  ///
+  /// Stufe 4b-2a, Meine Abrechnung: `GetSettlement` rechnet mit
+  /// [settlements] für die Person des Auftrags; [printSettlement] druckt
+  /// sie nach der Transaktion wie "Drucken" im Blatt der Kassa. Ohne
+  /// [settlements] endet `GetSettlement`, ohne [printSettlement]
+  /// `PrintSettlement` mit `notAllowed`.
   CommandRunner({
     required this._db,
     required this._orders,
@@ -73,6 +80,8 @@ class CommandRunner {
     this._printRemote,
     this._remoteShown,
     this._receiptSent,
+    this._settlements,
+    this._printSettlement,
   });
 
   final KassaDatabase _db;
@@ -94,6 +103,8 @@ class CommandRunner {
   final void Function(Receipt receipt)? _printRemote;
   final void Function(String receiptId)? _remoteShown;
   final Future<bool> Function(String receiptId)? _receiptSent;
+  final SettlementRepository? _settlements;
+  final void Function(Staff staff)? _printSettlement;
 
   /// Das Ende der Warteschlange: jeder Auftrag wartet auf den vorigen.
   Future<void> _tail = Future.value();
@@ -351,9 +362,33 @@ class CommandRunner {
             return const RemoteAnswer.ok({'ready': true});
           }
           return RemoteAnswer.ok({'ready': await sent(receiptId)});
-        // Ausgeführt werden diese Aufträge erst in der nächsten Aufgabe.
-        case GetSettlement() || PrintSettlement():
-          return _notAllowed;
+        case GetSettlement():
+          // Lesend: läuft jedes Mal neu, auch während die Lade gezählt wird.
+          // Immer die Person des Auftrags; eine andere kann er nicht nennen.
+          final settlements = _settlements;
+          if (settlements == null) return _notAllowed;
+          final s = await settlements.of(me.id, name: me.name);
+          return RemoteAnswer.ok({
+            'staffName': s.staffName,
+            'receiptCount': s.receiptCount,
+            'cashCents': s.cashCents,
+            'cardCents': s.cardCents,
+            'voucherCents': s.voucherCents,
+            'cardTipCents': s.cardTipCents,
+            'voidCount': s.voidCount,
+            'voidedCents': s.voidedCents,
+            'openCount': s.openCount,
+            'openCents': s.openCents,
+            'tipPayoutCash': settings.tipPayoutCash,
+          });
+        case PrintSettlement():
+          final printSettlement = _printSettlement;
+          if (printSettlement == null) return _notAllowed;
+          if (settings.printerKind == PrinterKind.none) {
+            return const RemoteAnswer.refused(Refusal.noPrinter);
+          }
+          after.add(() => printSettlement(me));
+          return const RemoteAnswer.ok();
       }
     } on OrderLockedException {
       return _locked;
