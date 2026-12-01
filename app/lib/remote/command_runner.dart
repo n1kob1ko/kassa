@@ -48,8 +48,10 @@ class CommandRunner {
   /// Stufe 4b-2a, Beleg: [printRemote] ("Bon drucken") und [remoteShown]
   /// ("Code gezeigt") laufen nach der Transaktion, nur für einen Bon, den
   /// dasselbe Handgerät an diesem oder dem vorigen Geschäftstag kassiert hat;
-  /// [receiptSent] sagt, ob der Server einen Bon hat. Ohne sie (und ohne
-  /// [receipts]) enden diese Aufträge mit `notAllowed`.
+  /// [receiptSent] sagt, ob der Server einen Bon hat. Ohne [printRemote]
+  /// oder [receipts] endet `PrintReceipt`, ohne [remoteShown] oder
+  /// [receipts] `ReceiptShown`, ohne [receiptSent] `ReceiptReady` mit
+  /// `notAllowed`.
   CommandRunner({
     required this._db,
     required this._orders,
@@ -321,17 +323,17 @@ class CommandRunner {
         case PayCash():
           return await _payCash(command, ctx, after, handheldId);
         case PrintReceipt(:final receiptId):
-          final print = _printRemote;
-          final receipt = print == null
+          final printReceipt = _printRemote;
+          final receipt = printReceipt == null
               ? null
               : await _ownReceipt(receiptId, handheldId);
-          if (print == null || receipt == null) return _notAllowed;
+          if (printReceipt == null || receipt == null) return _notAllowed;
           if (settings.printerKind == PrinterKind.none) {
             return const RemoteAnswer.refused(Refusal.noPrinter);
           }
           // Läuft der Druck dieses Bons schon, druckt SaleService ihn nicht
           // noch einmal.
-          after.add(() => print(receipt));
+          after.add(() => printReceipt(receipt));
           return const RemoteAnswer.ok();
         case ReceiptShown(:final receiptId):
           final shown = _remoteShown;
@@ -575,7 +577,9 @@ class CommandRunner {
       since = days.length < 2 ? null : days[1].openedAt;
     }
     final rows = await (_db.select(_db.handheldCommandRows)..where(
-          (t) => t.handheldId.equals(handheldId) & t.kind.equals(_payCashKind),
+          (t) =>
+              t.handheldId.equals(handheldId) &
+              t.kind.equals(PayCash.wireKind),
         ))
         .get();
     return rows.any((row) {
@@ -586,9 +590,6 @@ class CommandRunner {
       return answer.ok && answer.data['receiptId'] == receiptId;
     });
   }
-
-  /// Wie `PayCash.kind`.
-  static const _payCashKind = 'payCash';
 
   /// [_paidAnswer]; jeder Fehler darin gilt als unerwarteter Fehler
   /// ([_AfterReceiptError]): Der Bon steht schon (in der Transaktion), eine

@@ -406,8 +406,11 @@ class PayCash extends RemoteCommand {
   /// Über 0.
   final int expectDueCents;
 
+  /// Der Name dieses Auftrags ([kind]), so auch in `handheld_commands`.
+  static const wireKind = 'payCash';
+
   @override
-  String get kind => 'payCash';
+  String get kind => wireKind;
 
   @override
   Map<String, dynamic> _fields() => {
