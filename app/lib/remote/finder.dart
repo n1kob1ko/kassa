@@ -10,7 +10,9 @@
 //       dieselben 16 Bytes + Anschluss (2 Bytes, big endian))
 // Die Kassa antwortet nur auf ein gültiges Siegel eines gekoppelten, nicht
 // entfernten Geräts und nie mit mehr als diesem einen kurzen Paket. Pakete
-// über [maxFinderPacket] Bytes verwirft sie ungelesen.
+// über [maxFinderPacket] Bytes verwirft sie ungelesen, ebenso jede Anfrage
+// über [finderAsksPerSecond] je Absender oder [finderAsksPerSecondTotal]
+// von allen in der Sekunde (Stufe 4b-2a).
 //
 // Reihenfolge am Handgerät, zusammen höchstens [finderLimit]:
 // (1) die zuletzt bekannte Adresse ([finderLastTry]);
@@ -27,6 +29,7 @@
 // Schlüssel und Zufall kommen nie in eine Ausgabe.
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -53,6 +56,15 @@ const finderParallel = 32;
 /// Die ganze Suche dauert höchstens so lange.
 const finderLimit = Duration(seconds: 10);
 
+/// So viele Anfragen je Absender-Adresse beantwortet die Kassa in einer
+/// Sekunde (Loopback ausgenommen); mehr verwirft sie ungelesen.
+const finderAsksPerSecond = 5;
+
+/// So viele Anfragen von allen zusammen (auch Loopback) in einer Sekunde.
+const finderAsksPerSecondTotal = 40;
+
+const _askWindow = Duration(seconds: 1);
+
 const _askType = 0x11;
 const _hereType = 0x12;
 const _idBytes = 16;
@@ -67,6 +79,11 @@ const _probeApp = 'suche';
 
 final _hex32 = RegExp(r'^[0-9a-f]{32}$');
 final _secure = Random.secure();
+
+Duration Function() _stopwatch() {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+}
 
 Uint8List _randomBytes(int n) =>
     Uint8List.fromList(List.generate(n, (_) => _secure.nextInt(256)));
@@ -97,32 +114,63 @@ bool _same(List<int> a, List<int> b) {
 /// An der Kassa: beantwortet Anfragen gekoppelter Handgeräte mit dem
 /// Anschluss der Zentrale.
 class FinderResponder {
-  FinderResponder._(this._socket, this._lookup, this._tcpPort);
+  FinderResponder._(
+    this._socket,
+    this._lookup,
+    this._tcpPort,
+    this._elapsed,
+    this._senderOf,
+  );
 
   final RawDatagramSocket _socket;
   final Future<Uint8List?> Function(String deviceId) _lookup;
   final int _tcpPort;
+  final Duration Function() _elapsed;
+  final InternetAddress Function(InternetAddress real) _senderOf;
   bool _closed = false;
 
+  /// Die angesehenen Anfragen der letzten Sekunde, die älteste vorn: wann
+  /// und von wem (null: Loopback). Höchstens [finderAsksPerSecondTotal].
+  final _recent = Queue<(Duration, String?)>();
+
+  /// Je Absender die Zahl in [_recent].
+  final _bySender = <String, int>{};
+
   /// [lookup] gibt den Schlüssel eines gekoppelten, nicht entfernten Geräts,
-  /// sonst null.
+  /// sonst null. Je Absender-Adresse sieht er höchstens
+  /// [finderAsksPerSecond] Anfragen in der Sekunde an (Loopback
+  /// ausgenommen), von allen zusammen höchstens [finderAsksPerSecondTotal];
+  /// mehr verwirft er ungelesen, vor [lookup].
+  ///
+  /// Für Tests: [elapsed] (die Zeit, die nicht springt; ohne: eine
+  /// [Stopwatch]) und [senderOf] (wer als Absender gilt; ohne: die echte
+  /// Adresse).
   static Future<FinderResponder> bind({
     required Future<Uint8List?> Function(String deviceId) lookup,
     required int tcpPort,
     int port = finderPort,
     InternetAddress? address,
+    Duration Function()? elapsed,
+    InternetAddress Function(InternetAddress real)? senderOf,
   }) async {
     final socket = await RawDatagramSocket.bind(
       address ?? InternetAddress.anyIPv4,
       port,
     );
-    final responder = FinderResponder._(socket, lookup, tcpPort);
+    final responder = FinderResponder._(
+      socket,
+      lookup,
+      tcpPort,
+      elapsed ?? _stopwatch(),
+      senderOf ?? (real) => real,
+    );
     socket.listen(
       (event) {
         if (event != RawSocketEvent.read) return;
         while (!responder._closed) {
           final d = socket.receive();
           if (d == null) break;
+          if (!responder._admit(d.address)) continue;
           unawaited(responder._handle(d).catchError((Object _) {}));
         }
       },
@@ -133,6 +181,31 @@ class FinderResponder {
 
   /// Der Anschluss, auf dem er lauscht (wichtig bei Anschluss 0).
   int get port => _socket.port;
+
+  /// Ob eine Anfrage von [real] in dieser Sekunde noch angesehen wird; wenn
+  /// ja, zählt sie.
+  bool _admit(InternetAddress real) {
+    final now = _elapsed();
+    while (_recent.isNotEmpty && now - _recent.first.$1 >= _askWindow) {
+      final (_, gone) = _recent.removeFirst();
+      if (gone == null) continue;
+      final left = _bySender[gone]! - 1;
+      if (left == 0) {
+        _bySender.remove(gone);
+      } else {
+        _bySender[gone] = left;
+      }
+    }
+    final sender = _senderOf(real);
+    final key = sender.isLoopback ? null : sender.address;
+    if (key != null && (_bySender[key] ?? 0) >= finderAsksPerSecond) {
+      return false;
+    }
+    if (_recent.length >= finderAsksPerSecondTotal) return false;
+    _recent.add((now, key));
+    if (key != null) _bySender[key] = (_bySender[key] ?? 0) + 1;
+    return true;
+  }
 
   Future<void> _handle(Datagram d) async {
     final data = d.data;

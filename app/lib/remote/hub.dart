@@ -37,8 +37,8 @@ import 'secure_link.dart';
 /// Kommt so lange keine Nachricht, schließt die Zentrale die Verbindung.
 const hubSilenceLimit = Duration(seconds: 6);
 
-/// So oft schaut die Zentrale nach der Uhr der Kassa (Stille, Fristen).
-/// Sie läuft nur, solange es eine Verbindung oder eine Frist gibt.
+/// So oft schaut die Zentrale nach der Zeit (Stille, Fristen). Sie läuft
+/// nur, solange es eine Verbindung oder eine Frist gibt.
 const _tickEvery = Duration(milliseconds: 250);
 
 /// Mehr offene (noch nicht fertig bearbeitete) Nachrichten einer
@@ -117,6 +117,14 @@ class _Session {
 class _PinState {
   int fails = 0;
   DateTime? pausedUntil;
+
+  /// Wann die Pause begann, nach der Zeit, die nicht springt.
+  Duration? pausedAt;
+}
+
+Duration Function() _stopwatch() {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
 }
 
 class HandheldHub {
@@ -130,7 +138,10 @@ class HandheldHub {
     required this._clock,
     required this._appVersion,
     Random? random,
-  }) : _random = random ?? Random.secure() {
+    Duration Function()? elapsed,
+  }) : _random = random ?? Random.secure(),
+       _elapsed = elapsed ?? _stopwatch() {
+    _greetings = GreetingMemory(elapsed: _elapsed);
     _ready = _start();
   }
 
@@ -143,6 +154,14 @@ class HandheldHub {
   final Clock _clock;
   final String _appVersion;
   final Random _random;
+
+  /// Die Zeit, die nicht springt (Stille, Frist wartender Verbindungen,
+  /// PIN-Pause, gesehene Begrüßungen). Für Tests eingereicht; sonst eine
+  /// [Stopwatch].
+  final Duration Function() _elapsed;
+
+  /// Die Begrüßungen der letzten [greetingMemoryWindow].
+  late final GreetingMemory _greetings;
 
   late final Future<void> _ready;
   bool _closed = false;
@@ -202,6 +221,7 @@ class HandheldHub {
         bind: (id, install) => _handhelds.bind(id, installId: install),
         appVersion: _appVersion,
         info: _info,
+        seen: _greetings,
       );
     } on Object {
       await channel.close();
@@ -387,13 +407,15 @@ class HandheldHub {
     _ticker = Timer.periodic(_tickEvery, (_) => _tick());
   }
 
-  /// Schließt stille Verbindungen und räumt nach Fristen auf; nach der Uhr
-  /// der Kassa.
+  /// Schließt stille Verbindungen (auch wartende, die noch nicht gelten)
+  /// nach der Zeit, die nicht springt; räumt nach Fristen der Datenbank auf
+  /// (nach der Uhr der Kassa).
   void _tick() {
-    final now = _clock.now();
+    final elapsed = _elapsed();
     for (final conn in [..._conns]) {
-      if (now.difference(conn.lastHeard) >= hubSilenceLimit) conn.end();
+      if (elapsed - conn.heardAt >= hubSilenceLimit) conn.end();
     }
+    final now = _clock.now();
     final due = _purgeAt.where((at) => !now.isBefore(at)).toList();
     if (due.isNotEmpty) {
       _purgeAt.removeWhere(due.contains);
@@ -439,7 +461,8 @@ class HandheldHub {
 /// anderen.
 class _Connection {
   _Connection(this.hub, this.link, this.deviceId, this.onLive)
-    : lastHeard = hub._clock.now();
+    : lastHeard = hub._clock.now(),
+      heardAt = hub._elapsed();
 
   final void Function()? onLive;
 
@@ -457,8 +480,12 @@ class _Connection {
   int _open = 0;
   bool _ended = false;
 
-  /// Wann zuletzt etwas kam (Uhr der Kassa); ab der Begrüßung.
+  /// Wann zuletzt etwas kam (Uhr der Kassa, für die Anzeige); ab der
+  /// Begrüßung.
   DateTime lastHeard;
+
+  /// Dasselbe nach der Zeit, die nicht springt (für die Stille).
+  Duration heardAt;
   StreamSubscription<Map<String, dynamic>>? _messages;
   StreamSubscription<MirrorChange>? _feed;
   Future<void> _queue = Future.value();
@@ -548,6 +575,7 @@ class _Connection {
   void _onMessage(Map<String, dynamic> m) {
     if (_ended) return;
     lastHeard = hub._clock.now();
+    heardAt = hub._elapsed();
     if (!_valid(m)) {
       end();
       return;
@@ -637,7 +665,8 @@ class _Connection {
       if (pins.fails >= pinTries) {
         pins
           ..fails = 0
-          ..pausedUntil = hub._clock.now().add(pinPause);
+          ..pausedUntil = hub._clock.now().add(pinPause)
+          ..pausedAt = hub._elapsed();
         link.send(_paused(pinPause));
       } else {
         link.send({'t': 'loginResult', 'ok': false, 'reason': 'wrongPin'});
@@ -657,14 +686,19 @@ class _Connection {
     });
   }
 
-  /// Wie lange die Pause noch dauert; null ohne Pause.
+  /// Wie lange die Pause noch dauert; null ohne Pause. Nie länger als
+  /// [pinPause] ab ihrem Beginn, auch wenn die Uhr der Kassa zurückspringt.
   Duration? _pausedFor(_PinState pins) {
     final until = pins.pausedUntil;
-    if (until == null) return null;
-    final left = until.difference(hub._clock.now());
+    final at = pins.pausedAt;
+    if (until == null || at == null) return null;
+    final byClock = until.difference(hub._clock.now());
+    final byElapsed = pinPause - (hub._elapsed() - at);
+    final left = byClock < byElapsed ? byClock : byElapsed;
     if (left > Duration.zero) return left;
     pins
       ..pausedUntil = null
+      ..pausedAt = null
       ..fails = 0;
     return null;
   }
