@@ -91,6 +91,21 @@ class _MemoryStore extends HandheldPaymentRepository {
   Future<void> remove(String receiptId) async => rows.remove(receiptId);
 }
 
+/// Wie [_MemoryStore]; ist [gate] gesetzt, wartet `insert` (nach dem
+/// Schreiben) darauf.
+class _GatedStore extends _MemoryStore {
+  _GatedStore(super.db);
+
+  Completer<void>? gate;
+
+  @override
+  Future<void> insert(HandheldPaymentRecord record) async {
+    await super.insert(record);
+    final g = gate;
+    if (g != null) await g.future;
+  }
+}
+
 /// Ein Client, der online ist, dessen send nie antwortet und dessen ask der
 /// Test vorgibt.
 class _StubClient extends HandheldClient {
@@ -597,30 +612,42 @@ void main() {
     expect(payments.open.value, isEmpty);
   });
 
-  test('resolved puffert bis zum ersten Zuhörer', () async {
-    await store.insert(
-      record('bon-1', commandId: 'auftrag-ohne-antwort', sentAt: clockNow),
-    );
-    final (_, payments) = await ready();
-    await until(
-      () => payments.open.value.single.state == HandheldPaymentState.notPaid,
-      what: 'geklärt',
-    );
-    await settle(100);
+  test('resolved puffert bis zum ersten Zuhörer', () {
+    fakeAsync((async) {
+      final client = _StubClient()..reply = (known: false, answer: null);
+      final memory = _MemoryStore(handheldDb);
+      unawaited(
+        memory.insert(
+          record('bon-1', commandId: 'auftrag-ohne-antwort', sentAt: clockNow),
+        ),
+      );
+      final payments = HandheldPayments(
+        client: client,
+        store: memory,
+        now: now,
+      );
+      unawaited(payments.tryLoad());
+      async.flushMicrotasks();
+      // Geklärt, bevor jemand zuhört.
+      expect(client.asks, ['auftrag-ohne-antwort']);
+      expect(payments.open.value.single.state, HandheldPaymentState.notPaid);
 
-    final first = <HandheldPayment>[];
-    final sub = payments.resolved.listen(first.add);
-    await settle(100);
-    expect(first.map((h) => (h.receiptId, h.state)), [
-      ('bon-1', HandheldPaymentState.notPaid),
-    ]);
-    await sub.cancel();
+      final first = <HandheldPayment>[];
+      final sub = payments.resolved.listen(first.add);
+      async.flushMicrotasks();
+      expect(first.map((h) => (h.receiptId, h.state)), [
+        ('bon-1', HandheldPaymentState.notPaid),
+      ]);
+      unawaited(sub.cancel());
 
-    final second = <HandheldPayment>[];
-    final again = payments.resolved.listen(second.add);
-    await settle(100);
-    expect(second, isEmpty);
-    await again.cancel();
+      final second = <HandheldPayment>[];
+      final again = payments.resolved.listen(second.add);
+      async.flushMicrotasks();
+      expect(second, isEmpty);
+      unawaited(again.cancel());
+      payments.dispose();
+      async.flushMicrotasks();
+    });
   });
 
   test('ohne Verbindung: PayBlocked, nichts festgehalten', () async {
@@ -751,9 +778,128 @@ void main() {
     expect(identical(after, before), isFalse);
     await after.tryLoad();
     expect(after.open.value.single.receiptId, 'bon-1');
-    await settle(50);
+    await pumpEventQueue();
     // Der neue fragt den neuen Client; gesendet wird nichts.
     expect(client.asks, ['auftrag-1']);
     expect([...first.sent, ...client.sent], isEmpty);
+  });
+
+  /// Bestellung [id] an Tisch [number], ohne Zeilen (für den _StubClient).
+  Order bareOrder(String id, int number) => Order(
+    id: id,
+    kind: OrderKind.table,
+    number: number,
+    state: OrderState.open,
+    openedAt: clockNow,
+    openedById: 'anna',
+    openedByName: 'Anna',
+    lines: const [],
+  );
+
+  Future<PayOutcome> stubPay(HandheldPayments p, Order order) => p.payCash(
+    order: order,
+    units: const [(lineId: 'z1', quantity: 1)],
+    dueCents: 1840,
+    givenCents: 2000,
+    staffId: 'anna',
+  );
+
+  test('der Dienst wird abgebaut, während die Zahlung festgehalten wird: '
+      'PayBlocked, kein send, kein Eintrag', () {
+    fakeAsync((async) {
+      final client = _StubClient();
+      final memory = _GatedStore(handheldDb);
+      final payments = HandheldPayments(
+        client: client,
+        store: memory,
+        now: now,
+      );
+      unawaited(payments.tryLoad());
+      async.flushMicrotasks();
+      final gate = memory.gate = Completer<void>();
+      PayOutcome? out;
+      unawaited(
+        stubPay(payments, bareOrder('bestellung-7', 7)).then((o) => out = o),
+      );
+      async.flushMicrotasks();
+      expect(out, isNull, reason: 'das Festhalten wartet');
+      expect(memory.rows, hasLength(1));
+      // "Neu scannen" oder die App geht: der Dienst ist weg.
+      payments.dispose();
+      gate.complete();
+      async.flushMicrotasks();
+      expect(out, isA<PayBlocked>());
+      expect(client.sent, isEmpty);
+      expect(memory.rows, isEmpty);
+      async.elapse(const Duration(seconds: 10));
+      expect(client.sent, isEmpty);
+      expect(client.asks, isEmpty);
+    });
+  });
+
+  test('zwei Tipps gleichzeitig auf dieselbe Bestellung: der zweite ist '
+      'PayBlocked; genau ein send, genau ein Eintrag', () {
+    fakeAsync((async) {
+      final client = _StubClient();
+      final memory = _MemoryStore(handheldDb);
+      final payments = HandheldPayments(
+        client: client,
+        store: memory,
+        now: now,
+      );
+      unawaited(payments.tryLoad());
+      async.flushMicrotasks();
+      final order = bareOrder('bestellung-7', 7);
+      PayOutcome? first, second;
+      // Ohne await dazwischen.
+      unawaited(stubPay(payments, order).then((o) => first = o));
+      unawaited(stubPay(payments, order).then((o) => second = o));
+      async.flushMicrotasks();
+      expect(first, isA<PayNoAnswer>());
+      expect(second, isA<PayBlocked>());
+      expect(client.sent, hasLength(1));
+      expect(memory.rows, hasLength(1));
+      expect(payments.open.value, hasLength(1));
+      payments.dispose();
+      async.flushMicrotasks();
+    });
+  });
+
+  test('mit dem echten handheldClientProvider in der Rolle Handgerät: eine '
+      'Zahlung im Zweifel ist nach dem Start geladen, ohne tryLoad im Test', () async {
+    await store.insert(
+      record('bon-1', commandId: 'auftrag-1', sentAt: clockNow),
+    );
+    final c = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(handheldDb),
+        clockProvider.overrideWithValue(FixedClock(clockNow)),
+        identityStoreProvider.overrideWithValue(MemoryIdentityStore()),
+        dialProvider.overrideWithValue(
+          (_) async => throw StateError('keine Kassa'),
+        ),
+        registerFinderProvider.overrideWithValue(_NoFinder()),
+        remoteAppVersionProvider.overrideWith((ref) => rigApp),
+      ],
+    );
+    addTearDown(c.dispose);
+    await c
+        .read(settingsRepositoryProvider)
+        .becomeHandheld(
+          registerName: 'YICHI',
+          registerAddress: rigAddress,
+          number: 1,
+        );
+    c.listen(handheldClientProvider, (_, _) {});
+    c.listen(handheldPaymentsProvider, (_, _) {});
+    for (var i = 0;
+        i < 100 && c.read(handheldPaymentsProvider).open.value.isEmpty;
+        i++) {
+      await pumpEventQueue();
+    }
+    final payments = c.read(handheldPaymentsProvider);
+    expect(payments.open.value.single.receiptId, 'bon-1');
+    expect(payments.open.value.single.state, HandheldPaymentState.sent);
+    expect(payments.inDoubt('bestellung-alt'), isTrue);
   });
 }

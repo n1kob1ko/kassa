@@ -272,6 +272,18 @@ class HandheldPayments {
         // Nicht festgehalten: nicht senden.
         return const PayBlocked();
       }
+      if (_disposed) {
+        // Inzwischen abgebaut ("Neu scannen", die App geht): nicht senden.
+        // Der Eintrag geht wieder weg; gesendet ist nichts. Lässt er sich
+        // nicht löschen, klärt er sich nach dem Neustart über `ask` als
+        // "nicht bezahlt".
+        try {
+          await _write(() => _store.remove(id));
+        } on Object {
+          // Siehe oben.
+        }
+        return const PayBlocked();
+      }
       _records[id] = record;
       _inFlight.add(id);
       _publish();
