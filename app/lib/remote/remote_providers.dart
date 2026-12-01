@@ -296,6 +296,14 @@ final mirrorPublisherProvider = Provider.autoDispose<MirrorPublisher>((ref) {
   return publisher;
 });
 
+/// Die Zeit der Zentrale, die nicht springt (Stille, Fristen, PIN-Pause,
+/// gesehene Begrüßungen, Grenze der Suche): eine [Stopwatch], einmal
+/// gestartet, unabhängig von der Uhr der Kassa.
+final hubElapsedProvider = Provider<Duration Function()>((ref) {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+});
+
 /// Die Zentrale. Sie lebt, solange jemand sie hält (der Lauscher, die Karte
 /// "Handgeräte" oder das Blatt mit dem Code), und schließt danach.
 final Provider<HandheldHub> handheldHubProvider = Provider.autoDispose((ref) {
@@ -310,6 +318,7 @@ final Provider<HandheldHub> handheldHubProvider = Provider.autoDispose((ref) {
     clock: ref.watch(clockProvider),
     appVersion: ref.watch(remoteAppVersionProvider),
     random: ref.watch(hubRandomProvider),
+    elapsed: ref.watch(hubElapsedProvider),
   );
   final slot = ref.watch(_hubSlotProvider)..hub = hub;
   ref.onDispose(() {
@@ -366,6 +375,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
   final handhelds = ref.watch(handheldRepositoryProvider);
   final keys = ref.watch(handheldKeysProvider);
   final resumed = ref.watch(appResumedProvider);
+  final elapsed = ref.watch(hubElapsedProvider);
 
   // Bildschirm an, solange ein Handgerät verbunden ist.
   var screenOn = false;
@@ -406,6 +416,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
         lookup: lookup,
         tcpPort: tcpPort,
         port: ports.udp,
+        elapsed: elapsed,
       );
     } on Object {
       return null;

@@ -122,9 +122,12 @@ class _PinState {
   Duration? pausedAt;
 }
 
-Duration Function() _stopwatch() {
-  final watch = Stopwatch()..start();
-  return () => watch.elapsed;
+/// Ohne eingereichte Zeit: die Zeit seit dem Bau nach [clock] (verhält
+/// sich bei einer gestellten Uhr wie 1.17.0). Die Kassa selbst reicht über
+/// `hubElapsedProvider` eine Zeit ein, die nicht springt.
+Duration Function() _sinceBuilt(Clock clock) {
+  final start = clock.now();
+  return () => clock.now().difference(start);
 }
 
 class HandheldHub {
@@ -140,7 +143,7 @@ class HandheldHub {
     Random? random,
     Duration Function()? elapsed,
   }) : _random = random ?? Random.secure(),
-       _elapsed = elapsed ?? _stopwatch() {
+       _elapsed = elapsed ?? _sinceBuilt(_clock) {
     _greetings = GreetingMemory(elapsed: _elapsed);
     _ready = _start();
   }
@@ -156,8 +159,8 @@ class HandheldHub {
   final Random _random;
 
   /// Die Zeit, die nicht springt (Stille, Frist wartender Verbindungen,
-  /// PIN-Pause, gesehene Begrüßungen). Für Tests eingereicht; sonst eine
-  /// [Stopwatch].
+  /// PIN-Pause, gesehene Begrüßungen). Die Kassa reicht eine [Stopwatch]
+  /// ein (`hubElapsedProvider`); ohne: die Zeit seit dem Bau nach der Uhr.
   final Duration Function() _elapsed;
 
   /// Die Begrüßungen der letzten [greetingMemoryWindow].
