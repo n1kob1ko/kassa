@@ -29,6 +29,7 @@ import '../devices/screen_on.dart';
 import '../domain/device_role.dart';
 import '../features/close/settlement_print.dart' show settlementPrintProvider;
 import '../features/handheld/handheld_drafts.dart';
+import '../features/handheld/handheld_payments.dart';
 import '../features/kassa/sale_service.dart';
 import '../features/orders/interim_print.dart';
 import '../features/orders/order_kitchen.dart';
@@ -135,6 +136,11 @@ final Provider<HandheldClient> handheldClientProvider = Provider((ref) {
       // nichts an, damit keine gespeicherte Zeile überschrieben wird.
       await ref.container.read(handheldDraftsProvider).tryLoad();
       if (disposed) return;
+      // Ebenso die Zahlungen (Stufe 4b-2a): Bis sie geladen sind, sendet
+      // "Bar abschließen" nichts; eine Zahlung im Zweifel klärt sich nach
+      // dem Verbinden über `ask`.
+      await ref.container.read(handheldPaymentsProvider).tryLoad();
+      if (disposed) return;
       client.start(lastAddress: last);
     }());
   }
@@ -165,6 +171,20 @@ final Provider<HandheldDrafts> handheldDraftsProvider = Provider((ref) {
   );
   ref.onDispose(drafts.dispose);
   return drafts;
+});
+
+/// Die bar kassierten Zahlungen dieses Handgeräts bis "Fertig" (Stufe
+/// 4b-2a). Wie "Neu" hängt es am Client: Nach "Neu scannen" entsteht es mit
+/// dem neuen Client neu und liest seine Einträge aus der Datenbank; gesendet
+/// wird dabei nichts.
+final Provider<HandheldPayments> handheldPaymentsProvider = Provider((ref) {
+  final payments = HandheldPayments(
+    client: ref.watch(handheldClientProvider),
+    store: ref.watch(handheldPaymentRepositoryProvider),
+    now: ref.watch(clockProvider).now,
+  );
+  ref.onDispose(payments.dispose);
+  return payments;
 });
 
 // --- An der Kassa ---

@@ -379,3 +379,125 @@ Future<void> untilPhase(HandheldClient client, LinkPhase phase) => until(
 /// Etwas länger, als der Publisher für eine Änderung braucht.
 Future<void> settle([int ms = 300]) =>
     Future<void>.delayed(Duration(milliseconds: ms));
+
+// Stufe 4b-2a, Task 8: eine Kassa, die bar kassiert, und ein Client, der
+// jeden Auftrag zählt.
+
+/// Wie [SpyRunner], führt aber jeden Auftrag mit [RunnerRig.payRunner] aus
+/// (der bar kassiert) und fragt dort auch nach (`known`): eine
+/// Warteschlange, wie an der echten Kassa.
+class PaySpyRunner extends SpyRunner {
+  PaySpyRunner(this.rig) : super(rig);
+
+  final RunnerRig rig;
+
+  @override
+  Future<RemoteAnswer> run(
+    String commandId,
+    RemoteCommand command, {
+    required String handheldId,
+    required Staff staff,
+  }) async {
+    runs.add(commandId);
+    final g = gate;
+    if (g != null) {
+      gate = null;
+      await g.future;
+    }
+    return rig.payRunner.run(
+      commandId,
+      command,
+      handheldId: handheldId,
+      staff: staff,
+    );
+  }
+
+  @override
+  Future<RemoteAnswer?> known(String commandId) =>
+      rig.payRunner.known(commandId);
+}
+
+/// Ein Client, der jeden Aufruf von `send` mitschreibt, auch ohne
+/// Verbindung (Nummer, Auftrag).
+class CountingClient extends HandheldClient {
+  CountingClient({
+    required super.dial,
+    required super.identities,
+    required super.finder,
+    required super.appVersion,
+    required super.onAddress,
+    super.ping,
+    super.silence,
+    super.answer,
+    super.retry,
+    super.searchEvery,
+  });
+
+  final sends = <(String, RemoteCommand)>[];
+
+  @override
+  Future<RemoteAnswer?> send(String commandId, RemoteCommand command) {
+    sends.add((commandId, command));
+    return super.send(commandId, command);
+  }
+
+  /// Wie oft ein `payCash` mit der Kennung des Bons [receiptId] gesendet
+  /// wurde.
+  int paySends(String receiptId) => sends
+      .where((s) => s.$2 is PayCash && (s.$2 as PayCash).receiptId == receiptId)
+      .length;
+
+  /// Alle gesendeten `payCash`.
+  List<PayCash> get pays => [
+    for (final s in sends)
+      if (s.$2 is PayCash) s.$2 as PayCash,
+  ];
+}
+
+extension PayingRig on HandheldRig {
+  /// Ein [CountingClient] mit den kurzen Fristen des Tests ([silence]:
+  /// statt [rigSilence]).
+  CountingClient countingClient(
+    MemoryIdentityStore identities, {
+    Duration? silence,
+  }) =>
+      CountingClient(
+        dial: dial,
+        identities: identities,
+        finder: FakeFinder(this),
+        appVersion: rigApp,
+        onAddress: (_) async {},
+        ping: rigPing,
+        silence: silence ?? rigSilence,
+        answer: rigAnswer,
+        retry: rigRetry,
+        searchEvery: rigSearchEvery,
+      );
+
+  /// Wie [HandheldRig.online], mit einem [CountingClient].
+  Future<CountingClient> countingOnline(
+    MemoryIdentityStore identities, {
+    Duration? silence,
+  }) async {
+    final c = countingClient(identities, silence: silence);
+    c.start(lastAddress: address);
+    await untilPhase(c, LinkPhase.online);
+    return c;
+  }
+
+  /// Wie viele Bons die Kassa geschrieben hat.
+  Future<int> receiptCount() async {
+    final row = await r.shop.db
+        .customSelect('SELECT COUNT(*) AS n FROM receipts')
+        .getSingle();
+    return row.read<int>('n');
+  }
+}
+
+/// Eine Kassa im Speicher, die bar kassiert ([PaySpyRunner]).
+Future<HandheldRig> openPayingRig() async {
+  final r = await RunnerRig.open();
+  final rig = HandheldRig._(r, MemoryHandheldKeys(), PaySpyRunner(r));
+  rig.startHub();
+  return rig;
+}
