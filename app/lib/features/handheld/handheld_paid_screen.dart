@@ -44,8 +44,11 @@ const handheldReceiptAskEvery = Duration(seconds: 1);
 ///   "Der Gast scannt den Code.", und einmal `ReceiptShown` an die Kassa.
 ///   Kommt der Code nicht, verschwindet der Platzhalter; bei
 ///   `digitalOnRequest` mit Bondrucker schickt das Handgerät einmal
-///   `PrintReceipt` und sagt "Kein Internet. Der Bon wird an der Kassa
-///   gedruckt.";
+///   `PrintReceipt` (mit `auto`) und sagt erst nach dem `ok` der Kassa
+///   "Kein Internet. Der Bon wird an der Kassa gedruckt."; geht der Auftrag
+///   nicht hinaus oder sagt die Kassa ab, steht "Bitte den Bon an der Kassa
+///   drucken." (`hh-paid-message`), und "Bon drucken" kommt nicht wieder
+///   (ohne Antwort weiß niemand, ob die Kassa schon druckt);
 /// - "Bon drucken" (`hh-paid-print`), wenn die Kassa einen Bondrucker hat
 ///   und nicht schon druckt: einmal `PrintReceipt`, danach gesperrt; eine
 ///   Absage oder keine Antwort steht als Satz da (`hh-paid-message`);
@@ -100,8 +103,13 @@ class _HandheldPaidScreenState extends ConsumerState<HandheldPaidScreen> {
   /// "Bon drucken" ist getippt.
   bool _printTapped = false;
 
-  /// Das Handgerät hat nach dem Warten selbst drucken lassen.
+  /// Das Handgerät hat nach dem Warten selbst drucken lassen, und die Kassa
+  /// hat `ok` gesagt.
   bool _autoPrinted = false;
+
+  /// Das Handgerät hat nach dem Warten den Druck verlangt; die Antwort ist
+  /// noch nicht da, oder es kam keine `ok`. "Bon drucken" steht dann nicht.
+  bool _autoAsked = false;
 
   bool _done = false;
   String? _message;
@@ -175,15 +183,30 @@ class _HandheldPaidScreenState extends ConsumerState<HandheldPaidScreen> {
         !_printTapped;
     setState(() {
       _timedOut = true;
-      _autoPrinted = print;
+      _autoAsked = print;
     });
-    if (print) {
-      unawaited(
-        sendOnce(
-          ref,
-          PrintReceipt(receiptId: p.receiptId),
-        ).then<void>((_) {}, onError: (Object _) {}),
+    if (print) unawaited(_autoPrint());
+  }
+
+  /// Verlangt den Druck von selbst (`auto`): Erst ein `ok` der Kassa zeigt
+  /// "Kein Internet. Der Bon wird an der Kassa gedruckt."; sonst "Bitte den
+  /// Bon an der Kassa drucken.".
+  Future<void> _autoPrint() async {
+    final l = L10n.of(context);
+    RemoteAnswer? answer;
+    try {
+      answer = await sendOnce(
+        ref,
+        PrintReceipt(receiptId: _p.receiptId, auto: true),
       );
+    } on Object {
+      answer = null;
+    }
+    if (!mounted) return;
+    if (answer != null && answer.ok) {
+      setState(() => _autoPrinted = true);
+    } else {
+      setState(() => _message = l.handheldPaidPrintAtRegister);
     }
   }
 
@@ -249,7 +272,7 @@ class _HandheldPaidScreenState extends ConsumerState<HandheldPaidScreen> {
     final waitQr = url != null && !_ready && !_timedOut;
     if (showQr) _tellShown();
     final printing = p.printing || _autoPrinted;
-    final canPrint = p.printer && !printing;
+    final canPrint = p.printer && !printing && !_autoAsked;
     final noReceipt = !p.printer && !p.printing && !showQr && !waitQr;
     final note = text.bodyLarge!.copyWith(
       fontWeight: FontWeight.w600,

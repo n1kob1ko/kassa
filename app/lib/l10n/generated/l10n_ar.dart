@@ -2034,6 +2034,16 @@ class L10nAr extends L10n {
   String get tablesKitchenMissing => 'تذكرة المطبخ لم تُطبع';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'الإيصال $number لـ$name من الجهاز المحمول لم يُطبع.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'الإيصال $number من الجهاز المحمول لم يُطبع.';
+  }
+
+  @override
   String get tablesInterim => 'فاتورة مؤقتة';
 
   @override
@@ -3275,6 +3285,13 @@ class L10nAr extends L10n {
   @override
   String get handheldPaidOfflinePrinting =>
       'لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPaidPrintAtRegister => 'الرجاء طباعة الإيصال عند الكاشير.';
+
+  @override
+  String get handheldPayNotStored =>
+      'تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.';
 
   @override
   String get handheldPaidScan => 'يمسح الضيف الرمز.';

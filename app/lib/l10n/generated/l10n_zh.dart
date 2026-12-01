@@ -1989,6 +1989,16 @@ class L10nZh extends L10n {
   String get tablesKitchenMissing => '厨房单未打印';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return '手持设备收款的$name小票 $number 未打印。';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return '手持设备收款的小票 $number 未打印。';
+  }
+
+  @override
   String get tablesInterim => '预结单';
 
   @override
@@ -3148,6 +3158,12 @@ class L10nZh extends L10n {
 
   @override
   String get handheldPaidOfflinePrinting => '无网络。小票正在收银机打印。';
+
+  @override
+  String get handheldPaidPrintAtRegister => '请在收银机打印小票。';
+
+  @override
+  String get handheldPayNotStored => '此手持设备无法保存付款。请在收银机收款。';
 
   @override
   String get handheldPaidScan => '请客人扫描二维码。';

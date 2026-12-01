@@ -3596,6 +3596,18 @@ abstract class L10n {
   /// **'Küchenbon fehlt'**
   String get tablesKitchenMissing;
 
+  /// Zeile über den Tischen an der Kassa: Ein Bon, den ein Handgerät bar kassiert hat, ist weder gedruckt noch digital gezeigt (der Druck scheiterte, oder die Kassa startete neu). Daneben die Taste "Drucken". {name} ist der Tisch oder die Theke ("Tisch 5").
+  ///
+  /// In de, this message translates to:
+  /// **'Bon {number} für {name} vom Handgerät ist nicht gedruckt.'**
+  String tablesHandheldReceiptMissing(int number, String name);
+
+  /// Wie "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt.", wenn die Bestellung zum Bon nicht mehr bekannt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Bon {number} vom Handgerät ist nicht gedruckt.'**
+  String tablesHandheldReceiptMissingPlain(int number);
+
   /// Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt.
   ///
   /// In de, this message translates to:
@@ -5509,6 +5521,18 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Kein Internet. Der Bon wird an der Kassa gedruckt.'**
   String get handheldPaidOfflinePrinting;
+
+  /// Bildschirm "Bezahlt" am Handgerät bei "Digital, Druck auf Wunsch": Der QR-Code kam nicht, und der Auftrag zum Drucken ging nicht hinaus (keine Verbindung) oder die Kassa hat abgesagt. Der Bon ist bezahlt; der Kellner druckt ihn an der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte den Bon an der Kassa drucken.'**
+  String get handheldPaidPrintAtRegister;
+
+  /// Satz über "Abschließen" bei "Bar" am Handgerät: Der eigene Speicher des Handgeräts ist kaputt oder voll; nichts ist gesendet, nichts gebucht.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.'**
+  String get handheldPayNotStored;
 
   /// Bildschirm "Bezahlt" am Handgerät, unter dem QR-Code des Bons.
   ///

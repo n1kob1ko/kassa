@@ -210,6 +210,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "Reload". Passt das?',
     'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "No answer from the register.". Passt das?',
     'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "The settlement is printing at the register.". Passt das?',
+    'handheldPaidPrintAtRegister': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "Please print the receipt at the register.". Passt das?',
+    'handheldPayNotStored': 'Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "This handheld could not save the payment. Please take payment at the register.". Passt das?',
+    'tablesHandheldReceiptMissing': 'Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "Receipt {number} for {name} from a handheld is not printed.". Passt das, auch die Stelle von {name} und {number}?',
+    'tablesHandheldReceiptMissingPlain': 'Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "Receipt {number} from a handheld is not printed.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -378,6 +382,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "重新加载". Passt das?',
     'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "收银机没有回应。". Passt das?',
     'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "结算单正在收银机打印。". Passt das?',
+    'handheldPaidPrintAtRegister': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "请在收银机打印小票。". Passt das?',
+    'handheldPayNotStored': 'Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "此手持设备无法保存付款。请在收银机收款。". Passt das?',
+    'tablesHandheldReceiptMissing': 'Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "手持设备收款的{name}小票 {number} 未打印。". Passt das, auch die Stelle von {name} und {number}?',
+    'tablesHandheldReceiptMissingPlain': 'Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "手持设备收款的小票 {number} 未打印。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -549,6 +557,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "Yenile". Passt das?',
     'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "Kasadan yanıt yok.". Passt das?',
     'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "Hesap özeti kasada yazdırılıyor.". Passt das?',
+    'handheldPaidPrintAtRegister': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "Lütfen fişi kasada yazdırın.". Passt das?',
+    'handheldPayNotStored': 'Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.". Passt das?',
+    'tablesHandheldReceiptMissing': 'Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "El cihazından {name} için {number} numaralı fiş yazdırılmadı.". Passt das, auch die Stelle von {name} und {number}?',
+    'tablesHandheldReceiptMissingPlain': 'Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "El cihazından {number} numaralı fiş yazdırılmadı.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -720,6 +732,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "إعادة التحميل". Passt das?',
     'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "لا رد من الكاشير.". Passt das?',
     'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "تتم طباعة التسوية عند الكاشير.". Passt das?',
+    'handheldPaidPrintAtRegister': 'Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "الرجاء طباعة الإيصال عند الكاشير.". Passt das?',
+    'handheldPayNotStored': 'Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.". Passt das?',
+    'tablesHandheldReceiptMissing': 'Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "الإيصال {number} لـ{name} من الجهاز المحمول لم يُطبع.". Passt das, auch die Stelle von {name} und {number}?',
+    'tablesHandheldReceiptMissingPlain': 'Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "الإيصال {number} من الجهاز المحمول لم يُطبع.". Passt das?',
   },
 };
 

@@ -49,7 +49,9 @@ class CommandRunner {
   /// Stufe 4b-2a, Beleg: [printRemote] ("Bon drucken") und [remoteShown]
   /// ("Code gezeigt") laufen nach der Transaktion, nur für einen Bon, den
   /// dasselbe Handgerät an diesem oder dem vorigen Geschäftstag kassiert hat;
-  /// [receiptSent] sagt, ob der Server einen Bon hat. Ohne [printRemote]
+  /// [receiptSent] sagt, ob der Server einen Bon hat. Ein `PrintReceipt` mit
+  /// `auto` (das Handgerät verlangt den Druck von selbst) geht an
+  /// [printRemoteAuto], ohne es an [printRemote]. Ohne [printRemote]
   /// oder [receipts] endet `PrintReceipt`, ohne [remoteShown] oder
   /// [receipts] `ReceiptShown`, ohne [receiptSent] `ReceiptReady` mit
   /// `notAllowed`.
@@ -78,6 +80,7 @@ class CommandRunner {
     this._receiptPlan,
     this._outputRemoteSale,
     this._printRemote,
+    this._printRemoteAuto,
     this._remoteShown,
     this._receiptSent,
     this._settlements,
@@ -101,6 +104,7 @@ class CommandRunner {
   final Future<Map<String, dynamic>> Function(Receipt receipt)? _receiptPlan;
   final void Function(Receipt receipt)? _outputRemoteSale;
   final void Function(Receipt receipt)? _printRemote;
+  final void Function(Receipt receipt)? _printRemoteAuto;
   final void Function(String receiptId)? _remoteShown;
   final Future<bool> Function(String receiptId)? _receiptSent;
   final SettlementRepository? _settlements;
@@ -333,8 +337,10 @@ class CommandRunner {
           return const RemoteAnswer.ok();
         case PayCash():
           return await _payCash(command, ctx, after, handheldId);
-        case PrintReceipt(:final receiptId):
-          final printReceipt = _printRemote;
+        case PrintReceipt(:final receiptId, :final auto):
+          final printReceipt = auto
+              ? _printRemoteAuto ?? _printRemote
+              : _printRemote;
           final receipt = printReceipt == null
               ? null
               : await _ownReceipt(receiptId, handheldId);
@@ -343,7 +349,7 @@ class CommandRunner {
             return const RemoteAnswer.refused(Refusal.noPrinter);
           }
           // Läuft der Druck dieses Bons schon, druckt SaleService ihn nicht
-          // noch einmal.
+          // noch einmal (bei auto auch nicht, wenn er schon einen Beleg hat).
           after.add(() => printReceipt(receipt));
           return const RemoteAnswer.ok();
         case ReceiptShown(:final receiptId):

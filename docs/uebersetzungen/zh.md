@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 914 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 918 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -719,6 +719,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | seit {time} | {time} 起 | Tische: `tablesSince` |
 | Nicht bestellt | 未下单 | Tische: `tablesNotOrdered` |
 | Küchenbon fehlt | 厨房单未打印 | Tische: `tablesKitchenMissing` |
+| Bon {number} für {name} vom Handgerät ist nicht gedruckt. | 手持设备收款的{name}小票 {number} 未打印。 | Tische: `tablesHandheldReceiptMissing` |
+| Bon {number} vom Handgerät ist nicht gedruckt. | 手持设备收款的小票 {number} 未打印。 | Tische: `tablesHandheldReceiptMissingPlain` |
 | Zwischenrechnung | 预结单 | Tische: `tablesInterim` |
 | Kartenzahlung offen | 刷卡付款未完成 | Tische: `tablesCardPending` |
 | Tische | 桌台 | Tische: `tablesBackToTables` |
@@ -1052,6 +1054,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Karte bitte an der Kassa. | 刷卡请到收银机。 | Handgerät: `handheldCardAtRegister` |
 | Der Bon wird an der Kassa gedruckt. | 小票正在收银机打印。 | Handgerät: `handheldPaidPrinting` |
 | Kein Internet. Der Bon wird an der Kassa gedruckt. | 无网络。小票正在收银机打印。 | Handgerät: `handheldPaidOfflinePrinting` |
+| Bitte den Bon an der Kassa drucken. | 请在收银机打印小票。 | Handgerät: `handheldPaidPrintAtRegister` |
+| Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | 此手持设备无法保存付款。请在收银机收款。 | Handgerät: `handheldPayNotStored` |
 | Der Gast scannt den Code. | 请客人扫描二维码。 | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · 小票 {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}：已付款。 | Handgerät: `handheldPaidDone` |
@@ -1214,3 +1218,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldSettlementReload` | Neu laden | 重新加载 | Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "重新加载". Passt das? |
 | Handgerät: `handheldSettlementNoAnswer` | Keine Antwort von der Kassa. | 收银机没有回应。 | Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "收银机没有回应。". Passt das? |
 | Handgerät: `handheldSettlementPrinting` | Die Abrechnung wird an der Kassa gedruckt. | 结算单正在收银机打印。 | Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "结算单正在收银机打印。". Passt das? |
+| Handgerät: `handheldPaidPrintAtRegister` | Bitte den Bon an der Kassa drucken. | 请在收银机打印小票。 | Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "请在收银机打印小票。". Passt das? |
+| Handgerät: `handheldPayNotStored` | Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | 此手持设备无法保存付款。请在收银机收款。 | Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "此手持设备无法保存付款。请在收银机收款。". Passt das? |
+| Tische: `tablesHandheldReceiptMissing` | Bon {number} für {name} vom Handgerät ist nicht gedruckt. | 手持设备收款的{name}小票 {number} 未打印。 | Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "手持设备收款的{name}小票 {number} 未打印。". Passt das, auch die Stelle von {name} und {number}? |
+| Tische: `tablesHandheldReceiptMissingPlain` | Bon {number} vom Handgerät ist nicht gedruckt. | 手持设备收款的小票 {number} 未打印。 | Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "手持设备收款的小票 {number} 未打印。". Passt das? |

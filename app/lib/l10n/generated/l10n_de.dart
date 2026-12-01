@@ -2037,6 +2037,16 @@ class L10nDe extends L10n {
   String get tablesKitchenMissing => 'Küchenbon fehlt';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'Bon $number für $name vom Handgerät ist nicht gedruckt.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'Bon $number vom Handgerät ist nicht gedruckt.';
+  }
+
+  @override
   String get tablesInterim => 'Zwischenrechnung';
 
   @override
@@ -3244,6 +3254,14 @@ class L10nDe extends L10n {
   @override
   String get handheldPaidOfflinePrinting =>
       'Kein Internet. Der Bon wird an der Kassa gedruckt.';
+
+  @override
+  String get handheldPaidPrintAtRegister =>
+      'Bitte den Bon an der Kassa drucken.';
+
+  @override
+  String get handheldPayNotStored =>
+      'Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.';
 
   @override
   String get handheldPaidScan => 'Der Gast scannt den Code.';

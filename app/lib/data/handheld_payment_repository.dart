@@ -22,7 +22,10 @@ enum HandheldPaymentState {
   /// Die Kassa hat nichts gebucht.
   notPaid,
 
-  /// Im Zweifel: das Handgerät fragt nach.
+  /// Alt (über sechs Stunden) und der Kassa unbekannt: Ob gebucht ist, weiß
+  /// das Handgerät nicht; der Kellner sieht an der Kassa nach. Bis
+  /// "Verstanden" ist nur diese Bestellung gesperrt, und nur für die Person,
+  /// die kassiert hat. Das Handgerät fragt nicht mehr nach.
   check,
 }
 

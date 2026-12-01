@@ -2033,6 +2033,16 @@ class L10nEn extends L10n {
   String get tablesKitchenMissing => 'Kitchen ticket missing';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'Receipt $number for $name from a handheld is not printed.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'Receipt $number from a handheld is not printed.';
+  }
+
+  @override
   String get tablesInterim => 'Interim bill';
 
   @override
@@ -3236,6 +3246,14 @@ class L10nEn extends L10n {
   @override
   String get handheldPaidOfflinePrinting =>
       'No internet. The receipt is printing at the register.';
+
+  @override
+  String get handheldPaidPrintAtRegister =>
+      'Please print the receipt at the register.';
+
+  @override
+  String get handheldPayNotStored =>
+      'This handheld could not save the payment. Please take payment at the register.';
 
   @override
   String get handheldPaidScan => 'The guest scans the code.';

@@ -340,6 +340,10 @@ final Provider<CommandRunner> commandRunnerProvider = Provider.autoDispose((
     },
     outputRemoteSale: sales.outputRemoteSale,
     printRemote: (receipt) => unawaited(sales.printRemote(receipt)),
+    // Von selbst verlangt (der Code kam nicht): kein zweiter Zettel, wenn
+    // die Wache den Bon schon gedruckt hat.
+    printRemoteAuto: (receipt) =>
+        unawaited(sales.printRemote(receipt, unlessDelivered: true)),
     remoteShown: (receiptId) => unawaited(sales.remoteShown(receiptId)),
     // Dieselbe Abfrage wie receiptSentProvider, einmal gelesen.
     receiptSent: (receiptId) => outbox.isSent(kind: 'receipt', ref: receiptId),
@@ -443,6 +447,18 @@ class HubListening {
   /// Wahr, solange TCP oder UDP zuletzt nicht gebunden werden konnte
   /// (Spec 4b-2 5.8 Punkt 4); nach dem Hintergrund neu gesetzt.
   final ValueNotifier<bool> failed;
+
+  bool _disposed = false;
+
+  /// [dispose] lief: [failed] nimmt keinen Zuhörer mehr.
+  bool get isDisposed => _disposed;
+
+  /// Entsorgt [failed]; ein zweiter Aufruf tut nichts.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    failed.dispose();
+  }
 }
 
 /// Lauscht (TCP und UDP), solange die Rolle Kassa ist, die Art "Restaurant"
@@ -485,6 +501,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
     unawaited(resumes?.cancel());
     unawaited(listener?.close());
     unawaited((result?.responder ?? responder)?.close());
+    result?.dispose();
   });
 
   // Die Suche antwortet nur gekoppelten, nicht entfernten Geräten.
@@ -550,7 +567,7 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
       return;
     }
     out.responder = fresh;
-    out.failed.value = fresh == null;
+    if (!out.isDisposed) out.failed.value = fresh == null;
   });
   return out;
 });
@@ -569,6 +586,9 @@ class HubListenError extends Notifier<bool> {
     final listening = ref.watch(hubListeningProvider).value;
     if (listening == null) return false;
     final failed = listening.failed;
+    // Während neu gebunden wird, kann noch der alte, entsorgte Stand da sein:
+    // sein letzter Wert gilt, bis der neue kommt.
+    if (listening.isDisposed) return failed.value;
     void changed() => state = failed.value;
     failed.addListener(changed);
     ref.onDispose(() => failed.removeListener(changed));

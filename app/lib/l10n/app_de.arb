@@ -2947,6 +2947,30 @@
   "@tablesKitchenMissing": {
     "description": "Zeichen auf einer Kachel: Ein Zettel für die Küche wurde nicht gedruckt (gescheitert, oder unklar nach einem Neustart)."
   },
+  "tablesHandheldReceiptMissing": "Bon {number} für {name} vom Handgerät ist nicht gedruckt.",
+  "@tablesHandheldReceiptMissing": {
+    "description": "Zeile über den Tischen an der Kassa: Ein Bon, den ein Handgerät bar kassiert hat, ist weder gedruckt noch digital gezeigt (der Druck scheiterte, oder die Kassa startete neu). Daneben die Taste \"Drucken\". {name} ist der Tisch oder die Theke (\"Tisch 5\").",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1042"
+      },
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "tablesHandheldReceiptMissingPlain": "Bon {number} vom Handgerät ist nicht gedruckt.",
+  "@tablesHandheldReceiptMissingPlain": {
+    "description": "Wie \"Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt.\", wenn die Bestellung zum Bon nicht mehr bekannt ist.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1042"
+      }
+    }
+  },
   "tablesInterim": "Zwischenrechnung",
   "@tablesInterim": {
     "description": "Zeichen auf einer Kachel: Für die Bestellung wurde eine Zwischenrechnung gedruckt."
@@ -4671,6 +4695,14 @@
   "handheldPaidOfflinePrinting": "Kein Internet. Der Bon wird an der Kassa gedruckt.",
   "@handheldPaidOfflinePrinting": {
     "description": "Bildschirm \"Bezahlt\" am Handgerät bei \"Digital, Druck auf Wunsch\": Der QR-Code kam nach fünf Sekunden nicht, die Kassa druckt den Bon."
+  },
+  "handheldPaidPrintAtRegister": "Bitte den Bon an der Kassa drucken.",
+  "@handheldPaidPrintAtRegister": {
+    "description": "Bildschirm \"Bezahlt\" am Handgerät bei \"Digital, Druck auf Wunsch\": Der QR-Code kam nicht, und der Auftrag zum Drucken ging nicht hinaus (keine Verbindung) oder die Kassa hat abgesagt. Der Bon ist bezahlt; der Kellner druckt ihn an der Kassa."
+  },
+  "handheldPayNotStored": "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren.",
+  "@handheldPayNotStored": {
+    "description": "Satz über \"Abschließen\" bei \"Bar\" am Handgerät: Der eigene Speicher des Handgeräts ist kaputt oder voll; nichts ist gesendet, nichts gebucht."
   },
   "handheldPaidScan": "Der Gast scannt den Code.",
   "@handheldPaidScan": {

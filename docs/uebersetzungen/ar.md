@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 914 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 918 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -719,6 +719,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | seit {time} | منذ {time} | Tische: `tablesSince` |
 | Nicht bestellt | لم يُرسل الطلب | Tische: `tablesNotOrdered` |
 | Küchenbon fehlt | تذكرة المطبخ لم تُطبع | Tische: `tablesKitchenMissing` |
+| Bon {number} für {name} vom Handgerät ist nicht gedruckt. | الإيصال {number} لـ{name} من الجهاز المحمول لم يُطبع. | Tische: `tablesHandheldReceiptMissing` |
+| Bon {number} vom Handgerät ist nicht gedruckt. | الإيصال {number} من الجهاز المحمول لم يُطبع. | Tische: `tablesHandheldReceiptMissingPlain` |
 | Zwischenrechnung | فاتورة مؤقتة | Tische: `tablesInterim` |
 | Kartenzahlung offen | الدفع بالبطاقة معلّق | Tische: `tablesCardPending` |
 | Tische | الطاولات | Tische: `tablesBackToTables` |
@@ -1052,6 +1054,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Karte bitte an der Kassa. | البطاقة عند الكاشير من فضلك. | Handgerät: `handheldCardAtRegister` |
 | Der Bon wird an der Kassa gedruckt. | تتم طباعة الإيصال عند الكاشير. | Handgerät: `handheldPaidPrinting` |
 | Kein Internet. Der Bon wird an der Kassa gedruckt. | لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير. | Handgerät: `handheldPaidOfflinePrinting` |
+| Bitte den Bon an der Kassa drucken. | الرجاء طباعة الإيصال عند الكاشير. | Handgerät: `handheldPaidPrintAtRegister` |
+| Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير. | Handgerät: `handheldPayNotStored` |
 | Der Gast scannt den Code. | يمسح الضيف الرمز. | Handgerät: `handheldPaidScan` |
 | {name} · Bon {number} | {name} · الإيصال {number} | Handgerät: `handheldPaidTitle` |
 | {name}: bezahlt. | {name}: تم الدفع. | Handgerät: `handheldPaidDone` |
@@ -1215,3 +1219,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldSettlementReload` | Neu laden | إعادة التحميل | Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "إعادة التحميل". Passt das? |
 | Handgerät: `handheldSettlementNoAnswer` | Keine Antwort von der Kassa. | لا رد من الكاشير. | Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "لا رد من الكاشير.". Passt das? |
 | Handgerät: `handheldSettlementPrinting` | Die Abrechnung wird an der Kassa gedruckt. | تتم طباعة التسوية عند الكاشير. | Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "تتم طباعة التسوية عند الكاشير.". Passt das? |
+| Handgerät: `handheldPaidPrintAtRegister` | Bitte den Bon an der Kassa drucken. | الرجاء طباعة الإيصال عند الكاشير. | Satz auf "Bezahlt" am Handgerät, wenn der Code nicht kam und der Druck nicht verlangt werden konnte (keine Verbindung oder Absage der Kassa), "Bitte den Bon an der Kassa drucken." (nicht in der Wortliste; gebaut wie "Bitte an der Kassa kassieren."): "الرجاء طباعة الإيصال عند الكاشير.". Passt das? |
+| Handgerät: `handheldPayNotStored` | Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren. | تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير. | Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.". Passt das? |
+| Tische: `tablesHandheldReceiptMissing` | Bon {number} für {name} vom Handgerät ist nicht gedruckt. | الإيصال {number} لـ{name} من الجهاز المحمول لم يُطبع. | Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "الإيصال {number} لـ{name} من الجهاز المحمول لم يُطبع.". Passt das, auch die Stelle von {name} und {number}? |
+| Tische: `tablesHandheldReceiptMissingPlain` | Bon {number} vom Handgerät ist nicht gedruckt. | الإيصال {number} من الجهاز المحمول لم يُطبع. | Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "الإيصال {number} من الجهاز المحمول لم يُطبع.". Passt das? |

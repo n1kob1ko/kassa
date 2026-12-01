@@ -170,12 +170,17 @@ class _HandheldCashScreenState extends ConsumerState<HandheldCashScreen> {
             _message = text;
           });
         }
-      case PayBlocked():
+      case PayBlocked(:final notStored):
         final online =
             ref.read(clientStateProvider).phase == LinkPhase.online;
         setState(() {
           _busy = false;
-          _message = online ? l.handheldRefusedFailed : l.handheldPayWaiting;
+          // Der eigene Speicher ist schuld, nicht die Kassa.
+          _message = notStored
+              ? l.handheldPayNotStored
+              : online
+              ? l.handheldRefusedFailed
+              : l.handheldPayWaiting;
         });
     }
   }

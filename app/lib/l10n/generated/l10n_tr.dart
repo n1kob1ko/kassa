@@ -2017,6 +2017,16 @@ class L10nTr extends L10n {
   String get tablesKitchenMissing => 'Mutfak fişi eksik';
 
   @override
+  String tablesHandheldReceiptMissing(int number, String name) {
+    return 'El cihazından $name için $number numaralı fiş yazdırılmadı.';
+  }
+
+  @override
+  String tablesHandheldReceiptMissingPlain(int number) {
+    return 'El cihazından $number numaralı fiş yazdırılmadı.';
+  }
+
+  @override
   String get tablesInterim => 'Ara hesap';
 
   @override
@@ -3212,6 +3222,13 @@ class L10nTr extends L10n {
   @override
   String get handheldPaidOfflinePrinting =>
       'İnternet yok. Fiş kasada yazdırılıyor.';
+
+  @override
+  String get handheldPaidPrintAtRegister => 'Lütfen fişi kasada yazdırın.';
+
+  @override
+  String get handheldPayNotStored =>
+      'El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.';
 
   @override
   String get handheldPaidScan => 'Misafir kodu okutur.';

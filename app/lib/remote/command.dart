@@ -171,7 +171,10 @@ sealed class RemoteCommand {
         'interim' => PrintInterim(orderId: _string(json, 'orderId')),
         'printSlip' => PrintSlip(slipId: _string(json, 'slipId')),
         'payCash' => _payCash(json),
-        'printReceipt' => PrintReceipt(receiptId: _nonEmpty(json, 'receiptId')),
+        'printReceipt' => PrintReceipt(
+          receiptId: _nonEmpty(json, 'receiptId'),
+          auto: _optionalBool(json, 'auto'),
+        ),
         'receiptShown' => ReceiptShown(receiptId: _nonEmpty(json, 'receiptId')),
         'receiptReady' => ReceiptReady(receiptId: _nonEmpty(json, 'receiptId')),
         'settlement' => const GetSettlement(),
@@ -424,15 +427,24 @@ class PayCash extends RemoteCommand {
 
 /// "Bon drucken" am Bondrucker der Kassa.
 class PrintReceipt extends RemoteCommand {
-  const PrintReceipt({required this.receiptId});
+  const PrintReceipt({required this.receiptId, this.auto = false});
 
   final String receiptId;
+
+  /// Das Handgerät verlangt den Druck von selbst (der Code kam nicht, Spec
+  /// 11.3 Punkt 17), nicht nach einem Tipp auf "Bon drucken": Ist für den
+  /// Bon schon ein Beleg festgehalten, druckt die Kassa keinen zweiten. Im
+  /// JSON nur, wenn wahr.
+  final bool auto;
 
   @override
   String get kind => 'printReceipt';
 
   @override
-  Map<String, dynamic> _fields() => {'receiptId': receiptId};
+  Map<String, dynamic> _fields() => {
+    'receiptId': receiptId,
+    if (auto) 'auto': true,
+  };
 }
 
 /// "Code gezeigt": der Gast hat den Beleg am Handgerät gesehen.
@@ -569,6 +581,14 @@ String _string(Map<Object?, Object?> m, String key) {
 String _nonEmpty(Map<Object?, Object?> m, String key) {
   final v = _string(m, key);
   if (v.isEmpty) throw FormatException('$key ist leer');
+  return v;
+}
+
+/// Ein Schalter, der fehlen darf (dann falsch).
+bool _optionalBool(Map<Object?, Object?> m, String key) {
+  final v = m[key];
+  if (v == null) return false;
+  if (v is! bool) throw FormatException('$key ist kein Schalter');
   return v;
 }
 

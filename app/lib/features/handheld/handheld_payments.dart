@@ -130,8 +130,14 @@ class PayNoAnswer extends PayOutcome {
 /// Nicht gesendet: keine Verbindung, an dieser Bestellung ist schon eine
 /// Zahlung im Zweifel oder unterwegs, die Zahlungen sind noch nicht geladen,
 /// oder das Festhalten ist gescheitert.
+///
+/// [notStored]: Schuld ist der eigene Speicher des Handgeräts (das Laden der
+/// Zahlungen ist zuletzt gescheitert, etwa an einer unlesbaren Zeile, oder
+/// das Festhalten); nicht die Kassa.
 class PayBlocked extends PayOutcome {
-  const PayBlocked();
+  const PayBlocked({this.notStored = false});
+
+  final bool notStored;
 }
 
 /// Die Zahlungen dieses Handgeräts: im Speicher und in handheld_payments.
@@ -173,6 +179,9 @@ class HandheldPayments {
   final _unheard = <HandheldPayment>[];
 
   bool _loaded = false;
+
+  /// Das letzte Laden ist gescheitert (nicht nur: es läuft noch).
+  bool _loadFailed = false;
   Future<void>? _loading;
   Timer? _askTimer;
   LinkPhase? _lastPhase;
@@ -211,11 +220,13 @@ class HandheldPayments {
           _records[r.receiptId] = r;
         }
         _loaded = true;
+        _loadFailed = false;
         _publish();
         if (_client.state.value.phase == LinkPhase.online) {
           unawaited(resolveDoubts());
         }
       } on Object catch (e, s) {
+        _loadFailed = true;
         FlutterError.reportError(
           FlutterErrorDetails(
             exception: e,
@@ -247,7 +258,7 @@ class HandheldPayments {
         !_loaded ||
         _client.state.value.phase != LinkPhase.online ||
         inDoubt(order.id)) {
-      return const PayBlocked();
+      return PayBlocked(notStored: !_disposed && !_loaded && _loadFailed);
     }
     _busy.add(order.id);
     final record = HandheldPaymentRecord(
@@ -270,7 +281,7 @@ class HandheldPayments {
         await _write(() => _store.insert(record));
       } on Object {
         // Nicht festgehalten: nicht senden.
-        return const PayBlocked();
+        return const PayBlocked(notStored: true);
       }
       if (_disposed) {
         // Inzwischen abgebaut ("Neu scannen", die App geht): nicht senden.
