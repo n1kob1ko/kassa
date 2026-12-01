@@ -186,6 +186,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Please check at the register whether Table 5 is ordered.". Passt das?',
+    'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.". Passt "listen" für "lauschen"?',
   },
   'zh': {
     'orderSplitRow':
@@ -328,6 +329,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "此手持设备已不再登记在收银机上。". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "请重新登录。". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "请在收银机上查看 桌 5 是否已下单。". Passt das?',
+    'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。". Passt "监听" für "lauschen"?',
   },
   'tr': {
     'orderSplitRow':
@@ -473,6 +475,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das?',
+    'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"?',
   },
   'ar': {
     'orderSplitRow':
@@ -618,6 +621,7 @@ const _unsure = <String, Map<String, String>>{
     'handheldRemoved': 'Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.". Passt das?',
     'handheldSignInAgain': 'Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "يرجى تسجيل الدخول من جديد.". Passt das?',
     'handheldCheckIfPlaced': 'Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "يرجى التحقق لدى الكاشير مما إذا كان طاولة 5 قد طُلب.". Auch für die Theke? Passt das?',
+    'handheldCardListenError': 'Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.". Passt "الاستماع" für "lauschen"?',
   },
 };
 

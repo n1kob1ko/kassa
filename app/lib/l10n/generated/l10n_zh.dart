@@ -2925,6 +2925,9 @@ class L10nZh extends L10n {
   String get handheldCardNeverSeen => '未连接';
 
   @override
+  String get handheldCardListenError => '收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。';
+
+  @override
   String get handheldCardRemove => '移除';
 
   @override

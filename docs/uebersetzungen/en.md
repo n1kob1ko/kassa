@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 887 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 888 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -993,6 +993,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | verbunden | connected | Handgerät: `handheldCardConnected` |
 | zuletzt gesehen um {time} | last seen at {time} | Handgerät: `handheldCardLastSeen` |
 | nicht verbunden | not connected | Handgerät: `handheldCardNeverSeen` |
+| Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | The register cannot listen on the Wi-Fi. Handhelds are not connecting right now. | Handgerät: `handheldCardListenError` |
 | Entfernen | Remove | Handgerät: `handheldCardRemove` |
 | Handgerät {number} entfernt. | Handheld {number} removed. | Handgerät: `handheldCardRemoved` |
 | Handgerät {number} ist verbunden. | Handheld {number} is connected. | Handgerät: `handheldCardNowConnected` |
@@ -1149,5 +1150,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | This handheld is no longer signed in at the register. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "This handheld is no longer signed in at the register.". Passt "signed in" für "angemeldet"? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Please log in again. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste, wie "Log out"): "Please log in again.". Passt das? |
 | Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Please check at the register whether {name} is ordered. | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Please check at the register whether Table 5 is ordered.". Passt das? |
+| Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | The register cannot listen on the Wi-Fi. Handhelds are not connecting right now. | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.". Passt "listen" für "lauschen"? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

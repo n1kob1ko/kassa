@@ -841,6 +841,7 @@
   "handheldCardConnected": "已连接",
   "handheldCardLastSeen": "最后在线时间 {time}",
   "handheldCardNeverSeen": "未连接",
+  "handheldCardListenError": "收银机无法在 Wi-Fi 中监听。手持设备目前无法连接。",
   "handheldCardRemove": "移除",
   "handheldCardRemoved": "手持设备 {number} 已移除。",
   "handheldCardNowConnected": "手持设备 {number} 已连接。",

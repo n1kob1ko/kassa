@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 887 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 888 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -993,6 +993,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | verbunden | bağlı | Handgerät: `handheldCardConnected` |
 | zuletzt gesehen um {time} | son görülme {time} | Handgerät: `handheldCardLastSeen` |
 | nicht verbunden | bağlı değil | Handgerät: `handheldCardNeverSeen` |
+| Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor. | Handgerät: `handheldCardListenError` |
 | Entfernen | Kaldır | Handgerät: `handheldCardRemove` |
 | Handgerät {number} entfernt. | El terminali {number} kaldırıldı. | Handgerät: `handheldCardRemoved` |
 | Handgerät {number} ist verbunden. | El terminali {number} bağlandı. | Handgerät: `handheldCardNowConnected` |
@@ -1159,5 +1160,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRemoved` | Dieses Handgerät ist an der Kassa nicht mehr angemeldet. | Bu el terminali artık kasada kayıtlı değil. | Satz, wenn das Handgerät an der Kassa entfernt wurde (nicht in der Wortliste): "Bu el terminali artık kasada kayıtlı değil.". Passt das? |
 | Handgerät: `handheldSignInAgain` | Bitte neu anmelden. | Lütfen yeniden giriş yapın. | Hinweis an der PIN, wenn die Kassa die Anmeldung beendet hat (nicht in der Wortliste): "Lütfen yeniden giriş yapın.". Passt das? |
 | Handgerät: `handheldCheckIfPlaced` | Bitte an der Kassa nachsehen, ob {name} bestellt ist. | Lütfen kasada kontrol edin: {name} sipariş edildi mi? | Hinweis nach dem Klären eines alten "Bestellen" (älter als sechs Stunden), wenn die Kassa den Auftrag nicht mehr kennt, "Bitte an der Kassa nachsehen, ob Tisch 5 bestellt ist." (nicht in der Wortliste): "Lütfen kasada kontrol edin: Masa 5 sipariş edildi mi?". Als Frage gebaut, damit "Masa 5" keine Endung braucht. Passt das? |
+| Handgerät: `handheldCardListenError` | Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht. | Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor. | Rote Zeile in der Karte "Handgeräte", wenn die Kassa im WLAN nicht lauschen kann (nicht in der Wortliste): "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.". Passt "dinlemek" für "lauschen"? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

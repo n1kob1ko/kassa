@@ -3021,6 +3021,10 @@ class L10nAr extends L10n {
   String get handheldCardNeverSeen => 'غير متصل';
 
   @override
+  String get handheldCardListenError =>
+      'لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.';
+
+  @override
   String get handheldCardRemove => 'إزالة';
 
   @override

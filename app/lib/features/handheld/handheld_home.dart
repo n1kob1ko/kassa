@@ -15,6 +15,7 @@ import '../../remote/client.dart' show LinkPhase;
 import '../../remote/command.dart';
 import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
+import '../../remote/secure_link.dart' show DeviceIdentity;
 import '../../ui/kassa_logo.dart';
 import '../../ui/ltr.dart' show nameIsolateIn;
 import '../../ui/tokens.dart';
@@ -122,10 +123,30 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// Client neu und verbindet sich mit Kennung und Adresse aus dem Code.
   /// "Neu" entsteht dabei auch neu und liest seine Plätze samt gemerkten
   /// Aufträgen aus der Datenbank; gesendet wird nichts, ein Zweifel klärt
-  /// sich nur über `ask`.
+  /// sich nur über `ask`. Ohne neuen Code ("Zurück") bleibt der Client, wie
+  /// er ist: wer angemeldet ist, bleibt es (Spec 4b-2 5.8 Punkt 6).
   Future<void> _rescan() async {
+    final store = ref.read(identityStoreProvider);
+    // Vorher lesen: ein neuer Code schreibt erst nach dem Scannen.
+    final before = store.read().then<DeviceIdentity?>(
+      (id) => id,
+      onError: (Object _) => null,
+    );
     await Navigator.of(context).push(handheldScanRoute(context));
     if (!mounted) return;
+    DeviceIdentity? after;
+    try {
+      after = await store.read();
+    } on Object {
+      after = null;
+    }
+    final old = await before;
+    if (!mounted) return;
+    // Jede neue Kopplung hat eine neue Installation.
+    if (after?.deviceId == old?.deviceId &&
+        after?.installId == old?.installId) {
+      return;
+    }
     ref.invalidate(handheldClientProvider);
   }
 

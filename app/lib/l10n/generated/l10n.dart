@@ -5156,6 +5156,12 @@ abstract class L10n {
   /// **'nicht verbunden'**
   String get handheldCardNeverSeen;
 
+  /// Rote Zeile in der Karte "Handgeräte", nur wenn die Kassa im WLAN nicht lauschen kann (der Anschluss ist belegt). Daneben die Taste "Noch einmal versuchen".
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.'**
+  String get handheldCardListenError;
+
   /// Taste bei einem Handgerät in der Karte "Handgeräte": sperrt es sofort aus (mit "Rückgängig").
   ///
   /// In de, this message translates to:

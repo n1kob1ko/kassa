@@ -2977,6 +2977,10 @@ class L10nTr extends L10n {
   String get handheldCardNeverSeen => 'bağlı değil';
 
   @override
+  String get handheldCardListenError =>
+      'Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.';
+
+  @override
   String get handheldCardRemove => 'Kaldır';
 
   @override

@@ -3000,6 +3000,10 @@ class L10nDe extends L10n {
   String get handheldCardNeverSeen => 'nicht verbunden';
 
   @override
+  String get handheldCardListenError =>
+      'Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.';
+
+  @override
   String get handheldCardRemove => 'Entfernen';
 
   @override

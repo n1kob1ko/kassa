@@ -44,7 +44,8 @@ const draftsAskAgain = Duration(seconds: 2);
 /// alt: Sagt die Kassa dann "unbekannt", kann sie den Auftrag beim
 /// Tagesabschluss gelöscht haben (Spec 5.6). Das Handgerät sagt dann nicht
 /// "noch nicht bestellt", sondern bittet, an der Kassa nachzusehen
-/// (Festlegung P26).
+/// (Festlegung P26). Ein Alter unter 0 (Uhr zurückgestellt) gilt auch als
+/// alt.
 const draftsStaleDoubt = Duration(hours: 6);
 
 /// "Neu" an einem Platz.
@@ -372,10 +373,14 @@ class HandheldDrafts {
         _tell(DoubtResolved(place, placed: true, data: answer.data));
       } else {
         final since = _pendingSince[place];
+        final age = since == null ? null : _clock.now().difference(since);
+        // Alter unter 0: die Uhr des Telefons wurde zurückgestellt; wie alt
+        // die Frage wirklich ist, weiß niemand. Sie gilt als alt (Spec 4b-2
+        // 5.8 Punkt 5).
         final stale =
             !result.known &&
-            since != null &&
-            _clock.now().difference(since) > _staleDoubt;
+            age != null &&
+            (age.isNegative || age > _staleDoubt);
         await _freed(place);
         _tell(DoubtResolved(place, placed: false, stale: stale));
       }

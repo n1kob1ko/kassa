@@ -841,6 +841,7 @@
   "handheldCardConnected": "connected",
   "handheldCardLastSeen": "last seen at {time}",
   "handheldCardNeverSeen": "not connected",
+  "handheldCardListenError": "The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.",
   "handheldCardRemove": "Remove",
   "handheldCardRemoved": "Handheld {number} removed.",
   "handheldCardNowConnected": "Handheld {number} is connected.",

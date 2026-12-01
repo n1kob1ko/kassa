@@ -2992,6 +2992,10 @@ class L10nEn extends L10n {
   String get handheldCardNeverSeen => 'not connected';
 
   @override
+  String get handheldCardListenError =>
+      'The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.';
+
+  @override
   String get handheldCardRemove => 'Remove';
 
   @override

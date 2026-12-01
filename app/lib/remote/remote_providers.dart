@@ -353,12 +353,17 @@ final appResumedProvider = Provider.autoDispose<Stream<void>>((ref) {
 /// Was an der Kassa lauscht: TCP (die Zentrale) und UDP (die Suche). Eines
 /// davon kann fehlen, wenn sein Anschluss belegt war.
 class HubListening {
-  HubListening({this.listener, this.responder});
+  HubListening({this.listener, this.responder})
+    : failed = ValueNotifier(listener == null || responder == null);
 
   final HubListener? listener;
 
   /// Nach dem Hintergrund neu gebunden.
   FinderResponder? responder;
+
+  /// Wahr, solange TCP oder UDP zuletzt nicht gebunden werden konnte
+  /// (Spec 4b-2 5.8 Punkt 4); nach dem Hintergrund neu gesetzt.
+  final ValueNotifier<bool> failed;
 }
 
 /// Lauscht (TCP und UDP), solange die Rolle Kassa ist, die Art "Restaurant"
@@ -466,6 +471,35 @@ final hubListeningProvider = FutureProvider.autoDispose<HubListening?>((
       return;
     }
     out.responder = fresh;
+    out.failed.value = fresh == null;
   });
   return out;
 });
+
+/// Wahr, solange die Kassa im WLAN nicht lauschen kann: `HubListener.bind`
+/// (TCP) oder die Suche (UDP) ist zuletzt gescheitert, meist weil der
+/// Anschluss belegt ist. Ohne Handgerät (nichts lauscht) immer falsch. Die
+/// Karte "Handgeräte" zeigt dann eine Zeile mit "Noch einmal versuchen"
+/// ([HubListenError.retry], [retryHubListen]).
+final hubListenErrorProvider =
+    NotifierProvider.autoDispose<HubListenError, bool>(HubListenError.new);
+
+class HubListenError extends Notifier<bool> {
+  @override
+  bool build() {
+    final listening = ref.watch(hubListeningProvider).value;
+    if (listening == null) return false;
+    final failed = listening.failed;
+    void changed() => state = failed.value;
+    failed.addListener(changed);
+    ref.onDispose(() => failed.removeListener(changed));
+    return failed.value;
+  }
+
+  /// Bindet TCP und UDP noch einmal von vorn.
+  void retry() => ref.invalidate(hubListeningProvider);
+}
+
+/// "Noch einmal versuchen" in der Karte "Handgeräte".
+void retryHubListen(WidgetRef ref) =>
+    ref.read(hubListenErrorProvider.notifier).retry();

@@ -4324,6 +4324,10 @@
   "@handheldCardNeverSeen": {
     "description": "Kleine Zeile neben einem grauen Punkt bei einem Handgerät, das noch nie ganz verbunden war."
   },
+  "handheldCardListenError": "Die Kassa kann im WLAN nicht lauschen. Handgeräte verbinden sich gerade nicht.",
+  "@handheldCardListenError": {
+    "description": "Rote Zeile in der Karte \"Handgeräte\", nur wenn die Kassa im WLAN nicht lauschen kann (der Anschluss ist belegt). Daneben die Taste \"Noch einmal versuchen\"."
+  },
   "handheldCardRemove": "Entfernen",
   "@handheldCardRemove": {
     "description": "Taste bei einem Handgerät in der Karte \"Handgeräte\": sperrt es sofort aus (mit \"Rückgängig\")."

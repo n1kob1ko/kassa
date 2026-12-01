@@ -25,7 +25,9 @@ import 'settings_rows.dart';
 /// je gekoppeltem Gerät eine Zeile `handheld-row-<nummer>` mit Punkt (grün:
 /// verbunden; grau: zuletzt gesehen um 19:42), dem Namen der angemeldeten
 /// Person und "Entfernen" (sperrt sofort aus, "Rückgängig" sieben
-/// Sekunden). Ohne Handgerät entsteht dafür keine Zentrale.
+/// Sekunden). Ohne Handgerät entsteht dafür keine Zentrale. Kann die Kassa
+/// im WLAN nicht lauschen (der Anschluss ist belegt), steht oben die Zeile
+/// `handheld-listen-error` mit "Noch einmal versuchen".
 class HandheldSection extends ConsumerWidget {
   const HandheldSection({super.key});
 
@@ -86,11 +88,17 @@ class HandheldSection extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final devices = ref.watch(handheldPresenceProvider);
+    final listenError = ref.watch(hubListenErrorProvider);
 
     return SettingsCard(
       key: const Key('handheld-card'),
       title: l.handheldCardTitle,
       rows: [
+        if (listenError)
+          _ListenErrorRow(
+            key: const Key('handheld-listen-error'),
+            onRetry: () => retryHubListen(ref),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
@@ -237,6 +245,76 @@ class _DeviceRow extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: c.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Die rote Zeile, wenn die Kassa im WLAN nicht lauschen kann: Satz und
+/// "Noch einmal versuchen" (`handheld-listen-retry`), Tippfläche wie
+/// "Entfernen".
+class _ListenErrorRow extends StatelessWidget {
+  const _ListenErrorRow({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 76),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: KassaTokens.spaceLg),
+        child: Row(
+          children: [
+            Icon(LucideIcons.wifiOff, size: 20, color: c.red),
+            const SizedBox(width: KassaTokens.spaceXl),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  l.handheldCardListenError,
+                  style: text.bodyMedium!.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    color: c.red,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: KassaTokens.spaceXl),
+            Pressable(
+              key: const Key('handheld-listen-retry'),
+              onTap: onRetry,
+              semanticLabel: l.handheldTryAgain,
+              minTapSize: const Size(0, KassaTokens.smallActionHeight),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: KassaTokens.spaceLg,
+                  vertical: KassaTokens.spaceMd,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.refreshCw, size: 20, color: c.ink),
+                    const SizedBox(width: KassaTokens.spaceMd),
+                    Text(
+                      l.handheldTryAgain,
+                      style: text.bodyMedium!.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: c.ink,
                       ),
                     ),
                   ],

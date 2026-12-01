@@ -841,6 +841,7 @@
   "handheldCardConnected": "bağlı",
   "handheldCardLastSeen": "son görülme {time}",
   "handheldCardNeverSeen": "bağlı değil",
+  "handheldCardListenError": "Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.",
   "handheldCardRemove": "Kaldır",
   "handheldCardRemoved": "El terminali {number} kaldırıldı.",
   "handheldCardNowConnected": "El terminali {number} bağlandı.",

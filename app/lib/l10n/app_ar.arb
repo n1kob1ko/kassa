@@ -841,6 +841,7 @@
   "handheldCardConnected": "متصل",
   "handheldCardLastSeen": "آخر ظهور الساعة {time}",
   "handheldCardNeverSeen": "غير متصل",
+  "handheldCardListenError": "لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.",
   "handheldCardRemove": "إزالة",
   "handheldCardRemoved": "تمت إزالة الجهاز المحمول {number}.",
   "handheldCardNowConnected": "الجهاز المحمول {number} متصل الآن.",
