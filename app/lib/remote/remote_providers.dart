@@ -126,15 +126,12 @@ final Provider<HandheldClient> handheldClientProvider = Provider((ref) {
         // Ohne gemerkte Adresse sucht der Client selbst.
       }
       if (disposed) return;
-      try {
-        // "Neu" liest seine Entwürfe vor dem Start (HandheldDrafts.load).
-        // Über den Container: "Neu" hängt vom Client ab, und ref.read meldet
-        // das im Debug-Modus als Kreis (load fiel dann still aus, und ein
-        // gespeichertes "Neu" kam nach einem Neustart der App nicht zurück).
-        await ref.container.read(handheldDraftsProvider).load();
-      } on Object {
-        // Die Entwürfe kommen dann mit dem nächsten Stand.
-      }
+      // "Neu" liest seine Entwürfe vor dem Start. Über den Container: "Neu"
+      // hängt vom Client ab, und ref.read meldet das im Debug-Modus als
+      // Kreis. Scheitert das Lesen, meldet tryLoad den Fehler, und "Neu"
+      // lädt beim nächsten Verbinden noch einmal; bis dahin nimmt "Neu"
+      // nichts an, damit keine gespeicherte Zeile überschrieben wird.
+      await ref.container.read(handheldDraftsProvider).tryLoad();
       if (disposed) return;
       client.start(lastAddress: last);
     }());

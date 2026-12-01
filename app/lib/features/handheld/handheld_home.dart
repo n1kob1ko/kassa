@@ -83,6 +83,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   ({String message, VoidCallback? onUndo})? _toast;
   Timer? _toastTimer;
 
+  /// Der Hinweis unten ist der Satz zu einem geklärten Zweifel
+  /// ([_onResolved]); nur er weicht dem nächsten "bestellt."
+  bool _toastFromDoubt = false;
+
   /// "Rückgängig" ist unterwegs.
   bool _undoing = false;
   StreamSubscription<HandheldNotice>? _notices;
@@ -157,7 +161,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
       _afterLogin = message;
       return;
     }
-    _showToast(message);
+    _showToast(message, fromDoubt: true);
   }
 
   static OrderKind? _kindOf(Object? wire) {
@@ -192,11 +196,16 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     return l.handheldCounterNew;
   }
 
-  void _showToast(String message, {VoidCallback? onUndo}) {
+  void _showToast(
+    String message, {
+    VoidCallback? onUndo,
+    bool fromDoubt = false,
+  }) {
     _toastTimer?.cancel();
     setState(() {
       _undoing = false;
       _toast = (message: message, onUndo: onUndo);
+      _toastFromDoubt = fromDoubt;
     });
     _toastTimer = Timer(KassaTokens.snackStay, () {
       if (mounted) setState(() => _toast = null);
@@ -207,6 +216,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
     _toastTimer?.cancel();
     _toastTimer = null;
     _toast = null;
+    _toastFromDoubt = false;
     _undoing = false;
   }
 
@@ -313,15 +323,16 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   }
 
   /// Die Kassa hat die Runde gespeichert: zurück zu den Tischen mit "Tisch
-  /// 5: bestellt."; gilt "Nach jeder Bestellung abmelden", zur PIN. Ein
-  /// Hinweis ohne "Rückgängig" (etwa "… ist noch nicht bestellt.") ist damit
-  /// überholt und geht weg.
+  /// 5: bestellt."; gilt "Nach jeder Bestellung abmelden", zur PIN. Steht
+  /// unten noch der Satz zu einem geklärten Zweifel (etwa "… ist noch nicht
+  /// bestellt."), ist er damit überholt und geht weg; jeder andere Hinweis
+  /// bleibt seine Zeit stehen.
   void _onPlaced(Placed p) {
     final l = L10n.of(context);
     final logout =
         ref.read(mirrorProvider)?.config.logoutAfterOrder ?? false;
     setState(() {
-      if (_toast != null && _toast!.onUndo == null) _hideToast();
+      if (_toast != null && _toastFromDoubt) _hideToast();
       _target = null;
       _placed = logout
           ? null
@@ -345,7 +356,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         _afterLogin = null;
         if (note != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _showToast(note);
+            if (mounted) _showToast(note, fromDoubt: true);
           });
         }
       }

@@ -10,8 +10,10 @@ import 'dart:io';
 
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/app.dart';
+import 'package:kassa/data/handheld_draft_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
@@ -692,4 +694,153 @@ void main() {
     await endHandheldApp(t, register);
     await t.runAsync(() => dir.delete(recursive: true));
   });
+
+  testWidgets(
+    '"Neu" lässt sich beim Start einmal nicht laden: der Fehler wird '
+    'gemeldet, beim Verbinden wird neu geladen, und der Platz im Zweifel '
+    'klärt sich über ask',
+    (t) async {
+      final register = await startRegister(t);
+      final paired = await pairedIdentity(t, register);
+      final overrides = [
+        ...await memoryOverrides(seeded: false),
+        ...handheldAppOverrides(
+          register: register,
+          camera: FakeCamera(),
+          identities: paired.ids,
+        ),
+      ];
+      final prep = ProviderContainer(overrides: overrides);
+      await _becomeHandheld(paired.number)(prep);
+      prep.dispose();
+      Future<void> app(List<Override> extra) async {
+        await pumpApp(
+          t,
+          const KassaApp(),
+          overrides: [...overrides, ...extra],
+          size: const Size(360, 640),
+        );
+        await t.pump();
+        await handheldUntil(t, _key('handheld-pin'));
+        await _until(t, () => _phase(t) == LinkPhase.online);
+        await t.pumpAndSettle();
+      }
+
+      await app(const []);
+      await enterHandheldPin(t, annaPin);
+      await handheldUntil(t, _key('handheld-tables'));
+      await _open(t, 5);
+      await _tapItem(t, 'snacks', 'teigtaschen');
+      final runs = register.runner.runs.length;
+      register.runner.afterRun = (_, _) async => _drop(register);
+      await t.tap(_key('hh-place'));
+      await _until(
+        t,
+        () => _drafts(t)['table:5']?.inDoubt == true &&
+            _phase(t) != LinkPhase.online,
+        what: 'in Zweifel ohne Verbindung',
+      );
+      expect(register.runner.runs.length, runs + 1);
+
+      // Die App startet neu; das erste Lesen von "Neu" scheitert.
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(milliseconds: 10));
+      register.reachable = true;
+      _FailingOnceDrafts.failures = 1;
+      await app([
+        handheldDraftRepositoryProvider.overrideWith(
+          (ref) => _FailingOnceDrafts(
+            ref.watch(databaseProvider),
+            ref.watch(clockProvider),
+          ),
+        ),
+      ]);
+      expect(_FailingOnceDrafts.failures, 0);
+      // Gemeldet, nicht still verschluckt.
+      expect(t.takeException(), isA<StateError>());
+      // Beim Verbinden neu geladen und über ask geklärt.
+      await enterHandheldPin(t, annaPin);
+      await handheldUntil(t, _key('handheld-tables'));
+      await handheldUntil(t, find.text(_placed5));
+      expect(_drafts(t).containsKey('table:5'), isFalse);
+      final stored = await handheldRun(
+        t,
+        HandheldDraftRepository(
+          _c(t).read(databaseProvider),
+          _c(t).read(clockProvider),
+        ).find('table:5'),
+      );
+      expect(stored, isNull);
+      expect(register.runner.runs.length, runs + 1);
+      expect(await _roundsAt5(t, register), 1);
+      expect(t.takeException(), isNull);
+      await t.pump(const Duration(seconds: 8));
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'mit Verbindung: "Zwischenrechnung für Tisch 5 wurde nicht gedruckt." '
+    'bleibt stehen, wenn danach Tisch 5 bestellt wird (wie vor Task 15)',
+    (t) async {
+      const interim = 'Zwischenrechnung für Tisch 5 wurde nicht gedruckt.';
+      final register = await startRegister(t);
+      await _table5AtRegister(t, register);
+      await startLoggedInHandheld(t, register);
+      await _open(t, 5);
+      await _tapItem(t, 'snacks', 'teigtaschen');
+      _c(t)
+          .read(handheldNoticesProvider)
+          .add((kind: 'interimFailed', orderId: 'tisch-5'));
+      await t.pump();
+      expect(find.text(interim), findsOneWidget);
+      await t.tap(_key('hh-place'));
+      await handheldUntil(t, _key('handheld-tables'));
+      // Ein Hinweis, der geht, blendet aus: eine Sekunde abwarten.
+      await _ticks(t, 20);
+      expect(await _roundsAt5(t, register), 2);
+      expect(_in('hh-toast', interim), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await t.pump(const Duration(seconds: 8));
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    '"… ist noch nicht bestellt." verschwindet beim neuen Tipp auf Bestellen',
+    (t) async {
+      final register = await startRegister(t);
+      await startLoggedInHandheld(t, register);
+      await _open(t, 5);
+      await _tapItem(t, 'snacks', 'teigtaschen');
+      register.links.last.$1.dropNext(1);
+      await t.tap(_key('hh-place'));
+      await t.pump();
+      await handheldUntil(t, find.text(_notPlaced5), steps: 300);
+      await t.tap(_key('hh-place'));
+      await handheldUntil(t, _key('hh-placed'));
+      await _ticks(t, 20);
+      expect(find.text(_placed5), findsOneWidget);
+      expect(find.text(_notPlaced5), findsNothing);
+      expect(t.takeException(), isNull);
+      await t.pump(const Duration(seconds: 8));
+      await endHandheldApp(t, register);
+    },
+  );
+}
+
+/// "Neu" am Handgerät, dessen Lesen beim Start [failures] mal scheitert.
+class _FailingOnceDrafts extends HandheldDraftRepository {
+  _FailingOnceDrafts(super.db, super.clock);
+
+  static int failures = 0;
+
+  @override
+  Future<List<StoredDraft>> all() async {
+    if (failures > 0) {
+      failures--;
+      throw StateError('Platte nicht lesbar');
+    }
+    return super.all();
+  }
 }

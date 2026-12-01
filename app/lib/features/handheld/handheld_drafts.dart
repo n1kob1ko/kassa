@@ -18,7 +18,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
+import 'package:flutter/foundation.dart'
+    show
+        ErrorDescription,
+        FlutterError,
+        FlutterErrorDetails,
+        ValueListenable,
+        ValueNotifier;
 import 'package:uuid/uuid.dart';
 
 import '../../data/handheld_draft_repository.dart';
@@ -135,6 +141,11 @@ class HandheldDrafts {
   /// Gelesen, aber noch ohne Speisekarte (der Stand fehlt noch).
   List<StoredDraft>? _unbound;
 
+  /// [load] ist gelungen. Vorher nimmt "Neu" nichts an: Ein neuer Bon
+  /// überschriebe sonst eine gespeicherte Zeile samt gemerktem Auftrag.
+  bool _loaded = false;
+  Future<void>? _loading;
+
   /// Der gemerkte Auftrag je Platz in Zweifel.
   final _pending = <String, String>{};
 
@@ -161,6 +172,7 @@ class HandheldDrafts {
   Future<void> load() async {
     final rows = await _repo.all();
     _unbound = rows;
+    _loaded = true;
     final mirror = _client.state.value.mirror;
     if (mirror != null) _bind(mirror.catalog, mirror.menuStamp);
     // Steht die Verbindung schon, gleich klären.
@@ -169,10 +181,33 @@ class HandheldDrafts {
     }
   }
 
-  /// Tut nichts, solange der Platz in Zweifel ist oder noch keine
-  /// Speisekarte da ist.
+  /// Wie [load], aber ein Fehler wird gemeldet (FlutterError.reportError)
+  /// statt geworfen. Bis es gelingt, wird nach jedem neuen Verbinden noch
+  /// einmal geladen; gesendet wird dabei nichts.
+  Future<void> tryLoad() {
+    if (_loaded) return Future.value();
+    return _loading ??= () async {
+      try {
+        await load();
+      } on Object catch (e, s) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: e,
+            stack: s,
+            library: 'kassa',
+            context: ErrorDescription('beim Laden von "Neu" am Handgerät'),
+          ),
+        );
+      } finally {
+        _loading = null;
+      }
+    }();
+  }
+
+  /// Tut nichts, solange der Platz in Zweifel ist, noch keine Speisekarte
+  /// da ist oder "Neu" noch nicht geladen ist.
   Future<void> update(String place, Cart Function(Cart) change) async {
-    if (_stamp == null || _inFlight.contains(place)) return;
+    if (!_loaded || _stamp == null || _inFlight.contains(place)) return;
     final d = _drafts.value[place];
     if (d != null && d.inDoubt) return;
     final next = change(d?.cart ?? const Cart.empty());
@@ -341,7 +376,9 @@ class HandheldDrafts {
     final was = _lastPhase;
     _lastPhase = s.phase;
     if (s.phase == LinkPhase.online && was != LinkPhase.online) {
-      unawaited(resolveDoubts());
+      // Ist "Neu" noch nicht geladen, jetzt noch einmal (load klärt danach
+      // selbst, was in Zweifel ist).
+      unawaited(_loaded ? resolveDoubts() : tryLoad());
     }
   }
 
