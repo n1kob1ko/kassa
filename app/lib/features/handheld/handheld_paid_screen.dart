@@ -54,15 +54,25 @@ const handheldReceiptAskEvery = Duration(seconds: 1);
 ///
 /// "Fertig" (`hh-paid-done`) ruft [onDone] (einmal). "Zurück" tut nichts:
 /// Der Bildschirm lässt sich nur mit "Fertig" verlassen.
+///
+/// Ohne [autoPrint] (Stufe 4b-2a, Task 12: "Beleg zeigen" für eine Zahlung,
+/// die sich erst später geklärt hat) schickt das Handgerät nach dem Warten
+/// nie selbst `PrintReceipt`: Den Druck deckt die Wache der Kassa ab (sie
+/// druckt nach 20 Sekunden ohne "Code gezeigt" oder Druck), und derselbe Bon
+/// druckt so nie zweimal von selbst. "Bon drucken" bleibt.
 class HandheldPaidScreen extends ConsumerStatefulWidget {
   const HandheldPaidScreen({
     super.key = const Key('hh-paid'),
     required this.payment,
     required this.onDone,
+    this.autoPrint = true,
   });
 
   final HandheldPayment payment;
   final VoidCallback onDone;
+
+  /// Kommt der Code nicht, lässt das Handgerät selbst drucken (siehe oben).
+  final bool autoPrint;
 
   @override
   ConsumerState<HandheldPaidScreen> createState() => _HandheldPaidScreenState();
@@ -158,6 +168,7 @@ class _HandheldPaidScreenState extends ConsumerState<HandheldPaidScreen> {
   void _giveUp() {
     final p = _p;
     final print =
+        widget.autoPrint &&
         p.mode == ReceiptMode.digitalOnRequest &&
         p.printer &&
         !p.printing &&

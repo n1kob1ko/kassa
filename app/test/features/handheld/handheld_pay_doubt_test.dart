@@ -7,6 +7,7 @@
 
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kassa/core/app_language.dart' show ReceiptMode;
 import 'package:kassa/core/clock.dart';
 import 'package:kassa/data/handheld_payment_repository.dart';
 import 'package:kassa/domain/cart.dart';
@@ -115,8 +116,9 @@ int Function() _countBuzz(WidgetTester t) {
 Future<(CashRegister, CashHandheldApp)> _pair(
   WidgetTester t, {
   FixedClock? clock,
+  ReceiptMode mode = ReceiptMode.alwaysPrint,
 }) async {
-  final register = await startCashRegister(t);
+  final register = await startCashRegister(t, mode: mode);
   for (final n in [5, 6]) {
     await handheldRun(
       t,
@@ -135,8 +137,9 @@ Future<(CashRegister, CashHandheldApp)> _pair(
 Future<(CashRegister, CashHandheldApp)> _start(
   WidgetTester t, {
   FixedClock? clock,
+  ReceiptMode mode = ReceiptMode.alwaysPrint,
 }) async {
-  final (register, app) = await _pair(t, clock: clock);
+  final (register, app) = await _pair(t, clock: clock, mode: mode);
   await app.start();
   await app.login();
   return (register, app);
@@ -263,11 +266,12 @@ Future<void> _payTable(WidgetTester t, int n) async {
 HandheldPaymentRecord _record(
   CashRegister register,
   int table,
-  int minute,
-) => HandheldPaymentRecord(
+  int minute, {
+  String? orderId,
+}) => HandheldPaymentRecord(
   receiptId: 'bon-$table',
   commandId: 'auftrag-$table',
-  orderId: 'tisch-$table',
+  orderId: orderId ?? 'tisch-$table',
   orderKind: OrderKind.table,
   orderNumber: table,
   units: const [(lineId: 'bowl', quantity: 2)],
@@ -288,6 +292,38 @@ Map<String, dynamic> _paidAnswer(int number) => {
   'printer': true,
   'orderOpen': false,
 };
+
+/// Abmelden, dann mit [pin] anmelden: die Tische.
+Future<void> _switchTo(WidgetTester t, String pin) async {
+  await t.tap(_key('hh-logout'));
+  await handheldUntil(t, _key('handheld-pin'));
+  await t.pumpAndSettle();
+  await enterHandheldPin(t, pin);
+  await handheldUntil(t, _key('handheld-tables'));
+  await t.pump();
+}
+
+/// Tisch 5 öffnen: "Zahlen" geht, kein Satz; "Neu" nimmt einen Tipp, und
+/// "Bestellen" geht; danach ist "Neu" wieder leer und die Tische stehen.
+Future<void> _expectTable5Free(WidgetTester t) async {
+  await t.tap(_key('hh-table-5'));
+  await _settle(t);
+  expect(_key('handheld-order'), findsOneWidget);
+  expect(_enabled(t, 'hh-pay'), isTrue);
+  expect(_key('hh-order-message'), findsNothing);
+  final drafts = cashContainer(t).read(handheldDraftsProvider);
+  await t.tap(_key('hh-cat-${demo.teigtaschen.categoryId}'));
+  await t.pump();
+  await t.ensureVisible(_key('hh-item-${demo.teigtaschen.id}'));
+  await t.pump();
+  await t.tap(_key('hh-item-${demo.teigtaschen.id}'), warnIfMissed: false);
+  await _settle(t);
+  expect(drafts.drafts.value['table:5']?.cart.isEmpty, isFalse);
+  expect(_enabled(t, 'hh-place'), isTrue);
+  await handheldRun(t, drafts.update('table:5', (_) => const Cart.empty()));
+  await t.tap(_key('handheld-order-back'));
+  await _settle(t);
+}
 
 void main() {
   testWidgets(
@@ -642,6 +678,107 @@ void main() {
       await t.tap(_key('hh-paid-done'));
       await _settle(t);
       expect(_open(t), isEmpty);
+      expect(t.takeException(), isNull);
+      await endCashApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'eine alte Zahlung von Anna (check) an Tisch 5: Ben ist dort nicht '
+    'gesperrt; Anna ist an dieser Bestellung gesperrt, bis "Verstanden"',
+    (t) async {
+      final (register, app) = await _pair(t);
+      await app.seed(
+        _record(register, 5, 1),
+        state: HandheldPaymentState.check,
+      );
+      await app.start();
+      await app.login('3333');
+      expect(_anyLine, findsNothing);
+      await _expectTable5Free(t);
+
+      await _switchTo(t, '1111');
+      expect(_in(_line(t), find.text(_check5)), findsOneWidget);
+      await t.tap(_key('hh-table-5'));
+      await _settle(t);
+      expect(_enabled(t, 'hh-pay'), isFalse);
+      expect(
+        _in(_key('hh-order-message'), find.text(_check5)),
+        findsOneWidget,
+      );
+      await _expectNewLocked(t, 'table:5');
+      await _expectPlaceLocked(t, register, 'table:5', _check5);
+      await t.tap(_key('handheld-order-back'));
+      await _settle(t);
+      await t.tap(_in(_line(t), _key('hh-pay-line-ok')));
+      await _settle(t);
+      expect(_anyLine, findsNothing);
+      await _expectTable5Free(t);
+      expect(register.runner.of<PayCash>(), isEmpty);
+      expect(t.takeException(), isNull);
+      await endCashApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'neue Gäste an Tisch 5: eine alte Zahlung von Anna (check) zu einer '
+    'früheren Bestellung sperrt Tisch 5 weder für Ben noch für Anna',
+    (t) async {
+      final (register, app) = await _pair(t);
+      await app.seed(
+        _record(register, 5, 1, orderId: 'frueher-5'),
+        state: HandheldPaymentState.check,
+      );
+      await app.start();
+      await app.login('3333');
+      expect(_anyLine, findsNothing);
+      await _expectTable5Free(t);
+
+      await _switchTo(t, '1111');
+      // Die Zeile steht da, bis Anna "Verstanden" tippt, sperrt aber nicht.
+      expect(_in(_line(t), find.text(_check5)), findsOneWidget);
+      await _expectTable5Free(t);
+      expect(_in(_line(t), find.text(_check5)), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await endCashApp(t, register);
+    },
+  );
+
+  testWidgets(
+    '"Digital, Druck auf Wunsch", kein Internet, "Beleg zeigen" später: '
+    'nach 5 s schickt das Handgerät kein printReceipt; "Bon drucken" geht',
+    (t) async {
+      final (register, _) = await _start(
+        t,
+        mode: ReceiptMode.digitalOnRequest,
+      );
+      await _toCash(t, 5);
+      await _finishAndCut(t, register);
+      register.reachable = true;
+      await handheldUntil(t, find.text(_paid5), steps: 600);
+
+      await t.tap(_in(_line(t), _key('hh-pay-line-show')));
+      await _settle(t);
+      expect(_key('hh-paid'), findsOneWidget);
+      // Der Server hat den Bon nicht: kein Code, auch nach zehn Sekunden.
+      for (var i = 0; i < 200; i++) {
+        await handheldTick(t);
+      }
+      await t.pump();
+      expect(_key('hh-paid-qr'), findsNothing);
+      expect(register.runner.of<ReceiptReady>(), isNotEmpty);
+      expect(register.runner.of<PrintReceipt>(), isEmpty);
+      expect(
+        find.text('Kein Internet. Der Bon wird an der Kassa gedruckt.'),
+        findsNothing,
+      );
+
+      expect(_key('hh-paid-print'), findsOneWidget);
+      await t.tap(_key('hh-paid-print'));
+      await _settle(t);
+      final bon = (await handheldRun(t, register.sales())).single;
+      expect(register.runner.of<PrintReceipt>(), hasLength(1));
+      expect(register.runner.of<PrintReceipt>().single.receiptId, bon.id);
       expect(t.takeException(), isNull);
       await endCashApp(t, register);
     },

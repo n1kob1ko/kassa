@@ -97,6 +97,10 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// "Bezahlt" für diese Zahlung an [_target], bis "Fertig".
   HandheldPayment? _paid;
 
+  /// [_paid] kam aus "Beleg zeigen" über den Tischen (eine Zahlung, die sich
+  /// erst später geklärt hat): Das Handgerät lässt dann nie selbst drucken.
+  bool _paidLate = false;
+
   /// Die Bestellung, die als Nächstes entsteht, beginnt bei "Getrennt" (nach
   /// "Fertig" mit Rest).
   bool _splitNext = false;
@@ -657,6 +661,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         ? HandheldPaidScreen(
             key: const Key('hh-paid'),
             payment: paid,
+            autoPrint: !_paidLate,
             onDone: () => _onPaidDone(paid),
           )
         : target != null && cash != null
@@ -668,6 +673,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             onBack: () => setState(() => _cash = null),
             onPaid: (p) => setState(() {
               _paid = p;
+              _paidLate = false;
               _cash = null;
             }),
             onRefused: (message) => setState(() {
@@ -705,6 +711,7 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             onLogout: _logout,
             onShowPaid: (p) => setState(() {
               _paid = p;
+              _paidLate = true;
               _placed = null;
             }),
             onOpen: (t) => setState(() {

@@ -12,7 +12,8 @@ import '../support/remote_harness.dart' show handheldRun, handheldTick;
 
 // Bildvergleich "im Zweifel" am Handgerät (Stufe 4b-2a, Task 12, Spec 5.2),
 // hochkant 360 x 640: die Tische mit der Zeile zu einer Zahlung im Zweifel
-// hell und arabisch; die Zeile "bezahlt" dunkel; die Bestellung an Tisch 5,
+// hell und arabisch; die Zeile "bezahlt" (Tisch 7, frei) dunkel; die
+// Bestellung an Tisch 5,
 // gesperrt im Zweifel. Die Zahlung steht vorab in der Tabelle des
 // Handgeräts; die Nachfrage bleibt ohne Antwort, damit sie im Zweifel
 // bleibt. Neu erzeugen mit
@@ -38,10 +39,12 @@ Future<void> _match(WidgetTester t, String name) async {
 }
 
 /// Tisch 5 und Tisch 6 (Anna, je zwei Gemüse Bowl mit Reis, 18,40 €); am
-/// Handgerät eine Zahlung für Tisch 5 ([state]); Anna ist angemeldet, die
-/// Tische stehen.
+/// Handgerät eine Zahlung für Tisch [table] ([state]); Anna ist angemeldet,
+/// die Tische stehen. Eine gebuchte Zahlung steht an einem Tisch ohne
+/// Bestellung (die Kassa hat ihn ganz kassiert, er ist frei).
 Future<CashRegister> _tables(
   WidgetTester t, {
+  int table = 5,
   HandheldPaymentState state = HandheldPaymentState.sent,
   Brightness brightness = Brightness.light,
   AppLanguage? language,
@@ -67,11 +70,11 @@ Future<CashRegister> _tables(
   app.muted = true;
   await app.seed(
     HandheldPaymentRecord(
-      receiptId: 'bon-5',
-      commandId: 'auftrag-5',
-      orderId: 'tisch-5',
+      receiptId: 'bon-$table',
+      commandId: 'auftrag-$table',
+      orderId: 'tisch-$table',
       orderKind: OrderKind.table,
-      orderNumber: 5,
+      orderNumber: table,
       units: const [(lineId: 'bowl', quantity: 2)],
       dueCents: 1840,
       givenCents: 2000,
@@ -96,7 +99,7 @@ Future<CashRegister> _tables(
   await app.start(size: _phone, brightness: brightness);
   await app.login();
   await _settle(t);
-  expect(_key('hh-pay-line-bon-5'), findsOneWidget);
+  expect(_key('hh-pay-line-bon-$table'), findsOneWidget);
   return register;
 }
 
@@ -120,6 +123,7 @@ void main() {
   testWidgets('Zeile "bezahlt" (zweifel_bezahlt_dunkel)', (t) async {
     final register = await _tables(
       t,
+      table: 7,
       state: HandheldPaymentState.paid,
       brightness: Brightness.dark,
     );

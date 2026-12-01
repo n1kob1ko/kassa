@@ -404,14 +404,16 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     return (blocked: false, message: null);
   }
 
-  /// Was eine Zahlung dieses Geräts an [order] oder an diesem Tisch sperrt
-  /// (auch an einem Tisch, der frei aussieht).
+  /// Was eine Zahlung dieses Geräts an [order] oder an diesem Tisch für die
+  /// angemeldete Person sperrt (im Zweifel auch an einem Tisch, der frei
+  /// aussieht; siehe [handheldPayLockOf]).
   HandheldPayLock _payLock(Order? order) {
     final t = widget.target;
     return handheldPayLockOf(
       ref.read(handheldPaymentsProvider),
       orderId: order?.id ?? _orderId,
       table: t.kind == OrderKind.table ? order?.number ?? t.number : null,
+      staffId: ref.read(clientStateProvider).staff?.id,
     );
   }
 

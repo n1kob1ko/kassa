@@ -35,33 +35,41 @@ enum HandheldPayLock {
 }
 
 /// Was die Zahlungen [payments] an der Bestellung [orderId] oder am Tisch
-/// [table] sperren (Spec 5.2: "An diesem Tisch lässt sich an diesem
-/// Handgerät solange nichts zahlen und nichts bestellen"). Der Tisch zählt
-/// auch, wenn die Kassa die Bestellung schon abgeschlossen hat und der Tisch
-/// frei aussieht: Vielleicht ist genau diese Zahlung gebucht. Eine Zahlung
-/// im Zweifel gilt für jede Person am Gerät, nicht nur für die, die kassiert
-/// hat.
+/// [table] für die angemeldete Person [staffId] sperren (Spec 5.2: "An
+/// diesem Tisch lässt sich an diesem Handgerät solange nichts zahlen und
+/// nichts bestellen").
+///
+/// - Im Zweifel (`sent`) sperrt eine Zahlung für jede Person am Gerät, an
+///   ihrer Bestellung und an ihrem Tisch, auch wenn die Kassa die
+///   Bestellung schon abgeschlossen hat und der Tisch frei aussieht:
+///   Vielleicht ist genau diese Zahlung gebucht. Sie klärt sich von selbst.
+/// - Alt und der Kassa unbekannt (`check`) sperrt eine Zahlung nur für die
+///   Person, die kassiert hat (nur sie sieht die Zeile und kann
+///   "Verstanden" tippen), und nur an ihrer Bestellung, nie nach der Nummer
+///   des Tisches: Nach sechs Stunden sitzen dort wahrscheinlich neue Gäste.
 HandheldPayLock handheldPayLockOf(
   HandheldPayments payments, {
   String? orderId,
   int? table,
+  String? staffId,
 }) {
   if (orderId != null && payments.inDoubt(orderId)) {
     return HandheldPayLock.doubt;
   }
   var lock = HandheldPayLock.none;
   for (final p in payments.open.value) {
-    final hits =
-        (orderId != null && p.orderId == orderId) ||
-        (table != null &&
-            p.orderKind == OrderKind.table &&
-            p.orderNumber == table);
-    if (!hits) continue;
+    final sameOrder = orderId != null && p.orderId == orderId;
+    final sameTable =
+        table != null &&
+        p.orderKind == OrderKind.table &&
+        p.orderNumber == table;
     switch (p.state) {
       case HandheldPaymentState.sent:
-        return HandheldPayLock.doubt;
+        if (sameOrder || sameTable) return HandheldPayLock.doubt;
       case HandheldPaymentState.check:
-        lock = HandheldPayLock.check;
+        if (sameOrder && staffId != null && p.staffId == staffId) {
+          lock = HandheldPayLock.check;
+        }
       case HandheldPaymentState.paid || HandheldPaymentState.notPaid:
         break;
     }
@@ -194,7 +202,7 @@ class HandheldPaidLine extends StatelessWidget {
       HandheldPaymentState.paid => _LineButton(
         key: const Key('hh-pay-line-show'),
         label: l.handheldPayLineShow,
-        icon: LucideIcons.receipt,
+        icon: LucideIcons.receiptText,
         onTap: onShow,
         onSolid: true,
       ),
