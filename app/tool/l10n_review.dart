@@ -176,6 +176,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldPlaced': 'Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Table 5: ordered.". Passt das?',
     'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "The menu has changed. Please check and send the order again.". Passt das?',
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das?',
+    'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "No answer from the register. The screen shows what applies.". Passt das?',
+    'handheldInterimSent': 'Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste): "Interim bill for Table 5 is printing at the register.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -308,6 +310,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "菜单已更改。请查看后重新下单。". Passt das?',
     'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "桌 5正在进行刷卡支付。". Passt das?',
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "该桌已有变动。". Passt das?',
+    'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "收银机没有回应。以屏幕显示的状态为准。". Passt das?',
+    'handheldRefusedTableTaken': 'Satz "Tisch 7 ist besetzt." nach "Tisch wechseln" (nicht in der Wortliste): "桌 7已被占用。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -443,6 +447,8 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "Menü değişti. Lütfen kontrol edip yeniden sipariş verin.". Passt das?',
     'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "Masa 5 için kartla ödeme sürüyor.". Passt das?',
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "Masa değişti.". Passt das?',
+    'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.". Passt das?',
+    'handheldInterimFailed': 'Hinweis am Handgerät, wenn die Zwischenrechnung an der Kassa nicht gedruckt wurde (nicht in der Wortliste): "Masa 5 için ara hesap yazdırılamadı.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -577,6 +583,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.". Passt das?',
     'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "يجري دفع بالبطاقة عند طاولة 5.". Passt das?',
     'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (auch für die Theke; nicht in der Wortliste): "تغيّرت الطاولة.". Passt das?',
+    'handheldNoAnswer': 'Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.". Passt das?',
+    'handheldInterimSent': 'Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste, mit "لـ" vor dem Namen des Tischs): "تُطبع الفاتورة المؤقتة لـطاولة 5 عند الكاشير.". Passt das?',
+    'handheldRefusedTableTaken': 'Satz "Tisch 7 ist besetzt." (weiblich wie طاولة; für eine Theke passt es nicht, kommt aber nur bei Tischen): "طاولة 7 مشغولة.". Passt das?',
   },
 };
 

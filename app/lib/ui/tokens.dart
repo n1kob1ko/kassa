@@ -179,6 +179,13 @@ class KassaTokens {
   /// je Reihe.
   static const double handheldItemOneColumnFrom = 1.15;
 
+  /// Handgerät: Größe der Zeichen in Tasten und Hinweisen.
+  static const double handheldIcon = 22.0;
+
+  /// Handgerät: Größe der Zeichen in den großen Tasten ("Gang abrufen",
+  /// die Einträge in "Mehr").
+  static const double handheldActionIcon = 24.0;
+
   // Schrift
   static const String fontFamily = 'Figtree';
 

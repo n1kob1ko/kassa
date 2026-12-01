@@ -3045,4 +3045,25 @@ class L10nZh extends L10n {
   String handheldLineRemoved(String name) {
     return '已移除 $name。';
   }
+
+  @override
+  String handheldRefusedTableTaken(String name) {
+    return '$name已被占用。';
+  }
+
+  @override
+  String get handheldNoAnswer => '收银机没有回应。以屏幕显示的状态为准。';
+
+  @override
+  String handheldInterimSent(String name) {
+    return '$name的预结单正在收银机打印。';
+  }
+
+  @override
+  String handheldInterimFailed(String name) {
+    return '$name的预结单未打印。';
+  }
+
+  @override
+  String get handheldOrderedEmpty => '尚未下单。';
 }

@@ -870,5 +870,10 @@
   "handheldRefusedNotAllowed": "هذا غير مسموح.",
   "handheldRefusedNoPrinter": "لا توجد طابعة إيصالات معدّة في الكاشير.",
   "handheldRefusedNothing": "لا شيء تحت جديد.",
-  "handheldLineRemoved": "تمت إزالة {name}."
+  "handheldLineRemoved": "تمت إزالة {name}.",
+  "handheldRefusedTableTaken": "{name} مشغولة.",
+  "handheldNoAnswer": "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.",
+  "handheldInterimSent": "تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير.",
+  "handheldInterimFailed": "لم تُطبع الفاتورة المؤقتة لـ{name}.",
+  "handheldOrderedEmpty": "لم يُطلب شيء بعد."
 }

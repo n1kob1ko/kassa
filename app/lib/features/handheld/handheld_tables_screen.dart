@@ -90,12 +90,21 @@ class HandheldTarget {
 /// Anna." (`hh-not-yours`). Mit [placed] steht dort beim Öffnen kurz dieser
 /// Satz ("Tisch 5: bestellt.", `hh-placed`).
 class HandheldTablesScreen extends ConsumerStatefulWidget {
-  const HandheldTablesScreen({super.key, required this.onOpen, this.placed});
+  const HandheldTablesScreen({
+    super.key,
+    required this.onOpen,
+    this.placed,
+    this.toast,
+  });
 
   final void Function(HandheldTarget target) onOpen;
 
   /// "Tisch 5: bestellt." nach "Bestellen" (Task 13).
   final String? placed;
+
+  /// Ein Hinweis der Wurzel unten (etwa "Tisch 5 gehört jetzt Ben." mit
+  /// "Rückgängig"); steht statt der kurzen Sätze.
+  final Widget? toast;
 
   @override
   ConsumerState<HandheldTablesScreen> createState() =>
@@ -375,6 +384,16 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                     ),
                   ),
                 ),
+                if (widget.toast case final toast?)
+                  Positioned(
+                    left: KassaTokens.spaceXl,
+                    right: KassaTokens.spaceXl,
+                    bottom: KassaTokens.spaceXl,
+                    child: Center(
+                      child: Semantics(liveRegion: true, child: toast),
+                    ),
+                  )
+                else
                 Positioned(
                   left: KassaTokens.spaceXl,
                   right: KassaTokens.spaceXl,

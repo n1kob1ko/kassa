@@ -3103,4 +3103,26 @@ class L10nTr extends L10n {
   String handheldLineRemoved(String name) {
     return '$name kaldırıldı.';
   }
+
+  @override
+  String handheldRefusedTableTaken(String name) {
+    return '$name dolu.';
+  }
+
+  @override
+  String get handheldNoAnswer =>
+      'Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.';
+
+  @override
+  String handheldInterimSent(String name) {
+    return '$name için ara hesap kasada yazdırılıyor.';
+  }
+
+  @override
+  String handheldInterimFailed(String name) {
+    return '$name için ara hesap yazdırılamadı.';
+  }
+
+  @override
+  String get handheldOrderedEmpty => 'Henüz sipariş yok.';
 }

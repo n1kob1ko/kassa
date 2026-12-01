@@ -79,17 +79,35 @@ final handheldLinkProvider =
       return ref.watch(settingsRepositoryProvider).handheldLink();
     });
 
+/// Eine Meldung der Kassa an dieses Handgerät (`notice`), etwa
+/// `interimFailed`: die Zwischenrechnung der Bestellung [orderId] wurde
+/// nicht gedruckt.
+typedef HandheldNotice = ({String kind, String orderId});
+
+/// Die Meldungen der Kassa an dieses Handgerät, in der Reihenfolge.
+final handheldNoticesProvider = Provider<StreamController<HandheldNotice>>((
+  ref,
+) {
+  final notices = StreamController<HandheldNotice>.broadcast();
+  ref.onDispose(notices.close);
+  return notices;
+});
+
 /// Der Client. Er startet mit der gemerkten Adresse, sobald die Rolle
 /// Handgerät ist; vorher (und an einer Kassa) ist er nur angelegt und tut
 /// nichts.
 final Provider<HandheldClient> handheldClientProvider = Provider((ref) {
   final settings = ref.watch(settingsRepositoryProvider);
+  final notices = ref.watch(handheldNoticesProvider);
   final client = HandheldClient(
     dial: ref.watch(dialProvider),
     identities: ref.watch(identityStoreProvider),
     finder: ref.watch(registerFinderProvider),
     appVersion: ref.watch(remoteAppVersionProvider),
     onAddress: settings.setRegisterAddress,
+    onNotice: (kind, orderId) {
+      if (!notices.isClosed) notices.add((kind: kind, orderId: orderId));
+    },
   );
   var disposed = false;
   ref.onDispose(() {

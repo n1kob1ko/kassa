@@ -3127,4 +3127,26 @@ class L10nDe extends L10n {
   String handheldLineRemoved(String name) {
     return '$name entfernt.';
   }
+
+  @override
+  String handheldRefusedTableTaken(String name) {
+    return '$name ist besetzt.';
+  }
+
+  @override
+  String get handheldNoAnswer =>
+      'Keine Antwort von der Kassa. Der Stand zeigt, was gilt.';
+
+  @override
+  String handheldInterimSent(String name) {
+    return 'Zwischenrechnung für $name wird an der Kassa gedruckt.';
+  }
+
+  @override
+  String handheldInterimFailed(String name) {
+    return 'Zwischenrechnung für $name wurde nicht gedruckt.';
+  }
+
+  @override
+  String get handheldOrderedEmpty => 'Noch nichts bestellt.';
 }

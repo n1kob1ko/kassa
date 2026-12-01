@@ -38,6 +38,7 @@ import 'package:kassa/domain/staff.dart';
 import 'package:kassa/features/handheld/handheld_drafts.dart';
 import 'package:kassa/features/kassa/kitchen_service.dart';
 import 'package:kassa/features/kassa/sale_service.dart';
+import 'package:kassa/features/orders/interim_print.dart';
 import 'package:kassa/features/login/pin_screen.dart' show PinCard;
 import 'package:kassa/features/orders/order_kitchen.dart';
 import 'package:kassa/remote/client.dart';
@@ -270,6 +271,13 @@ class RegisterUnderTest {
   /// Zwischenrechnungen, die ein Handgerät drucken ließ.
   final interims = <String>[];
 
+  /// true: eine Zwischenrechnung druckt wie an der echten Kassa am
+  /// Bondrucker ([receiptPrinter]) über InterimPrint, mit Eintrag im
+  /// Protokoll; scheitert der Druck, meldet die Zentrale dem Handgerät
+  /// `interimFailed` (Stufe 4b-1, Task 14). Vorgabe false: sie wird nur in
+  /// [interims] gemerkt.
+  bool printInterims = false;
+
   /// false: keine Verbindung kommt an (Neustart, Absturz).
   bool reachable = true;
   final address = harnessAddress;
@@ -385,7 +393,12 @@ class RegisterUnderTest {
       printKitchen: (orderId, seq) =>
           unawaited(kitchen.printEvent(orderId, seq)),
       printSlip: (slipId) => unawaited(kitchen.printSlip(slipId)),
-      printInterim: (orderId, _, _) => interims.add(orderId),
+      printInterim: (orderId, staff, handheldId) {
+        interims.add(orderId);
+        if (printInterims) {
+          unawaited(_printInterim(orderId, staff, handheldId));
+        }
+      },
     );
     return _hub = HandheldHub(
       handhelds: handhelds,
@@ -397,6 +410,27 @@ class RegisterUnderTest {
       clock: clock,
       appVersion: harnessApp,
     );
+  }
+
+  /// Wie der Runner der echten Kassa (commandRunnerProvider): drucken,
+  /// bei einem Fehler `interimFailed` an das Handgerät.
+  Future<void> _printInterim(
+    String orderId,
+    Staff staff,
+    String handheldId,
+  ) async {
+    var ok = false;
+    try {
+      ok = (await container
+              .read(interimPrintProvider)
+              .print(orderId, staff: staff))
+          .ok;
+    } on InterimNotRecordedException {
+      ok = true;
+    } on Object {
+      ok = false;
+    }
+    if (!ok) _hub?.interimFailed(handheldId, orderId);
   }
 
   /// Ein Handgerät klopft an: eine neue Leitung zur Zentrale.

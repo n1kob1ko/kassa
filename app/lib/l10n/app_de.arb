@@ -4503,5 +4503,43 @@
         "example": "Teigtaschen"
       }
     }
+  },
+  "handheldRefusedTableTaken": "{name} ist besetzt.",
+  "@handheldRefusedTableTaken": {
+    "description": "Satz am Handgerät nach \"Tisch wechseln\": An diesem Tisch ist inzwischen eine Bestellung offen. name ist \"Tisch 7\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 7"
+      }
+    }
+  },
+  "handheldNoAnswer": "Keine Antwort von der Kassa. Der Stand zeigt, was gilt.",
+  "@handheldNoAnswer": {
+    "description": "Satz am Handgerät: Ein Auftrag (Stornieren, Gang abrufen, Mehr) bekam keine Antwort, und die Kassa kennt ihn nicht. Der Bildschirm zeigt den Stand der Kassa; nichts wird von selbst noch einmal gesendet."
+  },
+  "handheldInterimSent": "Zwischenrechnung für {name} wird an der Kassa gedruckt.",
+  "@handheldInterimSent": {
+    "description": "Hinweis am Handgerät nach \"Zwischenrechnung\": Die Kassa druckt sie an ihrem Bondrucker. name ist \"Tisch 5\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldInterimFailed": "Zwischenrechnung für {name} wurde nicht gedruckt.",
+  "@handheldInterimFailed": {
+    "description": "Hinweis am Handgerät (mit Brummen): Der Druck der Zwischenrechnung an der Kassa ist gescheitert. name ist \"Tisch 5\".",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Tisch 5"
+      }
+    }
+  },
+  "handheldOrderedEmpty": "Noch nichts bestellt.",
+  "@handheldOrderedEmpty": {
+    "description": "Im Reiter \"Bestellt\" am Handgerät, solange an diesem Platz nichts bestellt ist."
   }
 }

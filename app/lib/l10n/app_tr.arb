@@ -870,5 +870,10 @@
   "handheldRefusedNotAllowed": "Buna izin verilmiyor.",
   "handheldRefusedNoPrinter": "Kasada fiş yazıcısı ayarlı değil.",
   "handheldRefusedNothing": "Yeni altında bir şey yok.",
-  "handheldLineRemoved": "{name} kaldırıldı."
+  "handheldLineRemoved": "{name} kaldırıldı.",
+  "handheldRefusedTableTaken": "{name} dolu.",
+  "handheldNoAnswer": "Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.",
+  "handheldInterimSent": "{name} için ara hesap kasada yazdırılıyor.",
+  "handheldInterimFailed": "{name} için ara hesap yazdırılamadı.",
+  "handheldOrderedEmpty": "Henüz sipariş yok."
 }

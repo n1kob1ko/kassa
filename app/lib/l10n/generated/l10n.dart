@@ -5335,6 +5335,36 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{name} entfernt.'**
   String handheldLineRemoved(String name);
+
+  /// Satz am Handgerät nach "Tisch wechseln": An diesem Tisch ist inzwischen eine Bestellung offen. name ist "Tisch 7".
+  ///
+  /// In de, this message translates to:
+  /// **'{name} ist besetzt.'**
+  String handheldRefusedTableTaken(String name);
+
+  /// Satz am Handgerät: Ein Auftrag (Stornieren, Gang abrufen, Mehr) bekam keine Antwort, und die Kassa kennt ihn nicht. Der Bildschirm zeigt den Stand der Kassa; nichts wird von selbst noch einmal gesendet.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Antwort von der Kassa. Der Stand zeigt, was gilt.'**
+  String get handheldNoAnswer;
+
+  /// Hinweis am Handgerät nach "Zwischenrechnung": Die Kassa druckt sie an ihrem Bondrucker. name ist "Tisch 5".
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung für {name} wird an der Kassa gedruckt.'**
+  String handheldInterimSent(String name);
+
+  /// Hinweis am Handgerät (mit Brummen): Der Druck der Zwischenrechnung an der Kassa ist gescheitert. name ist "Tisch 5".
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenrechnung für {name} wurde nicht gedruckt.'**
+  String handheldInterimFailed(String name);
+
+  /// Im Reiter "Bestellt" am Handgerät, solange an diesem Platz nichts bestellt ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts bestellt.'**
+  String get handheldOrderedEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

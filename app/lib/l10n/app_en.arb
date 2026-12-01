@@ -870,5 +870,10 @@
   "handheldRefusedNotAllowed": "This is not allowed.",
   "handheldRefusedNoPrinter": "No receipt printer is set up at the register.",
   "handheldRefusedNothing": "There is nothing under New.",
-  "handheldLineRemoved": "{name} removed."
+  "handheldLineRemoved": "{name} removed.",
+  "handheldRefusedTableTaken": "{name} is occupied.",
+  "handheldNoAnswer": "No answer from the register. The screen shows what applies.",
+  "handheldInterimSent": "Interim bill for {name} is printing at the register.",
+  "handheldInterimFailed": "Interim bill for {name} was not printed.",
+  "handheldOrderedEmpty": "Nothing ordered yet."
 }

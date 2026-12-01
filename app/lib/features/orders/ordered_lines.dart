@@ -69,6 +69,13 @@ String orderClock(DateTime at) {
 /// Runden mit etwas für die Küche.
 /// Unter dem Kopf der Runde [reprintRound] steht "Küchenbon noch einmal"
 /// (`round-reprint`), das [onReprint] ruft.
+///
+/// Am Handgerät (Stufe 4b-1) stehen die Zeilen nach Gängen: mit
+/// [courseHeader] kommen sie nach Gang, Runde und Stelle, vor jedem Gang
+/// sein Kopf (nur wenn die Bestellung mehr als einen Gang hat), ohne die
+/// Köpfe der Runden. [lineMinHeight] ist die Mindesthöhe einer Zeile,
+/// [showTitle] die Überschrift "Bestellt". Die Vorgaben ergeben genau das
+/// Bild an der Kassa.
 class OrderedLines extends StatelessWidget {
   const OrderedLines({
     super.key,
@@ -78,6 +85,9 @@ class OrderedLines extends StatelessWidget {
     this.reprintRound,
     this.onReprint,
     this.reprintStations,
+    this.courseHeader,
+    this.lineMinHeight = KassaTokens.orderedLineMinHeight,
+    this.showTitle = true,
   });
 
   final Order order;
@@ -93,14 +103,60 @@ class OrderedLines extends StatelessWidget {
   /// Runde mit einer Zeile für die Küche (wie in 1.13.0).
   final Set<String>? reprintStations;
 
+  /// Der Kopf eines Gangs; null: nach Runden (wie an der Kassa).
+  final Widget Function(int course)? courseHeader;
+
+  /// Mindesthöhe einer Zeile (an der Kassa
+  /// [KassaTokens.orderedLineMinHeight]).
+  final double lineMinHeight;
+
+  /// Die Überschrift "Bestellt" steht da.
+  final bool showTitle;
+
+  Widget _row(OrderLine line) => _OrderedLineRow(
+    key: Key('ordered-line-${line.id}'),
+    line: line,
+    waiting: order.isWaiting(line),
+    reasons: order.cancelReasons[line.id] ?? const [],
+    minHeight: lineMinHeight,
+    // Ganz bezahlt oder storniert: nichts mehr zu stornieren.
+    onTap: switch (onTapLine) {
+      final f? when line.openQuantity > 0 => () => f(line),
+      _ => null,
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = L10n.of(context);
+    final header = courseHeader;
+    if (header != null) {
+      final lines = [...order.lines]
+        ..sort((a, b) {
+          final byCourse = a.course.compareTo(b.course);
+          if (byCourse != 0) return byCourse;
+          final byRound = a.round.compareTo(b.round);
+          return byRound != 0 ? byRound : a.position.compareTo(b.position);
+        });
+      final many = lines.map((x) => x.course).toSet().length > 1;
+      return Column(
+        key: const Key('ordered-lines'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showTitle) OrderSectionTitle(label: l.orderOrdered),
+          for (final (i, line) in lines.indexed) ...[
+            if (many && (i == 0 || lines[i - 1].course != line.course))
+              header(line.course),
+            _row(line),
+          ],
+        ],
+      );
+    }
     return Column(
       key: const Key('ordered-lines'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OrderSectionTitle(label: l.orderOrdered),
+        if (showTitle) OrderSectionTitle(label: l.orderOrdered),
         for (final round in order.rounds) ...[
           _RoundHead(
             round: round,
@@ -133,18 +189,7 @@ class OrderedLines extends StatelessWidget {
                 onPressed: () => onReprint!(round),
               ),
             ),
-          for (final line in round.lines)
-            _OrderedLineRow(
-              key: Key('ordered-line-${line.id}'),
-              line: line,
-              waiting: order.isWaiting(line),
-              reasons: order.cancelReasons[line.id] ?? const [],
-              // Ganz bezahlt oder storniert: nichts mehr zu stornieren.
-              onTap: switch (onTapLine) {
-                final f? when line.openQuantity > 0 => () => f(line),
-                _ => null,
-              },
-            ),
+          for (final line in round.lines) _row(line),
         ],
       ],
     );
@@ -309,10 +354,14 @@ class _OrderedLineRow extends ConsumerWidget {
     required this.reasons,
     this.waiting = false,
     this.onTap,
+    this.minHeight = KassaTokens.orderedLineMinHeight,
   });
 
   final OrderLine line;
   final List<CancelReason> reasons;
+
+  /// Mindesthöhe der Zeile.
+  final double minHeight;
 
   /// Der Gang der Zeile ist noch nicht abgerufen ([Order.isWaiting]).
   final bool waiting;
@@ -430,9 +479,7 @@ class _OrderedLineRow extends ConsumerWidget {
       onTap: onTap,
       dimWhenDisabled: false,
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: KassaTokens.orderedLineMinHeight,
-        ),
+        constraints: BoxConstraints(minHeight: minHeight),
         padding: const EdgeInsetsDirectional.fromSTEB(
           KassaTokens.spaceXxl,
           KassaTokens.spaceMd,

@@ -18,7 +18,9 @@ import '../../ui/tokens.dart';
 /// (`hh-order-count`, `hh-order-total`). Der Pfeil (`hh-new-open`) öffnet
 /// und schließt das Blatt "Neu". "Bestellen" (`hh-place`) ist ohne
 /// [onPlace] gesperrt; mit [sending] sagt sie "Wird gesendet …". [message]
-/// steht darüber (`hh-order-message`).
+/// steht darüber (`hh-order-message`). Ohne [actions] (ein anderes Blatt
+/// ist offen und hat seine eigene Taste) steht nur [message] da, ohne
+/// [message] gar nichts.
 class HandheldOrderBar extends StatelessWidget {
   const HandheldOrderBar({
     super.key = const Key('hh-order-bar'),
@@ -29,6 +31,7 @@ class HandheldOrderBar extends StatelessWidget {
     required this.onPlace,
     this.sending = false,
     this.message,
+    this.actions = true,
   });
 
   final int count;
@@ -38,11 +41,13 @@ class HandheldOrderBar extends StatelessWidget {
   final VoidCallback? onPlace;
   final bool sending;
   final String? message;
+  final bool actions;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final l = L10n.of(context);
+    if (!actions && message == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     final style = text.titleMedium!.copyWith(
       fontSize: 17,
@@ -72,61 +77,65 @@ class HandheldOrderBar extends StatelessWidget {
               padding: const EdgeInsets.only(top: KassaTokens.spaceSm),
               child: _Message(key: const Key('hh-order-message'), text: message!),
             ),
-          Pressable(
-            key: const Key('hh-new-open'),
-            onTap: onToggleSheet,
-            selected: sheetOpen,
-            semanticLabel: '${l.orderNew}: ${l.kassaItemCount(count)}',
-            child: Container(
-              constraints: const BoxConstraints(
-                minHeight: KassaTokens.handheldMinTap,
-              ),
-              padding: const EdgeInsetsDirectional.only(
-                start: KassaTokens.spaceXs,
-              ),
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      l.kassaItemCount(count),
-                      key: const Key('hh-order-count'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style,
+          if (actions) ...[
+            Pressable(
+              key: const Key('hh-new-open'),
+              onTap: onToggleSheet,
+              selected: sheetOpen,
+              semanticLabel: '${l.orderNew}: ${l.kassaItemCount(count)}',
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: KassaTokens.handheldMinTap,
+                ),
+                padding: const EdgeInsetsDirectional.only(
+                  start: KassaTokens.spaceXs,
+                ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l.kassaItemCount(count),
+                        key: const Key('hh-order-count'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style,
+                      ),
                     ),
-                  ),
-                  Text(' · ', style: style.copyWith(color: c.ink2)),
-                  Ltr(
-                    child: Text(
-                      formatEuro(totalCents),
-                      key: const Key('hh-order-total'),
-                      maxLines: 1,
-                      style: style.copyWith(fontWeight: FontWeight.w800),
+                    Text(' · ', style: style.copyWith(color: c.ink2)),
+                    Ltr(
+                      child: Text(
+                        formatEuro(totalCents),
+                        key: const Key('hh-order-total'),
+                        maxLines: 1,
+                        style: style.copyWith(fontWeight: FontWeight.w800),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    width: KassaTokens.handheldMinTap,
-                    height: KassaTokens.handheldMinTap,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      sheetOpen ? LucideIcons.chevronDown : LucideIcons.chevronUp,
-                      size: 26,
-                      color: c.ink,
+                    const Spacer(),
+                    Container(
+                      width: KassaTokens.handheldMinTap,
+                      height: KassaTokens.handheldMinTap,
+                      alignment: Alignment.center,
+                      child: Icon(
+                        sheetOpen
+                            ? LucideIcons.chevronDown
+                            : LucideIcons.chevronUp,
+                        size: 26,
+                        color: c.ink,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-          PrimaryButton(
-            key: const Key('hh-place'),
-            label: sending ? l.handheldSending : l.orderPlace,
-            icon: LucideIcons.send,
-            labelSize: 20,
-            height: KassaTokens.handheldPlaceHeight,
-            onPressed: onPlace,
-          ),
+            PrimaryButton(
+              key: const Key('hh-place'),
+              label: sending ? l.handheldSending : l.orderPlace,
+              icon: LucideIcons.send,
+              labelSize: 20,
+              height: KassaTokens.handheldPlaceHeight,
+              onPressed: onPlace,
+            ),
+          ],
         ],
       ),
     );

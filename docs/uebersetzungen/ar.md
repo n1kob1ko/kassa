@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 871 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 876 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1023,6 +1023,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | An der Kassa ist kein Bondrucker eingerichtet. | لا توجد طابعة إيصالات معدّة في الكاشير. | Handgerät: `handheldRefusedNoPrinter` |
 | Unter Neu liegt nichts. | لا شيء تحت جديد. | Handgerät: `handheldRefusedNothing` |
 | {name} entfernt. | تمت إزالة {name}. | Handgerät: `handheldLineRemoved` |
+| {name} ist besetzt. | {name} مشغولة. | Handgerät: `handheldRefusedTableTaken` |
+| Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | لا رد من الكاشير. الحالة المعروضة هي المعتمدة. | Handgerät: `handheldNoAnswer` |
+| Zwischenrechnung für {name} wird an der Kassa gedruckt. | تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير. | Handgerät: `handheldInterimSent` |
+| Zwischenrechnung für {name} wurde nicht gedruckt. | لم تُطبع الفاتورة المؤقتة لـ{name}. | Handgerät: `handheldInterimFailed` |
+| Noch nichts bestellt. | لم يُطلب شيء بعد. | Handgerät: `handheldOrderedEmpty` |
 
 ## Verbindung zur Kassa
 
@@ -1135,3 +1140,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى. | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.". Passt das? |
 | Handgerät: `handheldRefusedLocked` | An {name} läuft eine Kartenzahlung. | يجري دفع بالبطاقة عند {name}. | Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "يجري دفع بالبطاقة عند طاولة 5.". Passt das? |
 | Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | تغيّرت الطاولة. | Satz "Der Tisch hat sich geändert." (auch für die Theke; nicht in der Wortliste): "تغيّرت الطاولة.". Passt das? |
+| Handgerät: `handheldNoAnswer` | Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | لا رد من الكاشير. الحالة المعروضة هي المعتمدة. | Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "لا رد من الكاشير. الحالة المعروضة هي المعتمدة.". Passt das? |
+| Handgerät: `handheldInterimSent` | Zwischenrechnung für {name} wird an der Kassa gedruckt. | تُطبع الفاتورة المؤقتة لـ{name} عند الكاشير. | Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste, mit "لـ" vor dem Namen des Tischs): "تُطبع الفاتورة المؤقتة لـطاولة 5 عند الكاشير.". Passt das? |
+| Handgerät: `handheldRefusedTableTaken` | {name} ist besetzt. | {name} مشغولة. | Satz "Tisch 7 ist besetzt." (weiblich wie طاولة; für eine Theke passt es nicht, kommt aber nur bei Tischen): "طاولة 7 مشغولة.". Passt das? |

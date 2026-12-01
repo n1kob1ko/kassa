@@ -3155,4 +3155,26 @@ class L10nAr extends L10n {
   String handheldLineRemoved(String name) {
     return 'تمت إزالة $name.';
   }
+
+  @override
+  String handheldRefusedTableTaken(String name) {
+    return '$name مشغولة.';
+  }
+
+  @override
+  String get handheldNoAnswer =>
+      'لا رد من الكاشير. الحالة المعروضة هي المعتمدة.';
+
+  @override
+  String handheldInterimSent(String name) {
+    return 'تُطبع الفاتورة المؤقتة لـ$name عند الكاشير.';
+  }
+
+  @override
+  String handheldInterimFailed(String name) {
+    return 'لم تُطبع الفاتورة المؤقتة لـ$name.';
+  }
+
+  @override
+  String get handheldOrderedEmpty => 'لم يُطلب شيء بعد.';
 }

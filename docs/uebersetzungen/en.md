@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 871 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 876 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1023,6 +1023,11 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | An der Kassa ist kein Bondrucker eingerichtet. | No receipt printer is set up at the register. | Handgerät: `handheldRefusedNoPrinter` |
 | Unter Neu liegt nichts. | There is nothing under New. | Handgerät: `handheldRefusedNothing` |
 | {name} entfernt. | {name} removed. | Handgerät: `handheldLineRemoved` |
+| {name} ist besetzt. | {name} is occupied. | Handgerät: `handheldRefusedTableTaken` |
+| Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | No answer from the register. The screen shows what applies. | Handgerät: `handheldNoAnswer` |
+| Zwischenrechnung für {name} wird an der Kassa gedruckt. | Interim bill for {name} is printing at the register. | Handgerät: `handheldInterimSent` |
+| Zwischenrechnung für {name} wurde nicht gedruckt. | Interim bill for {name} was not printed. | Handgerät: `handheldInterimFailed` |
+| Noch nichts bestellt. | Nothing ordered yet. | Handgerät: `handheldOrderedEmpty` |
 
 ## Verbindung zur Kassa
 
@@ -1123,5 +1128,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPlaced` | {name}: bestellt. | {name}: ordered. | Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Table 5: ordered.". Passt das? |
 | Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | The menu has changed. Please check and send the order again. | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "The menu has changed. Please check and send the order again.". Passt das? |
 | Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | The table has changed. | Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das? |
+| Handgerät: `handheldNoAnswer` | Keine Antwort von der Kassa. Der Stand zeigt, was gilt. | No answer from the register. The screen shows what applies. | Satz am Handgerät, wenn ein Auftrag ohne Antwort blieb und die Kassa ihn nicht kennt (nicht in der Wortliste): "No answer from the register. The screen shows what applies.". Passt das? |
+| Handgerät: `handheldInterimSent` | Zwischenrechnung für {name} wird an der Kassa gedruckt. | Interim bill for {name} is printing at the register. | Hinweis nach "Zwischenrechnung" am Handgerät (nicht in der Wortliste): "Interim bill for Table 5 is printing at the register.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

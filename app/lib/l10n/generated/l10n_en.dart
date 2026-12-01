@@ -3119,4 +3119,26 @@ class L10nEn extends L10n {
   String handheldLineRemoved(String name) {
     return '$name removed.';
   }
+
+  @override
+  String handheldRefusedTableTaken(String name) {
+    return '$name is occupied.';
+  }
+
+  @override
+  String get handheldNoAnswer =>
+      'No answer from the register. The screen shows what applies.';
+
+  @override
+  String handheldInterimSent(String name) {
+    return 'Interim bill for $name is printing at the register.';
+  }
+
+  @override
+  String handheldInterimFailed(String name) {
+    return 'Interim bill for $name was not printed.';
+  }
+
+  @override
+  String get handheldOrderedEmpty => 'Nothing ordered yet.';
 }

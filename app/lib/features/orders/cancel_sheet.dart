@@ -31,8 +31,8 @@ import 'order_kitchen.dart';
 import 'ordered_lines.dart';
 
 /// Die Gründe für eine Zeile; "Nicht bezahlt" gibt es nur bei "Alles
-/// Offene stornieren".
-const _lineReasons = [
+/// Offene stornieren". Das Handgerät zeigt dieselben (Stufe 4b-1).
+const cancelLineReasons = [
   CancelReason.wrongEntry,
   CancelReason.guestDeclined,
   CancelReason.soldOut,
@@ -381,7 +381,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
           _Label(l.orderCancelReason),
           SizedBox(height: compact ? KassaTokens.spaceSm : KassaTokens.spaceMd),
           _Reasons(
-            reasons: _lineReasons,
+            reasons: cancelLineReasons,
             compact: compact,
             selected: _reason,
             onChoose: (r) => setState(() => _reason = r),
@@ -475,7 +475,7 @@ class _CancelSheetState extends ConsumerState<CancelSheet> {
           _Label(l.orderCancelReason),
           const SizedBox(height: KassaTokens.spaceMd),
           _Reasons(
-            reasons: const [CancelReason.notPaid, ..._lineReasons],
+            reasons: const [CancelReason.notPaid, ...cancelLineReasons],
             selected: _allReason,
             onChoose: (r) => setState(() => _allReason = r),
           ),

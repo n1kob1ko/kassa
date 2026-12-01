@@ -870,5 +870,10 @@
   "handheldRefusedNotAllowed": "不允许此操作。",
   "handheldRefusedNoPrinter": "收银机未设置小票打印机。",
   "handheldRefusedNothing": "新增中没有内容。",
-  "handheldLineRemoved": "已移除 {name}。"
+  "handheldLineRemoved": "已移除 {name}。",
+  "handheldRefusedTableTaken": "{name}已被占用。",
+  "handheldNoAnswer": "收银机没有回应。以屏幕显示的状态为准。",
+  "handheldInterimSent": "{name}的预结单正在收银机打印。",
+  "handheldInterimFailed": "{name}的预结单未打印。",
+  "handheldOrderedEmpty": "尚未下单。"
 }
