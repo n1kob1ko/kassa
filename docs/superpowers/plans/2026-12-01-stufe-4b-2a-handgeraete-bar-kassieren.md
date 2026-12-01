@@ -23,6 +23,7 @@
   - **C (Task 15):** die Bilder `einstellungen_server_*` (Versionszeile).
   - **S (Task 16):** Bilder des ersten Bildschirms am Telefon, auf denen die Taste `setup-demo` liegt (48 dp wird 56 dp).
   - **N (Task 16):** in `app/test/data/migration_v13_test.dart` die Namen der zwei Tests, die noch "13" sagen (nur die Namen).
+  - **R (Task 16):** in `app/test/remote/hub_test.dart` der Test "eine aufgezeichnete Begrüßung trennt die lebende Verbindung des echten Geräts nicht": Er erwartet auf jede wiederholte Begrüßung eine Antwort; nach Spec 5.8 Punkt 3 kommt keine (0 statt 1). Dass die lebende Verbindung bleibt, wird weiter geprüft.
   - **Z (Task 16):** in `app/test/remote/hub_test.dart`, `hub_listener_test.dart` und `finder_test.dart` die vorhandenen Tests, die auf echte Zeit warten: Sie bekommen die gestellte Uhr (`fakeAsync` oder die Zeitquelle aus Task 1). Nur die Art des Wartens ändert sich, keine Erwartung.
 - **Lehre aus 4a:** Nach jeder Aufgabe mit einer sichtbaren Änderung laufen auch die vorhandenen Bild-Tests desselben Bildschirms einmal, nicht nur die neuen. Was dabei rot wird, steht in `old-tests.md`.
 - **HARD STOP:** Lehnt die Sitzung einen Befehl oder eine Änderung ab, wird nichts umgangen: nicht derselbe Schritt auf anderem Weg, kein anderer Dateiname, kein anderes Werkzeug, kein Weiterreichen an einen anderen Agenten. Die Aufgabe endet mit `BLOCKED` und dem Wortlaut der Ablehnung. `.claude/settings.json` wird nie angefasst. `app/test/golden/failures/` wird nie geleert. Nichts wird gelöscht außer Dateien, die die Aufgabe selbst angelegt hat. Kein `dart format`. Außerhalb des Repos liest eine Aufgabe nur Dateien, die ihr Auftrag einzeln beim Namen nennt.
@@ -681,7 +682,7 @@ test('jeder neue Schlüssel steht in allen fünf Sprachen, keiner ist leer, Plat
 
 ### Task 16: Alte Tests und Bilder (nur mit Nikos Ja für 1.18.0)
 
-Diese Aufgabe beginnt erst, wenn Niko auf einer Karte Ja gesagt hat. Der Auftrag nennt das Ja mit Zeit und Wortlaut und die genaue Liste der Stellen (A, B, H, C, S, N, Z) mit Dateien, wie sie die `old-tests.md` der Aufgaben 1 bis 15 und ein ganzer Lauf ergeben.
+Diese Aufgabe beginnt erst, wenn Niko auf einer Karte Ja gesagt hat. Der Auftrag nennt das Ja mit Zeit und Wortlaut und die genaue Liste der Stellen (A, B, H, C, S, N, R, Z) mit Dateien, wie sie die `old-tests.md` der Aufgaben 1 bis 15 und ein ganzer Lauf ergeben.
 
 **Files:**
 - Modify: nur die Tests und Bilder der genannten Stellen; für Stelle S zuerst `app/lib/features/setup/setup_screen.dart` (die Taste `setup-demo` am Telefon 56 dp hoch, mit Test, der vorher scheitert).
@@ -691,5 +692,6 @@ Diese Aufgabe beginnt erst, wenn Niko auf einer Karte Ja gesagt hat. Der Auftrag
 - [ ] **Step 3:** Stelle S: `setup-demo` am Telefon 56 dp, Test dazu.
 - [ ] **Step 4:** Bilder der Stellen B, H, C, S neu aufnehmen, je Testdatei mit `--update-goldens` und `--plain-name` nur für die erlaubten Tests; nach jedem Lauf `git status`: nur erlaubte Bilder geändert, sonst zurücknehmen und melden. Jedes neue Bild neben dem alten ansehen.
 - [ ] **Step 5:** Vorhandene Tests der Stelle B (Erwartung `hh-place` gesperrt wird `hh-pay`): jede Änderung einzeln in `task-16-old-tests.md` mit Datei, Zeile, alt, neu.
+- [ ] **Step 5b:** Stelle R: die Erwartung des einen Tests in `hub_test.dart` (0 statt 1 Antwort je Wiederholung), in `task-16-old-tests.md` mit alt und neu.
 - [ ] **Step 6:** Stelle Z (Spec 5.8 Punkt 7): die vorhandenen Tests mit echter Zeit auf die gestellte Uhr umstellen; jede Änderung einzeln in `task-16-old-tests.md`; keine Erwartung ändert sich, jeder Test läuft danach dreimal hintereinander grün.
 - [ ] **Step 7: Laufen lassen**: alle geänderten Testdateien. Commit `Stufe 4b-2a Task 16: alte Tests und Bilder für 1.18.0`.
