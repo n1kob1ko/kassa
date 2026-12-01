@@ -118,6 +118,10 @@ Für diesen Teil braucht die Kassa Internet, und das zweite Telefon (das "Telefo
   **Was du sehen sollst:** Die Taste heißt jetzt "Bon wird gedruckt …" und bleibt gesperrt. Der Bon kommt an der Kassa einmal heraus. "Fertig" tippen.
 - [ ] **Was du tust:** Nur wenn es bei dir leicht geht: Das Internet am Router trennen (zum Beispiel das Kabel zum Internet abziehen), so dass das WLAN bleibt. "Kundenbon" bleibt auf "Digital und Druck auf Wunsch". Am Telefon einen Tisch bar kassieren.
   **Was du sehen sollst:** Das graue Feld steht etwa fünf Sekunden da. Dann steht "Kein Internet. Der Bon wird an der Kassa gedruckt.", und die Kassa druckt den Bon einmal von selbst. Steck das Internet danach wieder an. Geht das bei dir nicht leicht: Punkt auslassen.
+- [ ] **Was du tust:** "Kundenbon" auf "Immer drucken" stellen. Am Bondrucker das Papier herausnehmen (oder den Drucker ausschalten). Am Telefon einen Tisch bar kassieren.
+  **Was du sehen sollst:** Am Telefon steht wie immer "Der Bon wird an der Kassa gedruckt." An der Kassa steht über den Tischen eine gelbe Zeile "Bon … für Tisch … vom Handgerät ist nicht gedruckt." mit der Taste "Drucken". Es kommt nichts von selbst heraus.
+- [ ] **Was du tust:** Papier wieder einlegen (Drucker wieder an). An der Kassa in der gelben Zeile "Drucken" tippen.
+  **Was du sehen sollst:** Der Bon kommt einmal heraus, die Lade bleibt zu, und die gelbe Zeile ist weg. Stell "Kundenbon" danach wieder auf "Digital und Druck auf Wunsch".
 - [ ] **Was du tust:** An der Kassa unter "Bons" die Bons aus diesem Teil ansehen.
   **Was du sehen sollst:** Jeder Bon steht einmal da, mit deinem Namen, wie ein Bon von der Kassa. Lass "Kundenbon" für Teil E auf "Digital und Druck auf Wunsch".
 
@@ -208,6 +212,8 @@ Gut zu wissen (lässt sich kaum nachstellen): Bleibt eine Zahlung sehr lange im 
 - Die Signaturkarte fällt aus, während das Telefon kassiert: Der Bon entsteht wie an der Kassa mit dem Vermerk zum Ausfall, und das Telefon zeigt "Bezahlt".
 - Gleich nach dem Tagesabschluss (kein Tag offen): Die erste Zahlung vom Telefon beginnt den neuen Tag wie eine Zahlung an der Kassa.
 - Die Verbindung reißt gleich nach dem Buchen ab, bei "Digital und Druck auf Wunsch": Nach 20 Sekunden druckt die Kassa den Bon. Kein Bon bleibt ohne Beleg.
+- Die Kassa startet in diesen 20 Sekunden neu (oder stürzt zwischen Bon und Druck ab): Nach dem Start druckt sie nichts von selbst. Über den Tischen steht "Bon … vom Handgerät ist nicht gedruckt." mit "Drucken", bis der Bon gedruckt ist (auch ein Nachdruck unter "Bons" zählt) oder das Telefon den Code doch noch gezeigt hat. Dasselbe, wenn ein Druck eines Bons vom Telefon scheitert.
+- Kann das Telefon den Druck nach den fünf Sekunden nicht verlangen (keine Verbindung) oder sagt die Kassa ab, steht am Telefon "Bitte den Bon an der Kassa drucken." statt "Kein Internet. Der Bon wird an der Kassa gedruckt.", und "Bon drucken" kommt nicht wieder. Steht die Warteschlange der Kassa lange, druckt das späte Verlangen keinen zweiten Zettel, wenn die Kassa den Bon schon gedruckt hat.
 - Hat sich ein Preis geändert und weicht der Betrag am Telefon von dem der Kassa ab, bucht die Kassa nichts: "Der Tisch hat sich geändert."
 - An der Kassa läuft eine Kartenzahlung für denselben Tisch: Am Telefon ist "Zahlen" gesperrt mit "An Tisch 5 läuft eine Kartenzahlung."
 - Eine Bestellung mit offenem Betrag von 0,00 €: Am Telefon steht "Bitte an der Kassa kassieren."
