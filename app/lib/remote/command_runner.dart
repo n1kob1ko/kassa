@@ -19,12 +19,14 @@ import '../data/database.dart';
 import '../data/handheld_repository.dart';
 import '../data/kitchen_slip_repository.dart';
 import '../data/order_repository.dart';
+import '../data/receipt_repository.dart';
 import '../data/settings_repository.dart';
 import '../data/sold_out_repository.dart';
 import '../data/staff_repository.dart';
 import '../domain/cart.dart';
 import '../domain/catalog.dart';
 import '../domain/order.dart';
+import '../domain/receipt.dart';
 import '../domain/staff.dart';
 import '../domain/table_access.dart';
 import 'command.dart';
@@ -36,6 +38,12 @@ class CommandRunner {
   /// Sperren "ausverkauft" liest er in seiner Transaktion direkt aus [db]
   /// (der Strom von [SoldOutRepository] liefe außerhalb), die Zeit der
   /// Antworten nimmt [HandheldRepository] von seiner Uhr.
+  ///
+  /// Stufe 4b-2a: Ohne [receipts] endet jeder Auftrag für Geld mit
+  /// `notAllowed`. [countingDrawer] sagt, ob an der Kassa gerade die Lade
+  /// gezählt wird (ohne: nie). [receiptPlan] gibt die Angaben zum Beleg für
+  /// die Antwort (ohne: keine). [outputRemoteSale] läuft nach der
+  /// Transaktion mit dem neuen Bon (Druck und Senden; ohne: nichts).
   CommandRunner({
     required this._db,
     required this._orders,
@@ -50,6 +58,10 @@ class CommandRunner {
     required this._printKitchen,
     required this._printSlip,
     required this._printInterim,
+    this._receipts,
+    this._countingDrawer,
+    this._receiptPlan,
+    this._outputRemoteSale,
   });
 
   final KassaDatabase _db;
@@ -64,6 +76,10 @@ class CommandRunner {
   final void Function(String slipId) _printSlip;
   final void Function(String orderId, Staff staff, String handheldId)
   _printInterim;
+  final ReceiptRepository? _receipts;
+  final bool Function()? _countingDrawer;
+  final Future<Map<String, dynamic>> Function(Receipt receipt)? _receiptPlan;
+  final void Function(Receipt receipt)? _outputRemoteSale;
 
   /// Das Ende der Warteschlange: jeder Auftrag wartet auf den vorigen.
   Future<void> _tail = Future.value();
@@ -83,7 +99,8 @@ class CommandRunner {
   /// [commandId] schon eine Antwort, kommt sie unverändert zurück und nichts
   /// wird ausgeführt. Ausführen und Antwort speichern sind eine Transaktion.
   /// Ein unerwarteter Fehler: nichts ist geschrieben, Antwort `failed`, nicht
-  /// gespeichert.
+  /// gespeichert. Ein lesender Auftrag ([RemoteCommand.readOnly]) läuft
+  /// jedes Mal: Seine Antwort wird weder gesucht noch gespeichert.
   Future<RemoteAnswer> run(
     String commandId,
     RemoteCommand command, {
@@ -91,8 +108,11 @@ class CommandRunner {
     required Staff staff,
   }) => _queue(() async {
     try {
-      final stored = await _stored(commandId);
-      if (stored != null) return stored;
+      final readOnly = command.readOnly;
+      if (!readOnly) {
+        final stored = await _stored(commandId);
+        if (stored != null) return stored;
+      }
       // Was nach der Transaktion geschieht (Drucke, Merkliste); nur, wenn
       // sie gelingt.
       final after = <void Function()>[];
@@ -104,6 +124,7 @@ class CommandRunner {
           staff: staff,
           after: after,
         );
+        if (readOnly) return answer;
         await _handhelds.saveAnswer(
           commandId: commandId,
           handheldId: handheldId,
@@ -285,9 +306,10 @@ class CommandRunner {
             after.add(() => _printSlip(slipId));
           }
           return const RemoteAnswer.ok();
+        case PayCash():
+          return await _payCash(command, ctx, after);
         // Ausgeführt werden diese Aufträge erst in den nächsten Aufgaben.
-        case PayCash() ||
-            PrintReceipt() ||
+        case PrintReceipt() ||
             ReceiptShown() ||
             ReceiptReady() ||
             GetSettlement() ||
@@ -389,6 +411,104 @@ class CommandRunner {
       'kind': placed.order.kind.wire,
       'number': placed.order.number,
       'round': placed.round,
+    });
+  }
+
+  /// Bar kassieren (Spec 5.3, 5.4), in dieser Reihenfolge: ohne Bons
+  /// `notAllowed`; gibt es den Bon [PayCash.receiptId] schon, ist die Antwort
+  /// die zu ihm (gleiche Bestellung und Summe) oder `changed`; sonst Lade
+  /// wird gezählt, Bestellung änderbar, Stück offen, Summe der Kassa gleich
+  /// der des Handgeräts, Gegeben reicht; dann der Bon wie an der Kassa
+  /// ([ReceiptRepository.finalizeCashSale]) in der Transaktion von [run].
+  /// Druck und Senden ([_outputRemoteSale]) erst danach.
+  Future<RemoteAnswer> _payCash(
+    PayCash command,
+    _Context ctx,
+    List<void Function()> after,
+  ) async {
+    final receipts = _receipts;
+    if (receipts == null) return _notAllowed;
+    // Dieselbe Kennung schreibt nie zwei Bons (auch unter neuer Nummer).
+    final existing = await receipts.find(command.receiptId);
+    if (existing != null) {
+      if (existing.kind != ReceiptKind.sale ||
+          existing.orderId != command.orderId ||
+          existing.totalCents != command.expectDueCents ||
+          existing.cashPayment == null) {
+        return _changed;
+      }
+      return _paidAnswer(existing);
+    }
+    if (_countingDrawer?.call() ?? false) {
+      return const RemoteAnswer.refused(Refusal.counting);
+    }
+    final (order, refused) = await _changeable(command.orderId, ctx);
+    if (order == null) return refused!;
+    final byId = {for (final l in order.lines) l.id: l};
+    final units = <({OrderLine line, int quantity})>[];
+    final seen = <String>{};
+    for (final u in command.units) {
+      final line = byId[u.lineId];
+      if (line == null ||
+          !seen.add(u.lineId) ||
+          u.quantity < 1 ||
+          u.quantity > line.openQuantity) {
+        return _changed;
+      }
+      units.add((line: line, quantity: u.quantity));
+    }
+    if (units.isEmpty) return _changed;
+    final cart = Cart.forOrder(
+      CartOrderRef(orderId: order.id, name: order.nameDe),
+      units,
+    );
+    final due = cart.pricing.dueCents;
+    if (due <= 0) return const RemoteAnswer.refused(Refusal.payAtRegister);
+    if (due != command.expectDueCents) {
+      return RemoteAnswer.refused(Refusal.changed, {'dueCents': due});
+    }
+    if (command.givenCents < due) {
+      return const RemoteAnswer.refused(Refusal.tooLittle);
+    }
+    final Receipt receipt;
+    try {
+      // Die Person des Bons ist die des Auftrags (frisch von der Kassa).
+      receipt = await receipts.finalizeCashSale(
+        saleId: command.receiptId,
+        cart: cart,
+        givenCents: command.givenCents,
+        staff: ctx.me,
+      );
+    } on OrderPaymentConflictException {
+      return _changed;
+    } on OrderClosedException {
+      return _changed;
+    } on OrderLockedException {
+      return _changed;
+    }
+    final answer = await _paidAnswer(receipt);
+    final output = _outputRemoteSale;
+    if (output != null) after.add(() => output(receipt));
+    return answer;
+  }
+
+  /// Die Antwort auf eine gelungene Zahlung mit dem Bon [receipt].
+  Future<RemoteAnswer> _paidAnswer(Receipt receipt) async {
+    final cash = receipt.cashPayment!;
+    final orderId = receipt.orderId;
+    final order = orderId == null ? null : await _orders.find(orderId);
+    final plan = await _receiptPlan?.call(receipt) ?? const {};
+    // Die Angaben zum Beleg zuerst: Die Beträge des Bons überschreibt nichts.
+    return RemoteAnswer.ok({
+      ...plan,
+      'receiptId': receipt.id,
+      'number': receipt.number,
+      'totalCents': receipt.totalCents,
+      'givenCents': cash.givenCents,
+      'changeCents': cash.changeCents,
+      if (receipt.publicToken != null) 'publicToken': receipt.publicToken,
+      'orderOpen':
+          order != null && order.state == OrderState.open && order.hasOpen,
     });
   }
 
