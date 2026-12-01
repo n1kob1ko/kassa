@@ -4765,5 +4765,17 @@
         "example": "2"
       }
     }
+  },
+  "handheldSettlementReload": "Neu laden",
+  "@handheldSettlementReload": {
+    "description": "Taste unten in \"Meine Abrechnung\" am Handgerät: holt die Zahlen noch einmal von der Kassa."
+  },
+  "handheldSettlementNoAnswer": "Keine Antwort von der Kassa.",
+  "@handheldSettlementNoAnswer": {
+    "description": "Satz in \"Meine Abrechnung\" am Handgerät, wenn die Kassa beim Öffnen, auf \"Neu laden\" oder auf \"Drucken\" nicht geantwortet hat. Unten steht die Taste \"Neu laden\"."
+  },
+  "handheldSettlementPrinting": "Die Abrechnung wird an der Kassa gedruckt.",
+  "@handheldSettlementPrinting": {
+    "description": "Satz in \"Meine Abrechnung\" am Handgerät, nachdem \"Drucken\" getippt wurde und die Kassa den Auftrag angenommen hat."
   }
 }

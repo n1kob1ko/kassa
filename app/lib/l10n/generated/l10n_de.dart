@@ -3297,4 +3297,14 @@ class L10nDe extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldSettlementReload => 'Neu laden';
+
+  @override
+  String get handheldSettlementNoAnswer => 'Keine Antwort von der Kassa.';
+
+  @override
+  String get handheldSettlementPrinting =>
+      'Die Abrechnung wird an der Kassa gedruckt.';
 }

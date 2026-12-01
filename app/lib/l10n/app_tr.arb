@@ -910,5 +910,8 @@
   "handheldPayLineCheck": "Lütfen kasada kontrol edin: {name} ödendi mi?",
   "handheldPayLineShow": "Fişi göster",
   "handheldPayLineOk": "Anladım",
-  "handheldPayLineMore": "{count, plural, other{+ {count} tane daha}}"
+  "handheldPayLineMore": "{count, plural, other{+ {count} tane daha}}",
+  "handheldSettlementReload": "Yenile",
+  "handheldSettlementNoAnswer": "Kasadan yanıt yok.",
+  "handheldSettlementPrinting": "Hesap özeti kasada yazdırılıyor."
 }

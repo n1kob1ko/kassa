@@ -3333,4 +3333,13 @@ class L10nAr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldSettlementReload => 'إعادة التحميل';
+
+  @override
+  String get handheldSettlementNoAnswer => 'لا رد من الكاشير.';
+
+  @override
+  String get handheldSettlementPrinting => 'تتم طباعة التسوية عند الكاشير.';
 }

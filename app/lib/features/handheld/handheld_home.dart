@@ -33,6 +33,7 @@ import 'handheld_paid_screen.dart';
 import 'handheld_payments.dart' show HandheldPayment, HandheldPayments;
 import 'handheld_pin_screen.dart';
 import 'handheld_scan_screen.dart';
+import 'handheld_settlement_screen.dart';
 import 'handheld_tables_screen.dart';
 import 'link_status.dart';
 
@@ -80,6 +81,11 @@ import 'link_status.dart';
 /// Zahlung, "Fertig" bestätigt sie (zu den Tischen, nie zu "Getrennt").
 /// Klärt sich eine Zahlung der angemeldeten Person, brummt das Gerät einmal
 /// kurz, wie bei "Küchenbon fehlt".
+///
+/// Meine Abrechnung (Stufe 4b-2a, Task 13): Ein Tipp auf den eigenen Namen
+/// im Kopf der Tische (`hh-me`) öffnet [HandheldSettlementScreen]
+/// (`hh-settlement`); "Zurück" führt wieder zu den Tischen. Abgemeldet geht
+/// es wie sonst zur PIN.
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -100,6 +106,9 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// [_paid] kam aus "Beleg zeigen" über den Tischen (eine Zahlung, die sich
   /// erst später geklärt hat): Das Handgerät lässt dann nie selbst drucken.
   bool _paidLate = false;
+
+  /// "Meine Abrechnung" steht statt der Tische.
+  bool _settlement = false;
 
   /// Die Bestellung, die als Nächstes entsteht, beginnt bei "Getrennt" (nach
   /// "Fertig" mit Rest).
@@ -508,11 +517,15 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
         _placed = null;
         _splitNext = false;
         _orderMessage = null;
-        if (_target != null || _toast != null || _paid != null) {
+        if (_target != null ||
+            _toast != null ||
+            _paid != null ||
+            _settlement) {
           setState(() {
             _target = null;
             _cash = null;
             _paid = null;
+            _settlement = false;
             _hideToast();
           });
         }
@@ -703,12 +716,20 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
             ),
             toast: toast,
           )
+        : _settlement
+        ? HandheldSettlementScreen(
+            onBack: () => setState(() => _settlement = false),
+          )
         : HandheldTablesScreen(
             key: const Key('handheld-tables'),
             placed: placed,
             placedKey: _placedKey,
             toast: toast,
             onLogout: _logout,
+            onMe: () => setState(() {
+              _settlement = true;
+              _placed = null;
+            }),
             onShowPaid: (p) => setState(() {
               _paid = p;
               _paidLate = true;

@@ -5575,6 +5575,24 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{count, plural, other{+ {count} weitere}}'**
   String handheldPayLineMore(int count);
+
+  /// Taste unten in "Meine Abrechnung" am Handgerät: holt die Zahlen noch einmal von der Kassa.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get handheldSettlementReload;
+
+  /// Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa beim Öffnen, auf "Neu laden" oder auf "Drucken" nicht geantwortet hat. Unten steht die Taste "Neu laden".
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Antwort von der Kassa.'**
+  String get handheldSettlementNoAnswer;
+
+  /// Satz in "Meine Abrechnung" am Handgerät, nachdem "Drucken" getippt wurde und die Kassa den Auftrag angenommen hat.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Abrechnung wird an der Kassa gedruckt.'**
+  String get handheldSettlementPrinting;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

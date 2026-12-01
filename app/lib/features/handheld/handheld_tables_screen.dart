@@ -85,7 +85,9 @@ class HandheldTarget {
 }
 
 /// Die Tische (`handheld-tables` setzt, wer sie zeigt). Oben der Kopf mit
-/// Punkt der Verbindung, Name und "Abmelden" (`hh-logout`); darunter
+/// Punkt der Verbindung, Name und "Abmelden" (`hh-logout`); Punkt und Name
+/// sind eine Taste (`hh-me`, mit kleinem Pfeil), die [onMe] ruft ("Meine
+/// Abrechnung", Stufe 4b-2a); darunter
 /// "Küchenbon fehlt" (`hh-slip-missing`), die Räume zum Wischen, "Alle" /
 /// "Meine", die Kacheln (`hh-table-<n>`, `hh-counter-<n>`) und "+ Bestellung
 /// an der Theke" (`hh-counter-new`). Ein Tipp ruft [onOpen], außer die Regel
@@ -113,6 +115,7 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
     this.toast,
     this.onLogout,
     this.onShowPaid,
+    this.onMe,
   });
 
   final void Function(HandheldTarget target) onOpen;
@@ -132,6 +135,9 @@ class HandheldTablesScreen extends ConsumerStatefulWidget {
 
   /// "Abmelden" (`hh-logout`); ohne: der Client meldet direkt ab.
   final VoidCallback? onLogout;
+
+  /// Der Tipp auf den eigenen Namen im Kopf (`hh-me`): "Meine Abrechnung".
+  final VoidCallback? onMe;
 
   @override
   ConsumerState<HandheldTablesScreen> createState() =>
@@ -403,7 +409,11 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(name: me.name, onLogout: widget.onLogout),
+          _Header(
+            name: me.name,
+            onLogout: widget.onLogout,
+            onMe: widget.onMe,
+          ),
           Expanded(
             child: Stack(
               children: [
@@ -570,10 +580,13 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
 
 /// Der Kopf: Punkt der Verbindung, wer angemeldet ist, "Abmelden".
 class _Header extends ConsumerWidget {
-  const _Header({required this.name, this.onLogout});
+  const _Header({required this.name, this.onLogout, this.onMe});
 
   final String name;
   final VoidCallback? onLogout;
+
+  /// Der Tipp auf den eigenen Namen (`hh-me`).
+  final VoidCallback? onMe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -596,20 +609,57 @@ class _Header extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          AnimatedContainer(
-            duration: KassaTokens.motionFade,
-            curve: KassaTokens.motionCurve,
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: KassaTokens.spaceLg),
+          // Der eigene Name ist die Taste zu "Meine Abrechnung" (Stufe 4b-2a):
+          // die ganze Breite bis "Abmelden" nimmt den Tipp.
           Expanded(
-            child: Text(
-              name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleLarge!.copyWith(fontWeight: FontWeight.w800),
+            child: Pressable(
+              key: const Key('hh-me'),
+              onTap: onMe,
+              dimWhenDisabled: false,
+              semanticLabel: [
+                name,
+                l.settlementMine,
+              ].join(l.uiListSeparator),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: KassaTokens.handheldMinTap,
+                ),
+                child: Row(
+                  children: [
+                    AnimatedContainer(
+                      duration: KassaTokens.motionFade,
+                      curve: KassaTokens.motionCurve,
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: dot,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: KassaTokens.spaceLg),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge!.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: KassaTokens.spaceXs),
+                    Icon(
+                      directionalIcon(
+                        context,
+                        ltr: LucideIcons.chevronRight,
+                        rtl: LucideIcons.chevronLeft,
+                      ),
+                      size: 20,
+                      color: c.ink2,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(width: KassaTokens.spaceMd),

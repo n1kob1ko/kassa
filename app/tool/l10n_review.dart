@@ -207,6 +207,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Show receipt". Passt das?',
     'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Got it". Passt das?',
     'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} more}}". Passt das?',
+    'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "Reload". Passt das?',
+    'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "No answer from the register.". Passt das?',
+    'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "The settlement is printing at the register.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -372,6 +375,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "显示小票". Passt das?',
     'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "知道了". Passt das?',
     'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{还有 {count} 条}}". Passt das?',
+    'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "重新加载". Passt das?',
+    'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "收银机没有回应。". Passt das?',
+    'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "结算单正在收银机打印。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -540,6 +546,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "Fişi göster". Passt das?',
     'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "Anladım". Passt das?',
     'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{+ {count} tane daha}}". Passt das?',
+    'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "Yenile". Passt das?',
+    'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "Kasadan yanıt yok.". Passt das?',
+    'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "Hesap özeti kasada yazdırılıyor.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -708,6 +717,9 @@ const _unsure = <String, Map<String, String>>{
     'handheldPayLineShow': 'Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "عرض الإيصال". Passt das?',
     'handheldPayLineOk': 'Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "حسنًا". Passt das?',
     'handheldPayLineMore': 'Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}". Passt das?',
+    'handheldSettlementReload': 'Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "إعادة التحميل". Passt das?',
+    'handheldSettlementNoAnswer': 'Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "لا رد من الكاشير.". Passt das?',
+    'handheldSettlementPrinting': 'Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "تتم طباعة التسوية عند الكاشير.". Passt das?',
   },
 };
 

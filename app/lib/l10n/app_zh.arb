@@ -910,5 +910,8 @@
   "handheldPayLineCheck": "请在收银机上查看 {name} 是否已付款。",
   "handheldPayLineShow": "显示小票",
   "handheldPayLineOk": "知道了",
-  "handheldPayLineMore": "{count, plural, other{还有 {count} 条}}"
+  "handheldPayLineMore": "{count, plural, other{还有 {count} 条}}",
+  "handheldSettlementReload": "重新加载",
+  "handheldSettlementNoAnswer": "收银机没有回应。",
+  "handheldSettlementPrinting": "结算单正在收银机打印。"
 }

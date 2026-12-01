@@ -910,5 +910,8 @@
   "handheldPayLineCheck": "يرجى التحقق لدى الكاشير مما إذا كان {name} قد دُفع.",
   "handheldPayLineShow": "عرض الإيصال",
   "handheldPayLineOk": "حسنًا",
-  "handheldPayLineMore": "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}"
+  "handheldPayLineMore": "{count, plural, zero{+ {count} أسطر أخرى}one{+ سطر آخر}two{+ سطران آخران}few{+ {count} أسطر أخرى}many{+ {count} سطرًا آخر}other{+ {count} سطر آخر}}",
+  "handheldSettlementReload": "إعادة التحميل",
+  "handheldSettlementNoAnswer": "لا رد من الكاشير.",
+  "handheldSettlementPrinting": "تتم طباعة التسوية عند الكاشير."
 }

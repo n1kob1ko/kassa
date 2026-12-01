@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 911 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 914 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1063,6 +1063,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Beleg zeigen | 显示小票 | Handgerät: `handheldPayLineShow` |
 | Verstanden | 知道了 | Handgerät: `handheldPayLineOk` |
 | {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Handgerät: `handheldPayLineMore` |
+| Neu laden | 重新加载 | Handgerät: `handheldSettlementReload` |
+| Keine Antwort von der Kassa. | 收银机没有回应。 | Handgerät: `handheldSettlementNoAnswer` |
+| Die Abrechnung wird an der Kassa gedruckt. | 结算单正在收银机打印。 | Handgerät: `handheldSettlementPrinting` |
 
 ## Verbindung zur Kassa
 
@@ -1208,3 +1211,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPayLineShow` | Beleg zeigen | 显示小票 | Taste in der Zeile "Tisch 5: bezahlt. …", "Beleg zeigen" (Wortliste): "显示小票". Passt das? |
 | Handgerät: `handheldPayLineOk` | Verstanden | 知道了 | Taste in der Zeile "… ist noch nicht bezahlt." am Handgerät, "Verstanden" (nicht in der Wortliste): "知道了". Passt das? |
 | Handgerät: `handheldPayLineMore` | {count, plural, other{+ {count} weitere}} | {count, plural, other{还有 {count} 条}} | Taste unter drei Zeilen über den Tischen am Handgerät, "+ 2 weitere" (nicht in der Wortliste; Mehrzahl): "{count, plural, other{还有 {count} 条}}". Passt das? |
+| Handgerät: `handheldSettlementReload` | Neu laden | 重新加载 | Taste unten in "Meine Abrechnung" am Handgerät, "Neu laden" (Wortliste): "重新加载". Passt das? |
+| Handgerät: `handheldSettlementNoAnswer` | Keine Antwort von der Kassa. | 收银机没有回应。 | Satz in "Meine Abrechnung" am Handgerät, wenn die Kassa nicht antwortet, "Keine Antwort von der Kassa." (nicht in der Wortliste; erster Satz von "Keine Antwort von der Kassa. Der Stand zeigt, was gilt."): "收银机没有回应。". Passt das? |
+| Handgerät: `handheldSettlementPrinting` | Die Abrechnung wird an der Kassa gedruckt. | 结算单正在收银机打印。 | Satz in "Meine Abrechnung" am Handgerät nach "Drucken", "Die Abrechnung wird an der Kassa gedruckt." (nicht in der Wortliste; gebaut wie "Der Bon wird an der Kassa gedruckt.", "Abrechnung" wie "Meine Abrechnung"): "结算单正在收银机打印。". Passt das? |

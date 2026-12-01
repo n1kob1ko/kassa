@@ -910,5 +910,8 @@
   "handheldPayLineCheck": "Please check at the register whether {name} is paid.",
   "handheldPayLineShow": "Show receipt",
   "handheldPayLineOk": "Got it",
-  "handheldPayLineMore": "{count, plural, other{+ {count} more}}"
+  "handheldPayLineMore": "{count, plural, other{+ {count} more}}",
+  "handheldSettlementReload": "Reload",
+  "handheldSettlementNoAnswer": "No answer from the register.",
+  "handheldSettlementPrinting": "The settlement is printing at the register."
 }

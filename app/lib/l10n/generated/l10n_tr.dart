@@ -3265,4 +3265,13 @@ class L10nTr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldSettlementReload => 'Yenile';
+
+  @override
+  String get handheldSettlementNoAnswer => 'Kasadan yanıt yok.';
+
+  @override
+  String get handheldSettlementPrinting => 'Hesap özeti kasada yazdırılıyor.';
 }

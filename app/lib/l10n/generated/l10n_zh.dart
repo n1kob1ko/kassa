@@ -3200,4 +3200,13 @@ class L10nZh extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldSettlementReload => '重新加载';
+
+  @override
+  String get handheldSettlementNoAnswer => '收银机没有回应。';
+
+  @override
+  String get handheldSettlementPrinting => '结算单正在收银机打印。';
 }
