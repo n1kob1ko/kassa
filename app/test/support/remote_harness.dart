@@ -30,6 +30,8 @@ import 'package:kassa/data/order_repository.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/devices/device_providers.dart';
+import 'package:kassa/devices/printer_discovery.dart'
+    show printerDiscoveryProvider;
 import 'package:kassa/devices/qr_scanner.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/menu_dictionary.dart';
@@ -247,7 +249,18 @@ class HarnessPublisher extends MirrorPublisher {
 
 /// Die Kassa im Test.
 class RegisterUnderTest {
-  RegisterUnderTest._(this.file, this.clock, this.keys, this.printer);
+  RegisterUnderTest._(
+    this.file,
+    this.clock,
+    this.keys,
+    this.printer, {
+    this.screens = false,
+  });
+
+  /// true: [container] trägt auch die echten Bildschirme der Kassa
+  /// ([registerPane], Stufe 4b-1, Task 16). Die App lauscht dann nicht
+  /// selbst; die Zentrale ist die des Tests.
+  final bool screens;
 
   /// Die Datenbank in einer Datei; null: im Speicher.
   final File? file;
@@ -304,12 +317,16 @@ class RegisterUnderTest {
   /// Startet die Kassa: Restaurant, Küche und Bar drucken, Gänge an. Eine
   /// neue Datenbank bekommt den Beispiel-Imbiss und Anna (1111), Ben (3333)
   /// und den Chef (2222).
-  static Future<RegisterUnderTest> start({File? file}) async {
+  static Future<RegisterUnderTest> start({
+    File? file,
+    bool screens = false,
+  }) async {
     final r = RegisterUnderTest._(
       file,
       FixedClock(DateTime(2026, 11, 17, 18)),
       MemoryHandheldKeys(),
       FakeKitchenPrinter(),
+      screens: screens,
     );
     await r._open();
     return r;
@@ -334,6 +351,7 @@ class RegisterUnderTest {
         kitchenServiceProvider.overrideWithValue(printer),
         receiptPrinterProvider.overrideWithValue(receiptPrinter),
         cardTerminalProvider.overrideWithValue(terminal),
+        if (screens) ..._screenOverrides(),
       ],
     );
     orders = container.read(orderRepositoryProvider);
@@ -374,6 +392,16 @@ class RegisterUnderTest {
     // Wie an der Kassa: ohne Handgerät keine Zentrale.
     if ((await handhelds.watchPaired().first).isNotEmpty) ensureHub();
   }
+
+  /// Was die Bildschirme der Kassa im Test zusätzlich brauchen: keine
+  /// Sockets (die Zentrale des Tests statt einer eigenen, kein Lauschen,
+  /// keine Druckersuche) und Internet.
+  List<Override> _screenOverrides() => [
+    hubListeningProvider.overrideWith((ref) async => null),
+    handheldHubProvider.overrideWith((ref) => ensureHub()),
+    printerDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+    internetProvider.overrideWith((ref) => Stream.value(true)),
+  ];
 
   /// Startet Publisher, Runner und Zentrale (einmal).
   HandheldHub ensureHub() {
@@ -1071,4 +1099,146 @@ Future<void> startLoggedInHandheld(
   );
   await enterHandheldPin(t, pin);
   await handheldUntil(t, find.byKey(const Key('handheld-tables')));
+}
+
+// --- Kassa und Handgeräte nebeneinander (Stufe 4b-1, Task 16) ---
+
+/// Ein Gerät in einem Test mit mehreren Geräten: seine App mit eigenem
+/// Container und eigener Größe. [key] liegt an der App ([KassaApp]); Finder
+/// eines Geräts suchen unter ihm.
+class DevicePane {
+  const DevicePane({
+    required this.key,
+    required this.container,
+    required this.size,
+  });
+
+  final Key key;
+  final ProviderContainer container;
+  final Size size;
+}
+
+/// Die Kassa mit ihren echten Bildschirmen (Tablet quer); [register] muss
+/// mit `screens: true` gestartet sein.
+DevicePane registerPane(
+  RegisterUnderTest register, {
+  Key key = const Key('pane-kassa'),
+  Size size = const Size(1280, 800),
+}) {
+  if (!register.screens) {
+    throw StateError('Die Kassa braucht RegisterUnderTest.start(screens: true).');
+  }
+  return DevicePane(key: key, container: register.container, size: size);
+}
+
+/// Die Kassa im Test mit ihren Bildschirmen (siehe [startRegister]).
+Future<RegisterUnderTest> startRegisterWithScreens(WidgetTester t) async =>
+    (await t.runAsync(() => RegisterUnderTest.start(screens: true)))!;
+
+/// Ein neues Handgerät als App an [register]: gekoppelt (eigene Nummer und
+/// Identität), Rolle Handgerät, Datenbank im Speicher. Der Container endet
+/// mit [endDevices].
+Future<DevicePane> handheldPane(
+  WidgetTester t,
+  RegisterUnderTest register, {
+  required Key key,
+  Size size = const Size(360, 640),
+  Future<void> Function(ProviderContainer c)? prepare,
+}) async {
+  final code = await newPairing(t, register.ensureHub());
+  final ids = MemoryIdentityStore();
+  await ids.write(
+    DeviceIdentity(
+      deviceId: code.deviceId,
+      key: code.key,
+      installId: HandheldUnderTest._install(code.number),
+    ),
+  );
+  final c = ProviderContainer(
+    overrides: [
+      ...await memoryOverrides(seeded: false),
+      ...handheldAppOverrides(
+        register: register,
+        camera: FakeCamera(),
+        identities: ids,
+      ),
+    ],
+  );
+  await c
+      .read(settingsRepositoryProvider)
+      .becomeHandheld(
+        registerName: 'YICHI',
+        registerAddress: harnessAddress,
+        number: code.number,
+      );
+  await prepare?.call(c);
+  return DevicePane(key: key, container: c, size: size);
+}
+
+/// Baut [panes] nebeneinander (von links), jedes Gerät in seiner Größe mit
+/// seiner eigenen App. Schriften, Textskala und Helligkeit gelten für alle.
+Future<void> pumpDevices(
+  WidgetTester t,
+  List<DevicePane> panes, {
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+}) async {
+  await t.runAsync(loadBundledFonts);
+  var width = 0.0, height = 0.0;
+  for (final p in panes) {
+    width += p.size.width;
+    if (p.size.height > height) height = p.size.height;
+  }
+  t.view.physicalSize = Size(width, height);
+  t.view.devicePixelRatio = 1.0;
+  t.platformDispatcher.textScaleFactorTestValue = textScale;
+  t.platformDispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(() {
+    t.view.resetPhysicalSize();
+    t.view.resetDevicePixelRatio();
+    t.platformDispatcher.clearTextScaleFactorTestValue();
+    t.platformDispatcher.clearPlatformBrightnessTestValue();
+  });
+  await t.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final p in panes)
+            SizedBox.fromSize(
+              size: p.size,
+              // Jede App sieht nur ihre eigene Fläche.
+              child: Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(size: p.size),
+                  child: UncontrolledProviderScope(
+                    container: p.container,
+                    child: KassaApp(key: p.key),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+  await t.pump();
+  await t.pump();
+}
+
+/// Beendet die Apps von [panes], ihre Container (außer dem der Kassa) und
+/// die Kassa, damit kein Zeitgeber übrig bleibt.
+Future<void> endDevices(
+  WidgetTester t,
+  RegisterUnderTest register,
+  List<DevicePane> panes,
+) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(milliseconds: 10));
+  for (final p in panes) {
+    if (!identical(p.container, register.container)) p.container.dispose();
+  }
+  await t.pump(const Duration(milliseconds: 10));
+  await handheldRun(t, register.stop());
 }
