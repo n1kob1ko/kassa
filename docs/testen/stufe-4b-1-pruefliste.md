@@ -135,10 +135,12 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
   **Was du sehen sollst:** Nach höchstens fünf Sekunden steht oben ein roter Balken "Keine Verbindung zur Kassa". Der Stand darunter ist abgeblendet und trägt "Stand von" mit der Uhrzeit. "Bestellen" ist gesperrt und sagt "Noch nicht in der Küche. Warte auf die Kassa …".
 - [ ] **Was du tust:** Ohne Verbindung noch einen Artikel antippen.
   **Was du sehen sollst:** Er kommt in "Neu". Der Gast redet weiter, du kannst weiter bonieren. In der Küche kommt nichts.
-- [ ] **Was du tust:** Die App am Telefon ganz schließen und wieder öffnen (WLAN bleibt aus).
-  **Was du sehen sollst:** Die PIN-Eingabe steht da, oben "Keine Verbindung zur Kassa". Anmelden geht erst wieder mit Verbindung, denn die PIN prüft die Kassa.
-- [ ] **Was du tust:** Das WLAN wieder einschalten und ein paar Sekunden warten. Mit deiner PIN anmelden und "Tisch 8" öffnen. Nichts weiter tippen.
-  **Was du sehen sollst:** Der rote Balken ist weg. Die zwei Artikel liegen noch in "Neu", denn "Neu" bleibt am Telefon gespeichert. "Bestellen" ist wieder frei. **In der Küche kommt nichts**, denn das Handgerät schickt nie von selbst etwas nach.
+- [ ] **Was du tust:** Die App am Telefon ganz schließen und wieder öffnen (WLAN bleibt aus). Etwa zehn Sekunden warten.
+  **Was du sehen sollst:** Zuerst steht "Verbinde …". Nach etwa zehn Sekunden steht "Kassa nicht gefunden. Ist die Kassa an und im selben WLAN?" mit den Tasten "Noch einmal suchen" und "Neu scannen". **Tippe nicht "Neu scannen".** Eine PIN-Eingabe gibt es jetzt nicht, denn die PIN prüft die Kassa, und das Telefon hat noch keine Verbindung.
+- [ ] **Was du tust:** Das WLAN wieder einschalten und ein paar Sekunden warten. Kommt nichts von selbst, "Noch einmal suchen" tippen.
+  **Was du sehen sollst:** "Kassa nicht gefunden" geht weg, und die PIN-Eingabe steht da, oben "Verbunden mit" und der Name der Kassa.
+- [ ] **Was du tust:** Mit deiner PIN anmelden und "Tisch 8" öffnen. Nichts weiter tippen.
+  **Was du sehen sollst:** Die zwei Artikel liegen noch in "Neu", denn "Neu" bleibt am Telefon gespeichert. "Bestellen" ist wieder frei. **In der Küche kommt nichts**, denn das Handgerät schickt nie von selbst etwas nach.
 - [ ] **Was du tust:** Jetzt "Bestellen" tippen.
   **Was du sehen sollst:** "Tisch 8: bestellt." Der Küchenbon kommt einmal.
 - [ ] **Was du tust:** Mitten im Bestellen: "Tisch 8" öffnen, einen Artikel bonieren, "Bestellen" tippen und sofort danach das WLAN ausschalten (so schnell du kannst, am besten über das Schnellmenü von oben).
@@ -159,7 +161,7 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
 
 ## I. Handgerät entfernen und neu scannen
 
-- [ ] **Was du tust:** An der Kassa in der Karte "Handgeräte" bei "Handgerät 1" auf "Entfernen" tippen.
+- [ ] **Was du tust:** Am Telefon "Tisch 9" öffnen, einen Artikel in "Neu" legen, nicht bestellen und zurück zu den Tischen gehen. Dann an der Kassa in der Karte "Handgeräte" bei "Handgerät 1" auf "Entfernen" tippen.
   **Was du sehen sollst:** Unten steht "Handgerät 1 entfernt." mit "Rückgängig". Am Telefon steht nach ein paar Sekunden "Dieses Handgerät ist an der Kassa nicht mehr angemeldet." mit "Noch einmal versuchen" und "Neu scannen". Am Telefon geht nichts mehr.
 - [ ] **Was du tust:** Gleich an der Kassa "Rückgängig" tippen (die Meldung bleibt etwa sieben Sekunden).
   **Was du sehen sollst:** Nach höchstens zehn Sekunden ist das Telefon wieder verbunden, von selbst oder nach "Noch einmal versuchen". Steht "Bitte neu anmelden." oder die PIN-Eingabe, gib deine PIN ein. In der Karte steht "Handgerät 1" wieder mit grünem Punkt.
@@ -167,6 +169,8 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
   **Was du sehen sollst:** Es bleibt gesperrt. Ein entferntes Gerät kommt nur mit einem neuen Code wieder hinein. So sperrst du ein verlorenes Telefon aus.
 - [ ] **Was du tust:** Am Telefon "Neu scannen" tippen. An der Kassa "Handgerät verbinden" tippen und den neuen Code scannen.
   **Was du sehen sollst:** "Verbunden mit" und der Name der Kassa, dazu "Dieses Gerät ist Handgerät" und eine Nummer. Dann die PIN-Eingabe. In der Karte steht das Handgerät mit grünem Punkt.
+- [ ] **Was du tust:** Am Telefon mit deiner PIN anmelden und "Tisch 9" öffnen.
+  **Was du sehen sollst:** Der Artikel aus dem ersten Schritt liegt noch in "Neu". Entfernen und neu scannen löschen "Neu" am Telefon nicht. Tippe "Bestellen" oder entferne die Zeile.
 
 ## J. Im Lokal bis in die hinterste Ecke
 
@@ -193,14 +197,14 @@ Offen nach Teil E: "Tisch 6", "Tisch 7" (Anna), die Theke und was du in Teil E s
 ## Nur durch Tests geprüft, am Gerät nicht zu sehen
 
 - Zwei Handgeräte schicken fast gleichzeitig die erste Runde für denselben freien Tisch: Es gibt genau eine Bestellung. Zuständig ist, wer zuerst kam.
-- Tausend Aufträge von drei Geräten mit abgerissenen Verbindungen und verlorenen Antworten: Keine Runde ist doppelt, keine fehlt, alle Geräte zeigen denselben Stand.
+- Drei Geräte bestellen, stornieren und wechseln Tische tausendmal durcheinander, mit abgerissenen Verbindungen und verlorenen Antworten: Keine Runde ist doppelt, keine fehlt, alle Geräte zeigen denselben Stand.
 - Ein fremdes Telefon im WLAN ohne Code, ein entferntes Gerät und eine aufgezeichnete Nachricht: Die Kassa führt nichts aus und antwortet nicht.
-- Die Kassa stürzt mitten in einem Auftrag ab: Nach dem Neustart ist er ganz oder gar nicht ausgeführt.
+- Die Kassa stürzt ab, während ein Handgerät gerade bestellt oder storniert: Nach dem Neustart ist es ganz oder gar nicht geschehen, nie halb.
 - Ein Preis ändert sich, während am Handgerät boniert wird: "Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen." Ein Artikel ist inzwischen ausverkauft: "Ausverkauft:" und der Name.
 - Handgerät und Kassa haben verschiedene Versionen: "Dieses Handgerät braucht Version 1.17.0." und sonst nichts.
 - An der Kassa läuft eine Kartenzahlung, während ein Handgerät an einem anderen Tisch bestellt: Der Küchenbon kommt, die Zahlung läuft durch. Am Tisch mit der offenen Kartenzahlung lässt sich am Handgerät nichts ändern.
 - Ein kleines Telefon mit großer Schrift in fünf Sprachen, auch Arabisch: Nichts läuft über, "Bestellen" ist immer sichtbar (außer solange "Stornieren" oder "Mehr" offen ist).
-- Ohne Handgerät und bei "Imbiss": Bon, Küchenbon und Abschluss Byte für Byte wie in 1.16.0, und die Kassa öffnet nichts im WLAN.
+- Ohne Handgerät und bei "Imbiss": Bon, Küchenbon und Abschluss genau gleich wie in 1.16.0, und die Kassa öffnet nichts im WLAN.
 
 ## Was noch nicht geht
 

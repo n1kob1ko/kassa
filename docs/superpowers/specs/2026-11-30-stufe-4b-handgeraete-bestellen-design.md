@@ -269,7 +269,7 @@ Stand: 01.12.2026, nach Aufgabe 16 des Bauplans. Hier steht jede Festlegung aus 
 ### 11.1 Festlegungen
 
 1. **Stornieren am Handgerät folgt "Bestelltes stornieren"** (zu 5.3 "Bestellt", P5). Gemeint ist die Einstellung der Kassa für bestellte Zeilen ("Bestelltes stornieren", Alle oder Nur Chef), nicht "Storno nur durch den Chef", die für Bons gilt.
-2. **Absagen sind Antworten** (zu 5.5 "Jeder Auftrag hat eine eigene Nummer", P6). Jede Absage speichert die Kassa als Antwort, derselbe Auftrag bekommt dieselbe Absage. Nur "Die Kassa konnte das nicht speichern" wird nicht gespeichert, damit der nächste Tipp es noch einmal versucht. Tische in Aufträgen gehen von 1 bis 99, Gänge von 0 bis 9; alles andere lehnt die Kassa ab. "Rückgängig" nach dem Übergeben gelingt nur, wenn die Bestellung noch bei der Person ist, die sie bekam.
+2. **Absagen sind Antworten** (zu 5.5 "Jeder Auftrag hat eine eigene Nummer", P6). Jede Absage speichert die Kassa als Antwort, derselbe Auftrag bekommt dieselbe Absage. Nur "Die Kassa konnte das nicht speichern" wird nicht gespeichert, damit der nächste Tipp es noch einmal versucht. Tische in Aufträgen gehen von 1 bis 99, Gänge von 0 bis 9; alles andere lehnt die Kassa ab. "Rückgängig" nach dem Übergeben gelingt nur, wenn die Bestellung noch bei der Person ist, die sie bekam. Wer übergeben hat, liest die Kassa am Protokoll der Bestellung; fehlt dort der Eintrag, merkt sie es sich nur im Speicher. Nach einem Neustart der Kassa darf "Rückgängig" in diesem Fall nur noch der Chef. Ein Auftrag für eine Bestellung, die es nicht gibt, endet mit der Absage "geschlossen" (`closed`); das Handgerät sagt dazu "Der Tisch hat sich geändert."
 3. **Kassa mit Entwurf und Runde von außen am selben Tisch** (zu 5.5 "Ein Tisch, eine Bestellung", P8). Hat die Kassa an einem Tisch nur einen Entwurf (keine Runde) und kommt eine Runde von außen an denselben Tisch, gibt es danach genau eine Bestellung. "Neu" der Kassa liegt einmal in ihr. Darf die Person an der Kassa den Tisch nicht öffnen, geht die Kassa zur Übersicht, und die eben getippten Zeilen sind weg.
 4. **Die Antwort ist an die Begrüßung gebunden** (zu 5.2 "Sicherheit" und 5.6, P9). Die Antwort der Kassa auf die Begrüßung gilt nur für genau diese Begrüßung. So kann niemand im WLAN dem Handgerät eine alte Antwort vorspielen, etwa "braucht Version …". Die Kassa prüft das Siegel und die Installation vor der Version. Eine Begrüßung über 1024 Bytes lehnt sie still ab.
 5. **Küchenbon fehlt, Stand ohne Lücke, gleicher Stempel** (zu 5.3, 5.5 "Eine Wahrheit" und "Preise", P10). Ein Küchenbon, der gerade druckt, gilt nicht als fehlend, wie an der Kassa. Der Stand und die Änderungen danach kommen ohne Lücke dazwischen. Den Stempel der Speisekarte rechnen alle Geräte auf dieselbe Weise aus der Speisekarte, darum stimmt er auf allen Geräten überein.
@@ -288,13 +288,21 @@ Stand: 01.12.2026, nach Aufgabe 16 des Bauplans. Hier steht jede Festlegung aus 
 
 ### 11.2 Alte Tests und Bilder
 
-Für Version 1.17.0 liegt noch kein Ja des Besitzers vor. Auch die Versionsnummer 1.17.0 ist noch nicht gesetzt. Die folgenden alten Tests und Bilder sind durch den Bau rot und unberührt. Sie werden erst nach seinem Ja angepasst.
+Für Version 1.17.0 liegt noch kein Ja des Besitzers vor. Auch die Versionsnummer 1.17.0 ist noch nicht gesetzt. Was hier steht, ist unberührt und wird erst nach seinem Ja angepasst.
+
+**Alte Tests und Bilder aus 1.16.0, durch den Bau rot:**
 
 - **Stelle A** (seit Aufgabe 1): neun Dateien der Datenbank-Version, `app/test/data/migration_test.dart` und `migration_v6_test.dart` bis `migration_v13_test.dart`. Sie erwarten die Endversion 13, sie ist 14.
 - **Stelle S** (seit Aufgabe 10): `einrichtung_start.png`, `koppeln_start_hell.png`, `koppeln_start_dunkel.png`. Der erste Bildschirm hat die vierte Taste "Als Handgerät verbinden".
 - **Stelle E** (seit Aufgabe 11): `einstellungen_mitarbeiter_hell.png`, `einstellungen_mitarbeiter_dunkel.png`, `einstellungen_mitarbeiter_arabisch.png`, `einstellungen_raeume_entfernen_hell.png`. Im Bild liegt die neue Karte "Handgeräte".
-- **Stelle M** (seit Aufgabe 14): sieben Bilder dieser Stufe, `handgeraet_bestellung_karte_hell.png`, `handgeraet_bestellung_karte_dunkel.png`, `handgeraet_bestellung_karte_arabisch.png`, `handgeraet_bestellung_karte_gross.png`, `handgeraet_bestellung_neu_gaenge.png`, `handgeraet_bestellung_wird_gesendet.png`, `handgeraet_bestellung_speisekarte_geaendert.png`. Im Kopf steht seit Aufgabe 14 die Taste "Mehr".
-- **Stelle C**: die Bilder der Einstellungen mit der Versionszeile. Sie werden rot, sobald die Versionsnummer 1.17.0 gesetzt ist; heute sind sie es noch nicht.
+
+**Alte Bilder aus 1.16.0, später rot:**
+
+- **Stelle C**: die Bilder der Einstellungen mit der Versionszeile. Sie werden rot, sobald die Versionsnummer 1.17.0 gesetzt ist. Heute sind sie nicht rot.
+
+**Bilder dieser Stufe, die abweichen:**
+
+- **Stelle M**: sieben Bilder, die es in 1.16.0 nicht gab. Sie sind in Aufgabe 13 dieser Stufe entstanden und weichen seit Aufgabe 14 ab, weil im Kopf die Taste "Mehr" steht: `handgeraet_bestellung_karte_hell.png`, `handgeraet_bestellung_karte_dunkel.png`, `handgeraet_bestellung_karte_arabisch.png`, `handgeraet_bestellung_karte_gross.png`, `handgeraet_bestellung_neu_gaenge.png`, `handgeraet_bestellung_wird_gesendet.png`, `handgeraet_bestellung_speisekarte_geaendert.png`. Auch sie werden ohne das Ja nicht neu erzeugt.
 
 ### 11.3 Offen für später
 
