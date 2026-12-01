@@ -13,6 +13,7 @@ import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/primary_button.dart';
 import '../../ui/tokens.dart';
+import 'handheld_pay_choice.dart' show HandheldWarnLine;
 
 /// Der Balken (`hh-order-bar`). [count] und [totalCents] sind Anzahl und
 /// Summe von "Neu", gerechnet mit den Preisen aus dem Stand der Kassa
@@ -89,7 +90,12 @@ class HandheldOrderBar extends StatelessWidget {
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(top: KassaTokens.spaceSm),
-              child: _Message(key: const Key('hh-order-message'), text: message!),
+              child: HandheldWarnLine(
+                key: const Key('hh-order-message'),
+                text: message!,
+                maxLines: 4,
+                iconSize: 20,
+              ),
             ),
           if (actions && payCents != null) ...[
             _OpenRow(cents: payCents!, style: style),
@@ -214,49 +220,6 @@ class _OpenRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Der Satz einer Ablehnung über dem Balken.
-class _Message extends StatelessWidget {
-  const _Message({super.key, required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: KassaTokens.spaceXl,
-          vertical: KassaTokens.spaceMd,
-        ),
-        decoration: BoxDecoration(
-          color: c.warnBg,
-          borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
-        ),
-        child: Row(
-          children: [
-            Icon(LucideIcons.triangleAlert, size: 20, color: c.warnInk),
-            const SizedBox(width: KassaTokens.spaceMd),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                  color: c.warnInk,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

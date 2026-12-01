@@ -13,6 +13,8 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/table_access.dart';
 import 'package:kassa/features/handheld/handheld_home.dart'
     show HandheldCashPlaceholder;
+import 'package:kassa/features/handheld/handheld_pay_choice.dart'
+    show HandheldPayChoice;
 import 'package:kassa/ui/primary_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -531,6 +533,216 @@ void main() {
       expect(_enabled(t, 'hh-split-next'), isTrue);
       expect(t.takeException(), isNull);
       await endHandheldApp(t, register);
+    },
+  );
+
+
+  // --- Nachbesserung Runde 1 ---
+
+  testWidgets(
+    'Tisch für 0,00 €: unter "Stornieren" und "Mehr" steht kein Satz zum '
+    'Zahlen (wie in 1.17.0)',
+    (t) async {
+      final register = await startRegister(t);
+      final order = await _table5(
+        t,
+        register,
+        lines: const Cart.empty()
+            .add(demo.leitungswasser)
+            .add(demo.leitungswasser),
+      );
+      await startLoggedInHandheld(t, register);
+      await _open(t);
+      expect(
+        _in('hh-order-message', 'Bitte an der Kassa kassieren.'),
+        findsOneWidget,
+      );
+      await t.tap(_key('hh-tab-ordered'));
+      await t.pumpAndSettle();
+      await t.tap(_key('ordered-line-${_lineOf(order, 'leitungswasser')}'));
+      await t.pumpAndSettle();
+      expect(_key('hh-cancel-sheet'), findsOneWidget);
+      expect(_key('hh-order-message'), findsNothing);
+      expect(find.text('Bitte an der Kassa kassieren.'), findsNothing);
+      await t.tap(_key('hh-cancel-close'));
+      await t.pumpAndSettle();
+      expect(_in('hh-order-message', 'Bitte an der Kassa kassieren.'),
+          findsOneWidget);
+
+      await t.tap(_key('hh-more'));
+      await t.pumpAndSettle();
+      expect(_key('hh-more-sheet'), findsOneWidget);
+      expect(_key('hh-order-message'), findsNothing);
+      expect(find.text('Bitte an der Kassa kassieren.'), findsNothing);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'in Zahlen-Stellung gewinnt der Grund der Sperre über einen älteren Satz '
+    'einer Absage',
+    (t) async {
+      final register = await startRegister(t);
+      final order = await _table5(
+        t,
+        register,
+        lines: const Cart.empty()
+            .add(demo.leitungswasser)
+            .add(demo.leitungswasser),
+      );
+      final water = _lineOf(order, 'leitungswasser');
+      await startLoggedInHandheld(t, register);
+      await _open(t);
+      await t.tap(_key('hh-tab-ordered'));
+      await t.pumpAndSettle();
+      await t.tap(_key('ordered-line-$water'));
+      await t.pumpAndSettle();
+      await t.tap(_key('hh-cancel-plus'));
+      await t.pump();
+      await t.ensureVisible(_key('hh-cancel-reason-wrongEntry'));
+      await t.tap(_key('hh-cancel-reason-wrongEntry'));
+      await t.pump();
+      // Während des Auftrags storniert die Kassa selbst ein Wasser: Das
+      // Handgerät will zwei stornieren, offen ist nur noch eines.
+      register.runner.beforeRun = () async {
+        register.runner.beforeRun = null;
+        await register.orders.cancel(
+          'tisch-5',
+          lineId: water,
+          quantity: 1,
+          reason: CancelReason.wrongEntry,
+          staff: register.chef,
+          kitchenOn: true,
+        );
+      };
+      await t.ensureVisible(_key('hh-cancel-confirm'));
+      await t.tap(_key('hh-cancel-confirm'));
+      await t.pump();
+      await handheldUntil(t, _key('hh-order-message'));
+      await t.pumpAndSettle();
+      final refusal = t
+          .widget<Text>(
+            find.descendant(
+              of: _key('hh-order-message'),
+              matching: find.byType(Text),
+            ),
+          )
+          .data!;
+      expect(refusal, isNot('Bitte an der Kassa kassieren.'));
+
+      await t.tap(_key('hh-cancel-close'));
+      await t.pumpAndSettle();
+      expect(_key('hh-pay'), findsOneWidget);
+      expect(_enabled(t, 'hh-pay'), isFalse);
+      expect(
+        _in('hh-order-message', 'Bitte an der Kassa kassieren.'),
+        findsOneWidget,
+      );
+      expect(_in('hh-order-message', refusal), findsNothing);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    '"Zurück" und die Zurück-Geste führen aus "Getrennt" und aus der Wahl zur '
+    'Bestellung',
+    (t) async {
+      final register = await startRegister(t);
+      await _table5(t, register);
+      await startLoggedInHandheld(t, register);
+      await _open(t);
+
+      await _toSplit(t);
+      await t.tap(_key('hh-split-back'));
+      await t.pumpAndSettle();
+      expect(_key('hh-split'), findsNothing);
+      expect(_key('hh-pay'), findsOneWidget);
+
+      await _toSplit(t);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(_key('hh-split'), findsNothing);
+      expect(_key('hh-pay'), findsOneWidget);
+      expect(_key('handheld-order'), findsOneWidget);
+
+      await t.tap(_key('hh-pay'));
+      await t.pumpAndSettle();
+      expect(_key('hh-pay-choice'), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(_key('hh-pay-choice'), findsNothing);
+      expect(_key('hh-pay'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    '"Alles" mit einem Bild von vorher, die Kassa hat inzwischen storniert: '
+    '"Der Tisch hat sich geändert." statt stillem Nichtstun, kein hh-cash',
+    (t) async {
+      final register = await startRegister(t);
+      final order = await _table5(t, register);
+      final bowl = _lineOf(order, 'gemuese-bowl');
+      await startLoggedInHandheld(t, register);
+      await _open(t);
+      await t.tap(_key('hh-pay'));
+      await t.pumpAndSettle();
+      expect(_key('hh-pay-message'), findsNothing);
+      // Der Tipp gehört zum Bild vor der Änderung (er kam an, bevor das
+      // nächste Bild stand).
+      final staleTap = t.widget<HandheldPayChoice>(_key('hh-pay-choice')).onAll!;
+      await _atRegister(
+        t,
+        () => register.orders.cancel(
+          'tisch-5',
+          lineId: bowl,
+          quantity: 2,
+          reason: CancelReason.wrongEntry,
+          staff: register.chef,
+          kitchenOn: true,
+        ),
+      );
+      await handheldUntil(t, _in('hh-pay-all', '42,60 €'));
+      staleTap();
+      await t.pumpAndSettle();
+      expect(_key('hh-cash'), findsNothing);
+      expect(
+        _in('hh-pay-message', 'Der Tisch hat sich geändert.'),
+        findsOneWidget,
+      );
+      // Der neue Tipp gilt dem neuen Stand.
+      await t.tap(_key('hh-pay-all'));
+      await t.pumpAndSettle();
+      expect(_cash(t).dueCents, 4260);
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'Vorlesetext einer Zeile in "Getrennt" nennt "2 von 3", sobald Stück '
+    'gewählt sind',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      final register = await startRegister(t);
+      final order = await _table5(t, register);
+      final bowl = _lineOf(order, 'gemuese-bowl');
+      await startLoggedInHandheld(t, register);
+      await _open(t);
+      await _toSplit(t);
+      String label() =>
+          t.getSemantics(_key('hh-split-line-$bowl')).getSemanticsData().label;
+      expect(label(), contains('Gemüse Bowl'));
+      expect(label(), isNot(contains('von 3')));
+      await _tapLine(t, bowl);
+      await _tapLine(t, bowl);
+      expect(label(), contains('2 von 3'));
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+      semantics.dispose();
     },
   );
 }

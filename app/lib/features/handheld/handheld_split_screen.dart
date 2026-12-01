@@ -5,6 +5,7 @@
 // folgt dem Stand der Kassa: Ist ein gewähltes Stück nicht mehr offen,
 // schrumpft die Auswahl, und "Der Tisch hat sich geändert." steht da.
 
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -294,7 +295,14 @@ class _SplitLine extends StatelessWidget {
     const tabular = [FontFeature.tabularFigures()];
     final picked = chosen > 0;
     final price = formatEuro(unitCents);
-    return Pressable(
+    final count = l.handheldSplitCount(chosen, open);
+    // Der Bildschirmleser hört die Zeile als eine Taste; "Ein Stück zurück"
+    // ist darum eine eigene Aktion an ihr.
+    return Semantics(
+      customSemanticsActions: picked
+          ? {CustomSemanticsAction(label: l.handheldSplitLess): onLess}
+          : null,
+      child: Pressable(
       onTap: chosen < open ? onTap : null,
       // Ganz gewählt ist die Zeile nicht ausgeschaltet, nur voll.
       dimWhenDisabled: false,
@@ -304,6 +312,7 @@ class _SplitLine extends StatelessWidget {
         name,
         ?sub,
         price,
+        if (picked) count,
       ].join(l.uiListSeparator),
       child: AnimatedContainer(
         duration: MediaQuery.disableAnimationsOf(context)
@@ -383,9 +392,7 @@ class _SplitLine extends StatelessWidget {
               Pressable(
                 key: lessKey,
                 onTap: onLess,
-                semanticLabel:
-                    '${l.handheldSplitCount(chosen, open)}, '
-                    '${l.handheldSplitLess}',
+                semanticLabel: '$count, ${l.handheldSplitLess}',
                 child: Container(
                   constraints: const BoxConstraints(
                     minWidth: KassaTokens.handheldMinTap,
@@ -408,7 +415,7 @@ class _SplitLine extends StatelessWidget {
                       ),
                       const SizedBox(width: KassaTokens.spaceSm),
                       Text(
-                        l.handheldSplitCount(chosen, open),
+                        count,
                         maxLines: 1,
                         style: text.titleMedium!.copyWith(
                           fontWeight: FontWeight.w800,
@@ -433,6 +440,7 @@ class _SplitLine extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

@@ -307,10 +307,21 @@ class HandheldScreenHeader extends StatelessWidget {
 
 /// Ein Satz in `warnBg` mit Warnzeichen, etwa warum eine Taste gesperrt ist
 /// ("Bitte an der Kassa kassieren.") oder "Der Tisch hat sich geändert.".
+/// Auch der Satz einer Ablehnung über dem Balken der Bestellung (dort mit
+/// [maxLines] 4 und dem Zeichen in [iconSize] 20, wie in 1.17.0).
 class HandheldWarnLine extends StatelessWidget {
-  const HandheldWarnLine({super.key, required this.text});
+  const HandheldWarnLine({
+    super.key,
+    required this.text,
+    this.maxLines,
+    this.iconSize = KassaTokens.handheldIcon,
+  });
 
   final String text;
+
+  /// Höchstens so viele Zeilen, danach "…"; null: alle.
+  final int? maxLines;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -330,13 +341,15 @@ class HandheldWarnLine extends StatelessWidget {
           children: [
             Icon(
               LucideIcons.triangleAlert,
-              size: KassaTokens.handheldIcon,
+              size: iconSize,
               color: c.warnInk,
             ),
             const SizedBox(width: KassaTokens.spaceMd),
             Expanded(
               child: Text(
                 text,
+                maxLines: maxLines,
+                overflow: maxLines == null ? null : TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyLarge!.copyWith(
                   fontWeight: FontWeight.w700,
                   height: 1.25,

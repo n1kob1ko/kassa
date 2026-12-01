@@ -166,6 +166,10 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
   /// Zahlen ist offen ([HandheldPayChoice] oder [HandheldSplitScreen]).
   _PayStep? _payStep;
 
+  /// Ein Satz auf der Wahl, etwa "Der Tisch hat sich geändert.", wenn ein
+  /// Tipp auf "Alles" zu einem älteren Stand gehörte.
+  String? _payNote;
+
   String get _place => widget.target.place;
 
   HandheldDrafts get _drafts => ref.read(handheldDraftsProvider);
@@ -398,14 +402,38 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
       _message = null;
       _dismissUndo();
       _payStep = _PayStep.choice;
+      _payNote = null;
     });
   }
 
   /// Weiter zu "Bar" mit [units] und ihrer Summe; nie mit einer Summe von 0
-  /// oder darunter.
-  void _toCash(Order order, HandheldPayUnits units) {
-    final due = handheldDueCents(order, units);
-    if (due == null || due <= 0) return;
+  /// oder darunter. Gerechnet wird mit der Bestellung, wie sie jetzt im
+  /// Stand steht: Gehörte der Tipp zu einem älteren Bild und sind die Stück
+  /// nicht mehr offen, geht nichts weiter, und "Der Tisch hat sich
+  /// geändert." steht da (auf der Wahl, sonst über dem Balken; "Getrennt"
+  /// sagt es selbst, sobald die Auswahl schrumpft).
+  void _toCash(Order shown, HandheldPayUnits units) {
+    final order = ref
+        .read(mirrorProvider)
+        ?.orders
+        .where((o) => o.id == shown.id)
+        .firstOrNull;
+    final due = order == null ? null : handheldDueCents(order, units);
+    if (order == null || due == null) {
+      final changed = L10n.of(context).handheldRefusedChanged;
+      setState(() {
+        switch (_payStep) {
+          case null:
+            _message = changed;
+          case _PayStep.choice:
+            _payNote = changed;
+          case _PayStep.split:
+            break;
+        }
+      });
+      return;
+    }
+    if (due <= 0) return;
     widget.onPay?.call(order, units, due);
   }
 
@@ -422,7 +450,10 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
     final title = _placeName(l, mirror);
     final all = allOpenUnits(order);
     final allDue = handheldDueCents(order, all) ?? 0;
-    void back() => setState(() => _payStep = null);
+    void back() => setState(() {
+      _payStep = null;
+      _payNote = null;
+    });
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -434,13 +465,17 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
           allCents: allDue,
           message:
               block.message ??
+              _payNote ??
               (allDue <= 0 && !block.blocked ? l.handheldPayAtRegister : null),
           onAll: block.blocked || allDue <= 0
               ? null
               : () => _toCash(order, all),
           onSplit: block.blocked
               ? null
-              : () => setState(() => _payStep = _PayStep.split),
+              : () => setState(() {
+                  _payStep = _PayStep.split;
+                  _payNote = null;
+                }),
           onBack: back,
         ),
         _PayStep.split => HandheldSplitScreen(
@@ -844,6 +879,7 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
       ),
     };
 
+    final actions = cancelLine == null && !_moreOpen;
     // "Zahlen" statt "Bestellen": "Neu" ist leer, an der Bestellung ist
     // etwas offen (dieselbe Regel wie an der Kassa).
     final payMode = cart.isEmpty && !inDoubt && (order?.hasOpen ?? false);
@@ -961,11 +997,16 @@ class _HandheldOrderScreenState extends ConsumerState<HandheldOrderScreen> {
               totalCents: cart.totalCents,
               sheetOpen: _sheetOpen,
               sending: _sending,
-              message: payCents != null ? _message ?? payMessage : barMessage,
+              // Der Grund der Sperre geht einem älteren Satz vor. Ist ein
+              // Blatt offen (Stornieren, Mehr), ist der Balken wie in
+              // 1.17.0: ohne Satz zum Zahlen.
+              message: payCents != null && actions
+                  ? payMessage ?? _message
+                  : barMessage,
               waiting: waiting,
               // Stornieren und "Mehr" haben ihre eigene Taste und brauchen
               // den Platz.
-              actions: cancelLine == null && !_moreOpen,
+              actions: actions,
               onToggleSheet: () => setState(() {
                 final open = !_sheetOpen;
                 _closeSheets();
