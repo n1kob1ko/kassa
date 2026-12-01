@@ -61,6 +61,9 @@ String _kind(String text, String name) {
   return m?[1] ?? 'text';
 }
 
+/// Die Sprachen, die eine Zahl ohne Mehrzahl einsetzen dürfen.
+const _plainAllowed = {AppLanguage.zh, AppLanguage.tr};
+
 void main() {
   test(
     'jeder neue Schlüssel steht in allen fünf Sprachen, keiner ist leer, '
@@ -106,9 +109,19 @@ void main() {
           expect(text.trim(), isNotEmpty, reason: '$where ist leer');
           final want = _placeholders(de[key] as String);
           expect(_placeholders(text), want, reason: '$where: Platzhalter');
-          // Eine Sprache ohne Mehrzahl (Chinesisch, Türkisch nach einer
-          // Zahl) darf die Zahl einfach einsetzen; eine Mehrzahl hat den
-          // Zweig "other", und kein Zweig ist leer.
+          // Wo das Deutsche eine Mehrzahl hat, hat sie jede Sprache; nur
+          // Chinesisch und Türkisch (nach einer Zahl ohne Mehrzahl) dürfen
+          // die Zahl einfach einsetzen.
+          for (final name in want) {
+            if (_kind(de[key] as String, name) != 'plural') continue;
+            if (_plainAllowed.contains(language)) continue;
+            expect(
+              _kind(text, name),
+              'plural',
+              reason: '$where: {$name} ohne Mehrzahl',
+            );
+          }
+          // Eine Mehrzahl hat den Zweig "other", und kein Zweig ist leer.
           if (want.any((n) => _kind(text, n) == 'plural')) {
             expect(text, contains('other{'), reason: '$where: other');
             expect(text, isNot(contains('{}')), reason: '$where: leerer Zweig');

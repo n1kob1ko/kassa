@@ -16,6 +16,7 @@ import 'package:kassa/data/providers.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/receipt.dart';
+import 'package:kassa/features/close/close_format.dart' show countText;
 import 'package:kassa/features/login/pin_screen.dart' show PinCard;
 import 'package:kassa/features/orders/tables_screen.dart' show TableTileMark;
 import 'package:kassa/remote/client.dart' show LinkPhase;
@@ -252,6 +253,24 @@ Future<void> _tileEverywhere(
   }
 }
 
+/// Der Wert, den man an [key] am Gerät [pane] liest: der letzte Text dort
+/// (in einer Zeile der Abrechnung der Betrag, nach der Beschriftung), ohne
+/// die Zeichen der Leserichtung.
+String _value(WidgetTester t, Key pane, String key) {
+  final texts = [
+    for (final e in find
+        .descendant(
+          of: _k(pane, key),
+          matching: find.byType(Text),
+          matchRoot: true,
+        )
+        .evaluate())
+      (e.widget as Text).data ?? '',
+  ];
+  expect(texts, isNotEmpty, reason: '$key an ${_who(pane)}');
+  return texts.last.replaceAll(RegExp('[\u2066-\u2069]'), '');
+}
+
 /// Die Bons der Kassa, nach Nummer.
 Future<List<Receipt>> _sales(WidgetTester t, CashRegister r) =>
     handheldRun(t, r.sales());
@@ -415,6 +434,10 @@ void main() {
       expect(_in(_anna, 'hh-settlement-receipts', '2'), findsOneWidget);
       expect(_in(_anna, 'hh-settlement-cash', '14,30 €'), findsOneWidget);
       expect(_in(_anna, 'hh-settlement-cash-due', '14,30 €'), findsOneWidget);
+      // Was Anna liest, für den Vergleich mit dem Abschluss der Kassa.
+      final annaBons = _value(t, _anna, 'hh-settlement-receipts');
+      final annaCash = _value(t, _anna, 'hh-settlement-cash');
+      final annaDue = _value(t, _anna, 'hh-settlement-cash-due-amount');
       await _tap(t, _anna, 'hh-settlement-back');
 
       // Die Lade ging bei keinem der zwei Bons auf.
@@ -431,6 +454,11 @@ void main() {
       expect(day.cashRevenueCents, 1430);
       expect(day.expectedCashCents, 1430);
       expect(day.openOrderCount, 0);
+      // Annas Abrechnung und der Abschluss der Kassa: dieselben Zahlen
+      // (Wechselgeld 0, kein Trinkgeld: "Bar abzugeben" ist das Soll).
+      expect(annaBons, countText(day.receiptCount));
+      expect(annaCash, formatEuro(day.cashRevenueCents));
+      expect(annaDue, formatEuro(day.expectedCashCents));
       expect(t.takeException(), isNull);
       await _end(t, r, panes);
     },

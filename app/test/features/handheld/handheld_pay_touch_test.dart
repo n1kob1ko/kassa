@@ -432,6 +432,11 @@ bool _leftToRight(RenderParagraph p, String text, int start, int end) {
   return true;
 }
 
+/// So viele Beträge und Nummern prüft der Rundgang in Arabisch mindestens
+/// (gezählt sind 163; die Grenze lässt Platz für kleine Änderungen am
+/// Bildschirm).
+const _minChecked = 100;
+
 void main() {
   for (final lang in AppLanguage.values) {
     testWidgets(
@@ -558,6 +563,8 @@ void main() {
     'Rest von rechts nach links',
     (t) async {
       final seen = <String>[];
+      // Jeder geprüfte Betrag und jede geprüfte Nummer, über alle Bilder.
+      final checked = <String>[];
       await _tour(t, lang: AppLanguage.ar, (screen) async {
         seen.add(screen);
         expect(
@@ -574,6 +581,7 @@ void main() {
             ..._amount.allMatches(text),
             ...RegExp('[0-9]{2,}').allMatches(text),
           ]) {
+            checked.add(m[0]!);
             if (!_leftToRight(p, text, m.start, m.end)) {
               wrong.add('"${m[0]}" in "$text"');
             }
@@ -606,6 +614,11 @@ void main() {
         }
       });
       expect(seen, _allScreens);
+      // Die Prüfung ist nicht leer: viele Beträge, und die Bon-Nummer 1041
+      // aus "Beleg zeigen" war dabei.
+      expect(checked.length, greaterThanOrEqualTo(_minChecked));
+      expect(checked, contains('1041'));
+      expect(checked.where((c) => c.endsWith(' €')), isNotEmpty);
       expect(t.takeException(), isNull);
     },
   );
