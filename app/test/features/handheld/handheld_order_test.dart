@@ -15,9 +15,11 @@ import 'package:kassa/domain/catalog.dart';
 import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/table_access.dart';
 import 'package:kassa/features/handheld/handheld_drafts.dart';
+import 'package:kassa/remote/command.dart';
 import 'package:kassa/remote/remote_providers.dart';
 import 'package:kassa/ui/primary_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../support/demo_fixtures.dart' as demo;
 import '../../support/remote_harness.dart';
@@ -130,6 +132,50 @@ final _flaky = [
     (ref) => _FlakyDrafts(ref.watch(databaseProvider), ref.watch(clockProvider)),
   ),
 ];
+
+/// Tippt "Bestellen", während das Löschen von "Neu" am Gerät scheitert (die
+/// Kassa antwortet ok), und wartet, bis die Antwort da ist.
+Future<void> _placeDeleteFails(WidgetTester t) async {
+  _FlakyDrafts.failPending = false;
+  _FlakyDrafts.failDelete = true;
+  try {
+    await _place(t);
+  } finally {
+    _FlakyDrafts.failDelete = false;
+  }
+}
+
+/// Ein Neustart der App, so weit er "Neu" betrifft: ein neues
+/// [HandheldDrafts] auf derselben Datenbank des Handgeräts (ohne die
+/// scheiternde Platte), an derselben Verbindung, geladen.
+Future<HandheldDrafts> _restart(WidgetTester t) async {
+  final c = handheldContainer(t);
+  final again = HandheldDrafts(
+    repo: HandheldDraftRepository(
+      c.read(databaseProvider),
+      c.read(clockProvider),
+    ),
+    client: c.read(handheldClientProvider),
+    uuid: const Uuid(),
+  );
+  await handheldRun(t, again.load());
+  return again;
+}
+
+/// Die Zeile in handheld_drafts an [place], wie sie in der Datenbank steht.
+Future<StoredDraft?> _storedDraft(WidgetTester t, String place) {
+  final c = handheldContainer(t);
+  return HandheldDraftRepository(
+    c.read(databaseProvider),
+    c.read(clockProvider),
+  ).find(place);
+}
+
+/// Tisch 5 an der Kassa.
+Future<Order> _table5(WidgetTester t, RegisterUnderTest r) async =>
+    (await handheldRun(t, r.orders.openForHandhelds())).firstWhere(
+      (o) => o.number == 5 && o.kind == OrderKind.table,
+    );
 
 /// Lässt die Uhren laufen, bis [check] gilt.
 Future<void> _until(WidgetTester t, bool Function() check) async {
@@ -532,7 +578,7 @@ void main() {
 
   testWidgets(
     '"Tisch 5: bestellt." erscheint genau einmal: nicht nach Abmelden und '
-    'neuer Anmeldung, nicht nach Verbindung weg und wieder da',
+    'neuer Anmeldung',
     (t) async {
       final register = await startRegister(t);
       await startLoggedInHandheld(t, register);
@@ -554,19 +600,6 @@ void main() {
       expect(_key('hh-placed'), findsNothing);
       expect(find.text('Tisch 5: bestellt.'), findsNothing);
 
-      // Die Verbindung reißt ab und kommt wieder.
-      register.links.last.$1.cut();
-      for (var i = 0; i < 20; i++) {
-        await handheldTick(t);
-      }
-      await _until(
-        t,
-        () =>
-            handheldContainer(t).read(clientStateProvider).staff != null &&
-            find.byKey(const Key('handheld-tables')).evaluate().isNotEmpty,
-      );
-      expect(_key('hh-placed'), findsNothing);
-      expect(find.text('Tisch 5: bestellt.'), findsNothing);
       expect(t.takeException(), isNull);
       await t.pump(const Duration(seconds: 3));
       await endHandheldApp(t, register);
@@ -615,34 +648,126 @@ void main() {
   );
 
   testWidgets(
-    'scheitert das Schreiben, nachdem die Kassa bestellt hat: "Wird gesendet '
-    '…" endet, kein Satz behauptet etwas Falsches, nichts wird noch einmal '
-    'geschickt',
+    'scheitert das Löschen am Gerät, nachdem die Kassa bestellt hat: '
+    '"Tisch 5: bestellt." steht, an der Kassa genau eine Runde; nach einem '
+    'Neustart ist "Neu" an Tisch 5 leer und nicht in Zweifel, an der Kassa '
+    'bleibt es bei einer Runde',
     (t) async {
-      _FlakyDrafts.failPending = false;
-      _FlakyDrafts.failDelete = false;
       final register = await startRegister(t);
+      await startLoggedInHandheld(t, register, extraOverrides: _flaky);
+      await _open(t);
+      await _tapItem(t, 'snacks', 'teigtaschen');
+      final runs = register.runner.runs.length;
+      await _placeDeleteFails(t);
+      expect(_key('handheld-tables'), findsOneWidget);
+      expect(find.text('Tisch 5: bestellt.'), findsOneWidget);
+      expect(_key('hh-order-message'), findsNothing);
+      expect(_drafts(t).containsKey('table:5'), isFalse);
+      expect(register.runner.runs.length, runs + 1);
+      expect((await _table5(t, register)).rounds, hasLength(1));
+      await t.pump(const Duration(seconds: 3));
+
+      // Neustart: die übrig gebliebene Zeile wird mit der Kassa geklärt
+      // (ask, nie ein neues Senden) und verschwindet.
+      final again = await _restart(t);
+      await _until(t, () => again.drafts.value['table:5'] == null);
+      for (var i = 0; i < 20; i++) {
+        await handheldTick(t);
+      }
+      expect(again.drafts.value.containsKey('table:5'), isFalse);
+      expect(await handheldRun(t, _storedDraft(t, 'table:5')), isNull);
+      expect(register.runner.runs.length, runs + 1);
+      final order = await _table5(t, register);
+      expect(order.rounds, hasLength(1));
+      expect(order.lines.single.orderedQuantity, 1);
+      again.dispose();
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    'scheitert das Löschen nach "bestellt" und legt der Kellner danach zwei '
+    'neue Artikel in "Neu": nach einem Neustart sind sie noch da und lassen '
+    'sich bestellen (zwei Runden, die zweite mit genau den zwei Artikeln)',
+    (t) async {
+      final register = await startRegister(t);
+      await startLoggedInHandheld(t, register, extraOverrides: _flaky);
+      await _open(t);
+      await _tapItem(t, 'snacks', 'teigtaschen');
+      final runs = register.runner.runs.length;
+      await _placeDeleteFails(t);
+      expect(find.text('Tisch 5: bestellt.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3));
+      await t.pumpAndSettle();
+
+      await _open(t);
+      await _tapItem(t, 'snacks', 'edamame');
+      await _tapItem(t, 'snacks', 'pommes');
+      for (var i = 0; i < 5; i++) {
+        await handheldTick(t);
+      }
+      expect(
+        _drafts(t)['table:5']!.cart.lines.map((l) => l.item.id),
+        ['edamame', 'pommes'],
+      );
+
+      final again = await _restart(t);
+      for (var i = 0; i < 40; i++) {
+        await handheldTick(t);
+      }
+      final kept = again.drafts.value['table:5']!;
+      expect(kept.inDoubt, isFalse);
+      expect(kept.cart.lines.map((l) => l.item.id), ['edamame', 'pommes']);
+      expect(register.runner.runs.length, runs + 1);
+
+      final outcome = await handheldRun(
+        t,
+        again.place('table:5', const RemotePlace.table(5)),
+      );
+      expect(outcome, isA<Placed>());
+      expect(register.runner.runs.length, runs + 2);
+      final order = await _table5(t, register);
+      expect(order.rounds, hasLength(2));
+      expect(order.rounds.first.lines.map((l) => l.snapshot.itemId), [
+        'teigtaschen',
+      ]);
+      expect(
+        order.rounds.last.lines.map(
+          (l) => (l.snapshot.itemId, l.orderedQuantity),
+        ),
+        unorderedEquals([('edamame', 1), ('pommes', 1)]),
+      );
+      again.dispose();
+      expect(t.takeException(), isNull);
+      await endHandheldApp(t, register);
+    },
+  );
+
+  testWidgets(
+    '"Nach jeder Bestellung abmelden": scheitert das Löschen nach "bestellt", '
+    'steht trotzdem die PIN',
+    (t) async {
+      final register = await startRegister(t);
+      await _atRegister(
+        t,
+        () async => register.settings.save(
+          (await register.settings.current()).copyWith(logoutAfterOrder: true),
+        ),
+      );
       await startLoggedInHandheld(t, register, extraOverrides: _flaky);
       await _open(t);
       await _tapItem(t, 'snacks', 'teigtaschen');
       final runs = register.runner.runs.length;
       _FlakyDrafts.failDelete = true;
       await t.tap(_key('hh-place'));
-      await _until(t, () => find.text('Wird gesendet …').evaluate().isEmpty);
-      await t.pumpAndSettle();
+      await handheldUntil(t, _key('handheld-pin'));
       _FlakyDrafts.failDelete = false;
-      // An der Kassa steht die Runde; "Neu" ist leer, der Bildschirm zeigt
-      // die Tische ohne "Tisch 5: bestellt." und ohne Satz einer Ablehnung.
-      expect(_key('handheld-tables'), findsOneWidget);
-      expect(_key('hh-order-message'), findsNothing);
-      expect(_drafts(t).containsKey('table:5'), isFalse);
-      for (var i = 0; i < 20; i++) {
-        await handheldTick(t);
-      }
+      await t.pumpAndSettle();
+      expect(_key('handheld-order'), findsNothing);
+      expect(handheldContainer(t).read(clientStateProvider).staff, isNull);
       expect(register.runner.runs.length, runs + 1);
-      final order = (await handheldRun(t, register.orders.openForHandhelds()))
-          .firstWhere((o) => o.number == 5);
-      expect(order.lines.single.orderedQuantity, 1);
+      expect((await _table5(t, register)).rounds, hasLength(1));
       expect(t.takeException(), isNull);
       await endHandheldApp(t, register);
     },

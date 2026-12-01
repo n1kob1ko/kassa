@@ -127,6 +127,10 @@ class HandheldDrafts {
 
   /// Plätze, deren Auftrag gerade unterwegs ist.
   final _inFlight = <String>{};
+
+  /// Plätze, deren Runde an der Kassa ist, deren Zeile in handheld_drafts
+  /// sich aber nicht löschen ließ (sie trägt noch den alten Auftrag).
+  final _stale = <String>{};
   String? _stamp;
   LinkPhase? _lastPhase;
   Future<void> _writes = Future.value();
@@ -162,12 +166,13 @@ class HandheldDrafts {
         droppedNames: d?.droppedNames ?? const [],
       ),
     );
-    await _write(() => _repo.save(place, cartJson: _encode(next)));
+    await _write(() => _store(place, _encode(next)));
   }
 
   /// "Bestellen": merkt den Auftrag (setPending), sendet ihn, und je nach
   /// Antwort: ok leert "Neu"; eine Ablehnung lässt "Neu" stehen und löscht
-  /// den gemerkten Auftrag; keine Antwort lässt den Platz inDoubt.
+  /// den gemerkten Auftrag; keine Antwort lässt den Platz inDoubt. Auf ok
+  /// folgt immer [Placed], auch wenn das Gerät "Neu" nicht löschen kann.
   Future<PlaceOutcome> place(String place, RemotePlace target) async {
     if (_inFlight.contains(place)) return const NoAnswer();
     final s = _client.state.value;
@@ -196,7 +201,7 @@ class HandheldDrafts {
     var unanswered = false;
     try {
       await _write(() async {
-        await _repo.save(place, cartJson: _encode(cart));
+        await _store(place, _encode(cart));
         await _repo.setPending(place, commandId: commandId);
       });
       _pending[place] = commandId;
@@ -365,7 +370,7 @@ class HandheldDrafts {
     for (final e in changed.entries) {
       unawaited(
         _write(
-          () => _repo.save(e.key, cartJson: _encode(e.value)),
+          () => _store(e.key, _encode(e.value)),
         ).catchError((Object _) {}),
       );
     }
@@ -380,7 +385,30 @@ class HandheldDrafts {
   Future<void> _cleared(String place) async {
     _pending.remove(place);
     _remove(place);
-    await _write(() => _repo.delete(place));
+    await _write(() async {
+      try {
+        await _repo.delete(place);
+      } on Object {
+        // Die Runde ist an der Kassa, auch wenn das Gerät die Zeile nicht
+        // löschen kann. Sie bleibt mit dem alten Auftrag stehen: nach einem
+        // Neustart ist der Platz in Zweifel, `ask` antwortet ok, und die
+        // Zeile wird gelöscht; gesendet wird nichts. Bis dahin ersetzt jedes
+        // Schreiben an diesem Platz die Zeile ganz (siehe [_store]).
+        _stale.add(place);
+      }
+    });
+  }
+
+  /// Schreibt "Neu" an [place]. Steht dort noch die Zeile einer Runde, die
+  /// schon an der Kassa ist ([_stale]), wird sie in einem Schritt durch eine
+  /// Zeile ohne Auftrag ersetzt: sonst hinge der neue Bon am alten Auftrag
+  /// und würde nach einem Neustart als "bestellt" gelöscht.
+  Future<void> _store(String place, String cartJson) async {
+    if (!_stale.contains(place)) {
+      return _repo.save(place, cartJson: cartJson);
+    }
+    await _repo.replace(place, cartJson: cartJson);
+    _stale.remove(place);
   }
 
   /// Der Auftrag ist nicht ausgeführt: "Neu" ist wieder frei.

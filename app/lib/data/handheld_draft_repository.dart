@@ -91,6 +91,26 @@ class HandheldDraftRepository {
             ),
           );
 
+  /// Ersetzt die Zeile an [place] in einem Schritt durch eine ohne Auftrag
+  /// (ein gemerkter Auftrag fällt weg); ein leerer Bon hinterlässt keine
+  /// Zeile. Scheitert es, bleibt die alte Zeile, wie sie war.
+  Future<void> replace(String place, {required String cartJson}) =>
+      _db.transaction(() async {
+        await (_db.delete(
+          _db.handheldDraftRows,
+        )..where((t) => t.place.equals(place))).go();
+        if (_isEmptyCart(cartJson)) return;
+        await _db
+            .into(_db.handheldDraftRows)
+            .insert(
+              HandheldDraftRowsCompanion(
+                place: Value(place),
+                cartJson: Value(cartJson),
+                updatedAt: Value(_clock.now()),
+              ),
+            );
+      });
+
   Future<void> delete(String place) => (_db.delete(
     _db.handheldDraftRows,
   )..where((t) => t.place.equals(place))).go();
