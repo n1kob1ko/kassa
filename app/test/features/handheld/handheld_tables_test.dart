@@ -14,6 +14,7 @@ import 'package:kassa/domain/order.dart';
 import 'package:kassa/domain/room.dart';
 import 'package:kassa/domain/table_access.dart';
 import 'package:kassa/features/handheld/handheld_home.dart';
+import 'package:kassa/features/handheld/handheld_order_screen.dart';
 import 'package:kassa/features/handheld/handheld_tables_screen.dart';
 import 'package:kassa/features/orders/tables_filter.dart';
 import 'package:kassa/remote/command.dart';
@@ -71,7 +72,7 @@ Future<void> _lock(WidgetTester t, RegisterUnderTest r, String orderId) =>
     );
 
 HandheldTarget _opened(WidgetTester t) =>
-    t.widget<HandheldOrderPlaceholder>(_key('handheld-order')).target;
+    t.widget<HandheldOrderScreen>(_key('handheld-order')).target;
 
 Future<void> _back(WidgetTester t) async {
   await t.tap(_key('handheld-order-back'));

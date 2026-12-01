@@ -6,19 +6,19 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/order.dart';
+import '../../data/providers.dart' show translationRepositoryProvider;
 import '../../l10n/generated/l10n.dart';
 import '../../remote/mirror.dart' show MissingSlip;
 import '../../remote/remote_providers.dart';
 import '../../ui/kassa_logo.dart';
-import '../../ui/ltr.dart';
-import '../../ui/pressable.dart';
 import '../../ui/tokens.dart';
 import '../login/pin_screen.dart' show LoginLanguageButton;
 import '../login/session.dart';
+import 'handheld_commands.dart' show handheldPlaceName;
+import 'handheld_drafts.dart' show Placed;
+import 'handheld_order_screen.dart';
 import 'handheld_pin_screen.dart';
 import 'handheld_tables_screen.dart';
 import 'link_status.dart';
@@ -26,10 +26,11 @@ import 'link_status.dart';
 /// Wurzel des Handgeräts. Zeigt je nach Phase und Anmeldung: Verbinden
 /// (`handheld-connecting`, bis der erste Stand der Kassa da ist), die PIN
 /// (`handheld-pin`), die Tische (`handheld-tables`) und nach einem Tipp auf
-/// einen Tisch die Bestellung (Task 13; bis dahin ein Platzhalter
-/// `handheld-order`). Wer angemeldet ist, sagt die Kassa
-/// ([clientStateProvider]); die Wurzel übernimmt die Person in
-/// [sessionProvider] (für "Alle" / "Meine").
+/// einen Tisch die Bestellung (`handheld-order`, [HandheldOrderScreen]). Wer
+/// angemeldet ist, sagt die Kassa ([clientStateProvider]); die Wurzel
+/// übernimmt die Person in [sessionProvider] (für "Alle" / "Meine"). Das
+/// Wörterbuch der Speisekarte aus dem Stand schreibt sie bei jeder Änderung
+/// in die eigene Tabelle (für [menuTextProvider]).
 class HandheldHome extends ConsumerStatefulWidget {
   const HandheldHome({super.key});
 
@@ -41,6 +42,9 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   /// Der Tisch (oder die Theke), der gerade offen ist.
   HandheldTarget? _target;
 
+  /// "Tisch 5: bestellt." für die Tische, nach "Bestellen".
+  String? _placed;
+
   /// Die fehlenden Küchenbons, die das Gerät schon kennt (für das Brummen);
   /// null, solange niemand angemeldet ist. Steht hier über den Tischen und
   /// der Bestellung, damit ein Bon auch brummt, während ein Tisch offen ist.
@@ -49,6 +53,37 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
   static Set<String> _slipIds(List<MissingSlip>? slips) => {
     for (final s in slips ?? const <MissingSlip>[]) s.slipId,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    // Das Wörterbuch der Kassa ersetzt das eigene, damit die Namen der
+    // Speisekarte in der Sprache des Geräts stehen.
+    ref.listenManual(mirrorProvider.select((m) => m?.dictionary), (_, d) {
+      if (d == null) return;
+      unawaited(
+        ref
+            .read(translationRepositoryProvider)
+            .replaceAll(d)
+            .catchError((Object _) {}),
+      );
+    }, fireImmediately: true);
+  }
+
+  /// Die Kassa hat die Runde gespeichert: zurück zu den Tischen mit "Tisch
+  /// 5: bestellt."; gilt "Nach jeder Bestellung abmelden", zur PIN.
+  void _onPlaced(Placed p) {
+    final l = L10n.of(context);
+    final logout =
+        ref.read(mirrorProvider)?.config.logoutAfterOrder ?? false;
+    setState(() {
+      _target = null;
+      _placed = logout
+          ? null
+          : l.handheldPlaced(handheldPlaceName(l, p.kind, p.number));
+    });
+    if (logout) ref.read(handheldClientProvider).logout();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,14 +172,19 @@ class _HandheldHomeState extends ConsumerState<HandheldHome> {
       );
     }
     final Widget body = target != null
-        ? HandheldOrderPlaceholder(
+        ? HandheldOrderScreen(
             key: const Key('handheld-order'),
             target: target,
-            onBack: () => setState(() => _target = null),
+            onTables: () => setState(() => _target = null),
+            onPlaced: _onPlaced,
           )
         : HandheldTablesScreen(
             key: const Key('handheld-tables'),
-            onOpen: (t) => setState(() => _target = t),
+            placed: _placed,
+            onOpen: (t) => setState(() {
+              _target = t;
+              _placed = null;
+            }),
           );
     return Scaffold(
       backgroundColor: c.ground,
@@ -209,83 +249,6 @@ class _Connecting extends StatelessWidget {
         padding: EdgeInsets.all(KassaTokens.spaceHuge),
         child: _Identity(),
       ),
-    );
-  }
-}
-
-/// Platzhalter für die Bestellung an [target] (Task 13 setzt hier den
-/// Bildschirm der Bestellung ein): der Name des Platzes und "Zurück"
-/// (`handheld-order-back`).
-class HandheldOrderPlaceholder extends StatelessWidget {
-  const HandheldOrderPlaceholder({
-    super.key,
-    required this.target,
-    required this.onBack,
-  });
-
-  final HandheldTarget target;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
-    final l = L10n.of(context);
-    final text = Theme.of(context).textTheme;
-    final number = target.number;
-    final name = switch ((target.kind, number)) {
-      (OrderKind.table, final n?) => l.tablesTable(n),
-      (OrderKind.counter, final n?) => l.tablesCounter(n),
-      _ => l.handheldCounterNew,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(KassaTokens.spaceXl),
-          child: Row(
-            children: [
-              Pressable(
-                key: const Key('handheld-order-back'),
-                onTap: onBack,
-                semanticLabel: l.handheldBack,
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minWidth: KassaTokens.handheldMinTap,
-                    minHeight: KassaTokens.handheldMinTap,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c.card,
-                    borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
-                    border: Border.all(
-                      color: c.line,
-                      width: KassaTokens.borderThin,
-                    ),
-                  ),
-                  child: Icon(
-                    directionalIcon(
-                      context,
-                      ltr: LucideIcons.arrowLeft,
-                      rtl: LucideIcons.arrowRight,
-                    ),
-                    size: 22,
-                    color: c.ink,
-                  ),
-                ),
-              ),
-              const SizedBox(width: KassaTokens.spaceLg),
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge!.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

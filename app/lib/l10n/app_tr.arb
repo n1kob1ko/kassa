@@ -856,5 +856,19 @@
   "handheldLogout": "Çıkış yap",
   "handheldCounterNew": "Tezgâhta sipariş",
   "handheldSlipMissing": "Mutfak fişi eksik: {name}",
-  "handheldNewCount": "{count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}}"
+  "handheldNewCount": "{count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}}",
+  "handheldTabMenu": "Menü",
+  "handheldTabOrdered": "Sipariş verildi ({count})",
+  "handheldSending": "Gönderiliyor …",
+  "handheldPlaced": "{name}: sipariş verildi.",
+  "handheldRefusedMenuChanged": "Menü değişti. Lütfen kontrol edip yeniden sipariş verin.",
+  "handheldRefusedSoldOut": "Tükendi: {names}.",
+  "handheldRefusedNotOnMenu": "Artık menüde yok: {names}.",
+  "handheldRefusedLocked": "{name} için kartla ödeme sürüyor.",
+  "handheldRefusedChanged": "Masa değişti.",
+  "handheldRefusedFailed": "Kasa bunu kaydedemedi. Lütfen tekrar deneyin.",
+  "handheldRefusedNotAllowed": "Buna izin verilmiyor.",
+  "handheldRefusedNoPrinter": "Kasada fiş yazıcısı ayarlı değil.",
+  "handheldRefusedNothing": "Yeni altında bir şey yok.",
+  "handheldLineRemoved": "{name} kaldırıldı."
 }

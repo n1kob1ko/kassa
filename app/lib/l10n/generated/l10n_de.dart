@@ -3070,4 +3070,61 @@ class L10nDe extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldTabMenu => 'Karte';
+
+  @override
+  String handheldTabOrdered(int count) {
+    return 'Bestellt ($count)';
+  }
+
+  @override
+  String get handheldSending => 'Wird gesendet …';
+
+  @override
+  String handheldPlaced(String name) {
+    return '$name: bestellt.';
+  }
+
+  @override
+  String get handheldRefusedMenuChanged =>
+      'Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen.';
+
+  @override
+  String handheldRefusedSoldOut(String names) {
+    return 'Ausverkauft: $names.';
+  }
+
+  @override
+  String handheldRefusedNotOnMenu(String names) {
+    return 'Nicht mehr auf der Karte: $names.';
+  }
+
+  @override
+  String handheldRefusedLocked(String name) {
+    return 'An $name läuft eine Kartenzahlung.';
+  }
+
+  @override
+  String get handheldRefusedChanged => 'Der Tisch hat sich geändert.';
+
+  @override
+  String get handheldRefusedFailed =>
+      'Die Kassa konnte das nicht speichern. Bitte noch einmal.';
+
+  @override
+  String get handheldRefusedNotAllowed => 'Das ist nicht erlaubt.';
+
+  @override
+  String get handheldRefusedNoPrinter =>
+      'An der Kassa ist kein Bondrucker eingerichtet.';
+
+  @override
+  String get handheldRefusedNothing => 'Unter Neu liegt nichts.';
+
+  @override
+  String handheldLineRemoved(String name) {
+    return '$name entfernt.';
+  }
 }

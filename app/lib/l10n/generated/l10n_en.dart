@@ -3062,4 +3062,61 @@ class L10nEn extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldTabMenu => 'Menu';
+
+  @override
+  String handheldTabOrdered(int count) {
+    return 'Ordered ($count)';
+  }
+
+  @override
+  String get handheldSending => 'Sending …';
+
+  @override
+  String handheldPlaced(String name) {
+    return '$name: ordered.';
+  }
+
+  @override
+  String get handheldRefusedMenuChanged =>
+      'The menu has changed. Please check and send the order again.';
+
+  @override
+  String handheldRefusedSoldOut(String names) {
+    return 'Sold out: $names.';
+  }
+
+  @override
+  String handheldRefusedNotOnMenu(String names) {
+    return 'No longer on the menu: $names.';
+  }
+
+  @override
+  String handheldRefusedLocked(String name) {
+    return 'A card payment is in progress at $name.';
+  }
+
+  @override
+  String get handheldRefusedChanged => 'The table has changed.';
+
+  @override
+  String get handheldRefusedFailed =>
+      'The register could not save this. Please try again.';
+
+  @override
+  String get handheldRefusedNotAllowed => 'This is not allowed.';
+
+  @override
+  String get handheldRefusedNoPrinter =>
+      'No receipt printer is set up at the register.';
+
+  @override
+  String get handheldRefusedNothing => 'There is nothing under New.';
+
+  @override
+  String handheldLineRemoved(String name) {
+    return '$name removed.';
+  }
 }

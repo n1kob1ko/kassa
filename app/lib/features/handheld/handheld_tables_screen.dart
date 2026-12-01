@@ -87,11 +87,15 @@ class HandheldTarget {
 /// "Meine", die Kacheln (`hh-table-<n>`, `hh-counter-<n>`) und "+ Bestellung
 /// an der Theke" (`hh-counter-new`). Ein Tipp ruft [onOpen], außer die Regel
 /// "Nur wer zuständig ist" sagt nein: dann steht unten kurz "Tisch 5 gehört
-/// Anna." (`hh-not-yours`).
+/// Anna." (`hh-not-yours`). Mit [placed] steht dort beim Öffnen kurz dieser
+/// Satz ("Tisch 5: bestellt.", `hh-placed`).
 class HandheldTablesScreen extends ConsumerStatefulWidget {
-  const HandheldTablesScreen({super.key, required this.onOpen});
+  const HandheldTablesScreen({super.key, required this.onOpen, this.placed});
 
   final void Function(HandheldTarget target) onOpen;
+
+  /// "Tisch 5: bestellt." nach "Bestellen" (Task 13).
+  final String? placed;
 
   @override
   ConsumerState<HandheldTablesScreen> createState() =>
@@ -105,9 +109,25 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   _NotYours? _notYours;
   Timer? _notYoursTimer;
 
+  /// "Tisch 5: bestellt.", solange er steht.
+  String? _placed;
+  Timer? _placedTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _placed = widget.placed;
+    if (_placed != null) {
+      _placedTimer = Timer(KassaTokens.planNoSpaceStay, () {
+        if (mounted) setState(() => _placed = null);
+      });
+    }
+  }
+
   @override
   void dispose() {
     _notYoursTimer?.cancel();
+    _placedTimer?.cancel();
     super.dispose();
   }
 
@@ -365,15 +385,21 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : KassaTokens.motionFade,
-                        child: _notYours == null
-                            ? const SizedBox.shrink()
-                            : _NotYoursStrip(
+                        child: _notYours != null
+                            ? _NotYoursStrip(
                                 key: const Key('hh-not-yours'),
                                 text: l.tablesNotYours(
                                   nameOf(_notYours!.kind, _notYours!.number),
                                   nameIsolateIn(context, _notYours!.owner),
                                 ),
-                              ),
+                              )
+                            : _placed != null
+                            ? _NotYoursStrip(
+                                key: const Key('hh-placed'),
+                                text: _placed!,
+                                done: true,
+                              )
+                            : const SizedBox.shrink(),
                       ),
                     ),
                   ),
@@ -658,15 +684,18 @@ class _CounterNewButton extends StatelessWidget {
   }
 }
 
-/// Der Streifen "Tisch 5 gehört Anna." unten über den Kacheln.
+/// Der Streifen "Tisch 5 gehört Anna." unten über den Kacheln; mit [done]
+/// ebenso "Tisch 5: bestellt." (dunkel, mit Haken).
 class _NotYoursStrip extends StatelessWidget {
-  const _NotYoursStrip({super.key, required this.text});
+  const _NotYoursStrip({super.key, required this.text, this.done = false});
 
   final String text;
+  final bool done;
 
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
+    final ink = done ? c.solidInk : c.warnInk;
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -675,21 +704,25 @@ class _NotYoursStrip extends StatelessWidget {
           vertical: KassaTokens.spaceMd,
         ),
         decoration: BoxDecoration(
-          color: c.warnBg,
+          color: done ? c.solid : c.warnBg,
           borderRadius: BorderRadius.circular(KassaTokens.radiusXl),
           boxShadow: c.cardShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.triangleAlert, size: 20, color: c.warnInk),
+            Icon(
+              done ? LucideIcons.check : LucideIcons.triangleAlert,
+              size: 20,
+              color: ink,
+            ),
             const SizedBox(width: KassaTokens.spaceMd),
             Flexible(
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.titleMedium!.copyWith(
                   fontSize: 17,
-                  color: c.warnInk,
+                  color: ink,
                 ),
               ),
             ),

@@ -146,6 +146,11 @@ class HarnessRunner extends CommandRunner {
 
   Future<void> Function(String commandId, RemoteAnswer answer)? afterRun;
 
+  /// Vor dem nächsten Auftrag (bevor er ausgeführt wird) einmal, wenn
+  /// gesetzt: zum Beispiel ändert die Kassa gerade dann die Speisekarte
+  /// (Stufe 4b-1, Task 13).
+  Future<void> Function()? beforeRun;
+
   /// Jeder Auftrag, der hier ankam (Nummern, in der Reihenfolge).
   final runs = <String>[];
 
@@ -157,6 +162,11 @@ class HarnessRunner extends CommandRunner {
     required Staff staff,
   }) async {
     runs.add(commandId);
+    final before = beforeRun;
+    if (before != null) {
+      beforeRun = null;
+      await before();
+    }
     final answer = await super.run(
       commandId,
       command,

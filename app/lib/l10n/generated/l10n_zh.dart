@@ -2991,4 +2991,58 @@ class L10nZh extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldTabMenu => '菜单';
+
+  @override
+  String handheldTabOrdered(int count) {
+    return '已下单（$count）';
+  }
+
+  @override
+  String get handheldSending => '正在发送…';
+
+  @override
+  String handheldPlaced(String name) {
+    return '$name：已下单。';
+  }
+
+  @override
+  String get handheldRefusedMenuChanged => '菜单已更改。请查看后重新下单。';
+
+  @override
+  String handheldRefusedSoldOut(String names) {
+    return '售罄：$names。';
+  }
+
+  @override
+  String handheldRefusedNotOnMenu(String names) {
+    return '已不在菜单上：$names。';
+  }
+
+  @override
+  String handheldRefusedLocked(String name) {
+    return '$name正在进行刷卡支付。';
+  }
+
+  @override
+  String get handheldRefusedChanged => '该桌已有变动。';
+
+  @override
+  String get handheldRefusedFailed => '收银机无法保存。请再试一次。';
+
+  @override
+  String get handheldRefusedNotAllowed => '不允许此操作。';
+
+  @override
+  String get handheldRefusedNoPrinter => '收银机未设置小票打印机。';
+
+  @override
+  String get handheldRefusedNothing => '新增中没有内容。';
+
+  @override
+  String handheldLineRemoved(String name) {
+    return '已移除 $name。';
+  }
 }

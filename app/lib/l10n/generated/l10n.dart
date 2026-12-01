@@ -5251,6 +5251,90 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'{count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}}'**
   String handheldNewCount(int count);
+
+  /// Reiter oben in der Bestellung am Handgerät: die Speisekarte zum Tippen (Kategorien und Artikel). "Karte" heißt hier Speisekarte, nicht Kartenzahlung.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte'**
+  String get handheldTabMenu;
+
+  /// Reiter oben in der Bestellung am Handgerät: was an diesem Tisch schon bestellt ist; count ist die Zahl der bestellten Stück (ohne Storniertes).
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellt ({count})'**
+  String handheldTabOrdered(int count);
+
+  /// Steht auf der Taste "Bestellen" am Handgerät, solange der Auftrag zur Kassa unterwegs ist. Die Taste nimmt dann keinen Tipp.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gesendet …'**
+  String get handheldSending;
+
+  /// Kurzer Satz unten über den Tischen am Handgerät, nachdem die Kassa die Runde gespeichert hat. name ist der Tisch oder die Theke ("Tisch 5", "Theke 3").
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: bestellt.'**
+  String handheldPlaced(String name);
+
+  /// Satz unten in der Bestellung am Handgerät: Die Kassa hat "Bestellen" nicht ausgeführt, weil sich ein Preis oder ein Artikel geändert hat. "Neu" zeigt schon die neuen Preise.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen.'**
+  String get handheldRefusedMenuChanged;
+
+  /// Satz unten in der Bestellung am Handgerät: "Bestellen" geht nicht, weil Artikel in "Neu" ausverkauft sind. names sind ihre Namen, mit Komma getrennt.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausverkauft: {names}.'**
+  String handheldRefusedSoldOut(String names);
+
+  /// Satz unten in der Bestellung am Handgerät: Artikel sind aus "Neu" gefallen, weil es sie auf der Speisekarte der Kassa nicht mehr gibt. names sind ihre Namen.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr auf der Karte: {names}.'**
+  String handheldRefusedNotOnMenu(String names);
+
+  /// Satz unten in der Bestellung am Handgerät: An diesem Tisch läuft an der Kassa gerade eine Kartenzahlung; nichts lässt sich ändern. name ist "Tisch 5" oder "Theke 3".
+  ///
+  /// In de, this message translates to:
+  /// **'An {name} läuft eine Kartenzahlung.'**
+  String handheldRefusedLocked(String name);
+
+  /// Satz unten in der Bestellung am Handgerät: Die Bestellung ist an der Kassa inzwischen anders (zum Beispiel schon bezahlt); der Bildschirm zeigt den neuen Stand.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Tisch hat sich geändert.'**
+  String get handheldRefusedChanged;
+
+  /// Satz unten in der Bestellung am Handgerät: An der Kassa ging beim Speichern etwas schief; nichts ist gespeichert.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kassa konnte das nicht speichern. Bitte noch einmal.'**
+  String get handheldRefusedFailed;
+
+  /// Satz am Handgerät: Die Kassa führt den Auftrag für diese Person nicht aus (zum Beispiel darf nur der Chef stornieren).
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist nicht erlaubt.'**
+  String get handheldRefusedNotAllowed;
+
+  /// Satz am Handgerät: Die Kassa kann nichts drucken, weil kein Bondrucker eingerichtet ist.
+  ///
+  /// In de, this message translates to:
+  /// **'An der Kassa ist kein Bondrucker eingerichtet.'**
+  String get handheldRefusedNoPrinter;
+
+  /// Satz am Handgerät: "Bestellen" ohne Zeilen unter "Neu".
+  ///
+  /// In de, this message translates to:
+  /// **'Unter Neu liegt nichts.'**
+  String get handheldRefusedNothing;
+
+  /// Hinweis mit "Rückgängig" im Blatt "Neu" am Handgerät, nachdem eine Zeile entfernt wurde. name ist der Artikel.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernt.'**
+  String handheldLineRemoved(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

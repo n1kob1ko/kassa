@@ -3098,4 +3098,61 @@ class L10nAr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldTabMenu => 'القائمة';
+
+  @override
+  String handheldTabOrdered(int count) {
+    return 'تم الطلب ($count)';
+  }
+
+  @override
+  String get handheldSending => 'جارٍ الإرسال …';
+
+  @override
+  String handheldPlaced(String name) {
+    return '$name: تم الطلب.';
+  }
+
+  @override
+  String get handheldRefusedMenuChanged =>
+      'تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.';
+
+  @override
+  String handheldRefusedSoldOut(String names) {
+    return 'نفد: $names.';
+  }
+
+  @override
+  String handheldRefusedNotOnMenu(String names) {
+    return 'لم يعد في القائمة: $names.';
+  }
+
+  @override
+  String handheldRefusedLocked(String name) {
+    return 'يجري دفع بالبطاقة عند $name.';
+  }
+
+  @override
+  String get handheldRefusedChanged => 'تغيّرت الطاولة.';
+
+  @override
+  String get handheldRefusedFailed =>
+      'لم يتمكن الكاشير من الحفظ. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get handheldRefusedNotAllowed => 'هذا غير مسموح.';
+
+  @override
+  String get handheldRefusedNoPrinter =>
+      'لا توجد طابعة إيصالات معدّة في الكاشير.';
+
+  @override
+  String get handheldRefusedNothing => 'لا شيء تحت جديد.';
+
+  @override
+  String handheldLineRemoved(String name) {
+    return 'تمت إزالة $name.';
+  }
 }

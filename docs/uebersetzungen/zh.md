@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 857 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 871 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1009,6 +1009,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung an der Theke | 柜台点单 | Handgerät: `handheldCounterNew` |
 | Küchenbon fehlt: {name} | 厨房单未打印：{name} | Handgerät: `handheldSlipMissing` |
 | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, other{新增中有 {count} 件商品}} | Handgerät: `handheldNewCount` |
+| Karte | 菜单 | Handgerät: `handheldTabMenu` |
+| Bestellt ({count}) | 已下单（{count}） | Handgerät: `handheldTabOrdered` |
+| Wird gesendet … | 正在发送… | Handgerät: `handheldSending` |
+| {name}: bestellt. | {name}：已下单。 | Handgerät: `handheldPlaced` |
+| Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | 菜单已更改。请查看后重新下单。 | Handgerät: `handheldRefusedMenuChanged` |
+| Ausverkauft: {names}. | 售罄：{names}。 | Handgerät: `handheldRefusedSoldOut` |
+| Nicht mehr auf der Karte: {names}. | 已不在菜单上：{names}。 | Handgerät: `handheldRefusedNotOnMenu` |
+| An {name} läuft eine Kartenzahlung. | {name}正在进行刷卡支付。 | Handgerät: `handheldRefusedLocked` |
+| Der Tisch hat sich geändert. | 该桌已有变动。 | Handgerät: `handheldRefusedChanged` |
+| Die Kassa konnte das nicht speichern. Bitte noch einmal. | 收银机无法保存。请再试一次。 | Handgerät: `handheldRefusedFailed` |
+| Das ist nicht erlaubt. | 不允许此操作。 | Handgerät: `handheldRefusedNotAllowed` |
+| An der Kassa ist kein Bondrucker eingerichtet. | 收银机未设置小票打印机。 | Handgerät: `handheldRefusedNoPrinter` |
+| Unter Neu liegt nichts. | 新增中没有内容。 | Handgerät: `handheldRefusedNothing` |
+| {name} entfernt. | 已移除 {name}。 | Handgerät: `handheldLineRemoved` |
 
 ## Verbindung zur Kassa
 
@@ -1116,3 +1130,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, other{错误的 PIN 次数过多。还需等待 {n} 秒。}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "错误的 PIN 次数过多。还需等待 60 秒。". Passt das? |
 | Handgerät: `handheldCounterNew` | Bestellung an der Theke | 柜台点单 | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "柜台点单". Passt das? |
 | Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, other{新增中有 {count} 件商品}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "新增中有 2 件商品". Passt das? |
+| Handgerät: `handheldTabOrdered` | Bestellt ({count}) | 已下单（{count}） | Reiter in der Bestellung am Handgerät, "Bestellt (4)" (abgeleitet von "Bestellt", Klammern in voller Breite): "已下单（4）". Passt das? |
+| Handgerät: `handheldPlaced` | {name}: bestellt. | {name}：已下单。 | Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "桌 5：已下单。". Passt das? |
+| Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | 菜单已更改。请查看后重新下单。 | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "菜单已更改。请查看后重新下单。". Passt das? |
+| Handgerät: `handheldRefusedLocked` | An {name} läuft eine Kartenzahlung. | {name}正在进行刷卡支付。 | Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "桌 5正在进行刷卡支付。". Passt das? |
+| Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | 该桌已有变动。 | Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "该桌已有变动。". Passt das? |

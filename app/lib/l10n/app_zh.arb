@@ -856,5 +856,19 @@
   "handheldLogout": "退出登录",
   "handheldCounterNew": "柜台点单",
   "handheldSlipMissing": "厨房单未打印：{name}",
-  "handheldNewCount": "{count, plural, other{新增中有 {count} 件商品}}"
+  "handheldNewCount": "{count, plural, other{新增中有 {count} 件商品}}",
+  "handheldTabMenu": "菜单",
+  "handheldTabOrdered": "已下单（{count}）",
+  "handheldSending": "正在发送…",
+  "handheldPlaced": "{name}：已下单。",
+  "handheldRefusedMenuChanged": "菜单已更改。请查看后重新下单。",
+  "handheldRefusedSoldOut": "售罄：{names}。",
+  "handheldRefusedNotOnMenu": "已不在菜单上：{names}。",
+  "handheldRefusedLocked": "{name}正在进行刷卡支付。",
+  "handheldRefusedChanged": "该桌已有变动。",
+  "handheldRefusedFailed": "收银机无法保存。请再试一次。",
+  "handheldRefusedNotAllowed": "不允许此操作。",
+  "handheldRefusedNoPrinter": "收银机未设置小票打印机。",
+  "handheldRefusedNothing": "新增中没有内容。",
+  "handheldLineRemoved": "已移除 {name}。"
 }

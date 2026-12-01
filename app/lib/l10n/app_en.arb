@@ -856,5 +856,19 @@
   "handheldLogout": "Log out",
   "handheldCounterNew": "Order at the counter",
   "handheldSlipMissing": "Kitchen ticket missing: {name}",
-  "handheldNewCount": "{count, plural, one{1 item under New} other{{count} items under New}}"
+  "handheldNewCount": "{count, plural, one{1 item under New} other{{count} items under New}}",
+  "handheldTabMenu": "Menu",
+  "handheldTabOrdered": "Ordered ({count})",
+  "handheldSending": "Sending …",
+  "handheldPlaced": "{name}: ordered.",
+  "handheldRefusedMenuChanged": "The menu has changed. Please check and send the order again.",
+  "handheldRefusedSoldOut": "Sold out: {names}.",
+  "handheldRefusedNotOnMenu": "No longer on the menu: {names}.",
+  "handheldRefusedLocked": "A card payment is in progress at {name}.",
+  "handheldRefusedChanged": "The table has changed.",
+  "handheldRefusedFailed": "The register could not save this. Please try again.",
+  "handheldRefusedNotAllowed": "This is not allowed.",
+  "handheldRefusedNoPrinter": "No receipt printer is set up at the register.",
+  "handheldRefusedNothing": "There is nothing under New.",
+  "handheldLineRemoved": "{name} removed."
 }

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 857 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 871 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1009,6 +1009,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung an der Theke | Tezgâhta sipariş | Handgerät: `handheldCounterNew` |
 | Küchenbon fehlt: {name} | Mutfak fişi eksik: {name} | Handgerät: `handheldSlipMissing` |
 | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}} | Handgerät: `handheldNewCount` |
+| Karte | Menü | Handgerät: `handheldTabMenu` |
+| Bestellt ({count}) | Sipariş verildi ({count}) | Handgerät: `handheldTabOrdered` |
+| Wird gesendet … | Gönderiliyor … | Handgerät: `handheldSending` |
+| {name}: bestellt. | {name}: sipariş verildi. | Handgerät: `handheldPlaced` |
+| Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | Menü değişti. Lütfen kontrol edip yeniden sipariş verin. | Handgerät: `handheldRefusedMenuChanged` |
+| Ausverkauft: {names}. | Tükendi: {names}. | Handgerät: `handheldRefusedSoldOut` |
+| Nicht mehr auf der Karte: {names}. | Artık menüde yok: {names}. | Handgerät: `handheldRefusedNotOnMenu` |
+| An {name} läuft eine Kartenzahlung. | {name} için kartla ödeme sürüyor. | Handgerät: `handheldRefusedLocked` |
+| Der Tisch hat sich geändert. | Masa değişti. | Handgerät: `handheldRefusedChanged` |
+| Die Kassa konnte das nicht speichern. Bitte noch einmal. | Kasa bunu kaydedemedi. Lütfen tekrar deneyin. | Handgerät: `handheldRefusedFailed` |
+| Das ist nicht erlaubt. | Buna izin verilmiyor. | Handgerät: `handheldRefusedNotAllowed` |
+| An der Kassa ist kein Bondrucker eingerichtet. | Kasada fiş yazıcısı ayarlı değil. | Handgerät: `handheldRefusedNoPrinter` |
+| Unter Neu liegt nichts. | Yeni altında bir şey yok. | Handgerät: `handheldRefusedNothing` |
+| {name} entfernt. | {name} kaldırıldı. | Handgerät: `handheldLineRemoved` |
 
 ## Verbindung zur Kassa
 
@@ -1115,5 +1129,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Çok fazla yanlış PIN. 1 saniye kaldı.} other{Çok fazla yanlış PIN. {n} saniye kaldı.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Çok fazla yanlış PIN. 60 saniye kaldı." Bitte jede Form lesen. Passt das? |
 | Handgerät: `handheldCounterNew` | Bestellung an der Theke | Tezgâhta sipariş | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Tezgâhta sipariş". Passt das? |
 | Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{Yeni altında 1 ürün} other{Yeni altında {count} ürün}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "Yeni altında 2 ürün". Passt das? |
+| Handgerät: `handheldPlaced` | {name}: bestellt. | {name}: sipariş verildi. | Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Masa 5: sipariş verildi.". Passt das? |
+| Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | Menü değişti. Lütfen kontrol edip yeniden sipariş verin. | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "Menü değişti. Lütfen kontrol edip yeniden sipariş verin.". Passt das? |
+| Handgerät: `handheldRefusedLocked` | An {name} läuft eine Kartenzahlung. | {name} için kartla ödeme sürüyor. | Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "Masa 5 için kartla ödeme sürüyor.". Passt das? |
+| Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | Masa değişti. | Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "Masa değişti.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaCompact` (Kompakt), `kassaTagVegan` (VEGAN), `itemsVegan` (Vegan), `kitchenStationBar` (BAR), `stationBar` (Bar), `stationPizza` (Pizza), `roomNameBar` (Bar).

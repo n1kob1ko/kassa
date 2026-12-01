@@ -167,6 +167,18 @@ class KassaTokens {
   /// Kachel.
   static const double handheldNewDot = 24.0;
 
+  /// Handgerät: Höhe der Taste "Bestellen" (die wichtigste Taste, volle
+  /// Breite).
+  static const double handheldPlaceHeight = 64.0;
+
+  /// Handgerät: Höhe einer Artikelkachel in der Karte (Name und Preis, ohne
+  /// Foto).
+  static const double handheldItemHeight = 92.0;
+
+  /// Handgerät: ab diesem Maßstab der Schrift eine statt zwei Artikelkacheln
+  /// je Reihe.
+  static const double handheldItemOneColumnFrom = 1.15;
+
   // Schrift
   static const String fontFamily = 'Figtree';
 

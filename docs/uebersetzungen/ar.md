@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 857 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 871 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1009,6 +1009,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung an der Theke | طلب عند الكاونتر | Handgerät: `handheldCounterNew` |
 | Küchenbon fehlt: {name} | تذكرة المطبخ لم تُطبع: {name} | Handgerät: `handheldSlipMissing` |
 | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}} | Handgerät: `handheldNewCount` |
+| Karte | القائمة | Handgerät: `handheldTabMenu` |
+| Bestellt ({count}) | تم الطلب ({count}) | Handgerät: `handheldTabOrdered` |
+| Wird gesendet … | جارٍ الإرسال … | Handgerät: `handheldSending` |
+| {name}: bestellt. | {name}: تم الطلب. | Handgerät: `handheldPlaced` |
+| Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى. | Handgerät: `handheldRefusedMenuChanged` |
+| Ausverkauft: {names}. | نفد: {names}. | Handgerät: `handheldRefusedSoldOut` |
+| Nicht mehr auf der Karte: {names}. | لم يعد في القائمة: {names}. | Handgerät: `handheldRefusedNotOnMenu` |
+| An {name} läuft eine Kartenzahlung. | يجري دفع بالبطاقة عند {name}. | Handgerät: `handheldRefusedLocked` |
+| Der Tisch hat sich geändert. | تغيّرت الطاولة. | Handgerät: `handheldRefusedChanged` |
+| Die Kassa konnte das nicht speichern. Bitte noch einmal. | لم يتمكن الكاشير من الحفظ. يرجى المحاولة مرة أخرى. | Handgerät: `handheldRefusedFailed` |
+| Das ist nicht erlaubt. | هذا غير مسموح. | Handgerät: `handheldRefusedNotAllowed` |
+| An der Kassa ist kein Bondrucker eingerichtet. | لا توجد طابعة إيصالات معدّة في الكاشير. | Handgerät: `handheldRefusedNoPrinter` |
+| Unter Neu liegt nichts. | لا شيء تحت جديد. | Handgerät: `handheldRefusedNothing` |
+| {name} entfernt. | تمت إزالة {name}. | Handgerät: `handheldLineRemoved` |
 
 ## Verbindung zur Kassa
 
@@ -1116,3 +1130,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, zero{رموز PIN خاطئة كثيرة. تبقّى {n} ثانية.} one{رموز PIN خاطئة كثيرة. تبقّت ثانية واحدة.} two{رموز PIN خاطئة كثيرة. تبقّت ثانيتان.} few{رموز PIN خاطئة كثيرة. تبقّت {n} ثوانٍ.} many{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.} other{رموز PIN خاطئة كثيرة. تبقّت {n} ثانية.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter, Zahl in lateinischen Ziffern (nicht in der Wortliste, abgeleitet): "رموز PIN خاطئة كثيرة. تبقّت 60 ثانية." Bitte jede Form lesen. |
 | Handgerät: `handheldCounterNew` | Bestellung an der Theke | طلب عند الكاونتر | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "طلب عند الكاونتر". Passt das? |
 | Handgerät: `handheldNewCount` | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}} | Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): Bitte jede Form lesen. |
+| Handgerät: `handheldTabOrdered` | Bestellt ({count}) | تم الطلب ({count}) | Reiter in der Bestellung am Handgerät, "Bestellt (4)" mit Zahl in lateinischen Ziffern (abgeleitet von "Bestellt"): "تم الطلب (4)". Bitte lesen. |
+| Handgerät: `handheldPlaced` | {name}: bestellt. | {name}: تم الطلب. | Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "طاولة 5: تم الطلب.". Passt das? |
+| Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى. | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.". Passt das? |
+| Handgerät: `handheldRefusedLocked` | An {name} läuft eine Kartenzahlung. | يجري دفع بالبطاقة عند {name}. | Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "يجري دفع بالبطاقة عند طاولة 5.". Passt das? |
+| Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | تغيّرت الطاولة. | Satz "Der Tisch hat sich geändert." (auch für die Theke; nicht in der Wortliste): "تغيّرت الطاولة.". Passt das? |

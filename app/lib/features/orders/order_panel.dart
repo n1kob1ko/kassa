@@ -259,7 +259,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
             // Vor der ersten Zeile eines Gangs steht seine Trennlinie.
             if (line.course > 0 &&
                 (i == 0 || cart.lines[i - 1].course != line.course))
-              _CourseDivider(
+              CourseDivider(
                 key: Key('course-divider-${line.course}'),
                 course: line.course,
               ),
@@ -273,7 +273,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
         // Die offene letzte Trennlinie steht auch ohne Zeile da; ihr "x"
         // nimmt sie ohne Rückfrage wieder weg.
         if (openCourse)
-          _CourseDivider(
+          CourseDivider(
             key: Key('course-divider-${cart.course}'),
             course: cart.course,
             onRemove: () {
@@ -479,17 +479,26 @@ class _OrderPanelState extends ConsumerState<OrderPanel> with CartEdits {
 /// bleibt die Frist, das "x" steht aber gleich ganz da. Die Frist gilt für
 /// die Trennlinie, solange sie im Baum steht; nach einem Neustart oder wenn
 /// die Bestellung neu geöffnet wird, beginnt sie von vorn.
-class _CourseDivider extends StatefulWidget {
-  const _CourseDivider({super.key, required this.course, this.onRemove});
+class CourseDivider extends StatefulWidget {
+  const CourseDivider({
+    super.key,
+    required this.course,
+    this.onRemove,
+    this.tapSize = KassaTokens.minTap,
+  });
 
   final int course;
   final VoidCallback? onRemove;
 
+  /// Höhe der Trennlinie und Größe des "x" (an der Kassa 48 dp, am
+  /// Handgerät 56 dp; Stufe 4b-1).
+  final double tapSize;
+
   @override
-  State<_CourseDivider> createState() => _CourseDividerState();
+  State<CourseDivider> createState() => _CourseDividerState();
 }
 
-class _CourseDividerState extends State<_CourseDivider> {
+class _CourseDividerState extends State<CourseDivider> {
   /// Das "x" ist ganz eingeblendet (oder die Frist ohne Animation um).
   bool _ready = false;
   Timer? _timer;
@@ -525,15 +534,15 @@ class _CourseDividerState extends State<_CourseDivider> {
         if (_ready) onRemove!();
       },
       semanticLabel: l.courseRemove,
-      minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
-      child: const SizedBox(
-        width: KassaTokens.minTap,
-        height: KassaTokens.minTap,
-        child: _RemoveIcon(),
+      minTapSize: Size(widget.tapSize, widget.tapSize),
+      child: SizedBox(
+        width: widget.tapSize,
+        height: widget.tapSize,
+        child: const _RemoveIcon(),
       ),
     );
     return Container(
-      constraints: const BoxConstraints(minHeight: KassaTokens.minTap),
+      constraints: BoxConstraints(minHeight: widget.tapSize),
       padding: EdgeInsetsDirectional.only(
         start: KassaTokens.spaceXxl,
         end: onRemove == null ? KassaTokens.spaceXxl : KassaTokens.spaceXs,

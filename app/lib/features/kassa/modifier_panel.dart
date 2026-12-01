@@ -87,7 +87,7 @@ class _ModifierPanelState extends ConsumerState<ModifierPanel> {
                 const SizedBox(height: KassaTokens.spaceMd),
             itemBuilder: (context, i) {
               final g = widget.template.groups[i];
-              return _GroupCard(
+              return ModifierGroupCard(
                 group: g,
                 selection: _selection,
                 onToggle: (o) => _toggle(g, o),
@@ -141,16 +141,24 @@ class _ModifierPanelState extends ConsumerState<ModifierPanel> {
   }
 }
 
-class _GroupCard extends ConsumerWidget {
-  const _GroupCard({
+/// Eine Auswahlgruppe als Karte: Name, Hinweis ("Bitte eins wählen"),
+/// Zustand und die Optionen als Tasten. Auch das Handgerät zeigt sie
+/// (Stufe 4b-1), dort mit [optionMinHeight] für den Daumen.
+class ModifierGroupCard extends ConsumerWidget {
+  const ModifierGroupCard({
+    super.key,
     required this.group,
     required this.selection,
     required this.onToggle,
+    this.optionMinHeight = 52,
   });
 
   final ModifierGroup group;
   final Selection selection;
   final ValueChanged<ModifierOption> onToggle;
+
+  /// Mindesthöhe einer Option (an der Kassa 52).
+  final double optionMinHeight;
 
   String _hint(L10n l) {
     final max = group.max;
@@ -252,6 +260,7 @@ class _GroupCard extends ConsumerWidget {
                                     option: chunk[j],
                                     chosen: selection.isChosen(chunk[j]),
                                     showSurcharge: true,
+                                    minHeight: optionMinHeight,
                                     onTap: () => onToggle(chunk[j]),
                                   )
                                 : const SizedBox.shrink(),
@@ -277,12 +286,14 @@ class _OptionButton extends ConsumerWidget {
     required this.chosen,
     required this.showSurcharge,
     required this.onTap,
+    required this.minHeight,
   });
 
   final ModifierOption option;
   final bool chosen;
   final bool showSurcharge;
   final VoidCallback onTap;
+  final double minHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -299,7 +310,7 @@ class _OptionButton extends ConsumerWidget {
       child: AnimatedContainer(
         duration: instant ? Duration.zero : KassaTokens.motionFast,
         curve: Curves.linear,
-        constraints: const BoxConstraints(minHeight: 52),
+        constraints: BoxConstraints(minHeight: minHeight),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: chosen ? c.accentSoft : c.card,

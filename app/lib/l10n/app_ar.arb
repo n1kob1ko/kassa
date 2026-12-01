@@ -856,5 +856,19 @@
   "handheldLogout": "تسجيل الخروج",
   "handheldCounterNew": "طلب عند الكاونتر",
   "handheldSlipMissing": "تذكرة المطبخ لم تُطبع: {name}",
-  "handheldNewCount": "{count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}}"
+  "handheldNewCount": "{count, plural, zero{لا شيء تحت جديد} one{صنف واحد تحت جديد} two{صنفان تحت جديد} few{{count} أصناف تحت جديد} many{{count} صنفًا تحت جديد} other{{count} صنف تحت جديد}}",
+  "handheldTabMenu": "القائمة",
+  "handheldTabOrdered": "تم الطلب ({count})",
+  "handheldSending": "جارٍ الإرسال …",
+  "handheldPlaced": "{name}: تم الطلب.",
+  "handheldRefusedMenuChanged": "تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.",
+  "handheldRefusedSoldOut": "نفد: {names}.",
+  "handheldRefusedNotOnMenu": "لم يعد في القائمة: {names}.",
+  "handheldRefusedLocked": "يجري دفع بالبطاقة عند {name}.",
+  "handheldRefusedChanged": "تغيّرت الطاولة.",
+  "handheldRefusedFailed": "لم يتمكن الكاشير من الحفظ. يرجى المحاولة مرة أخرى.",
+  "handheldRefusedNotAllowed": "هذا غير مسموح.",
+  "handheldRefusedNoPrinter": "لا توجد طابعة إيصالات معدّة في الكاشير.",
+  "handheldRefusedNothing": "لا شيء تحت جديد.",
+  "handheldLineRemoved": "تمت إزالة {name}."
 }

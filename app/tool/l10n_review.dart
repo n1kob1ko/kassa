@@ -172,6 +172,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldPairHint': 'Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App am Handgerät: "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.". Passt das?',
     'handheldPinPaused': 'Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Too many wrong PINs. 60 seconds left." Bitte jede Form lesen. Passt das?',
     'handheldCounterNew': 'Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Order at the counter". Passt das?',
+    'handheldTabOrdered': 'Reiter in der Bestellung am Handgerät, "Bestellt (4)" (abgeleitet von "Bestellt"): "Ordered (4)". Passt das als Reiter?',
+    'handheldPlaced': 'Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Table 5: ordered.". Passt das?',
+    'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "The menu has changed. Please check and send the order again.". Passt das?',
+    'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das?',
   },
   'zh': {
     'orderSplitRow':
@@ -299,6 +303,11 @@ const _unsure = <String, Map<String, String>>{
     'handheldPinPaused': 'Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "错误的 PIN 次数过多。还需等待 60 秒。". Passt das?',
     'handheldCounterNew': 'Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "柜台点单". Passt das?',
     'handheldNewCount': 'Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "新增中有 2 件商品". Passt das?',
+    'handheldTabOrdered': 'Reiter in der Bestellung am Handgerät, "Bestellt (4)" (abgeleitet von "Bestellt", Klammern in voller Breite): "已下单（4）". Passt das?',
+    'handheldPlaced': 'Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "桌 5：已下单。". Passt das?',
+    'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "菜单已更改。请查看后重新下单。". Passt das?',
+    'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "桌 5正在进行刷卡支付。". Passt das?',
+    'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "该桌已有变动。". Passt das?',
   },
   'tr': {
     'orderSplitRow':
@@ -430,6 +439,10 @@ const _unsure = <String, Map<String, String>>{
     'handheldPinPaused': 'Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Çok fazla yanlış PIN. 60 saniye kaldı." Bitte jede Form lesen. Passt das?',
     'handheldCounterNew': 'Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Tezgâhta sipariş". Passt das?',
     'handheldNewCount': 'Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): "Yeni altında 2 ürün". Passt das?',
+    'handheldPlaced': 'Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Masa 5: sipariş verildi.". Passt das?',
+    'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "Menü değişti. Lütfen kontrol edip yeniden sipariş verin.". Passt das?',
+    'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "Masa 5 için kartla ödeme sürüyor.". Passt das?',
+    'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (nicht in der Wortliste): "Masa değişti.". Passt das?',
   },
   'ar': {
     'orderSplitRow':
@@ -559,6 +572,11 @@ const _unsure = <String, Map<String, String>>{
     'handheldPinPaused': 'Hinweis am Handgerät nach fünf falschen PINs, zählt herunter, Zahl in lateinischen Ziffern (nicht in der Wortliste, abgeleitet): "رموز PIN خاطئة كثيرة. تبقّت 60 ثانية." Bitte jede Form lesen.',
     'handheldCounterNew': 'Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "طلب عند الكاونتر". Passt das?',
     'handheldNewCount': 'Für den Bildschirmleser, Punkt mit Zahl an einer Kachel ("2 Artikel unter Neu", nicht in der Wortliste): Bitte jede Form lesen.',
+    'handheldTabOrdered': 'Reiter in der Bestellung am Handgerät, "Bestellt (4)" mit Zahl in lateinischen Ziffern (abgeleitet von "Bestellt"): "تم الطلب (4)". Bitte lesen.',
+    'handheldPlaced': 'Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "طاولة 5: تم الطلب.". Passt das?',
+    'handheldRefusedMenuChanged': 'Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.". Passt das?',
+    'handheldRefusedLocked': 'Satz "An Tisch 5 läuft eine Kartenzahlung." (nicht in der Wortliste): "يجري دفع بالبطاقة عند طاولة 5.". Passt das?',
+    'handheldRefusedChanged': 'Satz "Der Tisch hat sich geändert." (auch für die Theke; nicht in der Wortliste): "تغيّرت الطاولة.". Passt das?',
   },
 };
 

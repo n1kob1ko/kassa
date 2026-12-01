@@ -44,6 +44,18 @@ class TranslationRepository {
       _db.transaction(() => upsertIn(_db, entries));
 
   Future<void> clear() => _db.delete(_db.translationRows).go();
+
+  /// Ersetzt das ganze Wörterbuch durch [dictionary], in einer Transaktion:
+  /// danach steht genau das in der Tabelle (ein Eintrag ohne Sprachen fällt
+  /// weg). Das Handgerät schreibt so das Wörterbuch aus dem Stand der Kassa
+  /// (Stufe 4b-1).
+  Future<void> replaceAll(MenuDictionary dictionary) => _db.transaction(() async {
+    await _db.delete(_db.translationRows).go();
+    await upsertIn(_db, {
+      for (final e in dictionary.entries.entries)
+        if (e.value.isNotEmpty) e.key: e.value,
+    });
+  });
 }
 
 /// Wie [TranslationRepository.upsert], aber in einer laufenden Transaktion.

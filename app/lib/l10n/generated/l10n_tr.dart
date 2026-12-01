@@ -3047,4 +3047,60 @@ class L10nTr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get handheldTabMenu => 'Menü';
+
+  @override
+  String handheldTabOrdered(int count) {
+    return 'Sipariş verildi ($count)';
+  }
+
+  @override
+  String get handheldSending => 'Gönderiliyor …';
+
+  @override
+  String handheldPlaced(String name) {
+    return '$name: sipariş verildi.';
+  }
+
+  @override
+  String get handheldRefusedMenuChanged =>
+      'Menü değişti. Lütfen kontrol edip yeniden sipariş verin.';
+
+  @override
+  String handheldRefusedSoldOut(String names) {
+    return 'Tükendi: $names.';
+  }
+
+  @override
+  String handheldRefusedNotOnMenu(String names) {
+    return 'Artık menüde yok: $names.';
+  }
+
+  @override
+  String handheldRefusedLocked(String name) {
+    return '$name için kartla ödeme sürüyor.';
+  }
+
+  @override
+  String get handheldRefusedChanged => 'Masa değişti.';
+
+  @override
+  String get handheldRefusedFailed =>
+      'Kasa bunu kaydedemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get handheldRefusedNotAllowed => 'Buna izin verilmiyor.';
+
+  @override
+  String get handheldRefusedNoPrinter => 'Kasada fiş yazıcısı ayarlı değil.';
+
+  @override
+  String get handheldRefusedNothing => 'Yeni altında bir şey yok.';
+
+  @override
+  String handheldLineRemoved(String name) {
+    return '$name kaldırıldı.';
+  }
 }

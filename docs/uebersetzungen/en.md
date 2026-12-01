@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 857 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 871 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -1009,6 +1009,20 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bestellung an der Theke | Order at the counter | Handgerät: `handheldCounterNew` |
 | Küchenbon fehlt: {name} | Kitchen ticket missing: {name} | Handgerät: `handheldSlipMissing` |
 | {count, plural, one{1 Artikel unter Neu} other{{count} Artikel unter Neu}} | {count, plural, one{1 item under New} other{{count} items under New}} | Handgerät: `handheldNewCount` |
+| Karte | Menu | Handgerät: `handheldTabMenu` |
+| Bestellt ({count}) | Ordered ({count}) | Handgerät: `handheldTabOrdered` |
+| Wird gesendet … | Sending … | Handgerät: `handheldSending` |
+| {name}: bestellt. | {name}: ordered. | Handgerät: `handheldPlaced` |
+| Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | The menu has changed. Please check and send the order again. | Handgerät: `handheldRefusedMenuChanged` |
+| Ausverkauft: {names}. | Sold out: {names}. | Handgerät: `handheldRefusedSoldOut` |
+| Nicht mehr auf der Karte: {names}. | No longer on the menu: {names}. | Handgerät: `handheldRefusedNotOnMenu` |
+| An {name} läuft eine Kartenzahlung. | A card payment is in progress at {name}. | Handgerät: `handheldRefusedLocked` |
+| Der Tisch hat sich geändert. | The table has changed. | Handgerät: `handheldRefusedChanged` |
+| Die Kassa konnte das nicht speichern. Bitte noch einmal. | The register could not save this. Please try again. | Handgerät: `handheldRefusedFailed` |
+| Das ist nicht erlaubt. | This is not allowed. | Handgerät: `handheldRefusedNotAllowed` |
+| An der Kassa ist kein Bondrucker eingerichtet. | No receipt printer is set up at the register. | Handgerät: `handheldRefusedNoPrinter` |
+| Unter Neu liegt nichts. | There is nothing under New. | Handgerät: `handheldRefusedNothing` |
+| {name} entfernt. | {name} removed. | Handgerät: `handheldLineRemoved` |
 
 ## Verbindung zur Kassa
 
@@ -1105,5 +1119,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Handgerät: `handheldPairHint` | Am Handgerät die Kassa öffnen, „Als Handgerät verbinden“ tippen und diesen Code scannen. | On the handheld, open Kassa, tap “Connect as handheld” and scan this code. | Satz im Blatt mit dem QR-Code; "Kassa" ist der Name der App am Handgerät: "On the handheld, open Kassa, tap “Connect as handheld” and scan this code.". Passt das? |
 | Handgerät: `handheldPinPaused` | {n, plural, one{Zu viele falsche PINs. Noch 1 Sekunde.} other{Zu viele falsche PINs. Noch {n} Sekunden.}} | {n, plural, one{Too many wrong PINs. 1 second left.} other{Too many wrong PINs. {n} seconds left.}} | Hinweis am Handgerät nach fünf falschen PINs, zählt herunter (nicht in der Wortliste, abgeleitet): "Too many wrong PINs. 60 seconds left." Bitte jede Form lesen. Passt das? |
 | Handgerät: `handheldCounterNew` | Bestellung an der Theke | Order at the counter | Breite Taste mit Plus unter den Tischen am Handgerät, "+ Bestellung an der Theke" (nicht in der Wortliste, abgeleitet): "Order at the counter". Passt das? |
+| Handgerät: `handheldTabOrdered` | Bestellt ({count}) | Ordered ({count}) | Reiter in der Bestellung am Handgerät, "Bestellt (4)" (abgeleitet von "Bestellt"): "Ordered (4)". Passt das als Reiter? |
+| Handgerät: `handheldPlaced` | {name}: bestellt. | {name}: ordered. | Kurzer Satz nach "Bestellen" über den Tischen, "Tisch 5: bestellt." (nicht in der Wortliste): "Table 5: ordered.". Passt das? |
+| Handgerät: `handheldRefusedMenuChanged` | Die Speisekarte hat sich geändert. Bitte ansehen und noch einmal bestellen. | The menu has changed. Please check and send the order again. | Satz, wenn die Kassa "Bestellen" wegen einer geänderten Speisekarte ablehnt (nicht in der Wortliste): "The menu has changed. Please check and send the order again.". Passt das? |
+| Handgerät: `handheldRefusedChanged` | Der Tisch hat sich geändert. | The table has changed. | Satz "Der Tisch hat sich geändert." (auch für eine Bestellung an der Theke; nicht in der Wortliste): "The table has changed.". Passt das? |
 
 Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).
