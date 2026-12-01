@@ -9,7 +9,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../data/providers.dart' show selectedRoomProvider;
 import '../../domain/order.dart';
@@ -27,6 +26,7 @@ import '../../ui/station_texts.dart';
 import '../../ui/tokens.dart';
 import '../orders/room_tabs.dart';
 import '../orders/tables_filter.dart';
+import 'handheld_commands.dart';
 import 'handheld_drafts.dart';
 import 'handheld_table_tile.dart';
 
@@ -122,6 +122,13 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   String? _placed;
   Timer? _placedTimer;
 
+  /// Die Küchenbons, deren "Drucken" gerade unterwegs ist.
+  final _printing = <String>{};
+
+  /// Der Satz zu "Drucken" (Ablehnung oder keine Antwort), solange er steht.
+  String? _slipMessage;
+  Timer? _slipMessageTimer;
+
   @override
   void initState() {
     super.initState();
@@ -137,6 +144,7 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   void dispose() {
     _notYoursTimer?.cancel();
     _placedTimer?.cancel();
+    _slipMessageTimer?.cancel();
     super.dispose();
   }
 
@@ -149,13 +157,42 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
   }
 
   /// "Drucken" bei einem fehlenden Küchenbon: die Kassa druckt ihn noch
-  /// einmal. Gesendet wird einmal; nichts geht von selbst noch einmal.
-  void _print(String slipId) => unawaited(
-    ref.read(handheldClientProvider).send(
-      const Uuid().v4(),
-      PrintSlip(slipId: slipId),
-    ),
-  );
+  /// einmal. Gesendet wird über [sendOnce], also einmal; solange der Auftrag
+  /// unterwegs ist, nimmt die Taste keinen Tipp. Eine Ablehnung zeigt ihren
+  /// Satz, ohne Antwort steht "Keine Antwort von der Kassa.".
+  Future<void> _print(String slipId, String place) async {
+    if (_printing.contains(slipId)) return;
+    final l = L10n.of(context);
+    setState(() => _printing.add(slipId));
+    RemoteAnswer? answer;
+    try {
+      answer = await sendOnce(ref, PrintSlip(slipId: slipId));
+    } on Object {
+      answer = null;
+    }
+    if (!mounted) return;
+    final message = answer == null
+        ? l.handheldNoAnswer
+        : answer.ok
+        ? null
+        : refusalText(
+            l,
+            answer.refusal!,
+            place: place,
+            data: answer.data,
+            person: (n) => nameIsolateIn(context, n),
+          );
+    _slipMessageTimer?.cancel();
+    setState(() {
+      _printing.remove(slipId);
+      _slipMessage = message;
+    });
+    if (message != null) {
+      _slipMessageTimer = Timer(KassaTokens.snackStay, () {
+        if (mounted) setState(() => _slipMessage = null);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +386,16 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                                   _SlipRow(
                                     key: ValueKey(s.slipId),
                                     text: _slipText(l, s, byId[s.orderId]),
-                                    onPrint: () => _print(s.slipId),
+                                    sending: _printing.contains(s.slipId),
+                                    onPrint: () => unawaited(
+                                      _print(
+                                        s.slipId,
+                                        switch (byId[s.orderId]) {
+                                          final o? => nameOf(o.kind, o.number),
+                                          null => l.tablesKitchenMissing,
+                                        },
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ],
@@ -404,7 +450,12 @@ class _HandheldTablesScreenState extends ConsumerState<HandheldTablesScreen> {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : KassaTokens.motionFade,
-                        child: _notYours != null
+                        child: _slipMessage != null
+                            ? _NotYoursStrip(
+                                key: const Key('hh-slip-message'),
+                                text: _slipMessage!,
+                              )
+                            : _notYours != null
                             ? _NotYoursStrip(
                                 key: const Key('hh-not-yours'),
                                 text: l.tablesNotYours(
@@ -574,12 +625,19 @@ class _Grid extends StatelessWidget {
   }
 }
 
-/// Eine Zeile "Küchenbon fehlt: Tisch 5" mit "Drucken" (`hh-slip-print`).
+/// Eine Zeile "Küchenbon fehlt: Tisch 5" mit "Drucken" (`hh-slip-print`);
+/// mit [sending] "Wird gesendet …" und kein Tipp.
 class _SlipRow extends StatelessWidget {
-  const _SlipRow({super.key, required this.text, required this.onPrint});
+  const _SlipRow({
+    super.key,
+    required this.text,
+    required this.onPrint,
+    this.sending = false,
+  });
 
   final String text;
   final VoidCallback onPrint;
+  final bool sending;
 
   @override
   Widget build(BuildContext context) {
@@ -618,7 +676,7 @@ class _SlipRow extends StatelessWidget {
             const SizedBox(width: KassaTokens.spaceMd),
             Pressable(
               key: const Key('hh-slip-print'),
-              onTap: onPrint,
+              onTap: sending ? null : onPrint,
               child: Container(
                 constraints: const BoxConstraints(
                   minWidth: KassaTokens.handheldMinTap,
@@ -637,7 +695,7 @@ class _SlipRow extends StatelessWidget {
                     Icon(LucideIcons.printer, size: 20, color: c.solidInk),
                     const SizedBox(width: KassaTokens.spaceSm),
                     Text(
-                      l.orderKitchenPrint,
+                      sending ? l.handheldSending : l.orderKitchenPrint,
                       maxLines: 1,
                       style: style.titleMedium!.copyWith(
                         fontWeight: FontWeight.w800,

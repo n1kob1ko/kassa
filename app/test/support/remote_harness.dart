@@ -155,6 +155,10 @@ class HarnessRunner extends CommandRunner {
   /// Jeder Auftrag, der hier ankam (Nummern, in der Reihenfolge).
   final runs = <String>[];
 
+  /// Wenn gesetzt: die Kassa antwortet auf den nächsten Auftrag einmal so,
+  /// ohne ihn auszuführen (etwa eine Ablehnung, Stufe 4b-1, Task 14).
+  RemoteAnswer? answerNext;
+
   @override
   Future<RemoteAnswer> run(
     String commandId,
@@ -163,6 +167,11 @@ class HarnessRunner extends CommandRunner {
     required Staff staff,
   }) async {
     runs.add(commandId);
+    final fixed = answerNext;
+    if (fixed != null) {
+      answerNext = null;
+      return fixed;
+    }
     final before = beforeRun;
     if (before != null) {
       beforeRun = null;
