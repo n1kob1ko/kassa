@@ -201,6 +201,30 @@ enum ReceiptPaymentKind { cash, card, mixed }
 /// Übungs-Bon. Die einzige Stelle dieser Regel, für Abgleich und Gutscheine.
 bool isTestChainMode(String? chainMode) => chainMode != 'live';
 
+/// Welche Bons ein Sammelbeleg erfasst: die Bons mit Ausfall-Vermerk seit
+/// dem vorigen Sammelbeleg der Kette (Erlass des BMF vom 2.1.2026, 3.6.1:
+/// Beginn und Ende des Ausfalls müssen aus dem Beleg hervorgehen).
+final class OutageSpan {
+  const OutageSpan({
+    required this.firstNumber,
+    required this.firstAt,
+    required this.lastNumber,
+    required this.lastAt,
+    required this.count,
+  });
+
+  /// Nummer und Zeit des ersten Bons mit Ausfall-Vermerk.
+  final int firstNumber;
+  final DateTime firstAt;
+
+  /// Nummer und Zeit des letzten Bons mit Ausfall-Vermerk.
+  final int lastNumber;
+  final DateTime lastAt;
+
+  /// So viele Bons tragen den Vermerk.
+  final int count;
+}
+
 /// Was das Protokoll der Signatur zu einem Bon weiß.
 final class RksvStamp {
   const RksvStamp({
@@ -208,6 +232,7 @@ final class RksvStamp {
     required this.qrText,
     required this.damaged,
     required this.probe,
+    this.outage,
   });
 
   /// Kassen-Kennung der Kette.
@@ -221,6 +246,9 @@ final class RksvStamp {
 
   /// Wahr bei der Probe-Signatur.
   final bool probe;
+
+  /// Nur beim Sammelbeleg: die Bons, die er erfasst; sonst `null`.
+  final OutageSpan? outage;
 }
 
 class Receipt {

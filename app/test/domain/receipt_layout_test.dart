@@ -247,6 +247,50 @@ void main() {
     }
   });
 
+  test('Sammelbeleg nennt Beginn und Ende des Ausfalls unter dem Titel '
+      '(Erlass 2026, 3.6.1)', () {
+    final r = Receipt(
+      id: 'c',
+      number: 44,
+      createdAt: DateTime(2026, 12, 10, 12, 9),
+      staffId: 's',
+      staffName: 'Anna',
+      businessDayId: null,
+      kind: ReceiptKind.collective,
+      lines: const [],
+      payments: const [],
+      rksv: RksvStamp(
+        cashBoxId: 'K7QM2XB4HN',
+        qrText: _qrText,
+        damaged: false,
+        probe: false,
+        outage: OutageSpan(
+          firstNumber: 41,
+          firstAt: DateTime(2026, 12, 10, 12, 3, 7),
+          lastNumber: 43,
+          lastAt: DateTime(2026, 12, 10, 12, 5, 30),
+          count: 3,
+        ),
+      ),
+      goodsCents: 0,
+      depositCents: 0,
+      totalCents: 0,
+    );
+    final t = texts(layoutReceipt(r, business));
+    final at = t.indexOf('SAMMELBELEG');
+    expect(t.sublist(at + 1, at + 5), [
+      'Ausfall der Sicherheitseinrichtung',
+      'Beginn: Bon Nr. 41, 10.12.2026 12:03',
+      'Ende: Bon Nr. 43, 10.12.2026 12:05',
+      'Belege ohne Signatur: 3',
+    ]);
+    expect(t[at + 5], startsWith('Bon Nr. 44'));
+    // Auf 58-mm-Papier (32 Zeichen) umbrochen, keine Zeile zu lang.
+    final narrow = texts(layoutReceipt(r, business, columns: 32));
+    expect(narrow.every((x) => x.length <= 32), isTrue);
+    expect(narrow, contains('Belege ohne Signatur: 3'));
+  });
+
   test('Barbon: Kopf, Zeilen, Pfand, Summe, Steuer, Zahlung, Ende', () async {
     final r = await saleOf(cart, given: 2000);
     final d = layoutReceipt(r, business);

@@ -14,6 +14,7 @@ import '../../data/station_settings.dart';
 import '../../devices/printer.dart';
 import '../../domain/cart.dart' show isDepositReturnItemId;
 import '../../domain/discount.dart';
+import '../../domain/print_builder.dart' show dateTimeText;
 import '../../domain/receipt.dart';
 import '../../domain/receipt_layout.dart'
     show givenChangePayment, isPayoutReceipt;
@@ -1019,6 +1020,37 @@ class _SignatureBlock extends StatelessWidget {
                 ] else if (stamp.probe) ...[
                   Text(l.bonsProbeSignature, style: small),
                   Text(l.bonsQrOnPaper, style: small),
+                ],
+                // Der Sammelbeleg nennt die Bons des Ausfalls (Erlass des
+                // BMF vom 2.1.2026, 3.6.1).
+                if (stamp.outage case final o?) ...[
+                  const SizedBox(height: KassaTokens.spaceXs),
+                  Text(
+                    l.bonsOutageTitle,
+                    key: const Key('receipt-outage'),
+                    style: small.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.ink,
+                    ),
+                  ),
+                  Text(
+                    l.bonsOutageStart(
+                      ltrIsolate(context, '${o.firstNumber}'),
+                      ltrIsolate(context, dateTimeText(o.firstAt)),
+                    ),
+                    style: small,
+                  ),
+                  Text(
+                    l.bonsOutageEnd(
+                      ltrIsolate(context, '${o.lastNumber}'),
+                      ltrIsolate(context, dateTimeText(o.lastAt)),
+                    ),
+                    style: small,
+                  ),
+                  Text(
+                    l.bonsOutageCount(ltrIsolate(context, '${o.count}')),
+                    style: small,
+                  ),
                 ],
               ],
             ),

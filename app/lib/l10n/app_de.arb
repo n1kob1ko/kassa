@@ -923,6 +923,43 @@
   "@bonsDeviceFailed": {
     "description": "Die Signatur war beim Bon ausgefallen."
   },
+  "bonsOutageTitle": "Ausfall der Sicherheitseinrichtung",
+  "@bonsOutageTitle": {
+    "description": "Sammelbeleg in Bons: Überschrift zu den Bons des Ausfalls, die er erfasst."
+  },
+  "bonsOutageStart": "Beginn: Bon Nr. {number}, {time}",
+  "@bonsOutageStart": {
+    "description": "Sammelbeleg: erster Bon des Ausfalls; time ist \"10.12.2026 12:03\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsOutageEnd": "Ende: Bon Nr. {number}, {time}",
+  "@bonsOutageEnd": {
+    "description": "Sammelbeleg: letzter Bon des Ausfalls; time ist \"10.12.2026 12:05\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bonsOutageCount": "Bons ohne Signatur: {count}",
+  "@bonsOutageCount": {
+    "description": "Sammelbeleg: so viele Bons tragen den Ausfall-Vermerk.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "bonsProbeSignature": "Testbon mit Probe-Signatur.",
   "@bonsProbeSignature": {
     "description": "Testbon mit Probe-Signatur."

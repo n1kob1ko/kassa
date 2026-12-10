@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -145,7 +146,8 @@ class L10nEn extends L10n {
   String get kassaEmptyTitle => 'Nothing rung up yet';
 
   @override
-  String get kassaEmptyHint => 'Tap an item. Each tap adds it to the receipt once.';
+  String get kassaEmptyHint =>
+      'Tap an item. Each tap adds it to the receipt once.';
 
   @override
   String get kassaTotal => 'Total';
@@ -248,7 +250,8 @@ class L10nEn extends L10n {
   String get kassaChange => 'Change';
 
   @override
-  String get kassaSaveFailed => 'The receipt could not be saved. Please try again.';
+  String get kassaSaveFailed =>
+      'The receipt could not be saved. Please try again.';
 
   @override
   String get kassaFinish => 'Complete';
@@ -260,7 +263,8 @@ class L10nEn extends L10n {
   String get kassaWaitingForCard => 'Waiting for card';
 
   @override
-  String get kassaCardHint => 'The customer holds their card or phone to the reader.';
+  String get kassaCardHint =>
+      'The customer holds their card or phone to the reader.';
 
   @override
   String get kassaPaid => 'Paid';
@@ -315,16 +319,20 @@ class L10nEn extends L10n {
   String get cardCancelled => 'Card payment cancelled.';
 
   @override
-  String get cardNoInternet => 'No internet. Card payment is not possible right now.';
+  String get cardNoInternet =>
+      'No internet. Card payment is not possible right now.';
 
   @override
-  String get cardNotLoggedIn => 'SumUp is not signed in. Please sign in under Settings.';
+  String get cardNotLoggedIn =>
+      'SumUp is not signed in. Please sign in under Settings.';
 
   @override
-  String get cardNoReader => 'No card reader connected. Please connect one under Settings.';
+  String get cardNoReader =>
+      'No card reader connected. Please connect one under Settings.';
 
   @override
-  String get cardPermission => 'Kassa needs permission for Bluetooth and location.';
+  String get cardPermission =>
+      'Kassa needs permission for Bluetooth and location.';
 
   @override
   String get cardFailed => 'The card payment didn\'t work.';
@@ -338,10 +346,12 @@ class L10nEn extends L10n {
   String get printNotSetUp => 'No receipt printer set up.';
 
   @override
-  String get printUnreachable => 'Printer not ready. Is it switched on and connected?';
+  String get printUnreachable =>
+      'Printer not ready. Is it switched on and connected?';
 
   @override
-  String get printNoPermission => 'Kassa is not allowed to use the printer. Please grant permission.';
+  String get printNoPermission =>
+      'Kassa is not allowed to use the printer. Please grant permission.';
 
   @override
   String get printPaperOut => 'Printer not ready. Out of paper.';
@@ -361,10 +371,12 @@ class L10nEn extends L10n {
   String get outageSellOn => 'You can keep selling as usual.';
 
   @override
-  String get outageKeepsWorking => 'Kassa keeps working. Please tell the manager.';
+  String get outageKeepsWorking =>
+      'Kassa keeps working. Please tell the manager.';
 
   @override
-  String get outageRejected => 'A-Trust rejected the login details. Please get the manager.';
+  String get outageRejected =>
+      'A-Trust rejected the login details. Please get the manager.';
 
   @override
   String get outageNotYet => 'Not working yet.';
@@ -402,7 +414,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get unclearUnreadable => 'The receipt can no longer be rebuilt because the menu has changed. Choose No. If the money arrived at SumUp, refund it in the SumUp app and charge again.';
+  String get unclearUnreadable =>
+      'The receipt can no longer be rebuilt because the menu has changed. Choose No. If the money arrived at SumUp, refund it in the SumUp app and charge again.';
 
   @override
   String get unclearFailed => 'That didn\'t work. Please try again.';
@@ -414,16 +427,20 @@ class L10nEn extends L10n {
   String get unclearNo => 'No, it didn\'t arrive';
 
   @override
-  String get unclearEffectPaidPrint => 'Kassa records the receipt as a card payment and prints it.';
+  String get unclearEffectPaidPrint =>
+      'Kassa records the receipt as a card payment and prints it.';
 
   @override
-  String get unclearEffectPaid => 'Kassa records the receipt as a card payment.';
+  String get unclearEffectPaid =>
+      'Kassa records the receipt as a card payment.';
 
   @override
-  String get unclearEffectRestore => 'Kassa discards the payment and puts the items back on the receipt.';
+  String get unclearEffectRestore =>
+      'Kassa discards the payment and puts the items back on the receipt.';
 
   @override
-  String get unclearEffectDiscard => 'Kassa discards the payment. The current receipt stays as it is.';
+  String get unclearEffectDiscard =>
+      'Kassa discards the payment. The current receipt stays as it is.';
 
   @override
   String get unclearConfirm => 'Confirm';
@@ -620,7 +637,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get bonsVoidedNotCounted => 'Voided. This receipt does not count towards revenue.';
+  String get bonsVoidedNotCounted =>
+      'Voided. This receipt does not count towards revenue.';
 
   @override
   String bonsVoidedByNotCounted(String name) {
@@ -639,6 +657,24 @@ class L10nEn extends L10n {
   String get bonsDeviceFailed => 'Signature device failed';
 
   @override
+  String get bonsOutageTitle => 'Signature device outage';
+
+  @override
+  String bonsOutageStart(String number, String time) {
+    return 'Start: receipt no. $number, $time';
+  }
+
+  @override
+  String bonsOutageEnd(String number, String time) {
+    return 'End: receipt no. $number, $time';
+  }
+
+  @override
+  String bonsOutageCount(String count) {
+    return 'Receipts without signature: $count';
+  }
+
+  @override
   String get bonsProbeSignature => 'Test receipt with trial signature.';
 
   @override
@@ -648,10 +684,12 @@ class L10nEn extends L10n {
   String get bonsVoidFailed => 'The void could not be saved. Please try again.';
 
   @override
-  String get bonsVoidOlderThanProbe => 'This receipt is older than the trial signature and cannot be voided.';
+  String get bonsVoidOlderThanProbe =>
+      'This receipt is older than the trial signature and cannot be voided.';
 
   @override
-  String get bonsVoidFromTestTime => 'This receipt is from the test period and cannot be voided.';
+  String get bonsVoidFromTestTime =>
+      'This receipt is from the test period and cannot be voided.';
 
   @override
   String bonsVoidQuestion(int number) {
@@ -664,7 +702,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get bonsVoidCardHint => 'The money is not refunded automatically. Please refund the payment in the SumUp app.';
+  String get bonsVoidCardHint =>
+      'The money is not refunded automatically. Please refund the payment in the SumUp app.';
 
   @override
   String get bonsVoidConfirmCard => 'Void, I\'ll refund in SumUp';
@@ -736,7 +775,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile => 'Names, photos and new items come from the menu file.';
+  String get itemsFromMenuFile =>
+      'Names, photos and new items come from the menu file.';
 
   @override
   String get itemsWriteFailed => 'That didn\'t work. Please try again.';
@@ -899,7 +939,8 @@ class L10nEn extends L10n {
   String get closeFloatTitle => 'Float';
 
   @override
-  String get closeFloatQuestionDrawer => 'How much float was in the drawer this morning?';
+  String get closeFloatQuestionDrawer =>
+      'How much float was in the drawer this morning?';
 
   @override
   String get closeFloatQuestion => 'How much float was there this morning?';
@@ -955,7 +996,8 @@ class L10nEn extends L10n {
   String get closeDifferenceToExpected => 'Difference to expected';
 
   @override
-  String get closeLeaveQuestionDrawer => 'How much stays in the drawer as float?';
+  String get closeLeaveQuestionDrawer =>
+      'How much stays in the drawer as float?';
 
   @override
   String get closeLeaveQuestion => 'How much stays as float?';
@@ -982,7 +1024,8 @@ class L10nEn extends L10n {
   String get closeNoOpenDay => 'There is no open day.';
 
   @override
-  String get closeNextDayStarts => 'The next day starts with the first receipt.';
+  String get closeNextDayStarts =>
+      'The next day starts with the first receipt.';
 
   @override
   String closeTakenOut(String amount) {
@@ -1026,7 +1069,8 @@ class L10nEn extends L10n {
   String get closeClosedPill => 'Closed';
 
   @override
-  String get closeLoadFailed => 'That didn\'t work. Please open this area again.';
+  String get closeLoadFailed =>
+      'That didn\'t work. Please open this area again.';
 
   @override
   String get closeDrawer => 'Cash drawer';
@@ -1184,7 +1228,8 @@ class L10nEn extends L10n {
   String get closeSignatureMonth => 'Monthly signature receipt';
 
   @override
-  String get closeSignatureComes => 'Comes automatically with the next receipt.';
+  String get closeSignatureComes =>
+      'Comes automatically with the next receipt.';
 
   @override
   String closeSignatureCreated(String date, String time, int number) {
@@ -1257,7 +1302,8 @@ class L10nEn extends L10n {
   String get settingsView => 'Appearance';
 
   @override
-  String get settingsViewHelp => 'Dark is easier on the eyes in the evening and in dark rooms.';
+  String get settingsViewHelp =>
+      'Dark is easier on the eyes in the evening and in dark rooms.';
 
   @override
   String get settingsThemeSystem => 'Like the tablet';
@@ -1328,21 +1374,24 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get settingsKindPlanLocked => 'Restaurant is a separate plan. Ask your provider.';
+  String get settingsKindPlanLocked =>
+      'Restaurant is a separate plan. Ask your provider.';
 
   @override
   String settingsKindPlanPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Your plan is Snack bar. The register switches to Snack bar once the $count open orders are paid or cancelled.',
+      other:
+          'Your plan is Snack bar. The register switches to Snack bar once the $count open orders are paid or cancelled.',
       one: 'Your plan is Snack bar. The register switches to Snack bar once the open order is paid or cancelled.',
     );
     return '$_temp0';
   }
 
   @override
-  String get settingsKindPlanRestaurant => 'Your plan is Restaurant. You can set a single register to Snack bar, for example at the pick-up counter.';
+  String get settingsKindPlanRestaurant =>
+      'Your plan is Restaurant. You can set a single register to Snack bar, for example at the pick-up counter.';
 
   @override
   String get settingsTables => 'Tables';
@@ -1366,7 +1415,8 @@ class L10nEn extends L10n {
   String get settingsInvoice => 'Invoice to a business';
 
   @override
-  String get settingsInvoiceInfo => 'Print the receipt with the customer\'s name and address';
+  String get settingsInvoiceInfo =>
+      'Print the receipt with the customer\'s name and address';
 
   @override
   String get settingsReceiptTitle => 'Customer receipt';
@@ -1387,13 +1437,16 @@ class L10nEn extends L10n {
   String get settingsReceiptDigital => 'Digital, print on request';
 
   @override
-  String get settingsReceiptDigitalInfo => 'Show the QR code, print only on tap';
+  String get settingsReceiptDigitalInfo =>
+      'Show the QR code, print only on tap';
 
   @override
-  String get settingsReceiptNeedsServer => 'Only works when Kassa is connected to the server.';
+  String get settingsReceiptNeedsServer =>
+      'Only works when Kassa is connected to the server.';
 
   @override
-  String get settingsReceiptQrHint => 'The customer must be able to see the QR code on the screen.';
+  String get settingsReceiptQrHint =>
+      'The customer must be able to see the QR code on the screen.';
 
   @override
   String settingsVersion(String version) {
@@ -1446,7 +1499,8 @@ class L10nEn extends L10n {
   String get settingsKitchenLanguage => 'Kitchen ticket language';
 
   @override
-  String get settingsKitchenNoPrinter => 'No kitchen printer set up. No kitchen ticket will print.';
+  String get settingsKitchenNoPrinter =>
+      'No kitchen printer set up. No kitchen ticket will print.';
 
   @override
   String get settingsKitchenCategories => 'Categories for the kitchen';
@@ -1482,10 +1536,12 @@ class L10nEn extends L10n {
   String get kassaKitchenPrinted => 'Kitchen ticket printed.';
 
   @override
-  String get bonsKitchenNothing => 'Nothing on this receipt is for the kitchen.';
+  String get bonsKitchenNothing =>
+      'Nothing on this receipt is for the kitchen.';
 
   @override
-  String get settingsKitchenNoReceiptPrinter => 'No receipt printer set up. No kitchen ticket will print.';
+  String get settingsKitchenNoReceiptPrinter =>
+      'No receipt printer set up. No kitchen ticket will print.';
 
   @override
   String kassaKitchenLateMore(int count) {
@@ -1656,7 +1712,8 @@ class L10nEn extends L10n {
   String get discountApply => 'Apply';
 
   @override
-  String get discountLineHint => 'For a single line, tap that line on the receipt.';
+  String get discountLineHint =>
+      'For a single line, tap that line on the receipt.';
 
   @override
   String discountRowPercent(int percent, String reason) {
@@ -1721,7 +1778,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get kassaDepositReturnDenied => 'Deposit return is not enabled for you.';
+  String get kassaDepositReturnDenied =>
+      'Deposit return is not enabled for you.';
 
   @override
   String get kassaPayOutDone => 'Pay out';
@@ -1747,7 +1805,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get voucherNotWithRedeem => 'This receipt is being paid with a voucher.';
+  String get voucherNotWithRedeem =>
+      'This receipt is being paid with a voucher.';
 
   @override
   String get voucherCode => 'Code';
@@ -1798,7 +1857,8 @@ class L10nEn extends L10n {
   String get voucherPrint => 'Print voucher';
 
   @override
-  String get bonsVoidVoucherRedeemed => 'The voucher has already been redeemed. This receipt cannot be voided.';
+  String get bonsVoidVoucherRedeemed =>
+      'The voucher has already been redeemed. This receipt cannot be voided.';
 
   @override
   String get bonsVoucherPrinted => 'Voucher printed';
@@ -1841,7 +1901,8 @@ class L10nEn extends L10n {
   String get voucherLiveOnly => 'This voucher is not valid in test mode.';
 
   @override
-  String get voucherAlreadyOnReceipt => 'This voucher is already on the receipt.';
+  String get voucherAlreadyOnReceipt =>
+      'This voucher is already on the receipt.';
 
   @override
   String get kassaDue => 'Still to pay';
@@ -1881,7 +1942,8 @@ class L10nEn extends L10n {
   String get invoicePrinted => 'Invoice printed.';
 
   @override
-  String get invoiceHint400 => 'Over 400 €: An invoice needs the customer\'s name and address.';
+  String get invoiceHint400 =>
+      'Over 400 €: An invoice needs the customer\'s name and address.';
 
   @override
   String get customerPickerTitle => 'Choose business customer';
@@ -1929,7 +1991,8 @@ class L10nEn extends L10n {
   String get customerAddressMissing => 'Please enter the address.';
 
   @override
-  String get customerVatIdMissing => 'Over 10,000 € the invoice needs the customer\'s VAT ID.';
+  String get customerVatIdMissing =>
+      'Over 10,000 € the invoice needs the customer\'s VAT ID.';
 
   @override
   String get customerTooLong => 'The text is too long.';
@@ -1944,7 +2007,8 @@ class L10nEn extends L10n {
   String get kassaReceiptOfflinePrinted => 'No internet, printing receipt.';
 
   @override
-  String get kassaReceiptOfflineLater => 'No internet: the digital receipt will be available later.';
+  String get kassaReceiptOfflineLater =>
+      'No internet: the digital receipt will be available later.';
 
   @override
   String get bonsDeliveryTitle => 'Receipt';
@@ -2151,7 +2215,8 @@ class L10nEn extends L10n {
   String get orderCancelBack => 'Back';
 
   @override
-  String get orderCancelChefOnly => 'Only the manager can cancel ordered items.';
+  String get orderCancelChefOnly =>
+      'Only the manager can cancel ordered items.';
 
   @override
   String get orderPayAll => 'All';
@@ -2190,7 +2255,13 @@ class L10nEn extends L10n {
   String get orderSplitBillEmpty => 'Tap an item at the table to put it here.';
 
   @override
-  String orderSplitRow(int quantity, String details, String amount, String column, String target) {
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
     return '$quantity times $details, $amount euros, $column, tap moves to $target';
   }
 
@@ -2245,10 +2316,12 @@ class L10nEn extends L10n {
   String get orderInterimPrinted => 'Interim bill printed.';
 
   @override
-  String get orderInterimNotRecorded => 'The interim bill is printed but not in the log.';
+  String get orderInterimNotRecorded =>
+      'The interim bill is printed but not in the log.';
 
   @override
-  String get orderInterimFailed => 'The interim bill did not work. Please try again.';
+  String get orderInterimFailed =>
+      'The interim bill did not work. Please try again.';
 
   @override
   String get orderMoveNoFreeTable => 'No table is free.';
@@ -2325,7 +2398,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get bonsVoidReopensCounter => 'The lines will then be open again as an order at the counter.';
+  String get bonsVoidReopensCounter =>
+      'The lines will then be open again as an order at the counter.';
 
   @override
   String get kitchenStationBar => 'BAR';
@@ -2419,7 +2493,8 @@ class L10nEn extends L10n {
   String get stationOwnPrinter => 'Own printer';
 
   @override
-  String get stationNoPrinter => 'No printer set up. No kitchen ticket will print from this station.';
+  String get stationNoPrinter =>
+      'No printer set up. No kitchen ticket will print from this station.';
 
   @override
   String get stationRemove => 'Remove station';
@@ -2450,7 +2525,8 @@ class L10nEn extends L10n {
   String get courseSetting => 'Courses';
 
   @override
-  String get courseSettingHelp => 'Order starter and main course together. The kitchen waits until you fire the course.';
+  String get courseSettingHelp =>
+      'Order starter and main course together. The kitchen waits until you fire the course.';
 
   @override
   String courseBlocked(int count) {
@@ -2690,7 +2766,8 @@ class L10nEn extends L10n {
   String get allergenReset => 'Set back to not recorded';
 
   @override
-  String get allergenResetQuestion => 'Delete the recorded allergens? The item will then be back to “Not recorded”.';
+  String get allergenResetQuestion =>
+      'Delete the recorded allergens? The item will then be back to “Not recorded”.';
 
   @override
   String get allergenResetBack => 'Back';
@@ -2750,7 +2827,8 @@ class L10nEn extends L10n {
   String get allergenPrinted => 'Allergen list printed.';
 
   @override
-  String get allergenSoldOutNone => 'None of the 14 main allergens (according to the menu)';
+  String get allergenSoldOutNone =>
+      'None of the 14 main allergens (according to the menu)';
 
   @override
   String get allergenSoldOutUnknown => 'Allergens not recorded';
@@ -2796,13 +2874,15 @@ class L10nEn extends L10n {
   String get staffCardLogout => 'Log out after every order';
 
   @override
-  String get staffCardLogoutHelp => 'After ordering and after taking payment, the register asks for the PIN again.';
+  String get staffCardLogoutHelp =>
+      'After ordering and after taking payment, the register asks for the PIN again.';
 
   @override
   String get staffCardTipPayout => 'Card tips are paid out in cash';
 
   @override
-  String get staffCardTipPayoutHelp => 'The settlement then deducts them from “Cash to hand in”.';
+  String get staffCardTipPayoutHelp =>
+      'The settlement then deducts them from “Cash to hand in”.';
 
   @override
   String tablesNotYours(String name, String owner) {
@@ -2886,7 +2966,8 @@ class L10nEn extends L10n {
   String get setupHandheldHint => 'With the code from the register';
 
   @override
-  String get handheldScanHint => 'Scan the code at the register: Settings, Handhelds, Connect handheld.';
+  String get handheldScanHint =>
+      'Scan the code at the register: Settings, Handhelds, Connect handheld.';
 
   @override
   String get handheldBack => 'Back';
@@ -2900,10 +2981,12 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldUnreachable => 'The register can\'t be reached on this Wi-Fi.';
+  String get handheldUnreachable =>
+      'The register can\'t be reached on this Wi-Fi.';
 
   @override
-  String get handheldCodeExpired => 'This code is no longer valid. Show a new code at the register.';
+  String get handheldCodeExpired =>
+      'This code is no longer valid. Show a new code at the register.';
 
   @override
   String handheldNeedsVersion(String version) {
@@ -2939,7 +3022,8 @@ class L10nEn extends L10n {
   String get handheldCardTitle => 'Handhelds';
 
   @override
-  String get handheldCardHelp => 'Waiters order at the table with a phone. The register must stay on.';
+  String get handheldCardHelp =>
+      'Waiters order at the table with a phone. The register must stay on.';
 
   @override
   String get handheldCardPair => 'Connect handheld';
@@ -2956,7 +3040,8 @@ class L10nEn extends L10n {
   String get handheldCardNeverSeen => 'not connected';
 
   @override
-  String get handheldCardListenError => 'The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.';
+  String get handheldCardListenError =>
+      'The register cannot listen on the Wi-Fi. Handhelds are not connecting right now.';
 
   @override
   String get handheldCardRemove => 'Remove';
@@ -2972,10 +3057,12 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldPairHint => 'On the handheld, open Kassa, tap “Connect as handheld” and scan this code.';
+  String get handheldPairHint =>
+      'On the handheld, open Kassa, tap “Connect as handheld” and scan this code.';
 
   @override
-  String get handheldPairValid => 'The code is valid for five minutes and for one device.';
+  String get handheldPairValid =>
+      'The code is valid for five minutes and for one device.';
 
   @override
   String get handheldPairClose => 'Close';
@@ -3045,7 +3132,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldRefusedMenuChanged => 'The menu has changed. Please check and send the order again.';
+  String get handheldRefusedMenuChanged =>
+      'The menu has changed. Please check and send the order again.';
 
   @override
   String handheldRefusedSoldOut(String names) {
@@ -3066,13 +3154,15 @@ class L10nEn extends L10n {
   String get handheldRefusedChanged => 'The table has changed.';
 
   @override
-  String get handheldRefusedFailed => 'The register could not save this. Please try again.';
+  String get handheldRefusedFailed =>
+      'The register could not save this. Please try again.';
 
   @override
   String get handheldRefusedNotAllowed => 'This is not allowed.';
 
   @override
-  String get handheldRefusedNoPrinter => 'No receipt printer is set up at the register.';
+  String get handheldRefusedNoPrinter =>
+      'No receipt printer is set up at the register.';
 
   @override
   String get handheldRefusedNothing => 'There is nothing under New.';
@@ -3088,7 +3178,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldNoAnswer => 'No answer from the register. The screen shows what applies.';
+  String get handheldNoAnswer =>
+      'No answer from the register. The screen shows what applies.';
 
   @override
   String handheldInterimSent(String name) {
@@ -3109,10 +3200,12 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldPlaceWaiting => 'Not in the kitchen yet. Waiting for the register …';
+  String get handheldPlaceWaiting =>
+      'Not in the kitchen yet. Waiting for the register …';
 
   @override
-  String get handheldInDoubt => 'Whether the order arrived will show as soon as the register answers.';
+  String get handheldInDoubt =>
+      'Whether the order arrived will show as soon as the register answers.';
 
   @override
   String handheldNotPlacedYet(String name) {
@@ -3125,7 +3218,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldNotFound => 'Register not found. Is the register on and on the same Wi-Fi?';
+  String get handheldNotFound =>
+      'Register not found. Is the register on and on the same Wi-Fi?';
 
   @override
   String get handheldSearchAgain => 'Search again';
@@ -3134,7 +3228,8 @@ class L10nEn extends L10n {
   String get handheldRescan => 'Scan again';
 
   @override
-  String get handheldRemoved => 'This handheld is no longer signed in at the register.';
+  String get handheldRemoved =>
+      'This handheld is no longer signed in at the register.';
 
   @override
   String get handheldTryAgain => 'Try again';
@@ -3143,7 +3238,8 @@ class L10nEn extends L10n {
   String get handheldSignInAgain => 'Please log in again.';
 
   @override
-  String get handheldRefusedCounting => 'The register is closing the day. Please wait a moment.';
+  String get handheldRefusedCounting =>
+      'The register is closing the day. Please wait a moment.';
 
   @override
   String get handheldPayAtRegister => 'Please take payment at the register.';
@@ -3186,13 +3282,16 @@ class L10nEn extends L10n {
   String get handheldPaidPrinting => 'The receipt is printing at the register.';
 
   @override
-  String get handheldPaidOfflinePrinting => 'No internet. The receipt is printing at the register.';
+  String get handheldPaidOfflinePrinting =>
+      'No internet. The receipt is printing at the register.';
 
   @override
-  String get handheldPaidPrintAtRegister => 'Please print the receipt at the register.';
+  String get handheldPaidPrintAtRegister =>
+      'Please print the receipt at the register.';
 
   @override
-  String get handheldPayNotStored => 'This handheld could not save the payment. Please take payment at the register.';
+  String get handheldPayNotStored =>
+      'This handheld could not save the payment. Please take payment at the register.';
 
   @override
   String get handheldPaidScan => 'The guest scans the code.';
@@ -3208,7 +3307,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get handheldPayInDoubt => 'Whether the payment was booked will show as soon as the register answers.';
+  String get handheldPayInDoubt =>
+      'Whether the payment was booked will show as soon as the register answers.';
 
   @override
   String handheldPayLineSent(String name) {
@@ -3253,5 +3353,6 @@ class L10nEn extends L10n {
   String get handheldSettlementNoAnswer => 'No answer from the register.';
 
   @override
-  String get handheldSettlementPrinting => 'The settlement is printing at the register.';
+  String get handheldSettlementPrinting =>
+      'The settlement is printing at the register.';
 }

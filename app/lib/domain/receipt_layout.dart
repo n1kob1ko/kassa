@@ -70,6 +70,14 @@ List<PrintOp> layoutReceipt(
     }
   } else if (special != null) {
     b.text(special.toUpperCase(), align: PrintAlign.center, bold: true);
+    // Der Sammelbeleg nennt die Bons des Ausfalls (Erlass des BMF vom
+    // 2.1.2026, 3.6.1).
+    final outage = r.rksv?.outage;
+    if (outage != null) {
+      for (final line in outageLines(outage)) {
+        b.centered(line);
+      }
+    }
   }
 
   // 4. Bon-Kopf
@@ -321,3 +329,11 @@ List<PrintOp> layoutSetupFacts(
     ..add(const PrintCut());
   return b.ops;
 }
+
+/// Die Zeilen des Sammelbelegs zum Ausfall, deutsch, wie am Papier.
+List<String> outageLines(OutageSpan o) => [
+  'Ausfall der Sicherheitseinrichtung',
+  'Beginn: Bon Nr. ${o.firstNumber}, ${dateTimeText(o.firstAt)}',
+  'Ende: Bon Nr. ${o.lastNumber}, ${dateTimeText(o.lastAt)}',
+  'Belege ohne Signatur: ${o.count}',
+];

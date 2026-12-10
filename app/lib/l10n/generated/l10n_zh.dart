@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -401,7 +402,8 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get unclearUnreadable => '菜单已更改，小票无法再重建。请选择“否”。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
+  String get unclearUnreadable =>
+      '菜单已更改，小票无法再重建。请选择“否”。如果款项已到 SumUp，请在 SumUp 应用中退款并重新收款。';
 
   @override
   String get unclearFailed => '未成功，请重试。';
@@ -636,6 +638,24 @@ class L10nZh extends L10n {
 
   @override
   String get bonsDeviceFailed => '安全装置故障';
+
+  @override
+  String get bonsOutageTitle => '安全装置故障期间';
+
+  @override
+  String bonsOutageStart(String number, String time) {
+    return '开始：$number 号小票，$time';
+  }
+
+  @override
+  String bonsOutageEnd(String number, String time) {
+    return '结束：$number 号小票，$time';
+  }
+
+  @override
+  String bonsOutageCount(String count) {
+    return '无签名小票：$count';
+  }
 
   @override
   String get bonsProbeSignature => '带试用签名的测试小票。';
@@ -2183,7 +2203,13 @@ class L10nZh extends L10n {
   String get orderSplitBillEmpty => '点一下桌上的菜品，放到这里。';
 
   @override
-  String orderSplitRow(int quantity, String details, String amount, String column, String target) {
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
     return '$quantity份$details，$amount欧元，$column，点按移到$target';
   }
 

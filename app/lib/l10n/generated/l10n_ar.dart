@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -149,7 +150,8 @@ class L10nAr extends L10n {
   String get kassaEmptyTitle => 'لا توجد أصناف بعد';
 
   @override
-  String get kassaEmptyHint => 'اضغط على صنف. كل ضغطة تضيفه مرة واحدة إلى الفاتورة.';
+  String get kassaEmptyHint =>
+      'اضغط على صنف. كل ضغطة تضيفه مرة واحدة إلى الفاتورة.';
 
   @override
   String get kassaTotal => 'الإجمالي';
@@ -322,10 +324,12 @@ class L10nAr extends L10n {
   String get cardNoInternet => 'لا يوجد إنترنت. الدفع بالبطاقة غير ممكن الآن.';
 
   @override
-  String get cardNotLoggedIn => 'SumUp غير مسجَّل الدخول. يرجى تسجيل الدخول من الإعدادات.';
+  String get cardNotLoggedIn =>
+      'SumUp غير مسجَّل الدخول. يرجى تسجيل الدخول من الإعدادات.';
 
   @override
-  String get cardNoReader => 'لا يوجد قارئ بطاقات متصل. يرجى توصيله من الإعدادات.';
+  String get cardNoReader =>
+      'لا يوجد قارئ بطاقات متصل. يرجى توصيله من الإعدادات.';
 
   @override
   String get cardPermission => 'يحتاج Kassa إلى إذن البلوتوث والموقع.';
@@ -345,7 +349,8 @@ class L10nAr extends L10n {
   String get printUnreachable => 'الطابعة غير جاهزة. هل هي مشغّلة ومتصلة؟';
 
   @override
-  String get printNoPermission => 'لا يُسمح لـ Kassa باستخدام الطابعة. يرجى منح الإذن.';
+  String get printNoPermission =>
+      'لا يُسمح لـ Kassa باستخدام الطابعة. يرجى منح الإذن.';
 
   @override
   String get printPaperOut => 'الطابعة غير جاهزة. نفد الورق.';
@@ -368,7 +373,8 @@ class L10nAr extends L10n {
   String get outageKeepsWorking => 'يستمر Kassa في العمل. يرجى إبلاغ المدير.';
 
   @override
-  String get outageRejected => 'رفضت A-Trust بيانات الدخول. يرجى استدعاء المدير.';
+  String get outageRejected =>
+      'رفضت A-Trust بيانات الدخول. يرجى استدعاء المدير.';
 
   @override
   String get outageNotYet => 'لا يعمل بعد.';
@@ -411,7 +417,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get unclearUnreadable => 'لم يعد بالإمكان إنشاء الفاتورة لأن قائمة الطعام تغيّرت. اختر «لا». إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد.';
+  String get unclearUnreadable =>
+      'لم يعد بالإمكان إنشاء الفاتورة لأن قائمة الطعام تغيّرت. اختر «لا». إذا وصل المبلغ إلى SumUp، فأعِده من تطبيق SumUp واقبض من جديد.';
 
   @override
   String get unclearFailed => 'لم ينجح ذلك. يرجى المحاولة مرة أخرى.';
@@ -423,16 +430,19 @@ class L10nAr extends L10n {
   String get unclearNo => 'لا، لم يصل';
 
   @override
-  String get unclearEffectPaidPrint => 'يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها.';
+  String get unclearEffectPaidPrint =>
+      'يسجّل Kassa الفاتورة كدفع بالبطاقة ويطبعها.';
 
   @override
   String get unclearEffectPaid => 'يسجّل Kassa الفاتورة كدفع بالبطاقة.';
 
   @override
-  String get unclearEffectRestore => 'يتجاهل Kassa الدفع ويعيد الأصناف إلى الفاتورة.';
+  String get unclearEffectRestore =>
+      'يتجاهل Kassa الدفع ويعيد الأصناف إلى الفاتورة.';
 
   @override
-  String get unclearEffectDiscard => 'يتجاهل Kassa الدفع. تبقى الفاتورة الحالية كما هي.';
+  String get unclearEffectDiscard =>
+      'يتجاهل Kassa الدفع. تبقى الفاتورة الحالية كما هي.';
 
   @override
   String get unclearConfirm => 'تأكيد';
@@ -629,7 +639,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get bonsVoidedNotCounted => 'ملغاة. لا تُحتسب هذه الفاتورة في الإيرادات.';
+  String get bonsVoidedNotCounted =>
+      'ملغاة. لا تُحتسب هذه الفاتورة في الإيرادات.';
 
   @override
   String bonsVoidedByNotCounted(String name) {
@@ -648,6 +659,24 @@ class L10nAr extends L10n {
   String get bonsDeviceFailed => 'تعطّل جهاز الأمان';
 
   @override
+  String get bonsOutageTitle => 'تعطّل جهاز الأمان';
+
+  @override
+  String bonsOutageStart(String number, String time) {
+    return 'البداية: الفاتورة رقم $number، $time';
+  }
+
+  @override
+  String bonsOutageEnd(String number, String time) {
+    return 'النهاية: الفاتورة رقم $number، $time';
+  }
+
+  @override
+  String bonsOutageCount(String count) {
+    return 'فواتير بلا توقيع: $count';
+  }
+
+  @override
   String get bonsProbeSignature => 'فاتورة تجريبية بتوقيع تجريبي.';
 
   @override
@@ -657,10 +686,12 @@ class L10nAr extends L10n {
   String get bonsVoidFailed => 'تعذّر حفظ الإلغاء. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get bonsVoidOlderThanProbe => 'هذه الفاتورة أقدم من التوقيع التجريبي ولا يمكن إلغاؤها.';
+  String get bonsVoidOlderThanProbe =>
+      'هذه الفاتورة أقدم من التوقيع التجريبي ولا يمكن إلغاؤها.';
 
   @override
-  String get bonsVoidFromTestTime => 'هذه الفاتورة من فترة التجربة ولا يمكن إلغاؤها.';
+  String get bonsVoidFromTestTime =>
+      'هذه الفاتورة من فترة التجربة ولا يمكن إلغاؤها.';
 
   @override
   String bonsVoidQuestion(int number) {
@@ -673,7 +704,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get bonsVoidCardHint => 'لا يُعاد المبلغ تلقائيًا. يرجى استرداد الدفعة في تطبيق SumUp.';
+  String get bonsVoidCardHint =>
+      'لا يُعاد المبلغ تلقائيًا. يرجى استرداد الدفعة في تطبيق SumUp.';
 
   @override
   String get bonsVoidConfirmCard => 'إلغاء، وسأسترد المبلغ في SumUp';
@@ -745,7 +777,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile => 'تأتي الأسماء والصور والأصناف الجديدة من ملف القائمة.';
+  String get itemsFromMenuFile =>
+      'تأتي الأسماء والصور والأصناف الجديدة من ملف القائمة.';
 
   @override
   String get itemsWriteFailed => 'لم ينجح ذلك. يرجى المحاولة مرة أخرى.';
@@ -1270,7 +1303,8 @@ class L10nAr extends L10n {
   String get settingsView => 'المظهر';
 
   @override
-  String get settingsViewHelp => 'الوضع الداكن أريح في المساء وفي الأماكن المظلمة.';
+  String get settingsViewHelp =>
+      'الوضع الداكن أريح في المساء وفي الأماكن المظلمة.';
 
   @override
   String get settingsThemeSystem => 'مثل الجهاز اللوحي';
@@ -1288,7 +1322,8 @@ class L10nAr extends L10n {
   String get settingsVoidChef => 'الإلغاء للمدير فقط';
 
   @override
-  String get settingsVoidChefHelp => 'لن يتمكن الموظفون عندها من إلغاء الفواتير.';
+  String get settingsVoidChefHelp =>
+      'لن يتمكن الموظفون عندها من إلغاء الفواتير.';
 
   @override
   String get settingsPayments => 'الدفع';
@@ -1352,9 +1387,12 @@ class L10nAr extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلب مفتوح أو إلغائها.',
-      many: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلبًا مفتوحًا أو إلغائها.',
-      few: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلبات مفتوحة أو إلغائها.',
+      other:
+          'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلب مفتوح أو إلغائها.',
+      many:
+          'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلبًا مفتوحًا أو إلغائها.',
+      few:
+          'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع $count طلبات مفتوحة أو إلغائها.',
       two: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع الطلبين المفتوحين أو إلغائهما.',
       one: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة بعد دفع الطلب المفتوح أو إلغائه.',
       zero: 'باقتك هي الوجبات السريعة. سيتحول الصندوق إلى الوجبات السريعة.',
@@ -1363,7 +1401,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get settingsKindPlanRestaurant => 'باقتك هي المطعم. يمكنك ضبط صندوق واحد على الوجبات السريعة، مثلًا عند منضدة الاستلام.';
+  String get settingsKindPlanRestaurant =>
+      'باقتك هي المطعم. يمكنك ضبط صندوق واحد على الوجبات السريعة، مثلًا عند منضدة الاستلام.';
 
   @override
   String get settingsTables => 'الطاولات';
@@ -1411,10 +1450,12 @@ class L10nAr extends L10n {
   String get settingsReceiptDigitalInfo => 'عرض رمز QR، والطباعة فقط عند النقر';
 
   @override
-  String get settingsReceiptNeedsServer => 'يعمل فقط عندما يكون Kassa متصلًا بالخادم.';
+  String get settingsReceiptNeedsServer =>
+      'يعمل فقط عندما يكون Kassa متصلًا بالخادم.';
 
   @override
-  String get settingsReceiptQrHint => 'يجب أن يتمكن العميل من رؤية رمز QR على الشاشة.';
+  String get settingsReceiptQrHint =>
+      'يجب أن يتمكن العميل من رؤية رمز QR على الشاشة.';
 
   @override
   String settingsVersion(String version) {
@@ -1467,7 +1508,8 @@ class L10nAr extends L10n {
   String get settingsKitchenLanguage => 'لغة تذكرة المطبخ';
 
   @override
-  String get settingsKitchenNoPrinter => 'لم يتم إعداد طابعة المطبخ. لن تُطبع تذكرة المطبخ.';
+  String get settingsKitchenNoPrinter =>
+      'لم يتم إعداد طابعة المطبخ. لن تُطبع تذكرة المطبخ.';
 
   @override
   String get settingsKitchenCategories => 'الفئات الخاصة بالمطبخ';
@@ -1506,7 +1548,8 @@ class L10nAr extends L10n {
   String get bonsKitchenNothing => 'لا يوجد في هذه الفاتورة شيء للمطبخ.';
 
   @override
-  String get settingsKitchenNoReceiptPrinter => 'لم يتم إعداد طابعة الفواتير. لن تُطبع تذكرة المطبخ.';
+  String get settingsKitchenNoReceiptPrinter =>
+      'لم يتم إعداد طابعة الفواتير. لن تُطبع تذكرة المطبخ.';
 
   @override
   String kassaKitchenLateMore(int count) {
@@ -1819,7 +1862,8 @@ class L10nAr extends L10n {
   String get voucherPrint => 'اطبع القسيمة';
 
   @override
-  String get bonsVoidVoucherRedeemed => 'تم استخدام القسيمة بالفعل. لا يمكن إلغاء هذه الفاتورة.';
+  String get bonsVoidVoucherRedeemed =>
+      'تم استخدام القسيمة بالفعل. لا يمكن إلغاء هذه الفاتورة.';
 
   @override
   String get bonsVoucherPrinted => 'تمت طباعة القسيمة';
@@ -1862,7 +1906,8 @@ class L10nAr extends L10n {
   String get voucherLiveOnly => 'هذه القسيمة غير صالحة في الوضع التجريبي.';
 
   @override
-  String get voucherAlreadyOnReceipt => 'هذه القسيمة موجودة بالفعل في الفاتورة.';
+  String get voucherAlreadyOnReceipt =>
+      'هذه القسيمة موجودة بالفعل في الفاتورة.';
 
   @override
   String get kassaDue => 'المتبقي للدفع';
@@ -1902,7 +1947,8 @@ class L10nAr extends L10n {
   String get invoicePrinted => 'طُبعت فاتورة الشركة.';
 
   @override
-  String get invoiceHint400 => 'أكثر من 400 €: تحتاج الفاتورة إلى اسم العميل وعنوانه.';
+  String get invoiceHint400 =>
+      'أكثر من 400 €: تحتاج الفاتورة إلى اسم العميل وعنوانه.';
 
   @override
   String get customerPickerTitle => 'اختر عميل شركة';
@@ -1950,7 +1996,8 @@ class L10nAr extends L10n {
   String get customerAddressMissing => 'يُرجى إدخال العنوان.';
 
   @override
-  String get customerVatIdMissing => 'فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل.';
+  String get customerVatIdMissing =>
+      'فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل.';
 
   @override
   String get customerTooLong => 'النص طويل جدًا.';
@@ -1962,10 +2009,12 @@ class L10nAr extends L10n {
   String get kassaPrintReceiptNow => 'اطبع الفاتورة';
 
   @override
-  String get kassaReceiptOfflinePrinted => 'لا يوجد إنترنت، تتم طباعة الفاتورة.';
+  String get kassaReceiptOfflinePrinted =>
+      'لا يوجد إنترنت، تتم طباعة الفاتورة.';
 
   @override
-  String get kassaReceiptOfflineLater => 'لا يوجد إنترنت: الفاتورة الرقمية متاحة لاحقًا.';
+  String get kassaReceiptOfflineLater =>
+      'لا يوجد إنترنت: الفاتورة الرقمية متاحة لاحقًا.';
 
   @override
   String get bonsDeliveryTitle => 'الفاتورة';
@@ -2217,7 +2266,13 @@ class L10nAr extends L10n {
   String get orderSplitBillEmpty => 'اضغط على قطعة على الطاولة لنقلها إلى هنا.';
 
   @override
-  String orderSplitRow(int quantity, String details, String amount, String column, String target) {
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
     return '$quantity × $details، $amount يورو، $column، اللمس ينقل إلى $target';
   }
 
@@ -2272,10 +2327,12 @@ class L10nAr extends L10n {
   String get orderInterimPrinted => 'تمت طباعة الفاتورة المؤقتة.';
 
   @override
-  String get orderInterimNotRecorded => 'تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل.';
+  String get orderInterimNotRecorded =>
+      'تمت طباعة الفاتورة المؤقتة، لكنها لم تُسجَّل في السجل.';
 
   @override
-  String get orderInterimFailed => 'لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى.';
+  String get orderInterimFailed =>
+      'لم تنجح طباعة الفاتورة المؤقتة. حاول مرة أخرى.';
 
   @override
   String get orderMoveNoFreeTable => 'لا توجد طاولة فارغة.';
@@ -2352,7 +2409,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get bonsVoidReopensCounter => 'ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر.';
+  String get bonsVoidReopensCounter =>
+      'ستعود البنود بعد ذلك مفتوحة كطلب على الكاونتر.';
 
   @override
   String get kitchenStationBar => 'البار';
@@ -2446,7 +2504,8 @@ class L10nAr extends L10n {
   String get stationOwnPrinter => 'طابعة خاصة';
 
   @override
-  String get stationNoPrinter => 'لم يتم إعداد طابعة. لن تُطبع تذكرة مطبخ من هذه المحطة.';
+  String get stationNoPrinter =>
+      'لم يتم إعداد طابعة. لن تُطبع تذكرة مطبخ من هذه المحطة.';
 
   @override
   String get stationRemove => 'إزالة المحطة';
@@ -2477,7 +2536,8 @@ class L10nAr extends L10n {
   String get courseSetting => 'الأطباق';
 
   @override
-  String get courseSettingHelp => 'اطلب المقبلات والطبق الرئيسي معًا. ينتظر المطبخ حتى تبدأ الطبق.';
+  String get courseSettingHelp =>
+      'اطلب المقبلات والطبق الرئيسي معًا. ينتظر المطبخ حتى تبدأ الطبق.';
 
   @override
   String courseBlocked(int count) {
@@ -2733,7 +2793,8 @@ class L10nAr extends L10n {
   String get allergenReset => 'إعادة إلى غير مسجّلة';
 
   @override
-  String get allergenResetQuestion => 'حذف مسببات الحساسية المسجّلة؟ سيعود الصنف إلى «غير مسجّلة».';
+  String get allergenResetQuestion =>
+      'حذف مسببات الحساسية المسجّلة؟ سيعود الصنف إلى «غير مسجّلة».';
 
   @override
   String get allergenResetBack => 'رجوع';
@@ -2793,7 +2854,8 @@ class L10nAr extends L10n {
   String get allergenPrinted => 'تمت طباعة قائمة مسببات الحساسية.';
 
   @override
-  String get allergenSoldOutNone => 'لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام)';
+  String get allergenSoldOutNone =>
+      'لا يوجد أي من مسببات الحساسية الـ14 الرئيسية (بحسب قائمة الطعام)';
 
   @override
   String get allergenSoldOutUnknown => 'مسببات الحساسية غير مسجّلة';
@@ -2839,13 +2901,15 @@ class L10nAr extends L10n {
   String get staffCardLogout => 'تسجيل الخروج بعد كل طلب';
 
   @override
-  String get staffCardLogoutHelp => 'بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى.';
+  String get staffCardLogoutHelp =>
+      'بعد الطلب وبعد تحصيل الدفع، يطلب الصندوق رمز PIN مرة أخرى.';
 
   @override
   String get staffCardTipPayout => 'يُدفع بقشيش البطاقة نقدًا';
 
   @override
-  String get staffCardTipPayoutHelp => 'عندها تخصمه التسوية من «النقد الواجب تسليمه».';
+  String get staffCardTipPayoutHelp =>
+      'عندها تخصمه التسوية من «النقد الواجب تسليمه».';
 
   @override
   String tablesNotYours(String name, String owner) {
@@ -2936,7 +3000,8 @@ class L10nAr extends L10n {
   String get setupHandheldHint => 'باستخدام الرمز من الكاشير';
 
   @override
-  String get handheldScanHint => 'امسح الرمز على الكاشير: الإعدادات، الأجهزة المحمولة، ربط جهاز محمول.';
+  String get handheldScanHint =>
+      'امسح الرمز على الكاشير: الإعدادات، الأجهزة المحمولة، ربط جهاز محمول.';
 
   @override
   String get handheldBack => 'رجوع';
@@ -2950,10 +3015,12 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldUnreachable => 'لا يمكن الوصول إلى الكاشير عبر شبكة Wi-Fi هذه.';
+  String get handheldUnreachable =>
+      'لا يمكن الوصول إلى الكاشير عبر شبكة Wi-Fi هذه.';
 
   @override
-  String get handheldCodeExpired => 'لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الكاشير.';
+  String get handheldCodeExpired =>
+      'لم يعد هذا الرمز صالحًا. اعرض رمزًا جديدًا على الكاشير.';
 
   @override
   String handheldNeedsVersion(String version) {
@@ -2989,7 +3056,8 @@ class L10nAr extends L10n {
   String get handheldCardTitle => 'الأجهزة المحمولة';
 
   @override
-  String get handheldCardHelp => 'يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.';
+  String get handheldCardHelp =>
+      'يأخذ النُّدُل الطلبات عند الطاولة بالهاتف. يجب أن يبقى الكاشير قيد التشغيل.';
 
   @override
   String get handheldCardPair => 'ربط جهاز محمول';
@@ -3006,7 +3074,8 @@ class L10nAr extends L10n {
   String get handheldCardNeverSeen => 'غير متصل';
 
   @override
-  String get handheldCardListenError => 'لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.';
+  String get handheldCardListenError =>
+      'لا يستطيع الكاشير الاستماع في شبكة Wi-Fi. الأجهزة المحمولة لا تتصل حاليًا.';
 
   @override
   String get handheldCardRemove => 'إزالة';
@@ -3022,7 +3091,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldPairHint => 'على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.';
+  String get handheldPairHint =>
+      'على الجهاز المحمول افتح Kassa، واضغط على «الاتصال كجهاز محمول» ثم امسح هذا الرمز.';
 
   @override
   String get handheldPairValid => 'الرمز صالح لمدة خمس دقائق ولجهاز واحد فقط.';
@@ -3103,7 +3173,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldRefusedMenuChanged => 'تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.';
+  String get handheldRefusedMenuChanged =>
+      'تغيّرت القائمة. يرجى المراجعة وإرسال الطلب مرة أخرى.';
 
   @override
   String handheldRefusedSoldOut(String names) {
@@ -3124,13 +3195,15 @@ class L10nAr extends L10n {
   String get handheldRefusedChanged => 'تغيّرت الطاولة.';
 
   @override
-  String get handheldRefusedFailed => 'لم يتمكن الكاشير من الحفظ. يرجى المحاولة مرة أخرى.';
+  String get handheldRefusedFailed =>
+      'لم يتمكن الكاشير من الحفظ. يرجى المحاولة مرة أخرى.';
 
   @override
   String get handheldRefusedNotAllowed => 'هذا غير مسموح.';
 
   @override
-  String get handheldRefusedNoPrinter => 'لا توجد طابعة إيصالات معدّة في الكاشير.';
+  String get handheldRefusedNoPrinter =>
+      'لا توجد طابعة إيصالات معدّة في الكاشير.';
 
   @override
   String get handheldRefusedNothing => 'لا شيء تحت جديد.';
@@ -3146,7 +3219,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldNoAnswer => 'لا رد من الكاشير. الحالة المعروضة هي المعتمدة.';
+  String get handheldNoAnswer =>
+      'لا رد من الكاشير. الحالة المعروضة هي المعتمدة.';
 
   @override
   String handheldInterimSent(String name) {
@@ -3170,7 +3244,8 @@ class L10nAr extends L10n {
   String get handheldPlaceWaiting => 'لم يصل إلى المطبخ بعد. بانتظار الكاشير …';
 
   @override
-  String get handheldInDoubt => 'سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.';
+  String get handheldInDoubt =>
+      'سيتبيّن ما إذا كان الطلب قد وصل فور رد الكاشير.';
 
   @override
   String handheldNotPlacedYet(String name) {
@@ -3183,7 +3258,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldNotFound => 'لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟';
+  String get handheldNotFound =>
+      'لم يُعثر على الكاشير. هل الكاشير يعمل وعلى نفس شبكة Wi-Fi؟';
 
   @override
   String get handheldSearchAgain => 'البحث مرة أخرى';
@@ -3192,7 +3268,8 @@ class L10nAr extends L10n {
   String get handheldRescan => 'المسح من جديد';
 
   @override
-  String get handheldRemoved => 'لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.';
+  String get handheldRemoved =>
+      'لم يعد هذا الجهاز المحمول مسجّلًا لدى الكاشير.';
 
   @override
   String get handheldTryAgain => 'حاول مرة أخرى';
@@ -3201,7 +3278,8 @@ class L10nAr extends L10n {
   String get handheldSignInAgain => 'يرجى تسجيل الدخول من جديد.';
 
   @override
-  String get handheldRefusedCounting => 'الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.';
+  String get handheldRefusedCounting =>
+      'الكاشير يقوم الآن بإغلاق اليوم. يرجى الانتظار قليلاً.';
 
   @override
   String get handheldPayAtRegister => 'الرجاء التحصيل عند الكاشير.';
@@ -3248,13 +3326,15 @@ class L10nAr extends L10n {
   String get handheldPaidPrinting => 'تتم طباعة الإيصال عند الكاشير.';
 
   @override
-  String get handheldPaidOfflinePrinting => 'لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.';
+  String get handheldPaidOfflinePrinting =>
+      'لا يوجد إنترنت. تتم طباعة الإيصال عند الكاشير.';
 
   @override
   String get handheldPaidPrintAtRegister => 'الرجاء طباعة الإيصال عند الكاشير.';
 
   @override
-  String get handheldPayNotStored => 'تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.';
+  String get handheldPayNotStored =>
+      'تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.';
 
   @override
   String get handheldPaidScan => 'يمسح الضيف الرمز.';
@@ -3270,7 +3350,8 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get handheldPayInDoubt => 'سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
+  String get handheldPayInDoubt =>
+      'سيتبيّن ما إذا كانت الدفعة قد سُجّلت فور رد الكاشير.';
 
   @override
   String handheldPayLineSent(String name) {

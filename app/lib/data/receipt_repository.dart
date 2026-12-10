@@ -1166,6 +1166,49 @@ class ReceiptRepository {
     };
   }
 
+  /// Die Bons, die der Sammelbeleg an [position] der Kette [chain] erfasst:
+  /// die Einträge mit Ausfall-Vermerk nach dem vorigen Sammelbeleg der Kette
+  /// (oder ab ihrem Anfang) und vor ihm. `null`, wenn es keinen gibt.
+  Future<OutageSpan?> _outageSpan(int chain, int position) async {
+    final entries = _db.rksvEntryRows;
+    final receipts = _db.receiptRows;
+    final previous = entries.position.max();
+    final from =
+        await (_db.selectOnly(entries).join([
+                innerJoin(receipts, receipts.id.equalsExp(entries.receiptId)),
+              ])
+              ..addColumns([previous])
+              ..where(
+                entries.chain.equals(chain) &
+                    entries.position.isSmallerThanValue(position) &
+                    receipts.kind.equals(ReceiptKind.collective.name),
+              ))
+            .map((r) => r.read(previous))
+            .getSingle() ??
+        0;
+    final damaged =
+        await (_db.select(entries).join([
+                innerJoin(receipts, receipts.id.equalsExp(entries.receiptId)),
+              ])
+              ..where(
+                entries.chain.equals(chain) &
+                    entries.position.isBiggerThanValue(from) &
+                    entries.position.isSmallerThanValue(position) &
+                    entries.damaged.equals(true),
+              )
+              ..orderBy([OrderingTerm.asc(entries.position)]))
+            .map((r) => r.readTable(receipts))
+            .get();
+    if (damaged.isEmpty) return null;
+    return OutageSpan(
+      firstNumber: damaged.first.number,
+      firstAt: damaged.first.createdAt,
+      lastNumber: damaged.last.number,
+      lastAt: damaged.last.createdAt,
+      count: damaged.length,
+    );
+  }
+
   Future<List<Receipt>> _hydrate(List<ReceiptRow> rows) async {
     if (rows.isEmpty) return const [];
     final ids = [for (final r in rows) r.id];
@@ -1213,11 +1256,19 @@ class ReceiptRepository {
         // kommt ohne Angaben der Signatur.
         continue;
       }
+      final isCollective = rows.any(
+        (r) =>
+            r.id == entry.receiptId &&
+            r.kind == ReceiptKind.collective.name,
+      );
       stamps[entry.receiptId] = RksvStamp(
         cashBoxId: chain.cashBoxId,
         qrText: text,
         damaged: entry.damaged,
         probe: chain.mode == 'probe',
+        outage: isCollective
+            ? await _outageSpan(entry.chain, entry.position)
+            : null,
       );
     }
     final voidedBy = {

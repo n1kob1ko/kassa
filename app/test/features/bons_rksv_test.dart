@@ -97,6 +97,65 @@ Future<void> _stampedLive(WidgetTester t, {bool damaged = false}) async {
 }
 
 void main() {
+  testWidgets('Sammelbeleg in "Bons": Beginn und Ende des Ausfalls mit '
+      'Nummer und Zeit, Anzahl (Erlass 2026, 3.6.1)', (t) async {
+    await pumpBonsWithSales(
+      t,
+      2,
+      overrides: [...await memoryOverrides(), ...signatureOverrides()],
+    );
+    await _seedLive(t);
+    final db = containerOf(t).read(databaseProvider);
+    Future<String> idOf(int number) async => (await db
+            .customSelect('SELECT id FROM receipts WHERE number = $number')
+            .getSingle())
+        .read<String>('id');
+    final first = await idOf(1);
+    final second = await idOf(2);
+    // Bon 1 signiert, Bon 2 im Ausfall, Bon 3 der Sammelbeleg danach.
+    await stampReceipt(t, first);
+    await stampReceipt(t, second, position: 2, damaged: true);
+    final sale = await containerOf(
+      t,
+    ).read(receiptRepositoryProvider).byId(second);
+    await db
+        .into(db.receiptRows)
+        .insert(
+          ReceiptRowsCompanion.insert(
+            id: 'sammel',
+            number: 3,
+            createdAt: sale.createdAt.add(const Duration(minutes: 1)),
+            staffId: sale.staffId,
+            staffName: sale.staffName,
+            businessDayId: Value(sale.businessDayId),
+            kind: 'collective',
+            goodsCents: 0,
+            depositCents: 0,
+            totalCents: 0,
+          ),
+        );
+    await stampReceipt(t, 'sammel', position: 3);
+    final at = (await containerOf(
+      t,
+    ).read(receiptRepositoryProvider).byId(second)).createdAt;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final time =
+        '${two(at.day)}.${two(at.month)}.${at.year} '
+        '${two(at.hour)}:${two(at.minute)}';
+    await openReceipt(t, 3);
+
+    expect(
+      _inDetail(find.text('Ausfall der Sicherheitseinrichtung')),
+      findsOneWidget,
+    );
+    expect(
+      _inDetail(find.text('Beginn: Bon Nr. 2, $time')),
+      findsOneWidget,
+    );
+    expect(_inDetail(find.text('Ende: Bon Nr. 2, $time')), findsOneWidget);
+    expect(_inDetail(find.text('Bons ohne Signatur: 1')), findsOneWidget);
+  });
+
   testWidgets('Bon der live-Kette: QR-Code und Kassen-ID, kein Satz zum '
       'Testbon', (t) async {
     await _stampedLive(t);

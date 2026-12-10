@@ -2,6 +2,7 @@
 
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -144,7 +145,8 @@ class L10nTr extends L10n {
   String get kassaEmptyTitle => 'Henüz ürün yok';
 
   @override
-  String get kassaEmptyHint => 'Bir ürüne dokunun. Her dokunuş fişe bir adet ekler.';
+  String get kassaEmptyHint =>
+      'Bir ürüne dokunun. Her dokunuş fişe bir adet ekler.';
 
   @override
   String get kassaTotal => 'Toplam';
@@ -259,7 +261,8 @@ class L10nTr extends L10n {
   String get kassaWaitingForCard => 'Kart bekleniyor';
 
   @override
-  String get kassaCardHint => 'Müşteri kartını veya telefonunu cihaza yaklaştırır.';
+  String get kassaCardHint =>
+      'Müşteri kartını veya telefonunu cihaza yaklaştırır.';
 
   @override
   String get kassaPaid => 'Ödendi';
@@ -317,10 +320,12 @@ class L10nTr extends L10n {
   String get cardNoInternet => 'İnternet yok. Kartla ödeme şu an yapılamıyor.';
 
   @override
-  String get cardNotLoggedIn => 'SumUp\'ta oturum açılmamış. Lütfen Ayarlar\'dan oturum açın.';
+  String get cardNotLoggedIn =>
+      'SumUp\'ta oturum açılmamış. Lütfen Ayarlar\'dan oturum açın.';
 
   @override
-  String get cardNoReader => 'Kart okuyucu bağlı değil. Lütfen Ayarlar\'dan bağlayın.';
+  String get cardNoReader =>
+      'Kart okuyucu bağlı değil. Lütfen Ayarlar\'dan bağlayın.';
 
   @override
   String get cardPermission => 'Kassa\'nın Bluetooth ve konum izni gerekiyor.';
@@ -340,7 +345,8 @@ class L10nTr extends L10n {
   String get printUnreachable => 'Yazıcı hazır değil. Açık ve bağlı mı?';
 
   @override
-  String get printNoPermission => 'Kassa yazıcıyı kullanamıyor. Lütfen izin verin.';
+  String get printNoPermission =>
+      'Kassa yazıcıyı kullanamıyor. Lütfen izin verin.';
 
   @override
   String get printPaperOut => 'Yazıcı hazır değil. Kağıt bitti.';
@@ -360,10 +366,12 @@ class L10nTr extends L10n {
   String get outageSellOn => 'Satışa normal şekilde devam edebilirsiniz.';
 
   @override
-  String get outageKeepsWorking => 'Kassa çalışmaya devam ediyor. Lütfen yöneticiye haber verin.';
+  String get outageKeepsWorking =>
+      'Kassa çalışmaya devam ediyor. Lütfen yöneticiye haber verin.';
 
   @override
-  String get outageRejected => 'A-Trust giriş bilgilerini reddetti. Lütfen yöneticiyi çağırın.';
+  String get outageRejected =>
+      'A-Trust giriş bilgilerini reddetti. Lütfen yöneticiyi çağırın.';
 
   @override
   String get outageNotYet => 'Henüz çalışmıyor.';
@@ -401,7 +409,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get unclearUnreadable => 'Menü değiştiği için fiş artık oluşturulamıyor. Hayır\'ı seçin. Para SumUp\'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.';
+  String get unclearUnreadable =>
+      'Menü değiştiği için fiş artık oluşturulamıyor. Hayır\'ı seçin. Para SumUp\'a ulaştıysa SumUp uygulamasında iade edin ve yeniden tahsil edin.';
 
   @override
   String get unclearFailed => 'Olmadı. Lütfen tekrar deneyin.';
@@ -413,16 +422,19 @@ class L10nTr extends L10n {
   String get unclearNo => 'Hayır, ulaşmadı';
 
   @override
-  String get unclearEffectPaidPrint => 'Kassa fişi kartla ödeme olarak kaydeder ve yazdırır.';
+  String get unclearEffectPaidPrint =>
+      'Kassa fişi kartla ödeme olarak kaydeder ve yazdırır.';
 
   @override
   String get unclearEffectPaid => 'Kassa fişi kartla ödeme olarak kaydeder.';
 
   @override
-  String get unclearEffectRestore => 'Kassa ödemeyi siler ve ürünleri yeniden fişe ekler.';
+  String get unclearEffectRestore =>
+      'Kassa ödemeyi siler ve ürünleri yeniden fişe ekler.';
 
   @override
-  String get unclearEffectDiscard => 'Kassa ödemeyi siler. Mevcut fiş olduğu gibi kalır.';
+  String get unclearEffectDiscard =>
+      'Kassa ödemeyi siler. Mevcut fiş olduğu gibi kalır.';
 
   @override
   String get unclearConfirm => 'Onayla';
@@ -619,7 +631,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get bonsVoidedNotCounted => 'İptal edildi. Bu fiş ciroya dahil edilmez.';
+  String get bonsVoidedNotCounted =>
+      'İptal edildi. Bu fiş ciroya dahil edilmez.';
 
   @override
   String bonsVoidedByNotCounted(String name) {
@@ -638,6 +651,24 @@ class L10nTr extends L10n {
   String get bonsDeviceFailed => 'Güvenlik cihazı arızalı';
 
   @override
+  String get bonsOutageTitle => 'Güvenlik cihazı arızası';
+
+  @override
+  String bonsOutageStart(String number, String time) {
+    return 'Başlangıç: Fiş No. $number, $time';
+  }
+
+  @override
+  String bonsOutageEnd(String number, String time) {
+    return 'Bitiş: Fiş No. $number, $time';
+  }
+
+  @override
+  String bonsOutageCount(String count) {
+    return 'İmzasız fişler: $count';
+  }
+
+  @override
   String get bonsProbeSignature => 'Deneme imzalı test fişi.';
 
   @override
@@ -647,10 +678,12 @@ class L10nTr extends L10n {
   String get bonsVoidFailed => 'İptal kaydedilemedi. Lütfen tekrar deneyin.';
 
   @override
-  String get bonsVoidOlderThanProbe => 'Bu fiş deneme imzasından eski ve iptal edilemez.';
+  String get bonsVoidOlderThanProbe =>
+      'Bu fiş deneme imzasından eski ve iptal edilemez.';
 
   @override
-  String get bonsVoidFromTestTime => 'Bu fiş test döneminden ve iptal edilemez.';
+  String get bonsVoidFromTestTime =>
+      'Bu fiş test döneminden ve iptal edilemez.';
 
   @override
   String bonsVoidQuestion(int number) {
@@ -663,7 +696,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get bonsVoidCardHint => 'Para otomatik olarak iade edilmez. Lütfen ödemeyi SumUp uygulamasında iade edin.';
+  String get bonsVoidCardHint =>
+      'Para otomatik olarak iade edilmez. Lütfen ödemeyi SumUp uygulamasında iade edin.';
 
   @override
   String get bonsVoidConfirmCard => 'İptal et, iadeyi SumUp\'ta yapacağım';
@@ -735,7 +769,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile => 'Adlar, fotoğraflar ve yeni ürünler menü dosyasından gelir.';
+  String get itemsFromMenuFile =>
+      'Adlar, fotoğraflar ve yeni ürünler menü dosyasından gelir.';
 
   @override
   String get itemsWriteFailed => 'Olmadı. Lütfen tekrar deneyin.';
@@ -897,7 +932,8 @@ class L10nTr extends L10n {
   String get closeFloatTitle => 'Bozuk para';
 
   @override
-  String get closeFloatQuestionDrawer => 'Sabah çekmecede ne kadar bozuk para vardı?';
+  String get closeFloatQuestionDrawer =>
+      'Sabah çekmecede ne kadar bozuk para vardı?';
 
   @override
   String get closeFloatQuestion => 'Sabah ne kadar bozuk para vardı?';
@@ -953,7 +989,8 @@ class L10nTr extends L10n {
   String get closeDifferenceToExpected => 'Beklenenle fark';
 
   @override
-  String get closeLeaveQuestionDrawer => 'Çekmecede ne kadar bozuk para kalsın?';
+  String get closeLeaveQuestionDrawer =>
+      'Çekmecede ne kadar bozuk para kalsın?';
 
   @override
   String get closeLeaveQuestion => 'Ne kadar bozuk para kalsın?';
@@ -1255,7 +1292,8 @@ class L10nTr extends L10n {
   String get settingsView => 'Tema';
 
   @override
-  String get settingsViewHelp => 'Koyu tema akşamları ve karanlık ortamlarda daha rahattır.';
+  String get settingsViewHelp =>
+      'Koyu tema akşamları ve karanlık ortamlarda daha rahattır.';
 
   @override
   String get settingsThemeSystem => 'Tablet gibi';
@@ -1326,21 +1364,24 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get settingsKindPlanLocked => 'Restoran ayrı bir pakettir. Sağlayıcınıza sorun.';
+  String get settingsKindPlanLocked =>
+      'Restoran ayrı bir pakettir. Sağlayıcınıza sorun.';
 
   @override
   String settingsKindPlanPending(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Paketiniz Büfe. $count açık sipariş ödenince veya iptal edilince kasa Büfe\'ye geçer.',
+      other:
+          'Paketiniz Büfe. $count açık sipariş ödenince veya iptal edilince kasa Büfe\'ye geçer.',
       one: 'Paketiniz Büfe. Açık sipariş ödenince veya iptal edilince kasa Büfe\'ye geçer.',
     );
     return '$_temp0';
   }
 
   @override
-  String get settingsKindPlanRestaurant => 'Paketiniz Restoran. Tek bir kasayı Büfe olarak ayarlayabilirsiniz, örneğin paket servis tezgâhında.';
+  String get settingsKindPlanRestaurant =>
+      'Paketiniz Restoran. Tek bir kasayı Büfe olarak ayarlayabilirsiniz, örneğin paket servis tezgâhında.';
 
   @override
   String get settingsTables => 'Masalar';
@@ -1385,10 +1426,12 @@ class L10nTr extends L10n {
   String get settingsReceiptDigital => 'Dijital, istenirse yazdır';
 
   @override
-  String get settingsReceiptDigitalInfo => 'QR kodu göster, yalnızca dokununca yazdır';
+  String get settingsReceiptDigitalInfo =>
+      'QR kodu göster, yalnızca dokununca yazdır';
 
   @override
-  String get settingsReceiptNeedsServer => 'Yalnızca Kassa sunucuya bağlıyken çalışır.';
+  String get settingsReceiptNeedsServer =>
+      'Yalnızca Kassa sunucuya bağlıyken çalışır.';
 
   @override
   String get settingsReceiptQrHint => 'Müşteri QR kodu ekranda görebilmelidir.';
@@ -1444,7 +1487,8 @@ class L10nTr extends L10n {
   String get settingsKitchenLanguage => 'Mutfak fişinin dili';
 
   @override
-  String get settingsKitchenNoPrinter => 'Mutfak yazıcısı kurulmamış. Mutfak fişi yazdırılmaz.';
+  String get settingsKitchenNoPrinter =>
+      'Mutfak yazıcısı kurulmamış. Mutfak fişi yazdırılmaz.';
 
   @override
   String get settingsKitchenCategories => 'Mutfak için kategoriler';
@@ -1483,7 +1527,8 @@ class L10nTr extends L10n {
   String get bonsKitchenNothing => 'Bu fişte mutfak için bir şey yok.';
 
   @override
-  String get settingsKitchenNoReceiptPrinter => 'Fiş yazıcısı kurulmamış. Mutfak fişi yazdırılmaz.';
+  String get settingsKitchenNoReceiptPrinter =>
+      'Fiş yazıcısı kurulmamış. Mutfak fişi yazdırılmaz.';
 
   @override
   String kassaKitchenLateMore(int count) {
@@ -1719,7 +1764,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get kassaDepositReturnDenied => 'Depozito iadesi sizin için açık değil.';
+  String get kassaDepositReturnDenied =>
+      'Depozito iadesi sizin için açık değil.';
 
   @override
   String get kassaPayOutDone => 'Geri öde';
@@ -1796,7 +1842,8 @@ class L10nTr extends L10n {
   String get voucherPrint => 'Hediye çekini yazdır';
 
   @override
-  String get bonsVoidVoucherRedeemed => 'Hediye çeki zaten kullanıldı. Bu fiş iptal edilemez.';
+  String get bonsVoidVoucherRedeemed =>
+      'Hediye çeki zaten kullanıldı. Bu fiş iptal edilemez.';
 
   @override
   String get bonsVoucherPrinted => 'Hediye çeki yazdırıldı';
@@ -1879,7 +1926,8 @@ class L10nTr extends L10n {
   String get invoicePrinted => 'Fatura yazdırıldı.';
 
   @override
-  String get invoiceHint400 => '400 € üzeri: Fatura için müşterinin adı ve adresi gerekir.';
+  String get invoiceHint400 =>
+      '400 € üzeri: Fatura için müşterinin adı ve adresi gerekir.';
 
   @override
   String get customerPickerTitle => 'Kurumsal müşteri seç';
@@ -1927,7 +1975,8 @@ class L10nTr extends L10n {
   String get customerAddressMissing => 'Lütfen adresi girin.';
 
   @override
-  String get customerVatIdMissing => '10.000 € üzerinde faturada müşterinin KDV numarası gerekir.';
+  String get customerVatIdMissing =>
+      '10.000 € üzerinde faturada müşterinin KDV numarası gerekir.';
 
   @override
   String get customerTooLong => 'Metin çok uzun.';
@@ -1942,7 +1991,8 @@ class L10nTr extends L10n {
   String get kassaReceiptOfflinePrinted => 'İnternet yok, fiş yazdırılıyor.';
 
   @override
-  String get kassaReceiptOfflineLater => 'İnternet yok: Dijital fiş daha sonra görüntülenebilir.';
+  String get kassaReceiptOfflineLater =>
+      'İnternet yok: Dijital fiş daha sonra görüntülenebilir.';
 
   @override
   String get bonsDeliveryTitle => 'Fiş';
@@ -2149,7 +2199,8 @@ class L10nTr extends L10n {
   String get orderCancelBack => 'Geri';
 
   @override
-  String get orderCancelChefOnly => 'Verilen siparişi yalnızca yönetici iptal edebilir.';
+  String get orderCancelChefOnly =>
+      'Verilen siparişi yalnızca yönetici iptal edebilir.';
 
   @override
   String get orderPayAll => 'Hepsi';
@@ -2188,7 +2239,13 @@ class L10nTr extends L10n {
   String get orderSplitBillEmpty => 'Masadaki bir ürüne dokunun, buraya gelir.';
 
   @override
-  String orderSplitRow(int quantity, String details, String amount, String column, String target) {
+  String orderSplitRow(
+    int quantity,
+    String details,
+    String amount,
+    String column,
+    String target,
+  ) {
     return '$quantity adet $details, $amount euro, $column. Dokununca gideceği yer: $target';
   }
 
@@ -2243,10 +2300,12 @@ class L10nTr extends L10n {
   String get orderInterimPrinted => 'Ara hesap yazdırıldı.';
 
   @override
-  String get orderInterimNotRecorded => 'Ara hesap yazdırıldı ama kayda geçmedi.';
+  String get orderInterimNotRecorded =>
+      'Ara hesap yazdırıldı ama kayda geçmedi.';
 
   @override
-  String get orderInterimFailed => 'Ara hesap yazdırılamadı. Lütfen tekrar deneyin.';
+  String get orderInterimFailed =>
+      'Ara hesap yazdırılamadı. Lütfen tekrar deneyin.';
 
   @override
   String get orderMoveNoFreeTable => 'Boş masa yok.';
@@ -2270,7 +2329,8 @@ class L10nTr extends L10n {
   String get bonsOrdersNone => 'Bugün henüz sipariş yok.';
 
   @override
-  String get bonsOrderNothingSelected => 'Kaydını görmek için bir siparişe dokunun.';
+  String get bonsOrderNothingSelected =>
+      'Kaydını görmek için bir siparişe dokunun.';
 
   @override
   String get bonsLogOpened => 'Açıldı';
@@ -2323,7 +2383,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get bonsVoidReopensCounter => 'Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur.';
+  String get bonsVoidReopensCounter =>
+      'Ürünler bundan sonra tezgâhta sipariş olarak yeniden açık olur.';
 
   @override
   String get kitchenStationBar => 'BAR';
@@ -2417,7 +2478,8 @@ class L10nTr extends L10n {
   String get stationOwnPrinter => 'Kendi yazıcısı';
 
   @override
-  String get stationNoPrinter => 'Yazıcı kurulmamış. Bu istasyondan mutfak fişi yazdırılmaz.';
+  String get stationNoPrinter =>
+      'Yazıcı kurulmamış. Bu istasyondan mutfak fişi yazdırılmaz.';
 
   @override
   String get stationRemove => 'İstasyonu kaldır';
@@ -2448,7 +2510,8 @@ class L10nTr extends L10n {
   String get courseSetting => 'Servisler';
 
   @override
-  String get courseSettingHelp => 'Başlangıç ve ana yemek birlikte sipariş edilir. Mutfak, siz başlatana kadar bekler.';
+  String get courseSettingHelp =>
+      'Başlangıç ve ana yemek birlikte sipariş edilir. Mutfak, siz başlatana kadar bekler.';
 
   @override
   String courseBlocked(int count) {
@@ -2493,7 +2556,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get courseCallFailed => 'Başlatma kaydedilmedi. Lütfen tekrar deneyin.';
+  String get courseCallFailed =>
+      'Başlatma kaydedilmedi. Lütfen tekrar deneyin.';
 
   @override
   String get soldOutToday => 'Bugün tükendi';
@@ -2688,7 +2752,8 @@ class L10nTr extends L10n {
   String get allergenReset => 'Girilmedi olarak geri al';
 
   @override
-  String get allergenResetQuestion => 'Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur.';
+  String get allergenResetQuestion =>
+      'Girilen alerjenler silinsin mi? Ürün yeniden “Girilmedi” olur.';
 
   @override
   String get allergenResetBack => 'Geri';
@@ -2748,7 +2813,8 @@ class L10nTr extends L10n {
   String get allergenPrinted => 'Alerjen listesi yazdırıldı.';
 
   @override
-  String get allergenSoldOutNone => '14 ana alerjenden hiçbiri yok (menüye göre)';
+  String get allergenSoldOutNone =>
+      '14 ana alerjenden hiçbiri yok (menüye göre)';
 
   @override
   String get allergenSoldOutUnknown => 'Alerjenler girilmedi';
@@ -2794,13 +2860,15 @@ class L10nTr extends L10n {
   String get staffCardLogout => 'Her siparişten sonra oturumu kapat';
 
   @override
-  String get staffCardLogoutHelp => 'Sipariş verdikten ve ödeme aldıktan sonra kasa yeniden PIN ister.';
+  String get staffCardLogoutHelp =>
+      'Sipariş verdikten ve ödeme aldıktan sonra kasa yeniden PIN ister.';
 
   @override
   String get staffCardTipPayout => 'Kartla bahşiş nakit olarak ödenir';
 
   @override
-  String get staffCardTipPayoutHelp => 'Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer.';
+  String get staffCardTipPayoutHelp =>
+      'Hesap özeti bunu “Teslim edilecek nakit” tutarından düşer.';
 
   @override
   String tablesNotYours(String name, String owner) {
@@ -2884,7 +2952,8 @@ class L10nTr extends L10n {
   String get setupHandheldHint => 'Kasadaki kodla';
 
   @override
-  String get handheldScanHint => 'Kasadaki kodu tarayın: Ayarlar, El terminalleri, El terminali bağla.';
+  String get handheldScanHint =>
+      'Kasadaki kodu tarayın: Ayarlar, El terminalleri, El terminali bağla.';
 
   @override
   String get handheldBack => 'Geri';
@@ -2901,7 +2970,8 @@ class L10nTr extends L10n {
   String get handheldUnreachable => 'Kasaya bu Wi-Fi ağında ulaşılamıyor.';
 
   @override
-  String get handheldCodeExpired => 'Bu kod artık geçerli değil. Kasada yeni bir kod gösterin.';
+  String get handheldCodeExpired =>
+      'Bu kod artık geçerli değil. Kasada yeni bir kod gösterin.';
 
   @override
   String handheldNeedsVersion(String version) {
@@ -2937,7 +3007,8 @@ class L10nTr extends L10n {
   String get handheldCardTitle => 'El terminalleri';
 
   @override
-  String get handheldCardHelp => 'Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.';
+  String get handheldCardHelp =>
+      'Garsonlar masada telefonla sipariş alır. Kasa açık kalmalıdır.';
 
   @override
   String get handheldCardPair => 'El terminali bağla';
@@ -2954,7 +3025,8 @@ class L10nTr extends L10n {
   String get handheldCardNeverSeen => 'bağlı değil';
 
   @override
-  String get handheldCardListenError => 'Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.';
+  String get handheldCardListenError =>
+      'Kasa Wi-Fi ağında dinleyemiyor. El terminalleri şu anda bağlanamıyor.';
 
   @override
   String get handheldCardRemove => 'Kaldır';
@@ -2970,10 +3042,12 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get handheldPairHint => 'El terminalinde Kassa\'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.';
+  String get handheldPairHint =>
+      'El terminalinde Kassa\'yı açın, “El terminali olarak bağla”ya dokunun ve bu kodu tarayın.';
 
   @override
-  String get handheldPairValid => 'Kod beş dakika ve tek bir cihaz için geçerlidir.';
+  String get handheldPairValid =>
+      'Kod beş dakika ve tek bir cihaz için geçerlidir.';
 
   @override
   String get handheldPairClose => 'Kapat';
@@ -3043,7 +3117,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get handheldRefusedMenuChanged => 'Menü değişti. Lütfen kontrol edip yeniden sipariş verin.';
+  String get handheldRefusedMenuChanged =>
+      'Menü değişti. Lütfen kontrol edip yeniden sipariş verin.';
 
   @override
   String handheldRefusedSoldOut(String names) {
@@ -3064,7 +3139,8 @@ class L10nTr extends L10n {
   String get handheldRefusedChanged => 'Masa değişti.';
 
   @override
-  String get handheldRefusedFailed => 'Kasa bunu kaydedemedi. Lütfen tekrar deneyin.';
+  String get handheldRefusedFailed =>
+      'Kasa bunu kaydedemedi. Lütfen tekrar deneyin.';
 
   @override
   String get handheldRefusedNotAllowed => 'Buna izin verilmiyor.';
@@ -3086,7 +3162,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get handheldNoAnswer => 'Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.';
+  String get handheldNoAnswer =>
+      'Kasadan yanıt yok. Geçerli olan ekrandaki durumdur.';
 
   @override
   String handheldInterimSent(String name) {
@@ -3110,7 +3187,8 @@ class L10nTr extends L10n {
   String get handheldPlaceWaiting => 'Henüz mutfakta değil. Kasa bekleniyor …';
 
   @override
-  String get handheldInDoubt => 'Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.';
+  String get handheldInDoubt =>
+      'Siparişin ulaşıp ulaşmadığı, kasa yanıt verir vermez görünecek.';
 
   @override
   String handheldNotPlacedYet(String name) {
@@ -3123,7 +3201,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get handheldNotFound => 'Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?';
+  String get handheldNotFound =>
+      'Kasa bulunamadı. Kasa açık ve aynı Wi-Fi ağında mı?';
 
   @override
   String get handheldSearchAgain => 'Yeniden ara';
@@ -3141,7 +3220,8 @@ class L10nTr extends L10n {
   String get handheldSignInAgain => 'Lütfen yeniden giriş yapın.';
 
   @override
-  String get handheldRefusedCounting => 'Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.';
+  String get handheldRefusedCounting =>
+      'Kasa şu anda gün sonu kapanışı yapıyor. Lütfen kısa süre bekleyin.';
 
   @override
   String get handheldPayAtRegister => 'Lütfen kasada tahsil edin.';
@@ -3178,13 +3258,15 @@ class L10nTr extends L10n {
   String get handheldPaidPrinting => 'Fiş kasada yazdırılıyor.';
 
   @override
-  String get handheldPaidOfflinePrinting => 'İnternet yok. Fiş kasada yazdırılıyor.';
+  String get handheldPaidOfflinePrinting =>
+      'İnternet yok. Fiş kasada yazdırılıyor.';
 
   @override
   String get handheldPaidPrintAtRegister => 'Lütfen fişi kasada yazdırın.';
 
   @override
-  String get handheldPayNotStored => 'El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.';
+  String get handheldPayNotStored =>
+      'El cihazı ödemeyi kaydedemedi. Lütfen kasada tahsil edin.';
 
   @override
   String get handheldPaidScan => 'Misafir kodu okutur.';
@@ -3200,7 +3282,8 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get handheldPayInDoubt => 'Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
+  String get handheldPayInDoubt =>
+      'Ödemenin kaydedilip kaydedilmediği, kasa yanıt verir vermez görünecek.';
 
   @override
   String handheldPayLineSent(String name) {
