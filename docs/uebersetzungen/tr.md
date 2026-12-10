@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 921 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 925 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -285,6 +285,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassen-ID {id} | Kasa kimliği {id} | Bons: `bonsCashBoxId` |
 | Testbon | Test fişi | Bons: `bonsTestReceipt` |
 | Sicherheitseinrichtung ausgefallen | Güvenlik cihazı arızalı | Bons: `bonsDeviceFailed` |
+| Ausfall der Sicherheitseinrichtung | Güvenlik cihazı arızası | Bons: `bonsOutageTitle` |
+| Beginn: Bon Nr. {number}, {time} | Başlangıç: Fiş No. {number}, {time} | Bons: `bonsOutageStart` |
+| Ende: Bon Nr. {number}, {time} | Bitiş: Fiş No. {number}, {time} | Bons: `bonsOutageEnd` |
+| Bons ohne Signatur: {count} | İmzasız fişler: {count} | Bons: `bonsOutageCount` |
 | Testbon mit Probe-Signatur. | Deneme imzalı test fişi. | Bons: `bonsProbeSignature` |
 | Der QR-Code steht auch am gedruckten Bon. | QR kod basılı fişte de bulunur. | Bons: `bonsQrOnPaper` |
 | Der Storno konnte nicht gespeichert werden. Bitte noch einmal. | İptal kaydedilemedi. Lütfen tekrar deneyin. | Bons: `bonsVoidFailed` |

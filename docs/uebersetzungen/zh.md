@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 921 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 925 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -285,6 +285,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassen-ID {id} | 收银机编号 {id} | Bons: `bonsCashBoxId` |
 | Testbon | 测试小票 | Bons: `bonsTestReceipt` |
 | Sicherheitseinrichtung ausgefallen | 安全装置故障 | Bons: `bonsDeviceFailed` |
+| Ausfall der Sicherheitseinrichtung | 安全装置故障期间 | Bons: `bonsOutageTitle` |
+| Beginn: Bon Nr. {number}, {time} | 开始：{number} 号小票，{time} | Bons: `bonsOutageStart` |
+| Ende: Bon Nr. {number}, {time} | 结束：{number} 号小票，{time} | Bons: `bonsOutageEnd` |
+| Bons ohne Signatur: {count} | 无签名小票：{count} | Bons: `bonsOutageCount` |
 | Testbon mit Probe-Signatur. | 带试用签名的测试小票。 | Bons: `bonsProbeSignature` |
 | Der QR-Code steht auch am gedruckten Bon. | 打印的小票上也有二维码。 | Bons: `bonsQrOnPaper` |
 | Der Storno konnte nicht gespeichert werden. Bitte noch einmal. | 作废未能保存。请重试。 | Bons: `bonsVoidFailed` |

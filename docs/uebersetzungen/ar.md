@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 921 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 925 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -285,6 +285,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassen-ID {id} | معرّف الصندوق {id} | Bons: `bonsCashBoxId` |
 | Testbon | فاتورة تجريبية | Bons: `bonsTestReceipt` |
 | Sicherheitseinrichtung ausgefallen | تعطّل جهاز الأمان | Bons: `bonsDeviceFailed` |
+| Ausfall der Sicherheitseinrichtung | تعطّل جهاز الأمان | Bons: `bonsOutageTitle` |
+| Beginn: Bon Nr. {number}, {time} | البداية: الفاتورة رقم {number}، {time} | Bons: `bonsOutageStart` |
+| Ende: Bon Nr. {number}, {time} | النهاية: الفاتورة رقم {number}، {time} | Bons: `bonsOutageEnd` |
+| Bons ohne Signatur: {count} | فواتير بلا توقيع: {count} | Bons: `bonsOutageCount` |
 | Testbon mit Probe-Signatur. | فاتورة تجريبية بتوقيع تجريبي. | Bons: `bonsProbeSignature` |
 | Der QR-Code steht auch am gedruckten Bon. | رمز QR موجود أيضًا على الفاتورة المطبوعة. | Bons: `bonsQrOnPaper` |
 | Der Storno konnte nicht gespeichert werden. Bitte noch einmal. | تعذّر حفظ الإلغاء. يرجى المحاولة مرة أخرى. | Bons: `bonsVoidFailed` |

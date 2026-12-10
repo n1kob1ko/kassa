@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 921 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 925 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -285,6 +285,10 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Kassen-ID {id} | Register ID {id} | Bons: `bonsCashBoxId` |
 | Testbon | Test receipt | Bons: `bonsTestReceipt` |
 | Sicherheitseinrichtung ausgefallen | Signature device failed | Bons: `bonsDeviceFailed` |
+| Ausfall der Sicherheitseinrichtung | Signature device outage | Bons: `bonsOutageTitle` |
+| Beginn: Bon Nr. {number}, {time} | Start: receipt no. {number}, {time} | Bons: `bonsOutageStart` |
+| Ende: Bon Nr. {number}, {time} | End: receipt no. {number}, {time} | Bons: `bonsOutageEnd` |
+| Bons ohne Signatur: {count} | Receipts without signature: {count} | Bons: `bonsOutageCount` |
 | Testbon mit Probe-Signatur. | Test receipt with trial signature. | Bons: `bonsProbeSignature` |
 | Der QR-Code steht auch am gedruckten Bon. | The QR code is also on the printed receipt. | Bons: `bonsQrOnPaper` |
 | Der Storno konnte nicht gespeichert werden. Bitte noch einmal. | The void could not be saved. Please try again. | Bons: `bonsVoidFailed` |
