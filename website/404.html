@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Seite nicht gefunden · Kassa</title>
+<link rel="icon" href="img/favicon.svg?v=9a47560067" type="image/svg+xml">
+<style>
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-SemiBold.woff2?v=c175e9eaad") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-ExtraBold.woff2?v=eb2fe58931") format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:light dark;--ground:#F3F4F6;--card:#FFFFFF;--line:#E2E5E9;--ink:#14171A;--ink2:#5B6470;--accent:#0F766E;--accent-ink:#0C615A}
+@media (prefers-color-scheme:dark){:root{--ground:#0E1012;--card:#191C20;--line:#2C3138;--ink:#F2F4F6;--ink2:#A3ACB6;--accent-ink:#9AC5C2}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px max(24px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--ground);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;font-weight:600;-webkit-font-smoothing:antialiased}
+main{width:min(100%,440px);background:var(--card);border:1px solid var(--line);border-radius:21px;padding:28px 24px 24px}
+.paper{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px;border-bottom:1.5px dashed var(--line);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between}
+h1{margin:0;font-weight:800;font-size:34px;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+p{margin:12px 0 0;color:var(--ink2);line-height:1.5;font-size:17px}
+a{margin-top:22px;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;font-size:17px;text-decoration:none;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+a:active{transform:scale(.97)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <div class="paper"><span>Bon 404</span><span>0,00 €</span></div>
+  <h1>Diese Seite gibt es nicht.</h1>
+  <p>Vielleicht ein alter Link. Die Kassa wartet auf der Startseite.</p>
+  <a href="/">Zur Startseite</a>
+</main>
+</body>
+</html>

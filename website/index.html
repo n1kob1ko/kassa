@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/Figtree-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<title>Kassa Kassensystem</title>
-<meta name="description" content="Kassa ist das Kassensystem für Imbiss, Stand und Lokal in Österreich. Karte, Bon und RKSV-Signatur laufen in einem Schritt.">
+<link rel="icon" href="img/favicon.svg?v=9a47560067" type="image/svg+xml">
+<link rel="preload" href="fonts/Figtree-ExtraBold.woff2?v=eb2fe58931" as="font" type="font/woff2" crossorigin>
+<title>Kassa · Kassensystem für Imbiss und Restaurant in Österreich</title>
+<meta name="description" content="Kassa ist das Kassensystem für Imbiss und Restaurant in Österreich. Karte, Bon und RKSV-Signatur laufen in einem Schritt, auch ohne Internet.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#0F766E">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191C20" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <style>
-@font-face{font-family:"Figtree";src:url("fonts/Figtree-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:"Figtree";src:url("fonts/Figtree-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:"Figtree";src:url("fonts/Figtree-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:"Figtree";src:url("fonts/Figtree-ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-Medium.woff2?v=6a1edd77dc") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-SemiBold.woff2?v=c175e9eaad") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-Bold.woff2?v=8a98647004") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree-ExtraBold.woff2?v=eb2fe58931") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 
 :root{
   color-scheme:light;
@@ -68,6 +69,8 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 .ic{width:1.25em;height:1.25em;flex:none}
 .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:70;top:calc(8px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--solid);color:var(--solid-ink);font-weight:700;text-decoration:none;transform:translateY(-160%);transition:transform 200ms var(--ease-out)}
+.skip:focus-visible{transform:none}
 [hidden]{display:none!important}
 
 /* Kopfleiste und Reiter (Handy, Tablet hochkant) */
@@ -118,6 +121,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 h1{font-weight:800;font-size:clamp(36px,9.6vw,50px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
 h1 span{display:inline}
 .lead{margin-top:clamp(14px,1.6vw,20px);font-size:clamp(17px,1.35vw,20px);line-height:1.45;color:var(--ink2);max-width:44ch;text-wrap:pretty}
+.proof{margin-top:clamp(18px,2vw,26px);display:grid;grid-template-columns:repeat(2,max-content);gap:6px 30px}
+.proof li{display:flex;align-items:center;gap:9px;min-height:32px;font-weight:700;font-size:15.5px;line-height:1.25}
+.proof .ic{width:22px;height:22px;color:var(--accent-ink)}
+@media (max-width:559px){.proof{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.proof li{font-size:14.5px;align-items:flex-start}.proof .ic{width:20px;height:20px}}
 @media (min-width:900px){
   .hero-grid{grid-template-columns:minmax(0,1fr) var(--bon-w);align-items:stretch}
   h1{font-size:clamp(44px,5vw,80px)}
@@ -262,12 +269,21 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .opts{padding:6px 8px}
 .sw{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;text-align:left;font-weight:700;font-size:16.5px;transition:background-color 160ms ease,transform 140ms var(--ease-out)}
 .sw:active{transform:scale(.985);background:var(--fill)}
-.sw-plus{margin-left:auto;font-weight:700;font-size:14.5px;color:var(--ink2)}
-.sw-track{flex:none;margin-left:auto;width:54px;height:32px;border-radius:16px;background:var(--fill2);padding:3px;transition:background-color 220ms ease}
-.sw-plus + .sw-track{margin-left:0}
+.sw-plus{direction:ltr;unicode-bidi:isolate;margin-inline-start:auto;font-weight:700;font-size:14.5px;color:var(--ink2)}
+.sw-track{flex:none;margin-inline-start:auto;width:54px;height:32px;border-radius:16px;background:var(--fill2);padding:3px;transition:background-color 220ms ease}
+.sw-plus + .sw-track{margin-inline-start:0}
 .sw-thumb{display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.25);transition:transform 260ms var(--ease-out)}
 .sw[aria-checked="true"] .sw-track{background:var(--accent)}
 .sw[aria-checked="true"] .sw-thumb{transform:translateX(22px)}
+[dir="rtl"] .sw[aria-checked="true"] .sw-thumb{transform:translateX(-22px)}
+.langs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:12px 12px 4px;padding:3px;border-radius:13px;background:var(--fill2)}
+.langs button{min-width:0;height:44px;padding:0 4px;border-radius:10px;border:0;background:transparent;color:var(--ink2);font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color 180ms ease,color 180ms ease,transform 140ms var(--ease-out)}
+.langs button:active{transform:scale(.96)}
+.langs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
+.langs-label{margin:14px 16px 0;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.opts,.opt-head{transition:opacity 160ms ease}
+.opts.swap,.opt-head.swap{opacity:0}
+:lang(zh),:lang(ar){font-family:system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans Arabic","Geeza Pro","Segoe UI",sans-serif}
 .opt-foot{border-top:1px solid var(--line);background:var(--fill);padding:12px 16px 16px}
 .opt-foot-label{font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .opt-line{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:16.5px}
@@ -284,7 +300,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .way-old{background:var(--block-card);border:1px solid var(--block-line)}
 .way-new{background:var(--accent);color:#fff;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .way h3{font-weight:700;font-size:16px;color:var(--block-ink2);margin-bottom:10px}
-.way-new h3{color:rgba(255,255,255,.85)}
+.way-new h3{color:#EAF4F3}
 .way-old li{display:grid;grid-template-columns:34px 1fr;align-items:baseline;gap:6px;padding:11px 0;border-top:1px solid var(--block-line);font-size:17px;line-height:1.35;color:var(--block-ink)}
 .way-old li b{font-weight:800;color:var(--block-ink2)}
 .way-old li:first-of-type{border-top:0}
@@ -313,14 +329,18 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .count dd{margin:0;font-weight:700;color:var(--ink)}
 .count .ok dd{color:var(--green)}
 .eg{margin-top:8px;font-size:13px;color:var(--ink2)}
-.cell-docs{display:grid;gap:14px 40px}
+.cell-docs{display:grid;gap:18px 40px}
+.cell-sig .out{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-size:15.5px;color:var(--ink)}
+.cell-sig .out b{color:var(--accent-ink)}
 .cell-month{display:grid;gap:16px;align-content:space-between}
 .cell-month .ic{width:40px;height:40px;color:var(--ink2);opacity:.7}
 .cell h3{overflow-wrap:break-word}
+.cell .paper p{margin-top:0;max-width:none;color:var(--paper-ink)}
+.cell .paper .paper-meta,.cell .paper .paper-sig p{color:var(--paper-ink2)}
 @media (min-width:760px){
   .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cell-bon{grid-row:1/4}
-  .cell-docs{grid-column:1/3;grid-template-columns:1fr 1fr}
+  .cell-docs{grid-column:1/3;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:1280px){
   .bento{grid-template-columns:repeat(12,minmax(0,1fr))}
@@ -333,7 +353,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 
 /* Ohne Internet */
 .net{margin-top:clamp(32px,4vw,56px);display:grid}
-.net-ctl{display:grid;gap:14px;align-content:center;justify-items:start;padding:clamp(20px,2.6vw,36px);background:var(--fill);border-bottom:1px solid var(--line)}
+.net-ctl{display:grid;gap:18px;align-content:center;justify-items:start;padding:clamp(20px,2.6vw,36px);background:var(--fill);border-bottom:1px solid var(--line)}
 .net-sw{display:flex;align-items:center;gap:16px;border:0;background:transparent;padding:6px 6px 6px 0;border-radius:20px;text-align:left}
 .net-sw .sw-track{margin:0;width:92px;height:52px;border-radius:26px;padding:4px;background:var(--ink2)}
 .net-sw .sw-thumb{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);transition:transform 320ms var(--ease-out),color 200ms ease}
@@ -342,8 +362,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .net-sw[aria-checked="true"] .sw-thumb{transform:translateX(40px);color:var(--accent)}
 .net-sw .sw-thumb .ic:first-child,.net-sw[aria-checked="true"] .sw-thumb .ic:last-child{display:none}
 .net-sw[aria-checked="true"] .sw-thumb .ic:first-child{display:block}
-.net-state{font-weight:800;font-size:clamp(22px,2vw,28px);line-height:1.1;letter-spacing:-.015em}
-.net-ctl p{color:var(--ink2);max-width:30ch}
+.net-state{font-weight:800;font-size:clamp(20px,1.8vw,25px);line-height:1.1;letter-spacing:-.015em}
+.net-state small{display:block;margin-top:3px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink2)}
+.net-ctl p{color:var(--ink2);max-width:32ch;min-height:3em}
+.net-sws{display:grid;gap:10px}
 .net-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px clamp(16px,2vw,26px);border-top:1px solid var(--line);font-weight:700;font-size:16.5px}
 .net-list li:first-child{border-top:0}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:15px;font-weight:700;font-size:13.5px;white-space:nowrap;background:var(--ok-bg);color:var(--ok-ink);transition:background-color 240ms ease,color 240ms ease}
@@ -351,6 +373,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .pill[data-s="wait"]{background:var(--warn-bg);color:var(--warn-ink)}
 .pill[data-s="sync"]{background:var(--accent-soft);color:var(--accent-ink)}
 .pill[data-s="plan"]{background:var(--fill2);color:var(--ink2)}
+.pill[data-s="warn"]{background:var(--warn-bg);color:var(--warn-ink)}
 .net-foot{margin-top:16px;color:var(--ink2);max-width:62ch}
 @media (min-width:860px){.net{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.net-ctl{border-bottom:0;border-right:1px solid var(--line)}}
 
@@ -395,7 +418,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .kontakt :focus-visible{outline-color:#fff}
 .reach{display:grid;gap:10px}
 .reach li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:14px 14px 14px 18px;border-radius:18px;background:var(--petrol-card);border:1px solid var(--petrol-line)}
-.reach small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--petrol-ink2)}
+.reach small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#EAF4F3}
 .reach a{display:block;font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.25;text-decoration:none;overflow-wrap:anywhere;user-select:all}
 .reach .soon{display:block;font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.25}
 .ph{display:inline-grid;place-items:center;height:20px;padding:0 7px;border-radius:5px;background:rgba(255,255,255,.16);font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff}
@@ -508,18 +531,27 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
   .hero .lead{animation-delay:70ms}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}}
   @keyframes slide{from{opacity:0;transform:translateX(22px)}}
-  @supports (animation-timeline:view()){
-    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
-    @keyframes rv{from{opacity:0;transform:translateY(34px) scale(.985)}}
-  }
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .printed .paper-wrap{transition:none}
 }
 </style>
+<link rel="canonical" href="https://kassa-website-production.up.railway.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_AT">
+<meta property="og:site_name" content="Kassa">
+<meta property="og:title" content="Kassa · Tippen. Kassieren. Nächster, bitte.">
+<meta property="og:description" content="Das Kassensystem für Imbiss und Restaurant in Österreich. Karte, Bon und RKSV-Signatur in einem Schritt, auch ohne Internet.">
+<meta property="og:url" content="https://kassa-website-production.up.railway.app/">
+<meta property="og:image" content="https://kassa-website-production.up.railway.app/img/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Die Kassa am Tablet: Artikel antippen, Bon rechts, Bar oder Karte">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<a class="skip" href="#inhalt" lang="de">Zum Inhalt springen</a>
 <header class="topbar" lang="de">
   <a class="logo" href="#kassa"><span class="logo-mark"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M68,100A12,12,0,0,1,80,88h96a12,12,0,0,1,0,24H80A12,12,0,0,1,68,100Zm12,52h96a12,12,0,0,0,0-24H80a12,12,0,0,0,0,24ZM236,56V208a12,12,0,0,1-17.37,10.73L192,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L128,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L64,205.42,37.37,218.73A12,12,0,0,1,20,208V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V188.58l14.63-7.31a12,12,0,0,1,10.74,0L96,194.58l26.63-13.31a12,12,0,0,1,10.74,0L160,194.58l26.63-13.31a12,12,0,0,1,10.74,0L212,188.58Z"/></svg></span>Kassa</a>
   <a class="cta" href="#kontakt">Vorführung vereinbaren</a>
@@ -553,13 +585,19 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
   <a class="cta" href="#kontakt">Vorführung vereinbaren</a>
 </aside>
 
-<main lang="de">
+<main lang="de" id="inhalt" tabindex="-1">
 <section class="hero" id="kassa" data-sec="kassa">
   <div class="wrap hero-grid">
     <div class="hero-main">
       <div>
         <h1><span>Tippen. Kassieren. </span><span>Nächster, bitte.</span></h1>
-        <p class="lead">Kassa ist das Kassensystem für Imbiss, Stand und Lokal in Österreich. Karte, Bon und Signatur laufen in einem Schritt.</p>
+        <p class="lead">Kassa ist das Kassensystem für Imbiss und Restaurant in Österreich. Karte, Bon und Signatur laufen in einem Schritt.</p>
+        <ul class="proof">
+          <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M228.75,100.05c-3.52-3.67-7.15-7.46-8.34-10.33-1.06-2.56-1.14-7.83-1.21-12.47-.15-10-.34-22.44-9.18-31.27s-21.27-9-31.27-9.18c-4.64-.07-9.91-.15-12.47-1.21-2.87-1.19-6.66-4.82-10.33-8.34C148.87,20.46,140.05,12,128,12s-20.87,8.46-27.95,15.25c-3.67,3.52-7.46,7.15-10.33,8.34-2.56,1.06-7.83,1.14-12.47,1.21C67.25,37,54.81,37.14,46,46S37,67.25,36.8,77.25c-.07,4.64-.15,9.91-1.21,12.47-1.19,2.87-4.82,6.66-8.34,10.33C20.46,107.13,12,116,12,128S20.46,148.87,27.25,156c3.52,3.67,7.15,7.46,8.34,10.33,1.06,2.56,1.14,7.83,1.21,12.47.15,10,.34,22.44,9.18,31.27s21.27,9,31.27,9.18c4.64.07,9.91.15,12.47,1.21,2.87,1.19,6.66,4.82,10.33,8.34C107.13,235.54,116,244,128,244s20.87-8.46,27.95-15.25c3.67-3.52,7.46-7.15,10.33-8.34,2.56-1.06,7.83-1.14,12.47-1.21,10-.15,22.44-.34,31.27-9.18s9-21.27,9.18-31.27c.07-4.64.15-9.91,1.21-12.47,1.19-2.87,4.82-6.66,8.34-10.33C235.54,148.87,244,140.05,244,128S235.54,107.13,228.75,100.05Zm-17.32,39.29c-4.82,5-10.28,10.72-13.19,17.76-2.82,6.8-2.93,14.16-3,21.29-.08,5.36-.19,12.71-2.15,14.66s-9.3,2.07-14.66,2.15c-7.13.11-14.49.22-21.29,3-7,2.91-12.73,8.37-17.76,13.19C135.78,214.84,130.4,220,128,220s-7.78-5.16-11.34-8.57c-5-4.82-10.72-10.28-17.76-13.19-6.8-2.82-14.16-2.93-21.29-3-5.36-.08-12.71-.19-14.66-2.15s-2.07-9.3-2.15-14.66c-.11-7.13-.22-14.49-3-21.29-2.91-7-8.37-12.73-13.19-17.76C41.16,135.78,36,130.4,36,128s5.16-7.78,8.57-11.34c4.82-5,10.28-10.72,13.19-17.76,2.82-6.8,2.93-14.16,3-21.29C60.88,72.25,61,64.9,63,63s9.3-2.07,14.66-2.15c7.13-.11,14.49-.22,21.29-3,7-2.91,12.73-8.37,17.76-13.19C120.22,41.16,125.6,36,128,36s7.78,5.16,11.34,8.57c5,4.82,10.72,10.28,17.76,13.19,6.8,2.82,14.16,2.93,21.29,3,5.36.08,12.71.19,14.66,2.15s2.07,9.3,2.15,14.66c.11,7.13.22,14.49,3,21.29,2.91,7,8.37,12.73,13.19,17.76,3.41,3.56,8.57,8.94,8.57,11.34S214.84,135.78,211.43,139.34ZM176.49,95.51a12,12,0,0,1,0,17l-56,56a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L112,143l47.51-47.52A12,12,0,0,1,176.49,95.51Z"/></svg>RKSV-Signatur am Gerät</li>
+          <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216.88,207.93a12,12,0,1,1-17.76,16.14L147.78,167.6a56.06,56.06,0,0,0-52.71,7.1,12,12,0,0,1-14.14-19.4,79.35,79.35,0,0,1,41.92-15.12L103.51,118.9a104.18,104.18,0,0,0-40.06,19.55,12,12,0,0,1-14.9-18.81A128.46,128.46,0,0,1,85.61,99.21l-17.31-19a151.14,151.14,0,0,0-36.68,22.28A12,12,0,1,1,16.39,83.91a175.52,175.52,0,0,1,35-22.38L39.12,48.07A12,12,0,1,1,56.88,31.93ZM128,188a16,16,0,1,0,16,16A16,16,0,0,0,128,188Zm64.55-49.55a12,12,0,0,0,14.9-18.81A127.27,127.27,0,0,0,170,99.05a12,12,0,0,0-7.87,22.67A103.62,103.62,0,0,1,192.55,138.45Zm47.06-54.54A176.33,176.33,0,0,0,128,44c-3.94,0-7.93.13-11.86.39a12,12,0,1,0,1.59,24c3.4-.23,6.86-.34,10.27-.34a152.24,152.24,0,0,1,96.38,34.46,12,12,0,1,0,15.23-18.55Z"/></svg>Läuft ohne Internet</li>
+          <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M152.58,66.35a130.61,130.61,0,0,1,0,123.3,12,12,0,1,1-21.17-11.3,106.7,106.7,0,0,0,0-100.7,12,12,0,1,1,21.16-11.3ZM100.36,77.41a12,12,0,0,0-5,16.23,73,73,0,0,1,0,68.72,12,12,0,1,0,21.18,11.28,97,97,0,0,0,0-91.28A12,12,0,0,0,100.36,77.41ZM236,128A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></svg>SumUp ohne Extra-Handy</li>
+          <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M250.73,210.63l-56-112a12,12,0,0,0-21.46,0l-20.52,41A84.2,84.2,0,0,1,114,126.22,107.48,107.48,0,0,0,139.33,68H160a12,12,0,0,0,0-24H108V32a12,12,0,0,0-24,0V44H32a12,12,0,0,0,0,24h83.13A83.69,83.69,0,0,1,96,110.35,84,84,0,0,1,83.6,91a12,12,0,1,0-21.81,10A107.55,107.55,0,0,0,78,126.24,83.54,83.54,0,0,1,32,140a12,12,0,0,0,0,24,107.47,107.47,0,0,0,64-21.07,108.4,108.4,0,0,0,45.39,19.44l-24.13,48.26a12,12,0,1,0,21.46,10.73L151.41,196h65.17l12.68,25.36a12,12,0,1,0,21.47-10.73ZM163.41,172,184,130.83,204.58,172Z"/></svg>Bedienung in 5 Sprachen</li>
+        </ul>
       </div>
       <div>
         <div class="tiles-head">
@@ -570,12 +608,12 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           </div>
         </div>
         <div class="tiles" id="tiles" data-view="photos">
-          <button type="button" class="tile" data-id="kebap" style="--i:0"><span class="tile-ph"><img src="img/kebap.jpg" alt="" width="600" height="400"></span><span class="tile-name">Kebap</span><span class="tile-row"><span class="tile-price num">6,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="dueruem" style="--i:1"><span class="tile-ph"><img src="img/dueruem.jpg" alt="" width="600" height="400"></span><span class="tile-name">Dürüm</span><span class="tile-row"><span class="tile-price num">7,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="falafel" style="--i:2"><span class="tile-ph"><img src="img/falafel.jpg" alt="" width="600" height="400"></span><span class="tile-name">Falafel-Teller</span><span class="tile-row"><span class="tile-price num">9,90</span><span class="tag">VEGAN</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="pommes" style="--i:3"><span class="tile-ph"><img src="img/pommes.jpg" alt="" width="600" height="400"></span><span class="tile-name">Pommes</span><span class="tile-row"><span class="tile-price num">3,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="baklava" style="--i:4"><span class="tile-ph"><img src="img/baklava.jpg" alt="" width="600" height="400"></span><span class="tile-name">Baklava</span><span class="tile-row"><span class="tile-price num">3,20</span><span class="tile-sub">2 Stück</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="cola" style="--i:5"><span class="tile-ph"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M209,24a12,12,0,0,0-9-4H56A12,12,0,0,0,44.09,33.43l23.15,193A20,20,0,0,0,87.1,244h81.8a20,20,0,0,0,19.86-17.62L211.91,33.43A12,12,0,0,0,209,24ZM186.47,44l-1.92,16H71.45L69.53,44ZM165.35,220H90.65L74.33,84H181.67Z"/></svg></span><span class="tile-name">Cola 0,33 l</span><span class="tile-row"><span class="tile-price num">2,80</span><span class="tile-sub">+ Pfand 0,25</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="kebap" style="--i:0"><span class="tile-ph"><img src="img/kebap.webp?v=98e1d9f46c" alt="" width="600" height="400"></span><span class="tile-name">Kebap</span><span class="tile-row"><span class="tile-price num">6,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="dueruem" style="--i:1"><span class="tile-ph"><img src="img/dueruem.webp?v=f9a19a727e" alt="" width="600" height="400"></span><span class="tile-name">Dürüm</span><span class="tile-row"><span class="tile-price num">7,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="falafel" style="--i:2"><span class="tile-ph"><img src="img/falafel.webp?v=544f6b64d8" alt="" width="600" height="400"></span><span class="tile-name">Falafel-Teller</span><span class="tile-row"><span class="tile-price num">9,90</span><span class="sr tile-sr"></span><span class="tag">VEGAN</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="pommes" style="--i:3"><span class="tile-ph"><img src="img/pommes.webp?v=55fce47f9c" alt="" width="600" height="400"></span><span class="tile-name">Pommes</span><span class="tile-row"><span class="tile-price num">3,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="baklava" style="--i:4"><span class="tile-ph"><img src="img/baklava.webp?v=7bab9c9b25" alt="" width="600" height="400"></span><span class="tile-name">Baklava</span><span class="tile-row"><span class="tile-price num">3,20</span><span class="sr tile-sr"></span><span class="tile-sub">2 Stück</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="cola" style="--i:5"><span class="tile-ph"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M209,24a12,12,0,0,0-9-4H56A12,12,0,0,0,44.09,33.43l23.15,193A20,20,0,0,0,87.1,244h81.8a20,20,0,0,0,19.86-17.62L211.91,33.43A12,12,0,0,0,209,24ZM186.47,44l-1.92,16H71.45L69.53,44ZM165.35,220H90.65L74.33,84H181.67Z"/></svg></span><span class="tile-name">Cola 0,33 l</span><span class="tile-row"><span class="tile-price num">2,80</span><span class="sr tile-sr"></span><span class="tile-sub">+ Pfand 0,25</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
         </div>
       </div>
     </div>
@@ -664,7 +702,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,178.57,87.73l-72-39.42Zm0,78.83L56,76,81.56,62l72,39.41ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l24-13.13V152a12,12,0,0,0,24,0V109.92l24-13.13v76.65Z"/></svg><div><b>Pfand</b><small>kommt von selbst dazu, Rückgabe mit einem Tipp</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm84,108a83.6,83.6,0,0,1-16.75,50.28L77.72,60.75A84,84,0,0,1,212,128ZM44,128A83.6,83.6,0,0,1,60.75,77.72L178.28,195.25A84,84,0,0,1,44,128Z"/></svg><div><b>Ausverkauft</b><small>ein langer Tipp, und der Artikel ist für heute gesperrt</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208.49,64.47l-144,144a12,12,0,1,1-17-17l144-144a12,12,0,0,1,17,17ZM47.72,104.27A40,40,0,1,1,76,116,39.72,39.72,0,0,1,47.72,104.27ZM60,76a16,16,0,1,0,4.69-11.31A15.87,15.87,0,0,0,60,76ZM220,180a40,40,0,1,1-11.72-28.29A39.71,39.71,0,0,1,220,180Zm-24,0a15.87,15.87,0,0,0-4.69-11.32h0A16,16,0,1,0,196,180Z"/></svg><div><b>Rabatt, Trinkgeld, Gutschein</b><small>jedes einzeln einschaltbar</small></div></li>
-              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M100,36H56A20,20,0,0,0,36,56v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,100,36ZM96,96H60V60H96Zm4,40H56a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,100,136Zm-4,60H60V160H96ZM200,36H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,200,36Zm-4,60H160V60h36Zm-60,76V148a12,12,0,0,1,24,0v24a12,12,0,0,1-24,0Zm84-8a12,12,0,0,1-12,12H196v32a12,12,0,0,1-12,12H148a12,12,0,0,1,0-24h24V148a12,12,0,0,1,24,0v4h12A12,12,0,0,1,220,164Z"/></svg><div><b>Beleg gedruckt oder digital</b><small>der Gast nimmt den Bon per QR-Code mit</small></div></li>
+              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M100,36H56A20,20,0,0,0,36,56v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,100,36ZM96,96H60V60H96Zm4,40H56a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V156A20,20,0,0,0,100,136Zm-4,60H60V160H96ZM200,36H156a20,20,0,0,0-20,20v44a20,20,0,0,0,20,20h44a20,20,0,0,0,20-20V56A20,20,0,0,0,200,36Zm-4,60H160V60h36Zm-60,76V148a12,12,0,0,1,24,0v24a12,12,0,0,1-24,0Zm84-8a12,12,0,0,1-12,12H196v32a12,12,0,0,1-12,12H148a12,12,0,0,1,0-24h24V148a12,12,0,0,1,24,0v4h12A12,12,0,0,1,220,164Z"/></svg><div><b>Beleg gedruckt oder digital</b><small>der Gast nimmt den Bon per QR-Code mit, Rechnung an Firmen mit UID</small></div></li>
+              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M250.73,210.63l-56-112a12,12,0,0,0-21.46,0l-20.52,41A84.2,84.2,0,0,1,114,126.22,107.48,107.48,0,0,0,139.33,68H160a12,12,0,0,0,0-24H108V32a12,12,0,0,0-24,0V44H32a12,12,0,0,0,0,24h83.13A83.69,83.69,0,0,1,96,110.35,84,84,0,0,1,83.6,91a12,12,0,1,0-21.81,10A107.55,107.55,0,0,0,78,126.24,83.54,83.54,0,0,1,32,140a12,12,0,0,0,0,24,107.47,107.47,0,0,0,64-21.07,108.4,108.4,0,0,0,45.39,19.44l-24.13,48.26a12,12,0,1,0,21.46,10.73L151.41,196h65.17l12.68,25.36a12,12,0,1,0,21.47-10.73ZM163.41,172,184,130.83,204.58,172Z"/></svg><div><b>Bedienung in deiner Sprache</b><small>Deutsch, Englisch, Türkisch, Chinesisch, Arabisch</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M228.75,100.05c-3.52-3.67-7.15-7.46-8.34-10.33-1.06-2.56-1.14-7.83-1.21-12.47-.15-10-.34-22.44-9.18-31.27s-21.27-9-31.27-9.18c-4.64-.07-9.91-.15-12.47-1.21-2.87-1.19-6.66-4.82-10.33-8.34C148.87,20.46,140.05,12,128,12s-20.87,8.46-27.95,15.25c-3.67,3.52-7.46,7.15-10.33,8.34-2.56,1.06-7.83,1.14-12.47,1.21C67.25,37,54.81,37.14,46,46S37,67.25,36.8,77.25c-.07,4.64-.15,9.91-1.21,12.47-1.19,2.87-4.82,6.66-8.34,10.33C20.46,107.13,12,116,12,128S20.46,148.87,27.25,156c3.52,3.67,7.15,7.46,8.34,10.33,1.06,2.56,1.14,7.83,1.21,12.47.15,10,.34,22.44,9.18,31.27s21.27,9,31.27,9.18c4.64.07,9.91.15,12.47,1.21,2.87,1.19,6.66,4.82,10.33,8.34C107.13,235.54,116,244,128,244s20.87-8.46,27.95-15.25c3.67-3.52,7.46-7.15,10.33-8.34,2.56-1.06,7.83-1.14,12.47-1.21,10-.15,22.44-.34,31.27-9.18s9-21.27,9.18-31.27c.07-4.64.15-9.91,1.21-12.47,1.19-2.87,4.82-6.66,8.34-10.33C235.54,148.87,244,140.05,244,128S235.54,107.13,228.75,100.05Zm-17.32,39.29c-4.82,5-10.28,10.72-13.19,17.76-2.82,6.8-2.93,14.16-3,21.29-.08,5.36-.19,12.71-2.15,14.66s-9.3,2.07-14.66,2.15c-7.13.11-14.49.22-21.29,3-7,2.91-12.73,8.37-17.76,13.19C135.78,214.84,130.4,220,128,220s-7.78-5.16-11.34-8.57c-5-4.82-10.72-10.28-17.76-13.19-6.8-2.82-14.16-2.93-21.29-3-5.36-.08-12.71-.19-14.66-2.15s-2.07-9.3-2.15-14.66c-.11-7.13-.22-14.49-3-21.29-2.91-7-8.37-12.73-13.19-17.76C41.16,135.78,36,130.4,36,128s5.16-7.78,8.57-11.34c4.82-5,10.28-10.72,13.19-17.76,2.82-6.8,2.93-14.16,3-21.29C60.88,72.25,61,64.9,63,63s9.3-2.07,14.66-2.15c7.13-.11,14.49-.22,21.29-3,7-2.91,12.73-8.37,17.76-13.19C120.22,41.16,125.6,36,128,36s7.78,5.16,11.34,8.57c5,4.82,10.72,10.28,17.76,13.19,6.8,2.82,14.16,2.93,21.29,3,5.36.08,12.71.19,14.66,2.15s2.07,9.3,2.15,14.66c.11,7.13.22,14.49,3,21.29,2.91,7,8.37,12.73,13.19,17.76,3.41,3.56,8.57,8.94,8.57,11.34S214.84,135.78,211.43,139.34ZM176.49,95.51a12,12,0,0,1,0,17l-56,56a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L112,143l47.51-47.52A12,12,0,0,1,176.49,95.51Z"/></svg><div><b>Tagesabschluss und RKSV</b><small>Bargeld zählen, jeder Bon signiert</small></div></li>
             </ul>
           </div>
@@ -693,7 +732,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
             <li><b>Tisch öffnen</b><span>Ein Tipp auf den Tisch, jeder Raum hat seinen eigenen Plan.</span></li>
             <li><b>Bestellen</b><span>Küche und Bar bekommen nur, was neu ist, und jede nur ihren Teil.</span></li>
             <li><b>Nachbestellen, Gang abrufen</b><span>Die Hauptspeise wartet in der Küche, bis du sie abrufst.</span></li>
-            <li><b>Zahlen</b><span>Alles auf einmal oder getrennt, Stück für Stück. Erst dann entsteht der Bon.</span></li>
+            <li><b>Zahlen</b><span>Alles auf einmal oder getrennt, Stück für Stück, an der Kassa oder bar am Handgerät. Erst dann entsteht der Bon.</span></li>
           </ol>
         </div>
         <div class="bezel">
@@ -704,10 +743,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M68,100A12,12,0,0,1,80,88h96a12,12,0,0,1,0,24H80A12,12,0,0,1,68,100Zm12,52h96a12,12,0,0,0,0-24H80a12,12,0,0,0,0,24ZM236,56V208a12,12,0,0,1-17.37,10.73L192,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L128,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L64,205.42,37.37,218.73A12,12,0,0,1,20,208V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V188.58l14.63-7.31a12,12,0,0,1,10.74,0L96,194.58l26.63-13.31a12,12,0,0,1,10.74,0L160,194.58l26.63-13.31a12,12,0,0,1,10.74,0L212,188.58Z"/></svg><div><b>Offene Bestellungen</b><small>nachbestellen, Zwischenrechnung, Tisch wechseln</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M116,48V208a12,12,0,0,1-24,0V140H53l11.52,11.51a12,12,0,0,1-17,17l-32-32a12,12,0,0,1,0-17l32-32a12,12,0,1,1,17,17L53,116H92V48a12,12,0,0,1,24,0Zm124.49,71.51-32-32a12,12,0,0,0-17,17L203,116H164V48a12,12,0,0,0-24,0V208a12,12,0,0,0,24,0V140h39l-11.52,11.51a12,12,0,0,0,17,17l32-32A12,12,0,0,0,240.49,119.51Z"/></svg><div><b>Getrennt zahlen</b><small>jeder Gast zahlt seinen Teil</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M236,137A108.13,108.13,0,1,1,119,20,12,12,0,0,1,121,44,84.12,84.12,0,1,0,212,135,12,12,0,1,1,236,137ZM116,76v52a12,12,0,0,0,12,12h52a12,12,0,0,0,0-24H140V76a12,12,0,0,0-24,0Zm92,20a16,16,0,1,0-16-16A16,16,0,0,0,208,96ZM176,64a16,16,0,1,0-16-16A16,16,0,0,0,176,64Z"/></svg><div><b>Gänge mit Abruf</b><small>die Küche sieht, was wartet</small></div></li>
-              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M164.38,181.1a52,52,0,1,0-72.76,0,75.89,75.89,0,0,0-30,28.89,12,12,0,0,0,20.78,12,53,53,0,0,1,91.22,0,12,12,0,1,0,20.78-12A75.89,75.89,0,0,0,164.38,181.1ZM100,144a28,28,0,1,1,28,28A28,28,0,0,1,100,144Zm147.21,9.59a12,12,0,0,1-16.81-2.39c-8.33-11.09-19.85-19.59-29.33-21.64a12,12,0,0,1-1.82-22.91,20,20,0,1,0-24.78-28.3,12,12,0,1,1-21-11.6,44,44,0,1,1,73.28,48.35,92.18,92.18,0,0,1,22.85,21.69A12,12,0,0,1,247.21,153.59Zm-192.28-24c-9.48,2.05-21,10.55-29.33,21.65A12,12,0,0,1,6.41,136.79,92.37,92.37,0,0,1,29.26,115.1a44,44,0,1,1,73.28-48.35,12,12,0,1,1-21,11.6,20,20,0,1,0-24.78,28.3,12,12,0,0,1-1.82,22.91Z"/></svg><div><b>Mehrere Kellner an einer Kassa</b><small>jeder Tisch hat seine Person, jede Person ihre Abrechnung</small></div></li>
-              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z"/></svg><div><b>Bestellen am Handgerät</b><small>mit einem Android-Handy direkt am Tisch</small></div></li>
+              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M164.38,181.1a52,52,0,1,0-72.76,0,75.89,75.89,0,0,0-30,28.89,12,12,0,0,0,20.78,12,53,53,0,0,1,91.22,0,12,12,0,1,0,20.78-12A75.89,75.89,0,0,0,164.38,181.1ZM100,144a28,28,0,1,1,28,28A28,28,0,0,1,100,144Zm147.21,9.59a12,12,0,0,1-16.81-2.39c-8.33-11.09-19.85-19.59-29.33-21.64a12,12,0,0,1-1.82-22.91,20,20,0,1,0-24.78-28.3,12,12,0,1,1-21-11.6,44,44,0,1,1,73.28,48.35,92.18,92.18,0,0,1,22.85,21.69A12,12,0,0,1,247.21,153.59Zm-192.28-24c-9.48,2.05-21,10.55-29.33,21.65A12,12,0,0,1,6.41,136.79,92.37,92.37,0,0,1,29.26,115.1a44,44,0,1,1,73.28-48.35,12,12,0,1,1-21,11.6,20,20,0,1,0-24.78,28.3,12,12,0,0,1-1.82,22.91Z"/></svg><div><b>Mehrere Kellner an einer Kassa</b><small>Tisch übergeben mit einem Tipp, jede Person sieht ihre Abrechnung</small></div></li>
+              <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z"/></svg><div><b>Handgerät am Tisch</b><small>mit einem Android-Handy bestellen und bar kassieren, der Bon entsteht an der Kassa</small></div></li>
               <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm-12-80V80a12,12,0,0,1,24,0v52a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,172Z"/></svg><div><b>Allergene</b><small>die 14 Allergene je Artikel, Liste zum Ausdrucken</small></div></li>
-              <li class="soon"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M188,86.11V84c0-14.62-10.83-27.55-30.51-36.4C140.87,40.12,119,36,96,36S51.13,40.12,34.51,47.6C14.83,56.45,4,69.38,4,84v40c0,14.62,10.83,27.55,30.51,36.4A131.67,131.67,0,0,0,68,169.88V172c0,14.62,10.83,27.55,30.51,36.4C115.13,215.88,137,220,160,220s44.87-4.12,61.49-11.6C241.17,199.55,252,186.62,252,172V132C252,109.86,226.71,92.08,188,86.11ZM228,132c0,7.75-21.77,22.48-61.81,23.88C180.33,147.4,188,136.3,188,124V110.44C213.88,115.15,228,125.48,228,132ZM107.37,147.63c-3.63.24-7.42.37-11.37.37-5.08,0-9.89-.22-14.43-.61a10.94,10.94,0,0,0-1.14-.09c-1.51-.14-3-.3-4.43-.48V130.93A187,187,0,0,0,96,132a187,187,0,0,0,20-1.07v15.89c-2.49.3-5.07.56-7.75.75C108,147.58,107.66,147.6,107.37,147.63ZM164,117.14V124c0,4.78-8.28,12.21-24,17.54v-15a115.32,115.32,0,0,0,17.49-6.13Q160.93,118.86,164,117.14ZM96,60c44,0,68,15.85,68,24s-24,24-68,24S28,92.15,28,84,52,60,96,60ZM28,124v-6.86q3.08,1.71,6.51,3.26A115.32,115.32,0,0,0,52,126.53v15C36.28,136.21,28,128.78,28,124Zm64,48v0c1.33,0,2.66,0,4,0q5.44,0,10.77-.32,4.45,1.57,9.23,2.86v15C100.28,184.21,92,176.78,92,172Zm48,22.82V178.94A186.45,186.45,0,0,0,160,180a187,187,0,0,0,20-1.07v15.89a170.08,170.08,0,0,1-40,0Zm64-5.28v-15a115.32,115.32,0,0,0,17.49-6.13q3.44-1.54,6.51-3.26V172C228,176.78,219.72,184.21,204,189.54Z"/></svg><div><b>Kassieren am Handgerät</b><small>bar und mit Karte am Tisch</small></div><span class="pill" data-s="plan">bald</span></li>
+              <li class="soon"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M152.58,66.35a130.61,130.61,0,0,1,0,123.3,12,12,0,1,1-21.17-11.3,106.7,106.7,0,0,0,0-100.7,12,12,0,1,1,21.16-11.3ZM100.36,77.41a12,12,0,0,0-5,16.23,73,73,0,0,1,0,68.72,12,12,0,1,0,21.18,11.28,97,97,0,0,0,0-91.28A12,12,0,0,0,100.36,77.41ZM236,128A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></svg><div><b>Karte am Handgerät</b><small>mit Karte direkt am Tisch zahlen</small></div><span class="pill" data-s="plan">bald</span></li>
               <li class="soon"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,36H48A28,28,0,0,0,20,64V176a28,28,0,0,0,28,28H208a28,28,0,0,0,28-28V64A28,28,0,0,0,208,36Zm4,140a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V64a4,4,0,0,1,4-4H208a4,4,0,0,1,4,4Zm-40,52a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,228Z"/></svg><div><b>Küchenmonitor</b><small>Bestellungen am Bildschirm statt am Zettel</small></div><span class="pill" data-s="plan">bald</span></li>
             </ul>
           </div>
@@ -746,6 +785,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
       <a href="#bezahlen"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,44H32A20,20,0,0,0,12,64V192a20,20,0,0,0,20,20H224a20,20,0,0,0,20-20V64A20,20,0,0,0,224,44Zm-4,24V88H36V68ZM36,188V112H220v76Zm172-24a12,12,0,0,1-12,12H164a12,12,0,0,1,0-24h32A12,12,0,0,1,208,164Zm-68,0a12,12,0,0,1-12,12H116a12,12,0,0,1,0-24h12A12,12,0,0,1,140,164Z"/></svg>Karte ohne zweites Gerät</a>
       <a href="#finanzamt"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M228.75,100.05c-3.52-3.67-7.15-7.46-8.34-10.33-1.06-2.56-1.14-7.83-1.21-12.47-.15-10-.34-22.44-9.18-31.27s-21.27-9-31.27-9.18c-4.64-.07-9.91-.15-12.47-1.21-2.87-1.19-6.66-4.82-10.33-8.34C148.87,20.46,140.05,12,128,12s-20.87,8.46-27.95,15.25c-3.67,3.52-7.46,7.15-10.33,8.34-2.56,1.06-7.83,1.14-12.47,1.21C67.25,37,54.81,37.14,46,46S37,67.25,36.8,77.25c-.07,4.64-.15,9.91-1.21,12.47-1.19,2.87-4.82,6.66-8.34,10.33C20.46,107.13,12,116,12,128S20.46,148.87,27.25,156c3.52,3.67,7.15,7.46,8.34,10.33,1.06,2.56,1.14,7.83,1.21,12.47.15,10,.34,22.44,9.18,31.27s21.27,9,31.27,9.18c4.64.07,9.91.15,12.47,1.21,2.87,1.19,6.66,4.82,10.33,8.34C107.13,235.54,116,244,128,244s20.87-8.46,27.95-15.25c3.67-3.52,7.46-7.15,10.33-8.34,2.56-1.06,7.83-1.14,12.47-1.21,10-.15,22.44-.34,31.27-9.18s9-21.27,9.18-31.27c.07-4.64.15-9.91,1.21-12.47,1.19-2.87,4.82-6.66,8.34-10.33C235.54,148.87,244,140.05,244,128S235.54,107.13,228.75,100.05Zm-17.32,39.29c-4.82,5-10.28,10.72-13.19,17.76-2.82,6.8-2.93,14.16-3,21.29-.08,5.36-.19,12.71-2.15,14.66s-9.3,2.07-14.66,2.15c-7.13.11-14.49.22-21.29,3-7,2.91-12.73,8.37-17.76,13.19C135.78,214.84,130.4,220,128,220s-7.78-5.16-11.34-8.57c-5-4.82-10.72-10.28-17.76-13.19-6.8-2.82-14.16-2.93-21.29-3-5.36-.08-12.71-.19-14.66-2.15s-2.07-9.3-2.15-14.66c-.11-7.13-.22-14.49-3-21.29-2.91-7-8.37-12.73-13.19-17.76C41.16,135.78,36,130.4,36,128s5.16-7.78,8.57-11.34c4.82-5,10.28-10.72,13.19-17.76,2.82-6.8,2.93-14.16,3-21.29C60.88,72.25,61,64.9,63,63s9.3-2.07,14.66-2.15c7.13-.11,14.49-.22,21.29-3,7-2.91,12.73-8.37,17.76-13.19C120.22,41.16,125.6,36,128,36s7.78,5.16,11.34,8.57c5,4.82,10.72,10.28,17.76,13.19,6.8,2.82,14.16,2.93,21.29,3,5.36.08,12.71.19,14.66,2.15s2.07,9.3,2.15,14.66c.11,7.13.22,14.49,3,21.29,2.91,7,8.37,12.73,13.19,17.76,3.41,3.56,8.57,8.94,8.57,11.34S214.84,135.78,211.43,139.34ZM176.49,95.51a12,12,0,0,1,0,17l-56,56a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L112,143l47.51-47.52A12,12,0,0,1,176.49,95.51Z"/></svg>RKSV und Abschluss</a>
       <a href="#offline"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216.88,207.93a12,12,0,1,1-17.76,16.14L147.78,167.6a56.06,56.06,0,0,0-52.71,7.1,12,12,0,0,1-14.14-19.4,79.35,79.35,0,0,1,41.92-15.12L103.51,118.9a104.18,104.18,0,0,0-40.06,19.55,12,12,0,0,1-14.9-18.81A128.46,128.46,0,0,1,85.61,99.21l-17.31-19a151.14,151.14,0,0,0-36.68,22.28A12,12,0,1,1,16.39,83.91a175.52,175.52,0,0,1,35-22.38L39.12,48.07A12,12,0,1,1,56.88,31.93ZM128,188a16,16,0,1,0,16,16A16,16,0,0,0,128,188Zm64.55-49.55a12,12,0,0,0,14.9-18.81A127.27,127.27,0,0,0,170,99.05a12,12,0,0,0-7.87,22.67A103.62,103.62,0,0,1,192.55,138.45Zm47.06-54.54A176.33,176.33,0,0,0,128,44c-3.94,0-7.93.13-11.86.39a12,12,0,1,0,1.59,24c3.4-.23,6.86-.34,10.27-.34a152.24,152.24,0,0,1,96.38,34.46,12,12,0,1,0,15.23-18.55Z"/></svg>Läuft ohne Internet</a>
+      <a href="#bonieren"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M250.73,210.63l-56-112a12,12,0,0,0-21.46,0l-20.52,41A84.2,84.2,0,0,1,114,126.22,107.48,107.48,0,0,0,139.33,68H160a12,12,0,0,0,0-24H108V32a12,12,0,0,0-24,0V44H32a12,12,0,0,0,0,24h83.13A83.69,83.69,0,0,1,96,110.35,84,84,0,0,1,83.6,91a12,12,0,1,0-21.81,10A107.55,107.55,0,0,0,78,126.24,83.54,83.54,0,0,1,32,140a12,12,0,0,0,0,24,107.47,107.47,0,0,0,64-21.07,108.4,108.4,0,0,0,45.39,19.44l-24.13,48.26a12,12,0,1,0,21.46,10.73L151.41,196h65.17l12.68,25.36a12,12,0,1,0,21.47-10.73ZM163.41,172,184,130.83,204.58,172Z"/></svg>Bedienung in 5 Sprachen</a>
       <a href="#verwaltung"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,196h-4V40a12,12,0,0,0-12-12H152a12,12,0,0,0-12,12V76H96A12,12,0,0,0,84,88v36H48a12,12,0,0,0-12,12v60H32a12,12,0,0,0,0,24H224a12,12,0,0,0,0-24ZM164,52h32V196H164Zm-56,48h32v96H108ZM60,148H84v48H60Z"/></svg>Verwaltung im Browser</a>
       <a href="#start"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M227.85,46.89a20,20,0,0,0-18.74-18.74c-13.13-.77-46.65.42-74.48,28.24L131,60H74.36a19.83,19.83,0,0,0-14.14,5.86L25.87,100.19a20,20,0,0,0,11.35,33.95l37.14,5.18,42.32,42.32,5.19,37.18A19.88,19.88,0,0,0,135.34,235a20.13,20.13,0,0,0,6.37,1,19.9,19.9,0,0,0,14.1-5.87l34.34-34.35A19.85,19.85,0,0,0,196,181.64V125l3.6-3.59C227.43,93.54,228.62,60,227.85,46.89ZM76,84h31L75.75,115.28l-27.23-3.8ZM151.6,73.37A72.27,72.27,0,0,1,204,52a72.17,72.17,0,0,1-21.38,52.41L128,159,97,128ZM172,180l-27.49,27.49-3.8-27.23L172,149Zm-72,22c-8.71,11.85-26.19,26-60,26a12,12,0,0,1-12-12c0-33.84,14.12-51.32,26-60A12,12,0,1,1,68.18,175.3C62.3,179.63,55.51,187.8,53,203c15.21-2.51,23.37-9.3,27.7-15.18A12,12,0,1,1,100,202Z"/></svg>Einrichtung durch uns</a>
     </p>
@@ -761,21 +801,30 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
         <li><h3>Große Tasten nach Kategorien</h3><p>Mit Fotos oder kompakt. Auch mit nassen Fingern und wenn die Schlange lang ist.</p></li>
         <li><h3>Menüs und Bowls zum Zusammenstellen</h3><p>Beilage, Sauce, Getränk: Kassa fragt nur, was zum Artikel gehört, und zeigt, was noch fehlt.</p></li>
         <li><h3>Pfand kommt von selbst dazu</h3><p>Zum Getränk gehört das Pfand. Am Bon steht es als eigene Zeile.</p></li>
+        <li><h3>Jede Person in ihrer Sprache</h3><p>Deutsch, Englisch, Türkisch, Chinesisch oder Arabisch, je Kassa umschaltbar. Bon und Abschluss bleiben Deutsch, die Küche liest ihren Zettel in ihrer Sprache.</p></li>
       </ul>
     </div>
-    <div class="bezel rv">
+    <div class="bezel">
       <div class="card" id="optCard">
-        <div class="opt-head"><img src="img/kebap.jpg" alt="" width="600" height="400"><div><b>Kebap</b><span>Tipp die Schalter an</span></div></div>
-        <div class="opts">
-          <button type="button" class="sw" role="switch" aria-checked="true" data-note="ohne Zwiebel">ohne Zwiebel<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Tomaten">ohne Tomaten<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Sauce">ohne Sauce<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="true" data-note="scharf">scharf<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Käse" data-plus="70">extra Käse<span class="sw-plus num">+ 0,70</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Fleisch" data-plus="250">extra Fleisch<span class="sw-plus num">+ 2,50</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+        <p class="langs-label" id="langsLabel">Sprache der Bedienung</p>
+        <div class="langs" role="group" aria-labelledby="langsLabel">
+          <button type="button" data-lang="de" aria-pressed="true">Deutsch</button>
+          <button type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
+          <button type="button" data-lang="tr" aria-pressed="false" lang="tr">Türkçe</button>
+          <button type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
+          <button type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+        </div>
+        <div class="opt-head" id="optHead"><img src="img/kebap.webp?v=98e1d9f46c" alt="" width="600" height="400" loading="lazy" decoding="async"><div><b id="optName">Kebap</b><span id="optHint">Tipp die Schalter an</span></div></div>
+        <div class="opts" id="opts">
+          <button type="button" class="sw" role="switch" aria-checked="true" data-note="ohne Zwiebel" data-k="ohne Zwiebel"><span class="sw-label">ohne Zwiebel</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Tomaten" data-k="ohne Tomaten"><span class="sw-label">ohne Tomaten</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Sauce" data-k="ohne Sauce"><span class="sw-label">ohne Sauce</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="true" data-note="scharf" data-k="scharf"><span class="sw-label">scharf</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Käse" data-k="extra Käse" data-plus="70"><span class="sw-label">extra Käse</span><span class="sw-plus num">+ 0,70</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Fleisch" data-k="extra Fleisch" data-plus="250"><span class="sw-label">extra Fleisch</span><span class="sw-plus num">+ 2,50</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
         </div>
         <div class="opt-foot" aria-live="polite">
-          <p class="opt-foot-label">So steht es am Bon</p>
+          <p class="opt-foot-label">So steht es am Bon, immer auf Deutsch</p>
           <p class="opt-line num"><span>1 × Kebap</span><span id="optPrice">6,50 €</span></p>
           <p class="opt-note" id="optNote">ohne Zwiebel, scharf</p>
         </div>
@@ -789,7 +838,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Karte drücken. Fertig.</h2>
     <p class="sec-lead">Der Betrag geht von der Kassa direkt ans Kartengerät. Ist bezahlt, druckt der Bon von selbst. Kein zweites Gerät, kein zweites Eintippen, kein Vertipper.</p>
     <div class="compare">
-      <div class="way way-old rv">
+      <div class="way way-old">
         <h3>Mit Kassa und Extra-Handy</h3>
         <ol>
           <li><b class="num">1</b>Bestellung in die Kassa tippen</li>
@@ -798,7 +847,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           <li><b class="num">4</b>Zurück zur Kassa, Kartenzahlung drücken, damit der Bon druckt</li>
         </ol>
       </div>
-      <div class="way way-new rv">
+      <div class="way way-new">
         <h3>Mit Kassa</h3>
         <p class="way-one">Auf Karte tippen.</p>
         <p>Den Rest erledigen Kassa, Kartengerät und Drucker untereinander.</p>
@@ -818,8 +867,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <p class="sec-lead">Jeder Bon wird nach der Registrierkassen-Verordnung (RKSV) signiert und bekommt seinen QR-Code. Du musst dafür nichts drücken.</p>
     <div class="bento">
       <div class="cell cell-bon" id="finBon"><span class="slotbar" aria-hidden="true"></span><div class="paper-wrap"><div class="paper" id="finPaper"></div></div></div>
-      <div class="cell cell-sig rv"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M148,108a12,12,0,0,1,12-12h28a12,12,0,0,1,0,24H160A12,12,0,0,1,148,108Zm40,28H168a12,12,0,0,0,0,24h20a12,12,0,0,0,0-24Zm48-80V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V196H212ZM58.28,159.37A43.82,43.82,0,0,1,71.53,142a36,36,0,1,1,56.94,0,43.84,43.84,0,0,1,13.26,17.37,12,12,0,0,1-22.15,9.26C116.48,161.19,108.42,156,100,156s-16.47,5.2-19.59,12.63a12,12,0,1,1-22.13-9.26ZM88,120a12,12,0,1,0,12-12A12,12,0,0,0,88,120Z"/></svg><div><h3>Signiert am Gerät, mit deiner Signaturkarte</h3><p>Die Karte steckt im Leser am Tablet. Deshalb wird jeder Bon auch dann signiert, wenn das Internet gerade weg ist.</p></div></div>
-      <div class="cell cell-day rv">
+      <div class="cell cell-sig"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M148,108a12,12,0,0,1,12-12h28a12,12,0,0,1,0,24H160A12,12,0,0,1,148,108Zm40,28H168a12,12,0,0,0,0,24h20a12,12,0,0,0,0-24Zm48-80V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V196H212ZM58.28,159.37A43.82,43.82,0,0,1,71.53,142a36,36,0,1,1,56.94,0,43.84,43.84,0,0,1,13.26,17.37,12,12,0,0,1-22.15,9.26C116.48,161.19,108.42,156,100,156s-16.47,5.2-19.59,12.63a12,12,0,1,1-22.13-9.26ZM88,120a12,12,0,1,0,12-12A12,12,0,0,0,88,120Z"/></svg><div><h3>Signiert am Gerät, mit Karte oder Stick</h3><p>Die Signaturkarte steckt im Leser oder als Stick am Tablet. Deshalb wird jeder Bon auch dann signiert, wenn das Internet gerade weg ist.</p><p class="out"><b>Fällt die Signatur aus,</b> boniert Kassa weiter und vermerkt es auf jedem Bon. Danach kommt der Sammelbeleg mit Beginn und Ende des Ausfalls.</p></div></div>
+      <div class="cell cell-day">
         <h3>Tagesabschluss</h3>
         <p>Bargeld zählen, Differenz sehen, drucken.</p>
         <dl class="count num">
@@ -829,10 +878,11 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
         </dl>
         <p class="eg">Zahlen als Beispiel</p>
       </div>
-      <div class="cell cell-month rv"><div><h3>Monatsabrechnung</h3><p>Ein ganzer Monat oder von Tag bis Tag, auf einem Zettel für die Buchhaltung.</p></div><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Zm92-76a16,16,0,1,1-16-16A16,16,0,0,1,144,128Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,192,128ZM96,176a16,16,0,1,1-16-16A16,16,0,0,1,96,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,144,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,192,176Z"/></svg></div>
-      <div class="cell cell-docs rv">
+      <div class="cell cell-month"><div><h3>Monatsabrechnung</h3><p>Ein ganzer Monat oder von Tag bis Tag, auf einem Zettel für die Buchhaltung.</p></div><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Zm92-76a16,16,0,1,1-16-16A16,16,0,0,1,144,128Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,192,128ZM96,176a16,16,0,1,1-16-16A16,16,0,0,1,96,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,144,176Zm48,0a16,16,0,1,1-16-16A16,16,0,0,1,192,176Z"/></svg></div>
+      <div class="cell cell-docs">
         <div><h3>Startbeleg, Monatsbeleg, Jahresbeleg</h3><p>Die Pflichtbelege erstellst du unter Abschluss mit einem Tipp.</p></div>
-        <div><h3>Datenerfassungsprotokoll</h3><p>Wenn eine Prüfung kommt, gibst du das Protokoll aus der Kassa aus.</p></div>
+        <div><h3>Datenerfassungsprotokoll</h3><p>Das DEP7 für das Prüfwerkzeug des Finanzministeriums, aus der Kassa ausgegeben.</p></div>
+        <div><h3>Journal für die Prüfung</h3><p>Alle Bons mit allen Positionen als Tabelle, mit Datensatzbeschreibung, in einer ZIP-Datei.</p></div>
       </div>
     </div>
   </div>
@@ -840,25 +890,32 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 
 <section class="sec" id="offline" data-sec="offline" style="padding-top:0">
   <div class="wrap">
-    <h2>Internet weg? Die Kassa läuft weiter.</h2>
-    <p class="sec-lead">Alles Wichtige liegt am Tablet. Schalte das Internet hier aus und sieh, was trotzdem geht.</p>
-    <div class="card net rv">
+    <h2>Internet weg, Karte streikt? Die Kassa läuft weiter.</h2>
+    <p class="sec-lead">Alles Wichtige liegt am Tablet, auch die Signatur. Schalte hier das Internet oder die Signaturkarte aus und sieh, was trotzdem geht.</p>
+    <div class="card net">
       <div class="net-ctl">
-        <button type="button" class="net-sw" id="netSw" role="switch" aria-checked="true" aria-label="Internet">
-          <span class="sw-track"><span class="sw-thumb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216.88,207.93a12,12,0,1,1-17.76,16.14L147.78,167.6a56.06,56.06,0,0,0-52.71,7.1,12,12,0,0,1-14.14-19.4,79.35,79.35,0,0,1,41.92-15.12L103.51,118.9a104.18,104.18,0,0,0-40.06,19.55,12,12,0,0,1-14.9-18.81A128.46,128.46,0,0,1,85.61,99.21l-17.31-19a151.14,151.14,0,0,0-36.68,22.28A12,12,0,1,1,16.39,83.91a175.52,175.52,0,0,1,35-22.38L39.12,48.07A12,12,0,1,1,56.88,31.93ZM128,188a16,16,0,1,0,16,16A16,16,0,0,0,128,188Zm64.55-49.55a12,12,0,0,0,14.9-18.81A127.27,127.27,0,0,0,170,99.05a12,12,0,0,0-7.87,22.67A103.62,103.62,0,0,1,192.55,138.45Zm47.06-54.54A176.33,176.33,0,0,0,128,44c-3.94,0-7.93.13-11.86.39a12,12,0,1,0,1.59,24c3.4-.23,6.86-.34,10.27-.34a152.24,152.24,0,0,1,96.38,34.46,12,12,0,1,0,15.23-18.55Z"/></svg></span></span>
-          <span class="net-state" id="netState">Internet ist an</span>
-        </button>
-        <p id="netHint">Tipp auf den Schalter.</p>
+        <div class="net-sws">
+          <button type="button" class="net-sw" id="netSw" role="switch" aria-checked="true" aria-label="Internet">
+            <span class="sw-track"><span class="sw-thumb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216.88,207.93a12,12,0,1,1-17.76,16.14L147.78,167.6a56.06,56.06,0,0,0-52.71,7.1,12,12,0,0,1-14.14-19.4,79.35,79.35,0,0,1,41.92-15.12L103.51,118.9a104.18,104.18,0,0,0-40.06,19.55,12,12,0,0,1-14.9-18.81A128.46,128.46,0,0,1,85.61,99.21l-17.31-19a151.14,151.14,0,0,0-36.68,22.28A12,12,0,1,1,16.39,83.91a175.52,175.52,0,0,1,35-22.38L39.12,48.07A12,12,0,1,1,56.88,31.93ZM128,188a16,16,0,1,0,16,16A16,16,0,0,0,128,188Zm64.55-49.55a12,12,0,0,0,14.9-18.81A127.27,127.27,0,0,0,170,99.05a12,12,0,0,0-7.87,22.67A103.62,103.62,0,0,1,192.55,138.45Zm47.06-54.54A176.33,176.33,0,0,0,128,44c-3.94,0-7.93.13-11.86.39a12,12,0,1,0,1.59,24c3.4-.23,6.86-.34,10.27-.34a152.24,152.24,0,0,1,96.38,34.46,12,12,0,1,0,15.23-18.55Z"/></svg></span></span>
+            <span class="net-state"><span id="netState">Internet ist an</span><small>WLAN oder mobiles Netz</small></span>
+          </button>
+          <button type="button" class="net-sw" id="sigSw" role="switch" aria-checked="true" aria-label="Signaturkarte">
+            <span class="sw-track"><span class="sw-thumb"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M148,108a12,12,0,0,1,12-12h28a12,12,0,0,1,0,24H160A12,12,0,0,1,148,108Zm40,28H168a12,12,0,0,0,0,24h20a12,12,0,0,0,0-24Zm48-80V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V196H212ZM58.28,159.37A43.82,43.82,0,0,1,71.53,142a36,36,0,1,1,56.94,0,43.84,43.84,0,0,1,13.26,17.37,12,12,0,0,1-22.15,9.26C116.48,161.19,108.42,156,100,156s-16.47,5.2-19.59,12.63a12,12,0,1,1-22.13-9.26ZM88,120a12,12,0,1,0,12-12A12,12,0,0,0,88,120Z"/></svg><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm84,108a83.6,83.6,0,0,1-16.75,50.28L77.72,60.75A84,84,0,0,1,212,128ZM44,128A83.6,83.6,0,0,1,60.75,77.72L178.28,195.25A84,84,0,0,1,44,128Z"/></svg></span></span>
+            <span class="net-state"><span id="sigState">Signatur ist bereit</span><small>Karte im Leser oder Stick</small></span>
+          </button>
+        </div>
+        <p id="netHint" aria-live="polite">Tipp auf einen der Schalter.</p>
       </div>
       <ul class="net-list" aria-live="polite">
         <li>Bar bonieren<span class="pill"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>geht</span></li>
-        <li>Bons signieren<span class="pill"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>geht</span></li>
+        <li>Bons signieren<span class="pill" id="netSig"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>geht</span></li>
         <li>Bon drucken<span class="pill"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>geht</span></li>
         <li>Kartenzahlung<span class="pill" id="netCard"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>geht</span></li>
         <li>Sicherung am Server<span class="pill" id="netSync"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M160,36A92.09,92.09,0,0,0,79,84.36,68,68,0,1,0,72,220h88a92,92,0,0,0,0-184Zm0,160H72a44,44,0,0,1-1.82-88A91.86,91.86,0,0,0,68,128a12,12,0,0,0,24,0,68,68,0,1,1,68,68Zm40.49-92.49a12,12,0,0,1,0,17l-48,48a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L144,143l39.51-39.52A12,12,0,0,1,200.49,103.51Z"/></svg>alles gesichert</span></li>
+        <li>Sammelbeleg nach Ausfall<span class="pill" data-s="plan" id="netSum">nicht nötig</span></li>
       </ul>
     </div>
-    <p class="net-foot">Kartenzahlung braucht Netz, bar geht immer. Sobald das Internet zurück ist, gleicht Kassa alles ab. Jede Nacht wird zusätzlich gesichert.</p>
+    <p class="net-foot">Kartenzahlung braucht Netz, bar geht immer. Sobald das Internet zurück ist, gleicht Kassa alles ab, jede Nacht wird zusätzlich gesichert. Fällt die Signatur aus, merkt Kassa das selbst und hält sich an die Regeln der RKSV.</p>
   </div>
 </section>
 
@@ -867,10 +924,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Dein Lokal im Browser, von überall.</h2>
     <p class="sec-lead">Am Handy auf der Couch oder am Laptop im Büro: du siehst, was heute boniert wurde, und änderst die Speisekarte selbst.</p>
     <div class="split" style="margin-top:clamp(32px,4vw,56px)">
-      <figure class="rv">
+      <figure>
         <div class="shots">
-          <div class="bezel"><div class="shot"><img src="img/verwaltung.png" alt="Verwaltung im Browser: Umsatz der letzten sieben Tage, Anteil Bar und Karte, meistverkaufte Artikel" width="976" height="702"></div></div>
-          <div class="shot-phone"><div class="shot"><img src="img/verwaltung-handy.png" alt="Dieselbe Übersicht am Handy" width="374" height="482"></div></div>
+          <div class="bezel"><div class="shot"><img loading="lazy" decoding="async" src="img/verwaltung.webp?v=016be831e4" alt="Verwaltung im Browser: Umsatz der letzten sieben Tage, Anteil Bar und Karte, meistverkaufte Artikel" width="976" height="702"></div></div>
+          <div class="shot-phone"><div class="shot"><img loading="lazy" decoding="async" src="img/verwaltung-handy.webp?v=c008cad5a5" alt="Dieselbe Übersicht am Handy" width="374" height="482"></div></div>
         </div>
         <figcaption class="cap">So sieht die Verwaltung aus. Die Zahlen im Bild sind Beispiele.</figcaption>
       </figure>
@@ -880,7 +937,9 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           <ul class="rows">
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,196h-4V40a12,12,0,0,0-12-12H152a12,12,0,0,0-12,12V76H96A12,12,0,0,0,84,88v36H48a12,12,0,0,0-12,12v60H32a12,12,0,0,0,0,24H224a12,12,0,0,0,0-24ZM164,52h32V196H164Zm-56,48h32v96H108ZM60,148H84v48H60Z"/></svg><div><b>Umsätze ansehen</b><small>pro Tag, Woche, Monat und Kategorie</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M68,100A12,12,0,0,1,80,88h96a12,12,0,0,1,0,24H80A12,12,0,0,1,68,100Zm12,52h96a12,12,0,0,0,0-24H80a12,12,0,0,0,0,24ZM236,56V208a12,12,0,0,1-17.37,10.73L192,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L128,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L64,205.42,37.37,218.73A12,12,0,0,1,20,208V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V188.58l14.63-7.31a12,12,0,0,1,10.74,0L96,194.58l26.63-13.31a12,12,0,0,1,10.74,0L160,194.58l26.63-13.31a12,12,0,0,1,10.74,0L212,188.58Z"/></svg><div><b>Jeden Bon nachschauen</b><small>auch Stornos und Tagesabschlüsse</small></div></li>
-            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60Z"/></svg><div><b>Speisekarte ändern</b><small>Preise, Artikel, Extras und Fotos</small></div></li>
+            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232,44H160a43.86,43.86,0,0,0-32,13.85A43.86,43.86,0,0,0,96,44H24A12,12,0,0,0,12,56V200a12,12,0,0,0,12,12H96a20,20,0,0,1,20,20,12,12,0,0,0,24,0,20,20,0,0,1,20-20h72a12,12,0,0,0,12-12V56A12,12,0,0,0,232,44ZM96,188H36V68H96a20,20,0,0,1,20,20V192.81A43.79,43.79,0,0,0,96,188Zm124,0H160a43.71,43.71,0,0,0-20,4.83V88a20,20,0,0,1,20-20h60Z"/></svg><div><b>Speisekarte ändern</b><small>Preise, Artikel, Extras, Fotos und Allergene</small></div></li>
+            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M250.73,210.63l-56-112a12,12,0,0,0-21.46,0l-20.52,41A84.2,84.2,0,0,1,114,126.22,107.48,107.48,0,0,0,139.33,68H160a12,12,0,0,0,0-24H108V32a12,12,0,0,0-24,0V44H32a12,12,0,0,0,0,24h83.13A83.69,83.69,0,0,1,96,110.35,84,84,0,0,1,83.6,91a12,12,0,1,0-21.81,10A107.55,107.55,0,0,0,78,126.24,83.54,83.54,0,0,1,32,140a12,12,0,0,0,0,24,107.47,107.47,0,0,0,64-21.07,108.4,108.4,0,0,0,45.39,19.44l-24.13,48.26a12,12,0,1,0,21.46,10.73L151.41,196h65.17l12.68,25.36a12,12,0,1,0,21.47-10.73ZM163.41,172,184,130.83,204.58,172Z"/></svg><div><b>Übersetzungen</b><small>die Speisekarte für Bedienung und Küche in fünf Sprachen</small></div></li>
+            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M240,204H228V96a20,20,0,0,0-20-20H172V32a20,20,0,0,0-28.45-18.12l-104,48.54A20.06,20.06,0,0,0,28,80.55V204H16a12,12,0,0,0,0,24H240a12,12,0,0,0,0-24ZM204,100V204H172V100ZM52,83.09,148,38.3V204H52ZM132,112v12a12,12,0,0,1-24,0V112a12,12,0,0,1,24,0Zm-40,0v12a12,12,0,0,1-24,0V112a12,12,0,0,1,24,0Zm0,52v12a12,12,0,0,1-24,0V164a12,12,0,0,1,24,0Zm40,0v12a12,12,0,0,1-24,0V164a12,12,0,0,1,24,0Z"/></svg><div><b>Firmenkunden</b><small>für Rechnungen mit Name, Adresse und UID</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M125.18,156.94a64,64,0,1,0-82.36,0,100.23,100.23,0,0,0-39.49,32,12,12,0,0,0,19.35,14.2,76,76,0,0,1,122.64,0,12,12,0,0,0,19.36-14.2A100.33,100.33,0,0,0,125.18,156.94ZM44,108a40,40,0,1,1,40,40A40,40,0,0,1,44,108Zm206.1,97.67a12,12,0,0,1-16.78-2.57A76.31,76.31,0,0,0,172,172a12,12,0,0,1,0-24,40,40,0,1,0-10.3-78.67,12,12,0,1,1-6.16-23.19,64,64,0,0,1,57.64,110.8,100.23,100.23,0,0,1,39.49,32A12,12,0,0,1,250.1,205.67Z"/></svg><div><b>Mitarbeiter anlegen</b><small>jeder mit eigener PIN</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M192,20H64A28,28,0,0,0,36,48V208a28,28,0,0,0,28,28H192a28,28,0,0,0,28-28V48A28,28,0,0,0,192,20Zm4,188a4,4,0,0,1-4,4H64a4,4,0,0,1-4-4V48a4,4,0,0,1,4-4H192a4,4,0,0,1,4,4ZM172,72a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,72Z"/></svg><div><b>Kassen verwalten</b><small>ein Tablet oder mehrere</small></div></li>
           </ul>
@@ -895,8 +954,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Was auf deiner Theke steht.</h2>
     <p class="sec-lead">Ein Tablet, ein Bondrucker, ein Kartengerät. Was du schon hast und was passt, verwenden wir weiter.</p>
     <div class="split" style="margin-top:clamp(32px,4vw,56px)">
-      <figure class="rv">
-        <div class="photo"><img src="img/theke.jpg" alt="Hand an einem Tablet auf einer Theke" width="1400" height="875"></div>
+      <figure>
+        <div class="photo"><img loading="lazy" decoding="async" src="img/theke.webp?v=7bec8bba98" alt="Hand an einem Tablet auf einer Theke" width="1400" height="875"></div>
         <figcaption class="cap">Symbolfoto</figcaption>
       </figure>
       <div class="bezel">
@@ -906,9 +965,9 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M192,20H64A28,28,0,0,0,36,48V208a28,28,0,0,0,28,28H192a28,28,0,0,0,28-28V48A28,28,0,0,0,192,20Zm4,188a4,4,0,0,1-4,4H64a4,4,0,0,1-4-4V48a4,4,0,0,1,4-4H192a4,4,0,0,1,4,4ZM172,72a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,72Z"/></svg><div><b>Tablet</b><small>Android, 10 bis 12 Zoll</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M214.67,68H204V40a12,12,0,0,0-12-12H64A12,12,0,0,0,52,40V68H41.33C25.16,68,12,80.56,12,96v80a12,12,0,0,0,12,12H52v28a12,12,0,0,0,12,12H192a12,12,0,0,0,12-12V188h28a12,12,0,0,0,12-12V96C244,80.56,230.84,68,214.67,68ZM76,52H180V68H76ZM180,204H76V172H180Zm40-40H204v-4a12,12,0,0,0-12-12H64a12,12,0,0,0-12,12v4H36V96c0-2.17,2.44-4,5.33-4H214.67c2.89,0,5.33,1.83,5.33,4Zm-16-44a16,16,0,1,1-16-16A16,16,0,0,1,204,120Z"/></svg><div><b>Bondrucker</b><small>über USB, Netzwerk oder Bluetooth</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M152.58,66.35a130.61,130.61,0,0,1,0,123.3,12,12,0,1,1-21.17-11.3,106.7,106.7,0,0,0,0-100.7,12,12,0,1,1,21.16-11.3ZM100.36,77.41a12,12,0,0,0-5,16.23,73,73,0,0,1,0,68.72,12,12,0,1,0,21.18,11.28,97,97,0,0,0,0-91.28A12,12,0,0,0,100.36,77.41ZM236,128A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128Z"/></svg><div><b>Kartengerät</b><small>SumUp Solo, Solo Lite oder Air</small></div></li>
-            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M148,108a12,12,0,0,1,12-12h28a12,12,0,0,1,0,24H160A12,12,0,0,1,148,108Zm40,28H168a12,12,0,0,0,0,24h20a12,12,0,0,0,0-24Zm48-80V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V196H212ZM58.28,159.37A43.82,43.82,0,0,1,71.53,142a36,36,0,1,1,56.94,0,43.84,43.84,0,0,1,13.26,17.37,12,12,0,0,1-22.15,9.26C116.48,161.19,108.42,156,100,156s-16.47,5.2-19.59,12.63a12,12,0,1,1-22.13-9.26ZM88,120a12,12,0,1,0,12-12A12,12,0,0,0,88,120Z"/></svg><div><b>Signaturkarte mit Leser</b><small>für die Signatur nach RKSV</small></div></li>
+            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M148,108a12,12,0,0,1,12-12h28a12,12,0,0,1,0,24H160A12,12,0,0,1,148,108Zm40,28H168a12,12,0,0,0,0,24h20a12,12,0,0,0,0-24Zm48-80V200a20,20,0,0,1-20,20H40a20,20,0,0,1-20-20V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V196H212ZM58.28,159.37A43.82,43.82,0,0,1,71.53,142a36,36,0,1,1,56.94,0,43.84,43.84,0,0,1,13.26,17.37,12,12,0,0,1-22.15,9.26C116.48,161.19,108.42,156,100,156s-16.47,5.2-19.59,12.63a12,12,0,1,1-22.13-9.26ZM88,120a12,12,0,1,0,12-12A12,12,0,0,0,88,120Z"/></svg><div><b>Signaturkarte mit Leser oder als Stick</b><small>für die Signatur nach RKSV, ohne Internet</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,24v92H179.31a19.86,19.86,0,0,0-14.14,5.86L147,168H109L90.83,149.86A19.86,19.86,0,0,0,76.69,144H52V52ZM52,204V168H75l18.14,18.14A19.86,19.86,0,0,0,107.31,192h41.38a19.86,19.86,0,0,0,14.14-5.86L181,168h23v36Z"/></svg><div><b>Geldlade</b><small>wenn du eine willst, sonst abgeschaltet</small></div></li>
-            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z"/></svg><div><b>Handgerät für Kellner</b><small>Android-Handy, im Restaurant</small></div></li>
+            <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z"/></svg><div><b>Handgerät für Kellner</b><small>Android-Handy im Restaurant: bestellen und bar kassieren</small></div></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,36H48A28,28,0,0,0,20,64V176a28,28,0,0,0,28,28H208a28,28,0,0,0,28-28V64A28,28,0,0,0,208,36Zm4,140a4,4,0,0,1-4,4H48a4,4,0,0,1-4-4V64a4,4,0,0,1,4-4H208a4,4,0,0,1,4,4Zm-40,52a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,228Z"/></svg><div><b>Kundenanzeige</b><small>zweiter Bildschirm zum Kunden</small></div><span class="pill" data-s="plan">in Arbeit</span></li>
             <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,178.57,87.73l-72-39.42Zm0,78.83L56,76,81.56,62l72,39.41ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l24-13.13V152a12,12,0,0,0,24,0V109.92l24-13.13v76.65Z"/></svg><div><b>Alles aus einer Hand</b><small>Komplettgerät mit zwei Bildschirmen auf Anfrage</small></div></li>
           </ul>
@@ -926,7 +985,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
       <li><h3>Wir richten alles ein.</h3><p>Artikel, Preise, Extras, Pfand, Steuersätze und Mitarbeiter. Du tippst nichts ab.</p></li>
       <li><h3>Tablet aufstellen, loslegen.</h3><p>Wir zeigen dir und deinem Team die Kassa direkt an der Theke.</p></li>
     </ol>
-    <p class="honest"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M236,96a12,12,0,0,0-.44-3.3L221.2,42.51A20.08,20.08,0,0,0,202,28H54A20.08,20.08,0,0,0,34.8,42.51L20.46,92.7A12,12,0,0,0,20,96h0v16a43.94,43.94,0,0,0,16,33.92V216a12,12,0,0,0,12,12H208a12,12,0,0,0,12-12V145.92A43.94,43.94,0,0,0,236,112V96ZM57.05,52H199l9.14,32H47.91Zm91,56v4a20,20,0,0,1-40,0v-4ZM53,128.71A20,20,0,0,1,44,112v-4H84v4a20,20,0,0,1-20,20,19.76,19.76,0,0,1-9.07-2.2A11.54,11.54,0,0,0,53,128.71ZM196,204H60V155.81c1.32.12,2.65.19,4,.19a43.86,43.86,0,0,0,32-13.85,43.89,43.89,0,0,0,64,0A43.86,43.86,0,0,0,192,156c1.35,0,2.68-.07,4-.19Zm16-92a20,20,0,0,1-9,16.71,11.66,11.66,0,0,0-1.88,1.09A20,20,0,0,1,172,112v-4h40Z"/></svg><span>Kassa gibt es heute als Imbiss und als Restaurant. In Arbeit sind der Handel, das Kassieren am Handgerät, die Kundenanzeige und der Küchenmonitor.</span></p>
+    <p class="honest"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M236,96a12,12,0,0,0-.44-3.3L221.2,42.51A20.08,20.08,0,0,0,202,28H54A20.08,20.08,0,0,0,34.8,42.51L20.46,92.7A12,12,0,0,0,20,96h0v16a43.94,43.94,0,0,0,16,33.92V216a12,12,0,0,0,12,12H208a12,12,0,0,0,12-12V145.92A43.94,43.94,0,0,0,236,112V96ZM57.05,52H199l9.14,32H47.91Zm91,56v4a20,20,0,0,1-40,0v-4ZM53,128.71A20,20,0,0,1,44,112v-4H84v4a20,20,0,0,1-20,20,19.76,19.76,0,0,1-9.07-2.2A11.54,11.54,0,0,0,53,128.71ZM196,204H60V155.81c1.32.12,2.65.19,4,.19a43.86,43.86,0,0,0,32-13.85,43.89,43.89,0,0,0,64,0A43.86,43.86,0,0,0,192,156c1.35,0,2.68-.07,4-.19Zm16-92a20,20,0,0,1-9,16.71,11.66,11.66,0,0,0-1.88,1.09A20,20,0,0,1,172,112v-4h40Z"/></svg><span>Kassa gibt es heute als Imbiss und als Restaurant. In Arbeit sind der Handel, die Kartenzahlung am Handgerät, die Kundenanzeige und der Küchenmonitor.</span></p>
   </div>
 </section>
 
@@ -950,339 +1009,17 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 <footer class="foot" lang="de">
   <div class="wrap">
     <a class="logo" href="#kassa"><span class="logo-mark"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M68,100A12,12,0,0,1,80,88h96a12,12,0,0,1,0,24H80A12,12,0,0,1,68,100Zm12,52h96a12,12,0,0,0,0-24H80a12,12,0,0,0,0,24ZM236,56V208a12,12,0,0,1-17.37,10.73L192,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L128,205.42l-26.63,13.31a12,12,0,0,1-10.74,0L64,205.42,37.37,218.73A12,12,0,0,1,20,208V56A20,20,0,0,1,40,36H216A20,20,0,0,1,236,56Zm-24,4H44V188.58l14.63-7.31a12,12,0,0,1,10.74,0L96,194.58l26.63-13.31a12,12,0,0,1,10.74,0L160,194.58l26.63-13.31a12,12,0,0,1,10.74,0L212,188.58Z"/></svg></span>Kassa</a>
-    <span>Kassensystem für Imbiss, Stand und Lokal in Österreich</span>
+    <span>Kassensystem für Imbiss und Restaurant in Österreich · Stand Dezember 2026</span>
     <span>Impressum und Datenschutz folgen</span>
   </div>
 </footer>
 
-<div class="mini" id="mini" lang="de" inert>
+<aside class="mini" id="mini" lang="de" aria-label="Bon in Kürze" inert>
   <div><small id="miniCount">0 Artikel</small><b class="num" id="miniSum">0,00 €</b></div>
   <a class="cta" href="#bon">Zum Bon<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></svg></a>
-</div>
+</aside>
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Rückgängig</button><i></i></div>
 
-<script>
-(() => {
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const num = c => (c / 100).toFixed(2).replace('.', ',');
-  const eur = c => num(c) + ' €';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- Kassa ---------- */
-  const ITEMS = {
-    kebap: { name: 'Kebap', price: 650, vat: 10 },
-    dueruem: { name: 'Dürüm', price: 750, vat: 10 },
-    falafel: { name: 'Falafel-Teller', price: 990, vat: 10 },
-    pommes: { name: 'Pommes', price: 350, vat: 10 },
-    baklava: { name: 'Baklava', price: 320, vat: 10 },
-    cola: { name: 'Cola 0,33 l', price: 280, vat: 20, pfand: 25 },
-  };
-  let cart = [{ id: 'kebap', qty: 1, note: 'ohne Zwiebel, scharf' }, { id: 'cola', qty: 1 }];
-
-  const linesEl = $('#lines'), tilesEl = $('#tiles'), bonMain = $('#bonMain');
-  const pfandEl = $('#pfand'), emptyEl = $('#bonEmpty'), clearBtn = $('#bonClear');
-
-  function totals(list = cart) {
-    let goods = 0, pf = 0, pfn = 0, g10 = 0, g20 = 0, n = 0;
-    for (const l of list) {
-      const it = ITEMS[l.id];
-      goods += it.price * l.qty; n += l.qty;
-      if (it.pfand) { pf += it.pfand * l.qty; pfn += l.qty; }
-      if (it.vat === 20) g20 += it.price * l.qty; else g10 += it.price * l.qty;
-    }
-    const v10 = Math.round(g10 * 10 / 110), v20 = Math.round(g20 * 20 / 120);
-    return { sum: goods + pf, pf, pfn, n, v10, v20, vat: v10 + v20 };
-  }
-
-  function makeLine(id) {
-    const li = document.createElement('li');
-    li.className = 'line'; li.dataset.id = id;
-    li.innerHTML = `<span class="stepper"><button type="button" data-act="dec" aria-label="${ITEMS[id].name}: eins weniger"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></svg></button><output class="num"></output><button type="button" data-act="inc" aria-label="${ITEMS[id].name}: eins mehr"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg></button></span><span><span class="line-name">${ITEMS[id].name}</span><span class="line-note" hidden></span></span><span class="line-price num"></span>`;
-    $('.line-name', li).style.display = 'block';
-    $('.line-note', li).style.display = 'block';
-    return li;
-  }
-
-  function render(flashId) {
-    const t = totals();
-    const have = new Map($$('.line', linesEl).map(el => [el.dataset.id, el]));
-    for (const l of cart) {
-      const el = have.get(l.id) || makeLine(l.id);
-      have.delete(l.id);
-      $('output', el).textContent = l.qty;
-      $('.line-price', el).textContent = num(ITEMS[l.id].price * l.qty);
-      const note = $('.line-note', el);
-      note.hidden = !l.note; note.textContent = l.note || '';
-      linesEl.appendChild(el);
-      if (l.id === flashId) { el.classList.add('flash'); void el.offsetWidth; el.classList.remove('flash'); el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
-    }
-    have.forEach(el => el.remove());
-    pfandEl.hidden = !t.pf;
-    $('#pfandText').textContent = `Pfand ${t.pfn} × 0,25`;
-    $('#pfandSum').textContent = num(t.pf);
-    emptyEl.hidden = cart.length > 0;
-    clearBtn.disabled = !cart.length;
-    $('#bonCount').textContent = t.n ? `${t.n} Artikel` : '';
-    $('#sumVal').textContent = eur(t.sum);
-    $('#vat').textContent = t.n ? `inkl. ${eur(t.vat)} MwSt` : 'Summe inkl. MwSt';
-    $$('.pay-btn').forEach(b => b.disabled = !cart.length);
-    $$('.tile', tilesEl).forEach(tile => {
-      const l = cart.find(x => x.id === tile.dataset.id);
-      tile.toggleAttribute('data-in', !!l);
-      if (l) $('.tile-badge', tile).textContent = l.qty;
-      tile.setAttribute('aria-label', `${ITEMS[tile.dataset.id].name}, ${num(ITEMS[tile.dataset.id].price)} Euro${l ? `, ${l.qty} im Bon` : ''}`);
-    });
-    $('#miniCount').textContent = `${t.n} Artikel`;
-    $('#miniSum').textContent = eur(t.sum);
-  }
-
-  function add(id, d = 1) {
-    const l = cart.find(x => x.id === id);
-    if (l) { l.qty += d; if (l.qty <= 0) cart = cart.filter(x => x !== l); }
-    else if (d > 0) cart.push({ id, qty: 1 });
-    render(d > 0 ? id : undefined);
-  }
-
-  tilesEl.addEventListener('click', e => {
-    const tile = e.target.closest('.tile');
-    if (tile) { if (pay.classList.contains('open')) return; add(tile.dataset.id); hideToast(); }
-  });
-  linesEl.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]');
-    if (b) add(b.closest('.line').dataset.id, b.dataset.act === 'inc' ? 1 : -1);
-  });
-  $$('.seg button').forEach(b => b.addEventListener('click', () => {
-    tilesEl.dataset.view = b.dataset.view;
-    $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  }));
-
-  /* Hinweis mit Rückgängig */
-  const toast = $('#toast'), toastUndo = $('#toastUndo');
-  let toastTimer, undoFn;
-  function showToast(text, undo) {
-    $('#toastText').textContent = text;
-    undoFn = undo; toastUndo.hidden = !undo;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, undo ? 6000 : 2400);
-  }
-  function hideToast() { toast.classList.remove('show'); clearTimeout(toastTimer); }
-  toastUndo.addEventListener('click', () => { undoFn?.(); hideToast(); });
-  clearBtn.addEventListener('click', () => {
-    const before = cart; cart = []; render();
-    showToast('Bon geleert', () => { cart = before; render(); });
-  });
-
-  /* ---------- Papier-Bon ---------- */
-  function qr(seed) {
-    const n = 25, cells = [];
-    let s = seed >>> 0;
-    const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
-    const finder = (x, y) => [[0, 0], [n - 7, 0], [0, n - 7]].some(([fx, fy]) => x >= fx - 1 && x < fx + 8 && y >= fy - 1 && y < fy + 8);
-    let d = '';
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!finder(x, y) && rnd() > .5) d += `M${x} ${y}h1v1h-1z`;
-    for (const [fx, fy] of [[0, 0], [n - 7, 0], [0, n - 7]]) d += `M${fx} ${fy}h7v7h-7zM${fx + 1} ${fy + 1}v5h5v-5zM${fx + 2} ${fy + 2}h3v3h-3z`;
-    return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" aria-hidden="true"><path fill="#14171A" fill-rule="evenodd" d="${d}"/></svg>`;
-  }
-  function stamp() {
-    const d = new Date(), p = v => String(v).padStart(2, '0');
-    return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
-  function receipt(list, method, given) {
-    const t = totals(list);
-    const rows = list.map(l => `<div class="paper-row"><span>${l.qty} × ${ITEMS[l.id].name}${l.note ? `<small>${l.note}</small>` : ''}</span><span>${num(ITEMS[l.id].price * l.qty)}</span></div>`).join('');
-    const pf = t.pf ? `<div class="paper-row"><span>Pfand ${t.pfn} × 0,25</span><span>${num(t.pf)}</span></div>` : '';
-    const payRows = method === 'card'
-      ? `<div class="paper-row"><span>Karte</span><span>${num(t.sum)}</span></div>`
-      : `<div class="paper-row"><span>Bar gegeben</span><span>${num(given)}</span></div><div class="paper-row"><span>Rückgeld</span><span>${num(given - t.sum)}</span></div>`;
-    const vat = [t.v10 ? `10 % ${num(t.v10)}` : '', t.v20 ? `20 % ${num(t.v20)}` : ''].filter(Boolean).join(' · ');
-    return `<p class="paper-shop">Dein Imbiss</p><p class="paper-meta">Bon 1042 · ${stamp()}</p><hr>${rows}${pf}<hr><div class="paper-row paper-sum"><span>Summe</span><span>${eur(t.sum)}</span></div>${payRows}<div class="paper-row" style="color:var(--paper-ink2);font-size:12.5px"><span>enthaltene MwSt</span><span>${vat}</span></div><hr><div class="paper-sig">${qr(t.sum * 31 + list.length)}<p><b>Signiert nach RKSV</b>Muster. So sieht dein Bon aus, mit deinem Namen und deinem Logo.</p></div>`;
-  }
-
-  /* ---------- Bezahlen ---------- */
-  const pay = $('#pay'), stepsEl = $('#steps'), slot = $('#slot'), payNext = $('#payNext');
-  const givenEl = $('#given'), changeEl = $('#change');
-  let timers = [], lastPayBtn = null, paid = false;
-  const later = (fn, ms) => timers.push(setTimeout(fn, reduce ? Math.min(ms, 160) : ms));
-  const step = (i, s) => stepsEl.children[i]?.setAttribute('data-s', s);
-  function setSteps(texts) {
-    stepsEl.innerHTML = texts.map(t => `<li><span class="dot"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span><span>${t}</span></li>`).join('');
-  }
-  function printPaper(method, given, done) {
-    $('#payPaper').innerHTML = receipt(cart, method, given);
-    slot.classList.add('printing'); slot.classList.remove('printed');
-    void slot.offsetWidth;
-    slot.classList.remove('printing'); slot.classList.add('printed');
-    later(done, 1550);
-  }
-  function finish() { paid = true; payNext.disabled = false; $('#payX').setAttribute('data-off', ''); payNext.focus({ preventScroll: true }); }
-
-  function openPay(method, btn) {
-    if (!cart.length) return;
-    const t = totals();
-    lastPayBtn = btn; paid = false; hideToast();
-    timers.forEach(clearTimeout); timers = [];
-    $('#payTitle').textContent = method === 'card' ? 'Kartenzahlung' : 'Barzahlung';
-    $('#payAmount').textContent = eur(t.sum);
-    $('#payX').removeAttribute('data-off'); payNext.disabled = true;
-    $('#payPaper').innerHTML = '';
-    slot.classList.add('printing'); slot.classList.remove('printed');
-    givenEl.hidden = changeEl.hidden = method === 'card';
-    if (method === 'card') {
-      setSteps([`${eur(t.sum)} ans Kartengerät gesendet`, 'Kunde hält die Karte hin', 'Zahlung bestätigt', 'Bon gedruckt und signiert']);
-      step(0, 'run');
-      later(() => { step(0, 'ok'); step(1, 'run'); }, 750);
-      later(() => { step(1, 'ok'); step(2, 'run'); }, 2350);
-      later(() => { step(2, 'ok'); step(3, 'run'); printPaper('card', 0, () => { step(3, 'ok'); finish(); }); }, 3000);
-    } else {
-      const notes = [500, 1000, 2000, 5000, 10000, 20000].filter(v => v > t.sum).slice(0, 3);
-      givenEl.innerHTML = [`<button type="button" data-g="${t.sum}" aria-pressed="false">Passend</button>`, ...notes.map(v => `<button type="button" data-g="${v}" aria-pressed="false">${v / 100} €</button>`)].join('');
-      changeEl.hidden = true;
-      setSteps(['Geldlade springt auf', 'Bon gedruckt und signiert']);
-    }
-    pay.inert = false; bonMain.inert = true; pay.classList.add('open');
-    $('#payTitle').focus({ preventScroll: true });
-  }
-  givenEl.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    const g = +b.dataset.g, t = totals();
-    $$('button', givenEl).forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x === b)); });
-    $('#changeVal').textContent = eur(g - t.sum); changeEl.hidden = false;
-    step(0, 'run');
-    later(() => { step(0, 'ok'); step(1, 'run'); printPaper('cash', g, () => { step(1, 'ok'); finish(); }); }, 420);
-  });
-  function closePay(done) {
-    timers.forEach(clearTimeout); timers = [];
-    pay.classList.remove('open'); pay.inert = true; bonMain.inert = false;
-    if (done) { cart = []; render(); showToast('Fertig. Der nächste Kunde ist dran.'); $('.tile', tilesEl).focus({ preventScroll: true }); }
-    else lastPayBtn?.focus({ preventScroll: true });
-  }
-  $$('.pay-btn').forEach(b => b.addEventListener('click', () => openPay(b.dataset.pay, b)));
-  $('#payX').addEventListener('click', () => closePay(false));
-  payNext.addEventListener('click', () => closePay(true));
-  pay.addEventListener('keydown', e => { if (e.key === 'Escape') closePay(paid); });
-
-  render();
-
-  /* ---------- Schalter für Extras ---------- */
-  const optCard = $('#optCard');
-  function renderOpts() {
-    const on = $$('.sw[aria-checked="true"]', optCard);
-    const plus = on.reduce((a, b) => a + (+b.dataset.plus || 0), 0);
-    $('#optNote').textContent = on.map(b => b.dataset.note).join(', ') || 'ohne Änderung';
-    $('#optPrice').textContent = eur(650 + plus);
-  }
-  optCard.addEventListener('click', e => {
-    const b = e.target.closest('.sw'); if (!b) return;
-    b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
-    renderOpts();
-  });
-
-  /* ---------- Ohne Internet ---------- */
-  const netSw = $('#netSw'), netCard = $('#netCard'), netSync = $('#netSync');
-  const ICON = { ok: `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>`, wait: `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm68-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V72a12,12,0,0,1,24,0v44h44A12,12,0,0,1,196,128Z"/></svg>`, sync: `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M196.49,151.51a12,12,0,0,1-17,17L168,157v51a12,12,0,0,1-24,0V157l-11.51,11.52a12,12,0,1,1-17-17l32-32a12,12,0,0,1,17,0ZM160,36A92.08,92.08,0,0,0,79,84.37,68,68,0,1,0,72,220h28a12,12,0,0,0,0-24H72a44,44,0,0,1-1.81-87.95A91.7,91.7,0,0,0,68,128a12,12,0,0,0,24,0,68,68,0,1,1,132.6,21.29,12,12,0,1,0,22.8,7.51A92.06,92.06,0,0,0,160,36Z"/></svg>`, done: `<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M160,36A92.09,92.09,0,0,0,79,84.36,68,68,0,1,0,72,220h88a92,92,0,0,0,0-184Zm0,160H72a44,44,0,0,1-1.82-88A91.86,91.86,0,0,0,68,128a12,12,0,0,0,24,0,68,68,0,1,1,68,68Zm40.49-92.49a12,12,0,0,1,0,17l-48,48a12,12,0,0,1-17,0l-24-24a12,12,0,1,1,17-17L144,143l39.51-39.52A12,12,0,0,1,200.49,103.51Z"/></svg>` };
-  const setPill = (el, s, icon, text) => { el.dataset.s = s; el.innerHTML = icon + text; };
-  let netTimer;
-  netSw.addEventListener('click', () => {
-    const on = netSw.getAttribute('aria-checked') !== 'true';
-    netSw.setAttribute('aria-checked', String(on));
-    clearTimeout(netTimer);
-    $('#netState').textContent = on ? 'Internet ist an' : 'Internet ist aus';
-    $('#netHint').textContent = on ? 'Kassa gleicht jetzt von selbst ab.' : 'Bar, Signatur und Drucker laufen weiter. Schalte wieder ein.';
-    if (on) {
-      setPill(netCard, '', ICON.ok, 'geht');
-      setPill(netSync, 'sync', ICON.sync, 'Abgleich läuft');
-      netTimer = setTimeout(() => setPill(netSync, '', ICON.done, 'alles gesichert'), reduce ? 200 : 1500);
-    } else {
-      setPill(netCard, 'wait', ICON.wait, 'wartet auf Netz');
-      setPill(netSync, 'wait', ICON.wait, '3 Bons warten');
-    }
-  });
-
-  /* ---------- Muster-Bon beim Finanzamt ---------- */
-  const finBon = $('#finBon');
-  $('#finPaper').innerHTML = receipt([{ id: 'dueruem', qty: 2 }, { id: 'pommes', qty: 1 }, { id: 'cola', qty: 2 }], 'card', 0);
-  if ('IntersectionObserver' in window && !reduce) {
-    finBon.classList.add('printing');
-    new IntersectionObserver((es, io) => es.forEach(en => {
-      if (en.isIntersecting) { finBon.classList.remove('printing'); finBon.classList.add('printed'); io.disconnect(); }
-    }), { threshold: .35 }).observe(finBon);
-  }
-
-  /* ---------- Kopieren ---------- */
-  $$('.copy').forEach(b => b.addEventListener('click', () => {
-    const text = b.dataset.copy;
-    const ok = () => showToast(b.dataset.done);
-    const fail = () => showToast('Kopieren geht hier nicht. Bitte markieren und kopieren.');
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(ok, fail); else fail();
-  }));
-
-  /* ---------- Angebote: Reiter ---------- */
-  const tabs = $$('.offer-tab');
-  const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
-  function pick(id, { focus = false, animate = true } = {}) {
-    tabs.forEach((t, i) => {
-      const on = t.dataset.offer === id;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      panels[i].hidden = !on;
-      if (on && animate && !reduce) { panels[i].classList.remove('enter'); void panels[i].offsetWidth; panels[i].classList.add('enter'); }
-      if (on && focus) t.focus();
-    });
-  }
-  if (tabs.length) {
-    document.documentElement.classList.add('js');
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => pick(t.dataset.offer));
-      t.addEventListener('keydown', e => {
-        const k = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' }[e.key];
-        if (k === undefined) return;
-        e.preventDefault();
-        const rtl = getComputedStyle(t).direction === 'rtl';
-        const n = k === 'first' ? 0 : k === 'last' ? tabs.length - 1 : (i + (rtl ? -k : k) + tabs.length) % tabs.length;
-        pick(tabs[n].dataset.offer, { focus: true });
-      });
-    });
-    // Ein Link wie …#restaurant öffnet das Angebot und springt zum Abschnitt.
-    const fromHash = () => {
-      const id = location.hash.slice(1);
-      if (!tabs.some(t => t.dataset.offer === id)) return false;
-      pick(id, { animate: false });
-      $('#angebote').scrollIntoView({ block: 'start' });
-      return true;
-    };
-    if (!fromHash()) pick('imbiss', { animate: false });
-    addEventListener('hashchange', fromHash);
-  }
-
-  /* ---------- Navigation: aktiver Abschnitt ---------- */
-  const ind = $('.rail-ind'), chips = $('.chips');
-  function setActive(id) {
-    $$('[data-nav]').forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === id)));
-    const r = $(`.rail-nav [data-nav="${id}"]`);
-    if (ind) { ind.style.opacity = r ? 1 : 0; if (r) ind.style.transform = `translateY(${r.offsetTop}px)`; }
-    const c = $(`.chips [data-nav="${id}"]`);
-    if (c && chips.scrollWidth > chips.clientWidth) chips.scrollTo({ left: c.offsetLeft - (chips.clientWidth - c.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
-  }
-  if ('IntersectionObserver' in window) {
-    const seen = new Map();
-    const io = new IntersectionObserver(es => {
-      es.forEach(en => seen.set(en.target.dataset.sec, en.isIntersecting));
-      const first = $$('[data-sec]').find(s => seen.get(s.dataset.sec));
-      if (first) setActive(first.dataset.sec);
-    }, { rootMargin: '-38% 0px -58% 0px' });
-    $$('[data-sec]').forEach(s => io.observe(s));
-
-    /* Mini-Bon am Handy: sichtbar, solange die Tasten im Bild sind und der Bon nicht */
-    const mini = $('#mini'); let tilesIn = false, bonIn = false;
-    const upd = () => { const show = tilesIn && !bonIn && cart.length > 0; mini.classList.toggle('show', show); mini.inert = !show; };
-    new IntersectionObserver(es => { tilesIn = es[0].isIntersecting; upd(); }, { threshold: .15 }).observe(tilesEl);
-    new IntersectionObserver(es => { bonIn = es[0].isIntersecting; upd(); }, { threshold: .12 }).observe($('#bon'));
-    tilesEl.addEventListener('click', () => setTimeout(upd, 0));
-  }
-  setActive('kassa');
-})();
-</script>
+<script src="app.js?v=2c5762ed9b" defer></script>
 </body>
 </html>

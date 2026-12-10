@@ -1,7 +1,8 @@
-<title>Kassa Kassensystem</title>
-<meta name="description" content="Kassa ist das Kassensystem für Imbiss, Stand und Lokal in Österreich. Karte, Bon und RKSV-Signatur laufen in einem Schritt.">
+<title>Kassa · Kassensystem für Imbiss und Restaurant in Österreich</title>
+<meta name="description" content="Kassa ist das Kassensystem für Imbiss und Restaurant in Österreich. Karte, Bon und RKSV-Signatur laufen in einem Schritt, auch ohne Internet.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#0F766E">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191C20" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <style>
 @font-face{font-family:"Figtree";src:url("fonts/Figtree-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
@@ -61,6 +62,8 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 .ic{width:1.25em;height:1.25em;flex:none}
 .num{font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:70;top:calc(8px + env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--solid);color:var(--solid-ink);font-weight:700;text-decoration:none;transform:translateY(-160%);transition:transform 200ms var(--ease-out)}
+.skip:focus-visible{transform:none}
 [hidden]{display:none!important}
 
 /* Kopfleiste und Reiter (Handy, Tablet hochkant) */
@@ -111,6 +114,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 h1{font-weight:800;font-size:clamp(36px,9.6vw,50px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
 h1 span{display:inline}
 .lead{margin-top:clamp(14px,1.6vw,20px);font-size:clamp(17px,1.35vw,20px);line-height:1.45;color:var(--ink2);max-width:44ch;text-wrap:pretty}
+.proof{margin-top:clamp(18px,2vw,26px);display:grid;grid-template-columns:repeat(2,max-content);gap:6px 30px}
+.proof li{display:flex;align-items:center;gap:9px;min-height:32px;font-weight:700;font-size:15.5px;line-height:1.25}
+.proof .ic{width:22px;height:22px;color:var(--accent-ink)}
+@media (max-width:559px){.proof{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.proof li{font-size:14.5px;align-items:flex-start}.proof .ic{width:20px;height:20px}}
 @media (min-width:900px){
   .hero-grid{grid-template-columns:minmax(0,1fr) var(--bon-w);align-items:stretch}
   h1{font-size:clamp(44px,5vw,80px)}
@@ -255,12 +262,21 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .opts{padding:6px 8px}
 .sw{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 10px 0 12px;border:0;border-radius:14px;background:transparent;text-align:left;font-weight:700;font-size:16.5px;transition:background-color 160ms ease,transform 140ms var(--ease-out)}
 .sw:active{transform:scale(.985);background:var(--fill)}
-.sw-plus{margin-left:auto;font-weight:700;font-size:14.5px;color:var(--ink2)}
-.sw-track{flex:none;margin-left:auto;width:54px;height:32px;border-radius:16px;background:var(--fill2);padding:3px;transition:background-color 220ms ease}
-.sw-plus + .sw-track{margin-left:0}
+.sw-plus{direction:ltr;unicode-bidi:isolate;margin-inline-start:auto;font-weight:700;font-size:14.5px;color:var(--ink2)}
+.sw-track{flex:none;margin-inline-start:auto;width:54px;height:32px;border-radius:16px;background:var(--fill2);padding:3px;transition:background-color 220ms ease}
+.sw-plus + .sw-track{margin-inline-start:0}
 .sw-thumb{display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.25);transition:transform 260ms var(--ease-out)}
 .sw[aria-checked="true"] .sw-track{background:var(--accent)}
 .sw[aria-checked="true"] .sw-thumb{transform:translateX(22px)}
+[dir="rtl"] .sw[aria-checked="true"] .sw-thumb{transform:translateX(-22px)}
+.langs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:12px 12px 4px;padding:3px;border-radius:13px;background:var(--fill2)}
+.langs button{min-width:0;height:44px;padding:0 4px;border-radius:10px;border:0;background:transparent;color:var(--ink2);font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color 180ms ease,color 180ms ease,transform 140ms var(--ease-out)}
+.langs button:active{transform:scale(.96)}
+.langs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-card)}
+.langs-label{margin:14px 16px 0;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.opts,.opt-head{transition:opacity 160ms ease}
+.opts.swap,.opt-head.swap{opacity:0}
+:lang(zh),:lang(ar){font-family:system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans Arabic","Geeza Pro","Segoe UI",sans-serif}
 .opt-foot{border-top:1px solid var(--line);background:var(--fill);padding:12px 16px 16px}
 .opt-foot-label{font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .opt-line{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:16.5px}
@@ -277,7 +293,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .way-old{background:var(--block-card);border:1px solid var(--block-line)}
 .way-new{background:var(--accent);color:#fff;display:flex;flex-direction:column;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .way h3{font-weight:700;font-size:16px;color:var(--block-ink2);margin-bottom:10px}
-.way-new h3{color:rgba(255,255,255,.85)}
+.way-new h3{color:#EAF4F3}
 .way-old li{display:grid;grid-template-columns:34px 1fr;align-items:baseline;gap:6px;padding:11px 0;border-top:1px solid var(--block-line);font-size:17px;line-height:1.35;color:var(--block-ink)}
 .way-old li b{font-weight:800;color:var(--block-ink2)}
 .way-old li:first-of-type{border-top:0}
@@ -306,14 +322,18 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .count dd{margin:0;font-weight:700;color:var(--ink)}
 .count .ok dd{color:var(--green)}
 .eg{margin-top:8px;font-size:13px;color:var(--ink2)}
-.cell-docs{display:grid;gap:14px 40px}
+.cell-docs{display:grid;gap:18px 40px}
+.cell-sig .out{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-size:15.5px;color:var(--ink)}
+.cell-sig .out b{color:var(--accent-ink)}
 .cell-month{display:grid;gap:16px;align-content:space-between}
 .cell-month .ic{width:40px;height:40px;color:var(--ink2);opacity:.7}
 .cell h3{overflow-wrap:break-word}
+.cell .paper p{margin-top:0;max-width:none;color:var(--paper-ink)}
+.cell .paper .paper-meta,.cell .paper .paper-sig p{color:var(--paper-ink2)}
 @media (min-width:760px){
   .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cell-bon{grid-row:1/4}
-  .cell-docs{grid-column:1/3;grid-template-columns:1fr 1fr}
+  .cell-docs{grid-column:1/3;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:1280px){
   .bento{grid-template-columns:repeat(12,minmax(0,1fr))}
@@ -326,7 +346,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 
 /* Ohne Internet */
 .net{margin-top:clamp(32px,4vw,56px);display:grid}
-.net-ctl{display:grid;gap:14px;align-content:center;justify-items:start;padding:clamp(20px,2.6vw,36px);background:var(--fill);border-bottom:1px solid var(--line)}
+.net-ctl{display:grid;gap:18px;align-content:center;justify-items:start;padding:clamp(20px,2.6vw,36px);background:var(--fill);border-bottom:1px solid var(--line)}
 .net-sw{display:flex;align-items:center;gap:16px;border:0;background:transparent;padding:6px 6px 6px 0;border-radius:20px;text-align:left}
 .net-sw .sw-track{margin:0;width:92px;height:52px;border-radius:26px;padding:4px;background:var(--ink2)}
 .net-sw .sw-thumb{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);transition:transform 320ms var(--ease-out),color 200ms ease}
@@ -335,8 +355,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .net-sw[aria-checked="true"] .sw-thumb{transform:translateX(40px);color:var(--accent)}
 .net-sw .sw-thumb .ic:first-child,.net-sw[aria-checked="true"] .sw-thumb .ic:last-child{display:none}
 .net-sw[aria-checked="true"] .sw-thumb .ic:first-child{display:block}
-.net-state{font-weight:800;font-size:clamp(22px,2vw,28px);line-height:1.1;letter-spacing:-.015em}
-.net-ctl p{color:var(--ink2);max-width:30ch}
+.net-state{font-weight:800;font-size:clamp(20px,1.8vw,25px);line-height:1.1;letter-spacing:-.015em}
+.net-state small{display:block;margin-top:3px;font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink2)}
+.net-ctl p{color:var(--ink2);max-width:32ch;min-height:3em}
+.net-sws{display:grid;gap:10px}
 .net-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px clamp(16px,2vw,26px);border-top:1px solid var(--line);font-weight:700;font-size:16.5px}
 .net-list li:first-child{border-top:0}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:15px;font-weight:700;font-size:13.5px;white-space:nowrap;background:var(--ok-bg);color:var(--ok-ink);transition:background-color 240ms ease,color 240ms ease}
@@ -344,6 +366,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .pill[data-s="wait"]{background:var(--warn-bg);color:var(--warn-ink)}
 .pill[data-s="sync"]{background:var(--accent-soft);color:var(--accent-ink)}
 .pill[data-s="plan"]{background:var(--fill2);color:var(--ink2)}
+.pill[data-s="warn"]{background:var(--warn-bg);color:var(--warn-ink)}
 .net-foot{margin-top:16px;color:var(--ink2);max-width:62ch}
 @media (min-width:860px){.net{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.net-ctl{border-bottom:0;border-right:1px solid var(--line)}}
 
@@ -388,7 +411,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 .kontakt :focus-visible{outline-color:#fff}
 .reach{display:grid;gap:10px}
 .reach li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:14px 14px 14px 18px;border-radius:18px;background:var(--petrol-card);border:1px solid var(--petrol-line)}
-.reach small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--petrol-ink2)}
+.reach small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#EAF4F3}
 .reach a{display:block;font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.25;text-decoration:none;overflow-wrap:anywhere;user-select:all}
 .reach .soon{display:block;font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.25}
 .ph{display:inline-grid;place-items:center;height:20px;padding:0 7px;border-radius:5px;background:rgba(255,255,255,.16);font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff}
@@ -501,10 +524,6 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
   .hero .lead{animation-delay:70ms}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}}
   @keyframes slide{from{opacity:0;transform:translateX(22px)}}
-  @supports (animation-timeline:view()){
-    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
-    @keyframes rv{from{opacity:0;transform:translateY(34px) scale(.985)}}
-  }
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -512,6 +531,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 }
 </style>
 <!--BODY-->
+<a class="skip" href="#inhalt" lang="de">Zum Inhalt springen</a>
 <header class="topbar" lang="de">
   <a class="logo" href="#kassa"><span class="logo-mark">{{i:receipt}}</span>Kassa</a>
   <a class="cta" href="#kontakt">Vorführung vereinbaren</a>
@@ -545,13 +565,19 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
   <a class="cta" href="#kontakt">Vorführung vereinbaren</a>
 </aside>
 
-<main lang="de">
+<main lang="de" id="inhalt" tabindex="-1">
 <section class="hero" id="kassa" data-sec="kassa">
   <div class="wrap hero-grid">
     <div class="hero-main">
       <div>
         <h1><span>Tippen. Kassieren. </span><span>Nächster, bitte.</span></h1>
-        <p class="lead">Kassa ist das Kassensystem für Imbiss, Stand und Lokal in Österreich. Karte, Bon und Signatur laufen in einem Schritt.</p>
+        <p class="lead">Kassa ist das Kassensystem für Imbiss und Restaurant in Österreich. Karte, Bon und Signatur laufen in einem Schritt.</p>
+        <ul class="proof">
+          <li>{{i:seal-check}}RKSV-Signatur am Gerät</li>
+          <li>{{i:wifi-slash}}Läuft ohne Internet</li>
+          <li>{{i:contactless-payment}}SumUp ohne Extra-Handy</li>
+          <li>{{i:translate}}Bedienung in 5 Sprachen</li>
+        </ul>
       </div>
       <div>
         <div class="tiles-head">
@@ -562,12 +588,12 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           </div>
         </div>
         <div class="tiles" id="tiles" data-view="photos">
-          <button type="button" class="tile" data-id="kebap" style="--i:0"><span class="tile-ph"><img src="img/kebap.jpg" alt="" width="600" height="400"></span><span class="tile-name">Kebap</span><span class="tile-row"><span class="tile-price num">6,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="dueruem" style="--i:1"><span class="tile-ph"><img src="img/dueruem.jpg" alt="" width="600" height="400"></span><span class="tile-name">Dürüm</span><span class="tile-row"><span class="tile-price num">7,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="falafel" style="--i:2"><span class="tile-ph"><img src="img/falafel.jpg" alt="" width="600" height="400"></span><span class="tile-name">Falafel-Teller</span><span class="tile-row"><span class="tile-price num">9,90</span><span class="tag">VEGAN</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="pommes" style="--i:3"><span class="tile-ph"><img src="img/pommes.jpg" alt="" width="600" height="400"></span><span class="tile-name">Pommes</span><span class="tile-row"><span class="tile-price num">3,50</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="baklava" style="--i:4"><span class="tile-ph"><img src="img/baklava.jpg" alt="" width="600" height="400"></span><span class="tile-name">Baklava</span><span class="tile-row"><span class="tile-price num">3,20</span><span class="tile-sub">2 Stück</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
-          <button type="button" class="tile" data-id="cola" style="--i:5"><span class="tile-ph">{{i:pint-glass}}</span><span class="tile-name">Cola 0,33 l</span><span class="tile-row"><span class="tile-price num">2,80</span><span class="tile-sub">+ Pfand 0,25</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="kebap" style="--i:0"><span class="tile-ph"><img src="img/kebap.webp" alt="" width="600" height="400"></span><span class="tile-name">Kebap</span><span class="tile-row"><span class="tile-price num">6,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="dueruem" style="--i:1"><span class="tile-ph"><img src="img/dueruem.webp" alt="" width="600" height="400"></span><span class="tile-name">Dürüm</span><span class="tile-row"><span class="tile-price num">7,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="falafel" style="--i:2"><span class="tile-ph"><img src="img/falafel.webp" alt="" width="600" height="400"></span><span class="tile-name">Falafel-Teller</span><span class="tile-row"><span class="tile-price num">9,90</span><span class="sr tile-sr"></span><span class="tag">VEGAN</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="pommes" style="--i:3"><span class="tile-ph"><img src="img/pommes.webp" alt="" width="600" height="400"></span><span class="tile-name">Pommes</span><span class="tile-row"><span class="tile-price num">3,50</span><span class="sr tile-sr"></span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="baklava" style="--i:4"><span class="tile-ph"><img src="img/baklava.webp" alt="" width="600" height="400"></span><span class="tile-name">Baklava</span><span class="tile-row"><span class="tile-price num">3,20</span><span class="sr tile-sr"></span><span class="tile-sub">2 Stück</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
+          <button type="button" class="tile" data-id="cola" style="--i:5"><span class="tile-ph">{{i:pint-glass}}</span><span class="tile-name">Cola 0,33 l</span><span class="tile-row"><span class="tile-price num">2,80</span><span class="sr tile-sr"></span><span class="tile-sub">+ Pfand 0,25</span></span><span class="tile-badge num" aria-hidden="true"></span></button>
         </div>
       </div>
     </div>
@@ -656,7 +682,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
               <li>{{i:package}}<div><b>Pfand</b><small>kommt von selbst dazu, Rückgabe mit einem Tipp</small></div></li>
               <li>{{i:prohibit}}<div><b>Ausverkauft</b><small>ein langer Tipp, und der Artikel ist für heute gesperrt</small></div></li>
               <li>{{i:percent}}<div><b>Rabatt, Trinkgeld, Gutschein</b><small>jedes einzeln einschaltbar</small></div></li>
-              <li>{{i:qr-code}}<div><b>Beleg gedruckt oder digital</b><small>der Gast nimmt den Bon per QR-Code mit</small></div></li>
+              <li>{{i:qr-code}}<div><b>Beleg gedruckt oder digital</b><small>der Gast nimmt den Bon per QR-Code mit, Rechnung an Firmen mit UID</small></div></li>
+              <li>{{i:translate}}<div><b>Bedienung in deiner Sprache</b><small>Deutsch, Englisch, Türkisch, Chinesisch, Arabisch</small></div></li>
               <li>{{i:seal-check}}<div><b>Tagesabschluss und RKSV</b><small>Bargeld zählen, jeder Bon signiert</small></div></li>
             </ul>
           </div>
@@ -685,7 +712,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
             <li><b>Tisch öffnen</b><span>Ein Tipp auf den Tisch, jeder Raum hat seinen eigenen Plan.</span></li>
             <li><b>Bestellen</b><span>Küche und Bar bekommen nur, was neu ist, und jede nur ihren Teil.</span></li>
             <li><b>Nachbestellen, Gang abrufen</b><span>Die Hauptspeise wartet in der Küche, bis du sie abrufst.</span></li>
-            <li><b>Zahlen</b><span>Alles auf einmal oder getrennt, Stück für Stück. Erst dann entsteht der Bon.</span></li>
+            <li><b>Zahlen</b><span>Alles auf einmal oder getrennt, Stück für Stück, an der Kassa oder bar am Handgerät. Erst dann entsteht der Bon.</span></li>
           </ol>
         </div>
         <div class="bezel">
@@ -696,10 +723,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
               <li>{{i:receipt}}<div><b>Offene Bestellungen</b><small>nachbestellen, Zwischenrechnung, Tisch wechseln</small></div></li>
               <li>{{i:split-horizontal}}<div><b>Getrennt zahlen</b><small>jeder Gast zahlt seinen Teil</small></div></li>
               <li>{{i:clock-countdown}}<div><b>Gänge mit Abruf</b><small>die Küche sieht, was wartet</small></div></li>
-              <li>{{i:users-three}}<div><b>Mehrere Kellner an einer Kassa</b><small>jeder Tisch hat seine Person, jede Person ihre Abrechnung</small></div></li>
-              <li>{{i:device-mobile}}<div><b>Bestellen am Handgerät</b><small>mit einem Android-Handy direkt am Tisch</small></div></li>
+              <li>{{i:users-three}}<div><b>Mehrere Kellner an einer Kassa</b><small>Tisch übergeben mit einem Tipp, jede Person sieht ihre Abrechnung</small></div></li>
+              <li>{{i:device-mobile}}<div><b>Handgerät am Tisch</b><small>mit einem Android-Handy bestellen und bar kassieren, der Bon entsteht an der Kassa</small></div></li>
               <li>{{i:warning-circle}}<div><b>Allergene</b><small>die 14 Allergene je Artikel, Liste zum Ausdrucken</small></div></li>
-              <li class="soon">{{i:coins}}<div><b>Kassieren am Handgerät</b><small>bar und mit Karte am Tisch</small></div><span class="pill" data-s="plan">bald</span></li>
+              <li class="soon">{{i:contactless-payment}}<div><b>Karte am Handgerät</b><small>mit Karte direkt am Tisch zahlen</small></div><span class="pill" data-s="plan">bald</span></li>
               <li class="soon">{{i:monitor}}<div><b>Küchenmonitor</b><small>Bestellungen am Bildschirm statt am Zettel</small></div><span class="pill" data-s="plan">bald</span></li>
             </ul>
           </div>
@@ -738,6 +765,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
       <a href="#bezahlen">{{i:credit-card}}Karte ohne zweites Gerät</a>
       <a href="#finanzamt">{{i:seal-check}}RKSV und Abschluss</a>
       <a href="#offline">{{i:wifi-slash}}Läuft ohne Internet</a>
+      <a href="#bonieren">{{i:translate}}Bedienung in 5 Sprachen</a>
       <a href="#verwaltung">{{i:chart-bar}}Verwaltung im Browser</a>
       <a href="#start">{{i:rocket-launch}}Einrichtung durch uns</a>
     </p>
@@ -753,21 +781,30 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
         <li><h3>Große Tasten nach Kategorien</h3><p>Mit Fotos oder kompakt. Auch mit nassen Fingern und wenn die Schlange lang ist.</p></li>
         <li><h3>Menüs und Bowls zum Zusammenstellen</h3><p>Beilage, Sauce, Getränk: Kassa fragt nur, was zum Artikel gehört, und zeigt, was noch fehlt.</p></li>
         <li><h3>Pfand kommt von selbst dazu</h3><p>Zum Getränk gehört das Pfand. Am Bon steht es als eigene Zeile.</p></li>
+        <li><h3>Jede Person in ihrer Sprache</h3><p>Deutsch, Englisch, Türkisch, Chinesisch oder Arabisch, je Kassa umschaltbar. Bon und Abschluss bleiben Deutsch, die Küche liest ihren Zettel in ihrer Sprache.</p></li>
       </ul>
     </div>
-    <div class="bezel rv">
+    <div class="bezel">
       <div class="card" id="optCard">
-        <div class="opt-head"><img src="img/kebap.jpg" alt="" width="600" height="400"><div><b>Kebap</b><span>Tipp die Schalter an</span></div></div>
-        <div class="opts">
-          <button type="button" class="sw" role="switch" aria-checked="true" data-note="ohne Zwiebel">ohne Zwiebel<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Tomaten">ohne Tomaten<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Sauce">ohne Sauce<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="true" data-note="scharf">scharf<span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Käse" data-plus="70">extra Käse<span class="sw-plus num">+ 0,70</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
-          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Fleisch" data-plus="250">extra Fleisch<span class="sw-plus num">+ 2,50</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+        <p class="langs-label" id="langsLabel">Sprache der Bedienung</p>
+        <div class="langs" role="group" aria-labelledby="langsLabel">
+          <button type="button" data-lang="de" aria-pressed="true">Deutsch</button>
+          <button type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
+          <button type="button" data-lang="tr" aria-pressed="false" lang="tr">Türkçe</button>
+          <button type="button" data-lang="zh" aria-pressed="false" lang="zh">中文</button>
+          <button type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+        </div>
+        <div class="opt-head" id="optHead"><img src="img/kebap.webp" alt="" width="600" height="400" loading="lazy" decoding="async"><div><b id="optName">Kebap</b><span id="optHint">Tipp die Schalter an</span></div></div>
+        <div class="opts" id="opts">
+          <button type="button" class="sw" role="switch" aria-checked="true" data-note="ohne Zwiebel" data-k="ohne Zwiebel"><span class="sw-label">ohne Zwiebel</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Tomaten" data-k="ohne Tomaten"><span class="sw-label">ohne Tomaten</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="ohne Sauce" data-k="ohne Sauce"><span class="sw-label">ohne Sauce</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="true" data-note="scharf" data-k="scharf"><span class="sw-label">scharf</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Käse" data-k="extra Käse" data-plus="70"><span class="sw-label">extra Käse</span><span class="sw-plus num">+ 0,70</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
+          <button type="button" class="sw" role="switch" aria-checked="false" data-note="extra Fleisch" data-k="extra Fleisch" data-plus="250"><span class="sw-label">extra Fleisch</span><span class="sw-plus num">+ 2,50</span><span class="sw-track"><span class="sw-thumb"></span></span></button>
         </div>
         <div class="opt-foot" aria-live="polite">
-          <p class="opt-foot-label">So steht es am Bon</p>
+          <p class="opt-foot-label">So steht es am Bon, immer auf Deutsch</p>
           <p class="opt-line num"><span>1 × Kebap</span><span id="optPrice">6,50 €</span></p>
           <p class="opt-note" id="optNote">ohne Zwiebel, scharf</p>
         </div>
@@ -781,7 +818,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Karte drücken. Fertig.</h2>
     <p class="sec-lead">Der Betrag geht von der Kassa direkt ans Kartengerät. Ist bezahlt, druckt der Bon von selbst. Kein zweites Gerät, kein zweites Eintippen, kein Vertipper.</p>
     <div class="compare">
-      <div class="way way-old rv">
+      <div class="way way-old">
         <h3>Mit Kassa und Extra-Handy</h3>
         <ol>
           <li><b class="num">1</b>Bestellung in die Kassa tippen</li>
@@ -790,7 +827,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           <li><b class="num">4</b>Zurück zur Kassa, Kartenzahlung drücken, damit der Bon druckt</li>
         </ol>
       </div>
-      <div class="way way-new rv">
+      <div class="way way-new">
         <h3>Mit Kassa</h3>
         <p class="way-one">Auf Karte tippen.</p>
         <p>Den Rest erledigen Kassa, Kartengerät und Drucker untereinander.</p>
@@ -810,8 +847,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <p class="sec-lead">Jeder Bon wird nach der Registrierkassen-Verordnung (RKSV) signiert und bekommt seinen QR-Code. Du musst dafür nichts drücken.</p>
     <div class="bento">
       <div class="cell cell-bon" id="finBon"><span class="slotbar" aria-hidden="true"></span><div class="paper-wrap"><div class="paper" id="finPaper"></div></div></div>
-      <div class="cell cell-sig rv">{{i:identification-card}}<div><h3>Signiert am Gerät, mit deiner Signaturkarte</h3><p>Die Karte steckt im Leser am Tablet. Deshalb wird jeder Bon auch dann signiert, wenn das Internet gerade weg ist.</p></div></div>
-      <div class="cell cell-day rv">
+      <div class="cell cell-sig">{{i:identification-card}}<div><h3>Signiert am Gerät, mit Karte oder Stick</h3><p>Die Signaturkarte steckt im Leser oder als Stick am Tablet. Deshalb wird jeder Bon auch dann signiert, wenn das Internet gerade weg ist.</p><p class="out"><b>Fällt die Signatur aus,</b> boniert Kassa weiter und vermerkt es auf jedem Bon. Danach kommt der Sammelbeleg mit Beginn und Ende des Ausfalls.</p></div></div>
+      <div class="cell cell-day">
         <h3>Tagesabschluss</h3>
         <p>Bargeld zählen, Differenz sehen, drucken.</p>
         <dl class="count num">
@@ -821,10 +858,11 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
         </dl>
         <p class="eg">Zahlen als Beispiel</p>
       </div>
-      <div class="cell cell-month rv"><div><h3>Monatsabrechnung</h3><p>Ein ganzer Monat oder von Tag bis Tag, auf einem Zettel für die Buchhaltung.</p></div>{{i:calendar-dots}}</div>
-      <div class="cell cell-docs rv">
+      <div class="cell cell-month"><div><h3>Monatsabrechnung</h3><p>Ein ganzer Monat oder von Tag bis Tag, auf einem Zettel für die Buchhaltung.</p></div>{{i:calendar-dots}}</div>
+      <div class="cell cell-docs">
         <div><h3>Startbeleg, Monatsbeleg, Jahresbeleg</h3><p>Die Pflichtbelege erstellst du unter Abschluss mit einem Tipp.</p></div>
-        <div><h3>Datenerfassungsprotokoll</h3><p>Wenn eine Prüfung kommt, gibst du das Protokoll aus der Kassa aus.</p></div>
+        <div><h3>Datenerfassungsprotokoll</h3><p>Das DEP7 für das Prüfwerkzeug des Finanzministeriums, aus der Kassa ausgegeben.</p></div>
+        <div><h3>Journal für die Prüfung</h3><p>Alle Bons mit allen Positionen als Tabelle, mit Datensatzbeschreibung, in einer ZIP-Datei.</p></div>
       </div>
     </div>
   </div>
@@ -832,25 +870,32 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 
 <section class="sec" id="offline" data-sec="offline" style="padding-top:0">
   <div class="wrap">
-    <h2>Internet weg? Die Kassa läuft weiter.</h2>
-    <p class="sec-lead">Alles Wichtige liegt am Tablet. Schalte das Internet hier aus und sieh, was trotzdem geht.</p>
-    <div class="card net rv">
+    <h2>Internet weg, Karte streikt? Die Kassa läuft weiter.</h2>
+    <p class="sec-lead">Alles Wichtige liegt am Tablet, auch die Signatur. Schalte hier das Internet oder die Signaturkarte aus und sieh, was trotzdem geht.</p>
+    <div class="card net">
       <div class="net-ctl">
-        <button type="button" class="net-sw" id="netSw" role="switch" aria-checked="true" aria-label="Internet">
-          <span class="sw-track"><span class="sw-thumb">{{i:wifi-high}}{{i:wifi-slash}}</span></span>
-          <span class="net-state" id="netState">Internet ist an</span>
-        </button>
-        <p id="netHint">Tipp auf den Schalter.</p>
+        <div class="net-sws">
+          <button type="button" class="net-sw" id="netSw" role="switch" aria-checked="true" aria-label="Internet">
+            <span class="sw-track"><span class="sw-thumb">{{i:wifi-high}}{{i:wifi-slash}}</span></span>
+            <span class="net-state"><span id="netState">Internet ist an</span><small>WLAN oder mobiles Netz</small></span>
+          </button>
+          <button type="button" class="net-sw" id="sigSw" role="switch" aria-checked="true" aria-label="Signaturkarte">
+            <span class="sw-track"><span class="sw-thumb">{{i:identification-card}}{{i:prohibit}}</span></span>
+            <span class="net-state"><span id="sigState">Signatur ist bereit</span><small>Karte im Leser oder Stick</small></span>
+          </button>
+        </div>
+        <p id="netHint" aria-live="polite">Tipp auf einen der Schalter.</p>
       </div>
       <ul class="net-list" aria-live="polite">
         <li>Bar bonieren<span class="pill">{{i:check}}geht</span></li>
-        <li>Bons signieren<span class="pill">{{i:check}}geht</span></li>
+        <li>Bons signieren<span class="pill" id="netSig">{{i:check}}geht</span></li>
         <li>Bon drucken<span class="pill">{{i:check}}geht</span></li>
         <li>Kartenzahlung<span class="pill" id="netCard">{{i:check}}geht</span></li>
         <li>Sicherung am Server<span class="pill" id="netSync">{{i:cloud-check}}alles gesichert</span></li>
+        <li>Sammelbeleg nach Ausfall<span class="pill" data-s="plan" id="netSum">nicht nötig</span></li>
       </ul>
     </div>
-    <p class="net-foot">Kartenzahlung braucht Netz, bar geht immer. Sobald das Internet zurück ist, gleicht Kassa alles ab. Jede Nacht wird zusätzlich gesichert.</p>
+    <p class="net-foot">Kartenzahlung braucht Netz, bar geht immer. Sobald das Internet zurück ist, gleicht Kassa alles ab, jede Nacht wird zusätzlich gesichert. Fällt die Signatur aus, merkt Kassa das selbst und hält sich an die Regeln der RKSV.</p>
   </div>
 </section>
 
@@ -859,10 +904,10 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Dein Lokal im Browser, von überall.</h2>
     <p class="sec-lead">Am Handy auf der Couch oder am Laptop im Büro: du siehst, was heute boniert wurde, und änderst die Speisekarte selbst.</p>
     <div class="split" style="margin-top:clamp(32px,4vw,56px)">
-      <figure class="rv">
+      <figure>
         <div class="shots">
-          <div class="bezel"><div class="shot"><img src="img/verwaltung.png" alt="Verwaltung im Browser: Umsatz der letzten sieben Tage, Anteil Bar und Karte, meistverkaufte Artikel" width="976" height="702"></div></div>
-          <div class="shot-phone"><div class="shot"><img src="img/verwaltung-handy.png" alt="Dieselbe Übersicht am Handy" width="374" height="482"></div></div>
+          <div class="bezel"><div class="shot"><img loading="lazy" decoding="async" src="img/verwaltung.webp" alt="Verwaltung im Browser: Umsatz der letzten sieben Tage, Anteil Bar und Karte, meistverkaufte Artikel" width="976" height="702"></div></div>
+          <div class="shot-phone"><div class="shot"><img loading="lazy" decoding="async" src="img/verwaltung-handy.webp" alt="Dieselbe Übersicht am Handy" width="374" height="482"></div></div>
         </div>
         <figcaption class="cap">So sieht die Verwaltung aus. Die Zahlen im Bild sind Beispiele.</figcaption>
       </figure>
@@ -872,7 +917,9 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
           <ul class="rows">
             <li>{{i:chart-bar}}<div><b>Umsätze ansehen</b><small>pro Tag, Woche, Monat und Kategorie</small></div></li>
             <li>{{i:receipt}}<div><b>Jeden Bon nachschauen</b><small>auch Stornos und Tagesabschlüsse</small></div></li>
-            <li>{{i:book-open}}<div><b>Speisekarte ändern</b><small>Preise, Artikel, Extras und Fotos</small></div></li>
+            <li>{{i:book-open}}<div><b>Speisekarte ändern</b><small>Preise, Artikel, Extras, Fotos und Allergene</small></div></li>
+            <li>{{i:translate}}<div><b>Übersetzungen</b><small>die Speisekarte für Bedienung und Küche in fünf Sprachen</small></div></li>
+            <li>{{i:buildings}}<div><b>Firmenkunden</b><small>für Rechnungen mit Name, Adresse und UID</small></div></li>
             <li>{{i:users}}<div><b>Mitarbeiter anlegen</b><small>jeder mit eigener PIN</small></div></li>
             <li>{{i:device-tablet-speaker}}<div><b>Kassen verwalten</b><small>ein Tablet oder mehrere</small></div></li>
           </ul>
@@ -887,8 +934,8 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     <h2>Was auf deiner Theke steht.</h2>
     <p class="sec-lead">Ein Tablet, ein Bondrucker, ein Kartengerät. Was du schon hast und was passt, verwenden wir weiter.</p>
     <div class="split" style="margin-top:clamp(32px,4vw,56px)">
-      <figure class="rv">
-        <div class="photo"><img src="img/theke.jpg" alt="Hand an einem Tablet auf einer Theke" width="1400" height="875"></div>
+      <figure>
+        <div class="photo"><img loading="lazy" decoding="async" src="img/theke.webp" alt="Hand an einem Tablet auf einer Theke" width="1400" height="875"></div>
         <figcaption class="cap">Symbolfoto</figcaption>
       </figure>
       <div class="bezel">
@@ -898,9 +945,9 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
             <li>{{i:device-tablet-speaker}}<div><b>Tablet</b><small>Android, 10 bis 12 Zoll</small></div></li>
             <li>{{i:printer}}<div><b>Bondrucker</b><small>über USB, Netzwerk oder Bluetooth</small></div></li>
             <li>{{i:contactless-payment}}<div><b>Kartengerät</b><small>SumUp Solo, Solo Lite oder Air</small></div></li>
-            <li>{{i:identification-card}}<div><b>Signaturkarte mit Leser</b><small>für die Signatur nach RKSV</small></div></li>
+            <li>{{i:identification-card}}<div><b>Signaturkarte mit Leser oder als Stick</b><small>für die Signatur nach RKSV, ohne Internet</small></div></li>
             <li>{{i:tray}}<div><b>Geldlade</b><small>wenn du eine willst, sonst abgeschaltet</small></div></li>
-            <li>{{i:device-mobile}}<div><b>Handgerät für Kellner</b><small>Android-Handy, im Restaurant</small></div></li>
+            <li>{{i:device-mobile}}<div><b>Handgerät für Kellner</b><small>Android-Handy im Restaurant: bestellen und bar kassieren</small></div></li>
             <li>{{i:monitor}}<div><b>Kundenanzeige</b><small>zweiter Bildschirm zum Kunden</small></div><span class="pill" data-s="plan">in Arbeit</span></li>
             <li>{{i:package}}<div><b>Alles aus einer Hand</b><small>Komplettgerät mit zwei Bildschirmen auf Anfrage</small></div></li>
           </ul>
@@ -918,7 +965,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
       <li><h3>Wir richten alles ein.</h3><p>Artikel, Preise, Extras, Pfand, Steuersätze und Mitarbeiter. Du tippst nichts ab.</p></li>
       <li><h3>Tablet aufstellen, loslegen.</h3><p>Wir zeigen dir und deinem Team die Kassa direkt an der Theke.</p></li>
     </ol>
-    <p class="honest">{{i:storefront}}<span>Kassa gibt es heute als Imbiss und als Restaurant. In Arbeit sind der Handel, das Kassieren am Handgerät, die Kundenanzeige und der Küchenmonitor.</span></p>
+    <p class="honest">{{i:storefront}}<span>Kassa gibt es heute als Imbiss und als Restaurant. In Arbeit sind der Handel, die Kartenzahlung am Handgerät, die Kundenanzeige und der Küchenmonitor.</span></p>
   </div>
 </section>
 
@@ -942,15 +989,15 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
 <footer class="foot" lang="de">
   <div class="wrap">
     <a class="logo" href="#kassa"><span class="logo-mark">{{i:receipt}}</span>Kassa</a>
-    <span>Kassensystem für Imbiss, Stand und Lokal in Österreich</span>
+    <span>Kassensystem für Imbiss und Restaurant in Österreich · Stand Dezember 2026</span>
     <span>Impressum und Datenschutz folgen</span>
   </div>
 </footer>
 
-<div class="mini" id="mini" lang="de" inert>
+<aside class="mini" id="mini" lang="de" aria-label="Bon in Kürze" inert>
   <div><small id="miniCount">0 Artikel</small><b class="num" id="miniSum">0,00 €</b></div>
   <a class="cta" href="#bon">Zum Bon{{i:arrow-down}}</a>
-</div>
+</aside>
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>Rückgängig</button><i></i></div>
 
 <script>
@@ -1023,7 +1070,7 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
       const l = cart.find(x => x.id === tile.dataset.id);
       tile.toggleAttribute('data-in', !!l);
       if (l) $('.tile-badge', tile).textContent = l.qty;
-      tile.setAttribute('aria-label', `${ITEMS[tile.dataset.id].name}, ${num(ITEMS[tile.dataset.id].price)} Euro${l ? `, ${l.qty} im Bon` : ''}`);
+      $('.tile-sr', tile).textContent = l ? ` Euro, ${l.qty} im Bon` : ' Euro';
     });
     $('#miniCount').textContent = `${t.n} Artikel`;
     $('#miniSum').textContent = eur(t.sum);
@@ -1165,32 +1212,74 @@ h2{font-weight:800;font-size:clamp(31px,3.7vw,54px);line-height:1.05;letter-spac
     $('#optNote').textContent = on.map(b => b.dataset.note).join(', ') || 'ohne Änderung';
     $('#optPrice').textContent = eur(650 + plus);
   }
+  /* Sprache der Bedienung: Schalter wechseln die Sprache, der Bon bleibt Deutsch */
+  const LANG = {
+    de: { name: 'Kebap', hint: 'Tipp die Schalter an', k: ['ohne Zwiebel', 'ohne Tomaten', 'ohne Sauce', 'scharf', 'extra Käse', 'extra Fleisch'] },
+    en: { name: 'Kebab', hint: 'Tap the switches', k: ['no onions', 'no tomatoes', 'no sauce', 'spicy', 'extra cheese', 'extra meat'] },
+    tr: { name: 'Kebap', hint: 'Anahtarlara dokun', k: ['soğansız', 'domatessiz', 'sossuz', 'acılı', 'ekstra peynir', 'ekstra et'] },
+    zh: { name: '烤肉卷', hint: '点按开关', k: ['不要洋葱', '不要番茄', '不要酱', '辣', '加奶酪', '加肉'] },
+    ar: { name: 'كباب', hint: 'اضغط على المفاتيح', k: ['بدون بصل', 'بدون طماطم', 'بدون صلصة', 'حار', 'جبن إضافي', 'لحم إضافي'] },
+  };
+  const optsEl = $('#opts'), optHead = $('#optHead');
+  let langTimer;
+  function setLang(code) {
+    const L = LANG[code];
+    $$('.langs button', optCard).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === code)));
+    const apply = () => {
+      for (const el of [optsEl, optHead]) { el.lang = code; el.dir = code === 'ar' ? 'rtl' : 'ltr'; }
+      $('#optName').textContent = L.name; $('#optHint').textContent = L.hint;
+      $$('.sw-label', optsEl).forEach((el, i) => { el.textContent = L.k[i]; });
+      optsEl.classList.remove('swap'); optHead.classList.remove('swap');
+    };
+    clearTimeout(langTimer);
+    if (reduce) return apply();
+    optsEl.classList.add('swap'); optHead.classList.add('swap');
+    langTimer = setTimeout(apply, 150);
+  }
+  $$('.langs button', optCard).forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
   optCard.addEventListener('click', e => {
     const b = e.target.closest('.sw'); if (!b) return;
     b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
     renderOpts();
   });
 
-  /* ---------- Ohne Internet ---------- */
-  const netSw = $('#netSw'), netCard = $('#netCard'), netSync = $('#netSync');
-  const ICON = { ok: `{{i:check}}`, wait: `{{i:clock}}`, sync: `{{i:cloud-arrow-up}}`, done: `{{i:cloud-check}}` };
-  const setPill = (el, s, icon, text) => { el.dataset.s = s; el.innerHTML = icon + text; };
-  let netTimer;
-  netSw.addEventListener('click', () => {
-    const on = netSw.getAttribute('aria-checked') !== 'true';
-    netSw.setAttribute('aria-checked', String(on));
+  /* ---------- Ohne Internet, Ausfall der Signatur ---------- */
+  const netSw = $('#netSw'), sigSw = $('#sigSw');
+  const ICON = { ok: `{{i:check}}`, wait: `{{i:clock}}`, sync: `{{i:cloud-arrow-up}}`, done: `{{i:cloud-check}}`, warn: `{{i:warning}}`, doc: `{{i:receipt}}` };
+  const setPill = (id, s, icon, text) => { const el = $(id); el.dataset.s = s; el.innerHTML = icon + text; };
+  const st = { net: true, sig: true, outage: false };
+  let netTimer, sumTimer;
+  function renderNet(changed) {
+    netSw.setAttribute('aria-checked', String(st.net));
+    sigSw.setAttribute('aria-checked', String(st.sig));
+    $('#netState').textContent = st.net ? 'Internet ist an' : 'Internet ist aus';
+    $('#sigState').textContent = st.sig ? 'Signatur ist bereit' : 'Signatur ausgefallen';
+    setPill('#netCard', st.net ? '' : 'wait', st.net ? ICON.ok : ICON.wait, st.net ? 'geht' : 'wartet auf Netz');
+    setPill('#netSig', st.sig ? '' : 'warn', st.sig ? ICON.ok : ICON.warn, st.sig ? 'geht' : 'Ausfall am Bon vermerkt');
     clearTimeout(netTimer);
-    $('#netState').textContent = on ? 'Internet ist an' : 'Internet ist aus';
-    $('#netHint').textContent = on ? 'Kassa gleicht jetzt von selbst ab.' : 'Bar, Signatur und Drucker laufen weiter. Schalte wieder ein.';
-    if (on) {
-      setPill(netCard, '', ICON.ok, 'geht');
-      setPill(netSync, 'sync', ICON.sync, 'Abgleich läuft');
-      netTimer = setTimeout(() => setPill(netSync, '', ICON.done, 'alles gesichert'), reduce ? 200 : 1500);
-    } else {
-      setPill(netCard, 'wait', ICON.wait, 'wartet auf Netz');
-      setPill(netSync, 'wait', ICON.wait, '3 Bons warten');
+    if (!st.net) setPill('#netSync', 'wait', ICON.wait, '3 Bons warten');
+    else if (changed === 'net') {
+      setPill('#netSync', 'sync', ICON.sync, 'Abgleich läuft');
+      netTimer = setTimeout(() => setPill('#netSync', '', ICON.done, 'alles gesichert'), reduce ? 200 : 1500);
     }
-  });
+    let hint;
+    if (!st.sig) { st.outage = true; clearTimeout(sumTimer); setPill('#netSum', 'wait', ICON.wait, 'wartet auf die Signatur'); }
+    if (changed === 'sig' && st.sig && st.outage) {
+      st.outage = false;
+      setPill('#netSum', 'sync', ICON.doc, 'wird erstellt');
+      clearTimeout(sumTimer);
+      sumTimer = setTimeout(() => setPill('#netSum', '', ICON.ok, 'erstellt, mit Beginn und Ende'), reduce ? 200 : 1100);
+      hint = 'Signatur ist zurück. Kassa erstellt den Sammelbeleg selbst.';
+    }
+    if (!hint) hint = !st.net && !st.sig ? 'Bar bonieren und drucken geht trotzdem. Schalte wieder ein.'
+      : !st.net ? 'Bar, Signatur und Drucker laufen weiter. Schalte wieder ein.'
+      : !st.sig ? 'Kassa boniert weiter und vermerkt den Ausfall. Schalte wieder ein.'
+      : 'Kassa gleicht jetzt von selbst ab.';
+    $('#netHint').textContent = hint;
+  }
+  netSw.addEventListener('click', () => { st.net = !st.net; renderNet('net'); });
+  sigSw.addEventListener('click', () => { st.sig = !st.sig; renderNet('sig'); });
 
   /* ---------- Muster-Bon beim Finanzamt ---------- */
   const finBon = $('#finBon');
