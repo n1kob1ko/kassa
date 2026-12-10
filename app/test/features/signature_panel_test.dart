@@ -84,8 +84,11 @@ Future<void> _setMode(WidgetTester t, RksvMode mode) async {
 
 class _BrokenSaver extends RecordingProtocolSaver {
   @override
-  Future<bool> save(String fileName, Uint8List bytes) async =>
-      throw StateError('kaputt mit geheimem Text');
+  Future<bool> save(
+    String fileName,
+    Uint8List bytes, {
+    String mimeType = 'application/json',
+  }) async => throw StateError('kaputt mit geheimem Text');
 }
 
 void main() {
@@ -416,6 +419,32 @@ void main() {
     await _tap(t, 'rksv-export-cancel');
     expect(saver.saved, hasLength(1));
     expect(find.text('Vom Startbeleg bis heute.'), findsNothing);
+  });
+
+  testWidgets('Journal ausgeben (§ 131 BAO): eigenes Blatt mit den drei '
+      'Zeiträumen, speichert eine ZIP-Datei', (t) async {
+    final saver = await _settings(t);
+    expect(_key('rksv-journal'), findsNothing);
+    await _startProbe(t);
+    expect(_inCard(find.text('Journal ausgeben')), findsOneWidget);
+    expect(
+      _inCard(
+        find.text(
+          'Alle Bons mit Menge und Bezeichnung (§ 131 BAO), zum Beispiel '
+          'für eine Prüfung.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    await _tap(t, 'rksv-journal');
+    expect(find.text('Journal ausgeben'), findsNWidgets(2));
+    expect(find.text('Alles'), findsOneWidget);
+    expect(find.text('Vom ersten Bon bis heute.'), findsOneWidget);
+    await _tap(t, 'rksv-export-all');
+    expect(saver.saved, hasLength(1));
+    expect(saver.saved.single.$1, endsWith('.zip'));
+    expect(saver.mimeTypes.single, 'application/zip');
+    expect(_inCard(find.text('Gespeichert.')), findsOneWidget);
   });
 
   testWidgets('Protokoll ausgeben: Fehler beim Speichern zeigt einen eigenen '

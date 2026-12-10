@@ -64,11 +64,10 @@ void main() {
     final after = await rig.sell('danach', cart);
 
     final span = (await collectiveAfter(after)).rksv!.outage!;
-    expect((span.firstNumber, span.lastNumber, span.count), (
-      second.number,
-      second.number,
-      1,
-    ));
+    expect(
+      (span.firstNumber, span.lastNumber, span.count),
+      (second.number, second.number, 1),
+    );
   });
 
   test('andere Bons haben keine Angabe zum Ausfall', () async {

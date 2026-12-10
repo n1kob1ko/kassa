@@ -55,6 +55,7 @@ enum _Action {
   enable,
   zero,
   export,
+  journal,
   disable,
   connection,
   card,
@@ -340,6 +341,38 @@ class _SignaturePanelState extends ConsumerState<SignaturePanel> {
     });
   }
 
+  /// "Journal ausgeben": dasselbe Blatt mit eigenem Titel, dann
+  /// `exportJournal` (ZIP mit allen Bons, § 131 BAO).
+  Future<void> _journal() async {
+    if (_busy) return;
+    final now = ref.read(clockProvider).now();
+    final range = await _ask(
+      () => showProtocolExportSheet(context, now: now, journal: true),
+    );
+    if (range == null || !mounted) return;
+    await _run(_Action.journal, () async {
+      final ExportOutcome outcome;
+      try {
+        outcome = await ref
+            .read(rksvServiceProvider)
+            .exportJournal(range, now: ref.read(clockProvider).now());
+      } catch (_) {
+        throw const RksvProblem(_notSaved);
+      }
+      return switch (outcome) {
+        ExportOutcome.saved => (text: 'Gespeichert.', tone: _Tone.done),
+        ExportOutcome.cancelled => (
+          text: 'Nicht gespeichert.',
+          tone: _Tone.info,
+        ),
+        ExportOutcome.empty => (
+          text: 'In diesem Zeitraum gibt es keine Bons.',
+          tone: _Tone.info,
+        ),
+      };
+    });
+  }
+
   Future<void> _completeTask(RksvTask task) => _run(_Action.other, () async {
     await ref.read(rksvRepositoryProvider).completeTask(task.id);
     return null;
@@ -521,6 +554,17 @@ class _SignaturePanelState extends ConsumerState<SignaturePanel> {
                 'einen USB-Stick.',
             label: 'Ausgeben',
             onPressed: _export,
+          ),
+        if (isChef && (probe || live || ended))
+          _action(
+            _Action.journal,
+            key: 'rksv-journal',
+            title: 'Journal ausgeben',
+            help:
+                'Alle Bons mit Menge und Bezeichnung (§ 131 BAO), zum Beispiel '
+                'für eine Prüfung.',
+            label: 'Ausgeben',
+            onPressed: _journal,
           ),
         if (isChef && atrustLive)
           _action(

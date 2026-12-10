@@ -106,18 +106,19 @@ void main() {
     );
     await _seedLive(t);
     final db = containerOf(t).read(databaseProvider);
-    Future<String> idOf(int number) async => (await db
-            .customSelect('SELECT id FROM receipts WHERE number = $number')
-            .getSingle())
-        .read<String>('id');
+    Future<String> idOf(int number) async =>
+        (await db
+                .customSelect('SELECT id FROM receipts WHERE number = $number')
+                .getSingle())
+            .read<String>('id');
     final first = await idOf(1);
     final second = await idOf(2);
     // Bon 1 signiert, Bon 2 im Ausfall, Bon 3 der Sammelbeleg danach.
     await stampReceipt(t, first);
     await stampReceipt(t, second, position: 2, damaged: true);
-    final sale = await containerOf(
-      t,
-    ).read(receiptRepositoryProvider).byId(second);
+    final sale = await containerOf(t)
+        .read(receiptRepositoryProvider)
+        .byId(second);
     await db
         .into(db.receiptRows)
         .insert(
@@ -148,10 +149,7 @@ void main() {
       _inDetail(find.text('Ausfall der Sicherheitseinrichtung')),
       findsOneWidget,
     );
-    expect(
-      _inDetail(find.text('Beginn: Bon Nr. 2, $time')),
-      findsOneWidget,
-    );
+    expect(_inDetail(find.text('Beginn: Bon Nr. 2, $time')), findsOneWidget);
     expect(_inDetail(find.text('Ende: Bon Nr. 2, $time')), findsOneWidget);
     expect(_inDetail(find.text('Bons ohne Signatur: 1')), findsOneWidget);
   });

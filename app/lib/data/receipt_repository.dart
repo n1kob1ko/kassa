@@ -758,6 +758,28 @@ class ReceiptRepository {
     return r;
   }
 
+  /// Alle Bons mit `from <= Zeit < until` (ohne Grenze: alle), nach Nummer
+  /// aufsteigend. Für "Journal ausgeben".
+  Future<List<Receipt>> between({DateTime? from, DateTime? until}) async {
+    final query = _db.select(_db.receiptRows)
+      ..orderBy([(t) => OrderingTerm.asc(t.number)]);
+    if (from != null) {
+      query.where((t) => t.createdAt.isBiggerOrEqualValue(from));
+    }
+    if (until != null) {
+      query.where((t) => t.createdAt.isSmallerThanValue(until));
+    }
+    return _hydrate(await query.get());
+  }
+
+  /// Nummer je Id der Bons [ids]; unbekannte fehlen.
+  Future<Map<String, int>> numbersOf(Iterable<String> ids) async => {
+    for (final r in await (_db.select(
+      _db.receiptRows,
+    )..where((t) => t.id.isIn(ids))).get())
+      r.id: r.number,
+  };
+
   /// Die Bons eines Tages und die Sonderbelege ohne Tag, die ab seinem Beginn
   /// bis zum Beginn des nächsten Tages entstanden sind (beim ersten Tag auch
   /// alle davor, beim neuesten alle danach). Nach Nummer aufsteigend.
@@ -1257,9 +1279,7 @@ class ReceiptRepository {
         continue;
       }
       final isCollective = rows.any(
-        (r) =>
-            r.id == entry.receiptId &&
-            r.kind == ReceiptKind.collective.name,
+        (r) => r.id == entry.receiptId && r.kind == ReceiptKind.collective.name,
       );
       stamps[entry.receiptId] = RksvStamp(
         cashBoxId: chain.cashBoxId,

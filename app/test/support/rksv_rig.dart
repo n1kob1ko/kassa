@@ -76,11 +76,17 @@ FakeCard rigCard({bool verifyPerSignature = false}) {
 class RecordingProtocolSaver implements ProtocolSaver {
   bool accept = true;
   final saved = <(String, Uint8List)>[];
+  final mimeTypes = <String>[];
 
   @override
-  Future<bool> save(String fileName, Uint8List bytes) async {
+  Future<bool> save(
+    String fileName,
+    Uint8List bytes, {
+    String mimeType = 'application/json',
+  }) async {
     if (!accept) return false;
     saved.add((fileName, bytes));
+    mimeTypes.add(mimeType);
     return true;
   }
 

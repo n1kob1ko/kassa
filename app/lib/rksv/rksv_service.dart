@@ -16,6 +16,7 @@ import '../domain/receipt.dart';
 import '../domain/staff.dart';
 import 'card/card_facts.dart';
 import 'dep_export.dart';
+import 'journal_export.dart';
 import 'online/atrust_client.dart';
 import 'online/connection_check.dart';
 import 'probe_signature_unit.dart';
@@ -796,10 +797,10 @@ class RksvService {
   /// (Vierteljahre von [now] aus, Ortszeit). Ohne Kette: [RksvProblem]. Ohne
   /// Eintrag im Zeitraum: [ExportOutcome.empty], dann öffnet sich kein
   /// Fenster.
-  Future<ExportOutcome> exportProtocol(
-    ExportRange range, {
-    required DateTime now,
-  }) async {
+  /// Die Kette für "Protokoll ausgeben" (Q15): die laufende, wenn sie
+  /// `live` ist; sonst die letzte beendete `live`, sonst die laufende, sonst
+  /// die letzte beendete. `null` ohne Kette.
+  Future<RksvChainRow?> _exportChain() async {
     final state = await _state();
     final running = state.chain;
     final current = running == null
@@ -817,13 +818,15 @@ class RksvService {
               ..orderBy([(t) => OrderingTerm.desc(t.chain)])
               ..limit(1))
             .getSingleOrNull();
-    final chain = current?.mode == RksvMode.live.name
+    return current?.mode == RksvMode.live.name
         ? current
         : await latestEnded(liveOnly: true) ?? current ?? await latestEnded();
-    if (chain == null) throw const RksvProblem(_noProtocol);
+  }
 
+  /// Grenzen des Zeitraums: Kalender-Vierteljahre in der Ortszeit.
+  static (DateTime?, DateTime?) _rangeOf(ExportRange range, DateTime now) {
     final quarter = DateTime(now.year, now.month - (now.month - 1) % 3);
-    final (from, until) = switch (range) {
+    return switch (range) {
       ExportRange.all => (null, null),
       ExportRange.thisQuarter => (
         quarter,
@@ -834,6 +837,15 @@ class RksvService {
         quarter,
       ),
     };
+  }
+
+  Future<ExportOutcome> exportProtocol(
+    ExportRange range, {
+    required DateTime now,
+  }) async {
+    final chain = await _exportChain();
+    if (chain == null) throw const RksvProblem(_noProtocol);
+    final (from, until) = _rangeOf(range, now);
     final text = await buildDepExport(
       _db,
       chain: chain.chain,
@@ -850,6 +862,36 @@ class RksvService {
         now: now,
       ),
       Uint8List.fromList(utf8.encode(text)),
+    );
+    return saved ? ExportOutcome.saved : ExportOutcome.cancelled;
+  }
+
+  /// "Journal ausgeben (§ 131 BAO)": alle Bons im Zeitraum [range] mit Menge
+  /// und Bezeichnung als ZIP ([buildJournalZip]). Kassen-ID und Probe im
+  /// Dateinamen wie bei [exportProtocol]; ohne jede Kette "OHNE-ID".
+  Future<ExportOutcome> exportJournal(
+    ExportRange range, {
+    required DateTime now,
+  }) async {
+    final (from, until) = _rangeOf(range, now);
+    final receipts = await _receipts.between(from: from, until: until);
+    if (receipts.isEmpty) return ExportOutcome.empty;
+    final numbers = await _receipts.numbersOf({
+      for (final r in receipts) ...[
+        r.id,
+        ?r.voidsReceiptId,
+        ?r.voidedByReceiptId,
+      ],
+    });
+    final chain = await _exportChain();
+    final saved = await _saver.save(
+      journalFileName(
+        cashBoxId: chain?.cashBoxId,
+        probe: chain?.mode == RksvMode.probe.name,
+        now: now,
+      ),
+      buildJournalZip(receipts, numbers, now: now, from: from, until: until),
+      mimeType: 'application/zip',
     );
     return saved ? ExportOutcome.saved : ExportOutcome.cancelled;
   }

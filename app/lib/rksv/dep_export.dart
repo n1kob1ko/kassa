@@ -96,8 +96,12 @@ String depFileName({
 
 /// Speichert eine Datei an einem Ort, den die Person wählt.
 abstract interface class ProtocolSaver {
-  /// false: Die Person hat abgebrochen.
-  Future<bool> save(String fileName, Uint8List bytes);
+  /// false: Die Person hat abgebrochen. [mimeType] ist die Art der Datei.
+  Future<bool> save(
+    String fileName,
+    Uint8List bytes, {
+    String mimeType = 'application/json',
+  });
 }
 
 /// Das Speichern-Fenster des Systems (auf Android der Dokumente-Dialog); die
@@ -106,11 +110,15 @@ class FilePickerProtocolSaver implements ProtocolSaver {
   const FilePickerProtocolSaver();
 
   @override
-  Future<bool> save(String fileName, Uint8List bytes) async =>
+  Future<bool> save(
+    String fileName,
+    Uint8List bytes, {
+    String mimeType = 'application/json',
+  }) async =>
       await FilePicker.saveFile(
         fileName: fileName,
         bytes: bytes,
-        mimeType: 'application/json',
+        mimeType: mimeType,
       ) !=
       null;
 }

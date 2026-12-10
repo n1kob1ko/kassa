@@ -40,18 +40,22 @@ String _day(DateTime d) => '${d.day}. ${_months[d.month - 1]}';
 /// Das Blatt "Protokoll ausgeben": drei Zeiträume und "Abbrechen". Gibt den
 /// gewählten Zeitraum zurück, bei "Abbrechen" oder "Zurück" `null`. Danach
 /// öffnet der Aufrufer das Fenster von Android.
+/// Mit [journal] ist es das Blatt "Journal ausgeben" (alle Bons, § 131 BAO):
+/// eigener Titel, "Alles" ab dem ersten Bon.
 Future<ExportRange?> showProtocolExportSheet(
   BuildContext context, {
   required DateTime now,
+  bool journal = false,
 }) => showSettingsSheet<ExportRange>(
   context,
-  builder: (context) => _ExportSheet(now: now),
+  builder: (context) => _ExportSheet(now: now, journal: journal),
 );
 
 class _ExportSheet extends StatefulWidget {
-  const _ExportSheet({required this.now});
+  const _ExportSheet({required this.now, required this.journal});
 
   final DateTime now;
+  final bool journal;
 
   @override
   State<_ExportSheet> createState() => _ExportSheetState();
@@ -72,14 +76,16 @@ class _ExportSheetState extends State<_ExportSheet> {
     const gap = SizedBox(height: KassaTokens.spaceLg);
     return SettingsSheet(
       key: const Key('rksv-export-sheet'),
-      title: 'Protokoll ausgeben',
+      title: widget.journal ? 'Journal ausgeben' : 'Protokoll ausgeben',
       message:
           'Wähle den Zeitraum. Danach fragt Android, wohin die Datei soll.',
       children: [
         _RangeRow(
           key: const Key('rksv-export-all'),
           title: 'Alles',
-          help: 'Vom Startbeleg bis heute.',
+          help: widget.journal
+              ? 'Vom ersten Bon bis heute.'
+              : 'Vom Startbeleg bis heute.',
           onTap: () => _close(ExportRange.all),
         ),
         gap,

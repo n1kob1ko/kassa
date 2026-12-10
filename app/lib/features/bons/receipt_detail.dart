@@ -381,7 +381,9 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
     // "Ja, stornieren" wartet, bis der Satz geladen ist (hat das Laden
     // gescheitert, geht die Taste, und der Satz fehlt).
     final reopensLoading =
-        reopensAsync != null && !reopensAsync.hasValue && !reopensAsync.hasError;
+        reopensAsync != null &&
+        !reopensAsync.hasValue &&
+        !reopensAsync.hasError;
     final reopensText = reopens == null
         ? null
         : reopens.toCounter
