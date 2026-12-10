@@ -29,10 +29,10 @@ Future<void> _expectCard(
   await expectLater(find.byType(KassaApp), matchesGoldenFile(file));
 }
 
-/// Einstellungen 1280 x 960 dp wie die Entwürfe `s2b-08` bis `s2b-11`: für
-/// Karten, die mit der Zeile "Signatur einrichten" nicht mehr in 800 dp
-/// passen.
-const _tall = Size(1280, 960);
+/// Einstellungen 1280 x 1040 dp (die Entwürfe `s2b-08` bis `s2b-11` haben
+/// 960 dp; seit 1.20.0 kommt die Zeile "Journal ausgeben" dazu): für Karten,
+/// die nicht mehr in 800 dp passen.
+const _tall = Size(1280, 1040);
 
 void main() {
   testWidgets('Signatur aus (hell)', (t) async {
@@ -52,7 +52,7 @@ void main() {
         extra: signatureOverrides(),
       );
       await seedProbe(t, tasks: twoTasks);
-      await _expectCard(t, 'goldens/signatur_probe_$name.png', height: 960);
+      await _expectCard(t, 'goldens/signatur_probe_$name.png', height: 1040);
     });
   }
 
@@ -63,7 +63,7 @@ void main() {
       tasks: [twoTasks.first],
       outageSince: DateTime(2026, 11, 17, 10, 30),
     );
-    await _expectCard(t, 'goldens/signatur_ausfall_hell.png', height: 960);
+    await _expectCard(t, 'goldens/signatur_ausfall_hell.png', height: 1040);
   });
 
   testWidgets('Signatur aus (dunkel)', (t) async {
@@ -82,16 +82,22 @@ void main() {
     testWidgets('Signatur in der Online-Probe ($name)', (t) async {
       await pumpSettings(
         t,
+        size: _tall,
         brightness: brightness,
         extra: onlineOverrides(FakeAtrust()),
       );
       await seedProbe(t, unit: RksvUnit.atrustTest);
-      await _expectCard(t, 'goldens/signatur_online_probe_$name.png');
+      await _expectCard(
+        t,
+        'goldens/signatur_online_probe_$name.png',
+        height: 1040,
+      );
     });
 
     testWidgets('Signatur in der Online-Probe, ausgefallen ($name)', (t) async {
       await pumpSettings(
         t,
+        size: _tall,
         brightness: brightness,
         extra: onlineOverrides(FakeAtrust()),
       );
@@ -101,7 +107,11 @@ void main() {
         outageSince: DateTime(2026, 11, 17, 13, 5),
         outageReason: 'Kein Internet.',
       );
-      await _expectCard(t, 'goldens/signatur_online_ausfall_$name.png');
+      await _expectCard(
+        t,
+        'goldens/signatur_online_ausfall_$name.png',
+        height: 1040,
+      );
     });
 
     testWidgets('Signatur in der Online-Probe, abgelehnt ($name)', (t) async {
@@ -117,7 +127,7 @@ void main() {
       await _expectCard(
         t,
         'goldens/signatur_online_abgelehnt_$name.png',
-        height: 960,
+        height: 1040,
       );
     });
   }
@@ -137,7 +147,7 @@ void main() {
       await _expectCard(
         t,
         'goldens/signatur_in_betrieb_$name.png',
-        height: 960,
+        height: 1040,
       );
     });
   }
@@ -152,7 +162,7 @@ void main() {
     await _expectCard(
       t,
       'goldens/signatur_in_betrieb_ausfall_hell.png',
-      height: 960,
+      height: 1040,
     );
   });
 
@@ -172,7 +182,7 @@ void main() {
     await _expectCard(
       t,
       'goldens/signatur_in_betrieb_abgelehnt_hell.png',
-      height: 960,
+      height: 1040,
     );
   });
 
@@ -182,7 +192,7 @@ void main() {
     await _expectCard(
       t,
       'goldens/signatur_ausser_betrieb_hell.png',
-      height: 960,
+      height: 1040,
     );
   });
 
@@ -211,7 +221,7 @@ void main() {
       await _expectCard(
         t,
         'goldens/signatur_karte_in_betrieb_$name.png',
-        height: 960,
+        height: 1040,
       );
     });
   }
@@ -224,6 +234,6 @@ void main() {
       outageSince: DateTime(2026, 11, 17, 13, 5),
       outageReason: const CardSignException(CardSignProblem.noCard).sentence,
     );
-    await _expectCard(t, 'goldens/signatur_karte_probe_hell.png', height: 960);
+    await _expectCard(t, 'goldens/signatur_karte_probe_hell.png', height: 1040);
   });
 }
