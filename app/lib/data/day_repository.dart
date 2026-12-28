@@ -147,6 +147,32 @@ class DayRepository {
     return _summarize(day);
   }
 
+  /// Die abgeschlossenen Tage, der zuletzt abgeschlossene zuerst, höchstens
+  /// [limit] (für "Frühere Tage").
+  Future<List<BusinessDay>> closedDays({required int limit}) async {
+    final rows =
+        await (_db.select(_db.businessDayRows)
+              ..where((t) => t.closedAt.isNotNull())
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.closedAt),
+                (t) => OrderingTerm.desc(t.openedAt),
+              ])
+              ..limit(limit))
+            .get();
+    return [for (final r in rows) _toDay(r)];
+  }
+
+  /// Zusammenfassung des abgeschlossenen Tages [dayId], wie sie der Bericht
+  /// beim Abschluss druckte; `null`, wenn es ihn nicht gibt oder er noch
+  /// offen ist.
+  Future<DaySummary?> closedSummary(String dayId) async {
+    final row = await (_db.select(
+      _db.businessDayRows,
+    )..where((t) => t.id.equals(dayId))).getSingleOrNull();
+    if (row == null || row.closedAt == null) return null;
+    return _summarize(_toDay(row));
+  }
+
   /// Schließt den offenen Tag. Das Soll ist das der Zusammenfassung.
   Future<BusinessDay> close({
     required int countedCents,

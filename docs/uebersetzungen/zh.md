@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 925 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 930 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -254,6 +254,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons | 小票记录 | Bons: `bonsTitle` |
 | Heute, {day} | 今天，{day} | Bons: `bonsToday` |
 | {weekday} {day}. {month} | {month}{day}日 {weekday} | Bons: `bonsDayLabel` |
+| Tag wählen | 选择日期 | Bons: `bonsChooseDay` |
+| An diesem Tag gibt es keine Bons. | 这一天没有小票。 | Bons: `bonsNoneThatDay` |
 | Heute gibt es noch keine Bons. | 今天还没有小票。 | Bons: `bonsNoneToday` |
 | Keine Bons mit diesem Filter. | 没有符合此筛选的小票。 | Bons: `bonsNoneForFilter` |
 | Alle | 全部 | Bons: `bonsFilterAll` |
@@ -452,6 +454,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tagesabschluss | 日结 | Abschluss: `closeTitle` |
 | Tag | 日 | Abschluss: `closeDay` |
 | Monat | 月 | Abschluss: `closeMonth` |
+| Frühere Tage | 往日 | Abschluss: `closePastDays` |
+| Es gibt noch keinen abgeschlossenen Tag. | 还没有已日结的日子。 | Abschluss: `closePastDaysNone` |
+| Ältere Tage zeigen | 显示更早的日子 | Abschluss: `closePastDaysMore` |
 | Abgeschlossen | 已日结 | Abschluss: `closeClosedPill` |
 | Das hat nicht geklappt. Bitte den Bereich nochmal öffnen. | 未成功，请重新打开此页面。 | Abschluss: `closeLoadFailed` |
 | Geldlade | 钱箱 | Abschluss: `closeDrawer` |

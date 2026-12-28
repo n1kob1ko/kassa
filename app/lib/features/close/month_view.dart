@@ -9,10 +9,12 @@ import '../../domain/receipt.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/dates_text.dart';
 import '../../ui/print_problem_text.dart';
+import '../../ui/segmented.dart' show textWidth;
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../kassa/sale_service.dart';
 import 'amount_entry.dart';
+import 'close_header.dart';
 import 'income_card.dart';
 import 'month_providers.dart';
 import 'period_cards.dart';
@@ -22,8 +24,8 @@ import 'report_print.dart';
 /// "Monat" im Bereich Abschluss: links die Abrechnung des gewählten
 /// Zeitraums (Einnahmen und Steuer, Monatsbeleg der Signatur, Tage oder
 /// Monate), rechts die feste Spalte "Zeitraum". [switcher] ist der Umschalter
-/// "Tag | Monat" rechts in der Kopfzeile. Beim Öffnen ist der letzte
-/// abgeschlossene Monat gewählt. Beim Wechsel bleiben die alten Zahlen
+/// "Tag | Frühere Tage | Monat" rechts in der Kopfzeile. Beim Öffnen ist der
+/// letzte abgeschlossene Monat gewählt. Beim Wechsel bleiben die alten Zahlen
 /// stehen, bis die neuen da sind. Liest nur, schreibt nichts.
 class MonthView extends ConsumerStatefulWidget {
   const MonthView({super.key, required this.switcher});
@@ -296,41 +298,30 @@ class _Left extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: KassaTokens.receiptHeaderHeight,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text.rich(
-                    key: const Key('period-title'),
+          CloseHeader(
+            leadMinWidth: textWidth(context, title, text.headlineMedium!),
+            extras: [if (testMode) const _TestModePill()],
+            extrasWidth: testMode ? _TestModePill.width(context) : 0,
+            switcher: switcher,
+            lead: Text.rich(
+              key: const Key('period-title'),
+              TextSpan(
+                text: title,
+                style: text.headlineMedium,
+                children: [
+                  if (subtitle != null) ...[
+                    // Der Abstand ist ein breites Leerzeichen, damit die
+                    // Überschrift als ein Satz vorgelesen wird.
                     TextSpan(
-                      text: title,
-                      style: text.headlineMedium,
-                      children: [
-                        if (subtitle != null) ...[
-                          // Der Abstand ist ein breites Leerzeichen, damit die
-                          // Überschrift als ein Satz vorgelesen wird.
-                          TextSpan(
-                            text: ' ',
-                            style: sub.copyWith(
-                              letterSpacing: KassaTokens.spaceSm,
-                            ),
-                          ),
-                          TextSpan(text: subtitle, style: sub),
-                        ],
-                      ],
+                      text: ' ',
+                      style: sub.copyWith(letterSpacing: KassaTokens.spaceSm),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (testMode) ...[
-                  const SizedBox(width: KassaTokens.spaceLg),
-                  const _TestModePill(),
+                    TextSpan(text: subtitle, style: sub),
+                  ],
                 ],
-                const SizedBox(width: KassaTokens.spaceLg),
-                switcher,
-              ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           Expanded(
@@ -349,6 +340,16 @@ class _Left extends StatelessWidget {
 /// Ruhige Pille "Testbetrieb": es gibt noch keinen echt signierten Beleg.
 class _TestModePill extends StatelessWidget {
   const _TestModePill();
+
+  static double width(BuildContext context) =>
+      textWidth(
+        context,
+        L10n.of(context).closeTestMode,
+        Theme.of(context).textTheme.labelLarge!
+            .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
+      ) +
+      2 * KassaTokens.spaceLg +
+      2 * KassaTokens.borderThin;
 
   @override
   Widget build(BuildContext context) {

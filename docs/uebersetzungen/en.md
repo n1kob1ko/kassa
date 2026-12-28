@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 925 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 930 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -254,6 +254,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons | Receipts | Bons: `bonsTitle` |
 | Heute, {day} | Today, {day} | Bons: `bonsToday` |
 | {weekday} {day}. {month} | {weekday}, {day} {month} | Bons: `bonsDayLabel` |
+| Tag wählen | Choose day | Bons: `bonsChooseDay` |
+| An diesem Tag gibt es keine Bons. | There are no receipts on this day. | Bons: `bonsNoneThatDay` |
 | Heute gibt es noch keine Bons. | No receipts yet today. | Bons: `bonsNoneToday` |
 | Keine Bons mit diesem Filter. | No receipts match this filter. | Bons: `bonsNoneForFilter` |
 | Alle | All | Bons: `bonsFilterAll` |
@@ -452,6 +454,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tagesabschluss | Closing | Abschluss: `closeTitle` |
 | Tag | Day | Abschluss: `closeDay` |
 | Monat | Month | Abschluss: `closeMonth` |
+| Frühere Tage | Past days | Abschluss: `closePastDays` |
+| Es gibt noch keinen abgeschlossenen Tag. | There is no closed day yet. | Abschluss: `closePastDaysNone` |
+| Ältere Tage zeigen | Show older days | Abschluss: `closePastDaysMore` |
 | Abgeschlossen | Closed | Abschluss: `closeClosedPill` |
 | Das hat nicht geklappt. Bitte den Bereich nochmal öffnen. | That didn't work. Please open this area again. | Abschluss: `closeLoadFailed` |
 | Geldlade | Cash drawer | Abschluss: `closeDrawer` |

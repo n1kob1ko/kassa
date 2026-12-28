@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 925 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 930 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -254,6 +254,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons | الفواتير | Bons: `bonsTitle` |
 | Heute, {day} | اليوم، {day} | Bons: `bonsToday` |
 | {weekday} {day}. {month} | {weekday}، {day} {month} | Bons: `bonsDayLabel` |
+| Tag wählen | اختر اليوم | Bons: `bonsChooseDay` |
+| An diesem Tag gibt es keine Bons. | لا توجد إيصالات في هذا اليوم. | Bons: `bonsNoneThatDay` |
 | Heute gibt es noch keine Bons. | لا توجد فواتير اليوم بعد. | Bons: `bonsNoneToday` |
 | Keine Bons mit diesem Filter. | لا توجد فواتير بهذا التصنيف. | Bons: `bonsNoneForFilter` |
 | Alle | الكل | Bons: `bonsFilterAll` |
@@ -452,6 +454,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tagesabschluss | إقفال اليوم | Abschluss: `closeTitle` |
 | Tag | اليوم | Abschluss: `closeDay` |
 | Monat | الشهر | Abschluss: `closeMonth` |
+| Frühere Tage | الأيام السابقة | Abschluss: `closePastDays` |
+| Es gibt noch keinen abgeschlossenen Tag. | لا يوجد يوم مُقفل بعد. | Abschluss: `closePastDaysNone` |
+| Ältere Tage zeigen | عرض الأيام الأقدم | Abschluss: `closePastDaysMore` |
 | Abgeschlossen | مُقفل | Abschluss: `closeClosedPill` |
 | Das hat nicht geklappt. Bitte den Bereich nochmal öffnen. | لم ينجح ذلك. يرجى فتح هذا القسم مرة أخرى. | Abschluss: `closeLoadFailed` |
 | Geldlade | درج النقود | Abschluss: `closeDrawer` |

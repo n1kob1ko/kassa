@@ -15,8 +15,10 @@ import '../../ui/ltr.dart';
 import '../../ui/pressable.dart';
 import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
+import '../close/past_days_view.dart' show pastDaySummaryProvider;
 import '../close/settlement_sheet.dart';
 import '../login/session.dart';
+import 'bons_day_sheet.dart';
 import 'order_list.dart';
 import 'order_log.dart';
 import 'receipt_detail.dart';
@@ -45,6 +47,10 @@ class BonsScreen extends ConsumerStatefulWidget {
 class _BonsScreenState extends ConsumerState<BonsScreen> {
   BonFilter _filter = BonFilter.all;
   String? _selectedId;
+
+  /// Der Tag der Liste, wenn er ein früherer ist ("Tag wählen"); `null`:
+  /// der offene Tag.
+  String? _dayId;
   _BonsTab _tab = _BonsTab.receipts;
 
   /// Die gewählte Bestellung im Reiter "Bestellungen".
@@ -58,11 +64,22 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
-    final all = ref.watch(todayReceiptsProvider).value;
+    final todayAll = ref.watch(todayReceiptsProvider).value;
     final now = ref.watch(clockProvider).now();
+    // Ein früherer Tag ("Tag wählen"): seine Bons und sein Datum. Bis seine
+    // Bons da sind, bleibt die Liste leer.
+    final pastId = _dayId;
+    final pastDay = pastId == null
+        ? null
+        : ref.watch(pastDaySummaryProvider(pastId)).value?.day;
+    final all = pastId == null
+        ? todayAll
+        : ref.watch(dayReceiptsProvider(pastId)).value;
     // Der Untertitel nennt den Tag, dessen Bons die Liste zeigt.
-    final opened = ref.watch(openDayStreamProvider).value?.openedAt ?? now;
+    final todayOpened = ref.watch(openDayStreamProvider).value?.openedAt ?? now;
+    final opened = pastDay?.openedAt ?? todayOpened;
     final isToday =
+        pastId == null &&
         opened.year == now.year &&
         opened.month == now.month &&
         opened.day == now.day;
@@ -94,10 +111,26 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
         if (_filter.matches(r)) r,
     ];
     final subtitleText = isToday ? l.bonsToday(dayLabel) : dayLabel;
+    // In "Bestellungen" bleibt der Untertitel der offene Tag ohne Taste.
+    final todayLabel = l.bonsDayLabel(
+      weekdayName(l, todayOpened.weekday),
+      todayOpened.day,
+      monthName(l, todayOpened.month),
+    );
+    final todaySubtitle =
+        todayOpened.year == now.year &&
+            todayOpened.month == now.month &&
+            todayOpened.day == now.day
+        ? l.bonsToday(todayLabel)
+        : todayLabel;
+    final dayButton = BonsDayButton(
+      label: subtitleText,
+      onTap: () => _chooseDay(context),
+    );
     final subtitle = Padding(
       padding: const EdgeInsets.only(top: 3),
       child: Text(
-        subtitleText,
+        todaySubtitle,
         key: const Key('bons-day'),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -144,13 +177,14 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
         builder: (context, box) {
           const button = _MySettlementButton();
           final need =
-              _segmentedWidth(context, [l.bonsTabReceipts, l.bonsTabOrders]) +
-              _textWidth(
+              segmentedWidth(context, [l.bonsTabReceipts, l.bonsTabOrders]) +
+              textWidth(
                 context,
                 subtitleText,
                 text.labelLarge!.copyWith(fontWeight: FontWeight.w600),
               ) +
-              _segmentedWidth(context, [for (final f in filters) f.label(l)]) +
+              BonsDayButton.extraWidth +
+              segmentedWidth(context, [for (final f in filters) f.label(l)]) +
               _mySettlementWidth(context) +
               4 * KassaTokens.spaceLg +
               8;
@@ -171,66 +205,61 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
         },
       );
     }
+
     if (tab == _BonsTab.orders) {
-      return _ordersTab(
-        context,
-        tabSwitch,
-        subtitle,
-        orders,
-        newestFirst,
-        wrap,
-      );
+      return _ordersTab(context, tabSwitch, subtitle, orders, [
+        ...?todayAll?.reversed,
+      ], wrap);
     }
     // Mit den Reitern ist die Reihe voller: der Filter wischt dann immer.
     final scrollFilters = withVoucher || tabs;
-            Widget head(Widget? trailing) =>
-                SizedBox(
-                  height: KassaTokens.receiptHeaderHeight,
-                  child: Row(
-                    children: [
-                      if (tabs)
-                        tabSwitch
-                      else
-                        Text(l.bonsTitle, style: text.headlineMedium),
-                      const SizedBox(width: KassaTokens.spaceLg),
-                      if (!scrollFilters) ...[
-                        Expanded(child: subtitle),
-                        const SizedBox(width: KassaTokens.spaceLg),
-                        segmented,
-                      ] else
-                        // Mit dem fünften Filter (oder den Reitern) passt
-                        // der Umschalter bei schmaler Spalte und großer
-                        // Schrift nicht immer: dann wischt man ihn.
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, box) => Row(
-                              children: [
-                                Expanded(child: subtitle),
-                                const SizedBox(width: KassaTokens.spaceLg),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: math.max(
-                                      0,
-                                      box.maxWidth - KassaTokens.spaceLg,
-                                    ),
-                                  ),
-                                  child: SingleChildScrollView(
-                                    key: const Key('filter-scroll'),
-                                    scrollDirection: Axis.horizontal,
-                                    child: segmented,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+    Widget head(Widget? trailing) => SizedBox(
+      height: KassaTokens.receiptHeaderHeight,
+      child: Row(
+        children: [
+          if (tabs)
+            tabSwitch
+          else
+            Text(l.bonsTitle, style: text.headlineMedium),
+          const SizedBox(width: KassaTokens.spaceLg),
+          if (!scrollFilters) ...[
+            Expanded(child: dayButton),
+            const SizedBox(width: KassaTokens.spaceLg),
+            segmented,
+          ] else
+            // Mit dem fünften Filter (oder den Reitern) passt
+            // der Umschalter bei schmaler Spalte und großer
+            // Schrift nicht immer: dann wischt man ihn.
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: [
+                    Expanded(child: dayButton),
+                    const SizedBox(width: KassaTokens.spaceLg),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          0,
+                          box.maxWidth - KassaTokens.spaceLg,
                         ),
-                      if (trailing != null) ...[
-                        const SizedBox(width: KassaTokens.spaceLg),
-                        trailing,
-                      ],
-                    ],
-                  ),
-                );
+                      ),
+                      child: SingleChildScrollView(
+                        key: const Key('filter-scroll'),
+                        scrollDirection: Axis.horizontal,
+                        child: segmented,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (trailing != null) ...[
+            const SizedBox(width: KassaTokens.spaceLg),
+            trailing,
+          ],
+        ],
+      ),
+    );
     return Row(
       children: [
         Expanded(
@@ -247,9 +276,11 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
                           receipts: shown,
                           selectedId: selected?.id,
                           onSelect: (r) => setState(() => _selectedId = r.id),
-                          emptyText: newestFirst.isEmpty
-                              ? l.bonsNoneToday
-                              : l.bonsNoneForFilter,
+                          emptyText: newestFirst.isNotEmpty
+                              ? l.bonsNoneForFilter
+                              : pastId != null
+                              ? l.bonsNoneThatDay
+                              : l.bonsNoneToday,
                         ),
                 ),
               ],
@@ -260,9 +291,24 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
           key: ValueKey(selected?.id),
           receipt: selected,
           all: newestFirst,
+          earlierDay: pastId != null,
         ),
       ],
     );
+  }
+
+  /// "Tag wählen": ein früherer Tag zeigt seine Bons, "Heute" wieder den
+  /// offenen Tag. Filter und gewählter Bon fangen neu an.
+  Future<void> _chooseDay(BuildContext context) async {
+    final chosen = await showBonsDaySheet(context, current: _dayId);
+    if (chosen == null || !mounted) return;
+    final next = chosen == bonsToday ? null : chosen;
+    if (next == _dayId) return;
+    setState(() {
+      _dayId = next;
+      _selectedId = null;
+      _filter = BonFilter.all;
+    });
   }
 
   /// Der Reiter "Bestellungen": links die Liste, rechts das Protokoll der
@@ -428,42 +474,14 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
   }
 }
 
-/// Die Breite eines Umschalters ([Segmented]) mit diesen Beschriftungen in
-/// einer Zeile, bei der gewählten Schriftgröße.
-double _segmentedWidth(BuildContext context, List<String> labels) {
-  final style = Theme.of(context).textTheme.labelLarge!.copyWith(
-    fontSize: 14,
-    fontWeight: FontWeight.w700,
-  );
-  var width = 6.0 + KassaTokens.spaceXxs * (labels.length - 1);
-  for (final label in labels) {
-    width += _textWidth(context, label, style) + 28;
-  }
-  return width;
-}
-
-double _textWidth(BuildContext context, String text, TextStyle style) {
-  final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final width = painter.width;
-  painter.dispose();
-  return width;
-}
-
 TextStyle _mySettlementStyle(BuildContext context) =>
-    Theme.of(context).textTheme.titleLarge!.copyWith(
-      fontSize: 16,
-      fontWeight: FontWeight.w800,
-    );
+    Theme.of(context).textTheme.titleLarge!
+        .copyWith(fontSize: 16, fontWeight: FontWeight.w800);
 
 /// Die Breite der Taste "Meine Abrechnung", wenn ihr Text in einer Zeile
 /// steht (mit Rand, Symbol und Abstand).
 double _mySettlementWidth(BuildContext context) =>
-    _textWidth(
+    textWidth(
       context,
       L10n.of(context).settlementMine,
       _mySettlementStyle(context),

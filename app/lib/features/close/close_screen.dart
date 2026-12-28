@@ -19,6 +19,7 @@ import '../login/session.dart';
 import '../overview/overview_cards.dart' show OverviewCard;
 import '../settings/rksv_task_row.dart';
 import 'cash_movement_sheet.dart';
+import 'close_header.dart';
 import 'count_cash_sheet.dart';
 import 'day_closed_view.dart';
 import 'day_summary_cards.dart';
@@ -26,6 +27,7 @@ import 'income_card.dart' show OrdersCard;
 import 'month_view.dart';
 import 'report_print.dart';
 import 'opening_float_sheet.dart';
+import 'past_days_view.dart';
 import 'staff_today_card.dart';
 
 const _entry = KeypadInput(maxIntDigits: 6);
@@ -62,9 +64,9 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
   /// Ergebnis des letzten Berichtsdrucks, `null` ohne.
   PrintOutcome? _printOutcome;
 
-  /// "Monat" statt "Tag". Der Bereich wird beim Verlassen verworfen, beim
-  /// Öffnen ist also immer Tag gewählt.
-  bool _month = false;
+  /// "Tag", "Frühere Tage" oder "Monat". Der Bereich wird beim Verlassen
+  /// verworfen, beim Öffnen ist also immer Tag gewählt.
+  _CloseMode _mode = _CloseMode.day;
 
   /// Führt einen Schreibvorgang aus, höchstens einen zugleich. Danach werden
   /// die Zahlen neu geholt. Antwort: ob es geklappt hat. Bei einem Fehler
@@ -187,12 +189,23 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
     final drawer = settings?.cashDrawerEnabled ?? true;
     final printerSetUp = ref.watch(printerSetUpProvider);
     final now = ref.watch(clockProvider).now();
-    final switcher = Segmented<bool>(
-      segments: [(false, l.closeDay), (true, l.closeMonth)],
-      selected: _month,
-      onSelected: (month) => setState(() => _month = month),
+    final switcher = Segmented<_CloseMode>(
+      segments: [
+        (_CloseMode.day, l.closeDay),
+        (_CloseMode.pastDays, l.closePastDays),
+        (_CloseMode.month, l.closeMonth),
+      ],
+      selected: _mode,
+      onSelected: (mode) => setState(() => _mode = mode),
     );
-    if (_month) return MonthView(switcher: switcher);
+    switch (_mode) {
+      case _CloseMode.month:
+        return MonthView(switcher: switcher);
+      case _CloseMode.pastDays:
+        return PastDaysView(switcher: switcher);
+      case _CloseMode.day:
+        break;
+    }
     if (!async.hasValue) {
       return ColoredBox(
         color: c.ground,
@@ -295,9 +308,8 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: KassaTokens.receiptHeaderHeight,
-                  child: Row(
+                CloseHeader(
+                  lead: Row(
                     children: [
                       Text(l.closeTitle, style: text.headlineMedium),
                       const SizedBox(width: KassaTokens.spaceLg),
@@ -315,11 +327,16 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
                           ),
                         ),
                       ),
-                      if (day != null && !day.isOpen) const _ClosedPill(),
-                      const SizedBox(width: KassaTokens.spaceLg),
-                      switcher,
                     ],
                   ),
+                  leadMinWidth:
+                      textWidth(context, l.closeTitle, text.headlineMedium!) +
+                      KassaTokens.spaceLg,
+                  extras: [if (day != null && !day.isOpen) const ClosedPill()],
+                  extrasWidth: day != null && !day.isOpen
+                      ? closedPillWidth(context)
+                      : 0,
+                  switcher: switcher,
                 ),
                 if (summary != null)
                   Expanded(
@@ -357,6 +374,9 @@ class _CloseScreenState extends ConsumerState<CloseScreen> {
     );
   }
 }
+
+/// Was der Umschalter in der Kopfzeile zeigt.
+enum _CloseMode { day, pastDays, month }
 
 /// Hält [drawerCountingProvider] wahr, solange es im Baum steht: um die
 /// Blätter zum Zählen der Lade. Verschwindet es, auf welchem Weg auch immer
@@ -456,29 +476,6 @@ class _RksvTasksCardState extends ConsumerState<_RksvTasksCard> {
           busy: _busy,
           onDone: isChef ? _complete : null,
         ),
-      ),
-    );
-  }
-}
-
-class _ClosedPill extends StatelessWidget {
-  const _ClosedPill();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = KassaColors.of(context);
-    return Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.veganBg,
-        borderRadius: BorderRadius.circular(KassaTokens.radiusPill),
-      ),
-      child: Text(
-        L10n.of(context).closeClosedPill,
-        style: Theme.of(context).textTheme.labelLarge!
-            .copyWith(fontSize: 12.5, color: c.veganFg),
       ),
     );
   }

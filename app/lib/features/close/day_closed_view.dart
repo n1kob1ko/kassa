@@ -6,6 +6,7 @@ import '../../domain/day.dart';
 import '../../l10n/generated/l10n.dart';
 import '../../ui/ltr.dart';
 import '../../ui/primary_button.dart';
+import '../../ui/segmented.dart' show textWidth;
 import '../../ui/tokens.dart';
 import 'amount_entry.dart';
 import 'close_format.dart' show clockTime;
@@ -178,6 +179,39 @@ class PrintResult extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Breite von [ClosedPill].
+double closedPillWidth(BuildContext context) =>
+    textWidth(
+      context,
+      L10n.of(context).closeClosedPill,
+      Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: 12.5),
+    ) +
+    20;
+
+/// Pille "Abgeschlossen" in der Kopfzeile eines abgeschlossenen Tages.
+class ClosedPill extends StatelessWidget {
+  const ClosedPill({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = KassaColors.of(context);
+    return Container(
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.veganBg,
+        borderRadius: BorderRadius.circular(KassaTokens.radiusPill),
+      ),
+      child: Text(
+        L10n.of(context).closeClosedPill,
+        style: Theme.of(context).textTheme.labelLarge!
+            .copyWith(fontSize: 12.5, color: c.veganFg),
       ),
     );
   }

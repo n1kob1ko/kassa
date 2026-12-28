@@ -539,6 +539,12 @@ class L10nTr extends L10n {
   }
 
   @override
+  String get bonsChooseDay => 'Gün seçin';
+
+  @override
+  String get bonsNoneThatDay => 'Bu günde fiş yok.';
+
+  @override
   String get bonsNoneToday => 'Bugün henüz fiş yok.';
 
   @override
@@ -1056,6 +1062,15 @@ class L10nTr extends L10n {
 
   @override
   String get closeMonth => 'Ay';
+
+  @override
+  String get closePastDays => 'Önceki günler';
+
+  @override
+  String get closePastDaysNone => 'Henüz kapatılmış gün yok.';
+
+  @override
+  String get closePastDaysMore => 'Daha eski günleri göster';
 
   @override
   String get closeClosedPill => 'Kapatıldı';

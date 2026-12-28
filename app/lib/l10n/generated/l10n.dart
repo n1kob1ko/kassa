@@ -1016,6 +1016,18 @@ abstract class L10n {
   /// **'{weekday} {day}. {month}'**
   String bonsDayLabel(String weekday, int day, String month);
 
+  /// Bons: Blatt zum Wählen des Tages der Liste.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag wählen'**
+  String get bonsChooseDay;
+
+  /// Leere Liste eines früheren Tages.
+  ///
+  /// In de, this message translates to:
+  /// **'An diesem Tag gibt es keine Bons.'**
+  String get bonsNoneThatDay;
+
   /// Leere Liste: heute noch kein Bon.
   ///
   /// In de, this message translates to:
@@ -1885,6 +1897,24 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Monat'**
   String get closeMonth;
+
+  /// Umschalter und Spalte: frühere abgeschlossene Tage.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühere Tage'**
+  String get closePastDays;
+
+  /// Frühere Tage: noch kein Tag abgeschlossen.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt noch keinen abgeschlossenen Tag.'**
+  String get closePastDaysNone;
+
+  /// Frühere Tage: weitere, ältere Tage laden.
+  ///
+  /// In de, this message translates to:
+  /// **'Ältere Tage zeigen'**
+  String get closePastDaysMore;
 
   /// Pille: Tag abgeschlossen.
   ///

@@ -544,6 +544,12 @@ class L10nDe extends L10n {
   }
 
   @override
+  String get bonsChooseDay => 'Tag wählen';
+
+  @override
+  String get bonsNoneThatDay => 'An diesem Tag gibt es keine Bons.';
+
+  @override
   String get bonsNoneToday => 'Heute gibt es noch keine Bons.';
 
   @override
@@ -1067,6 +1073,15 @@ class L10nDe extends L10n {
 
   @override
   String get closeMonth => 'Monat';
+
+  @override
+  String get closePastDays => 'Frühere Tage';
+
+  @override
+  String get closePastDaysNone => 'Es gibt noch keinen abgeschlossenen Tag.';
+
+  @override
+  String get closePastDaysMore => 'Ältere Tage zeigen';
 
   @override
   String get closeClosedPill => 'Abgeschlossen';

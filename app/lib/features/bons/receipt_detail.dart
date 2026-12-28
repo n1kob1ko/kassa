@@ -60,10 +60,19 @@ import 'void_question.dart';
 /// Schlüssel und ist er kein Sonderbeleg, steht darunter der QR-Code seiner
 /// Seite (`detail-receipt-qr`); er zählt nicht als Belegerteilung.
 class ReceiptDetail extends ConsumerStatefulWidget {
-  const ReceiptDetail({super.key, required this.receipt, required this.all});
+  const ReceiptDetail({
+    super.key,
+    required this.receipt,
+    required this.all,
+    this.earlierDay = false,
+  });
 
   final Receipt? receipt;
   final List<Receipt> all;
+
+  /// Der Bon gehört zu einem früheren, abgeschlossenen Tag ("Tag wählen"):
+  /// ansehen und nachdrucken, aber kein Storno und kein Küchenbon.
+  final bool earlierDay;
 
   @override
   ConsumerState<ReceiptDetail> createState() => _ReceiptDetailState();
@@ -357,6 +366,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
         effectiveReceiptMode(settings, paired: paired) !=
             ReceiptMode.alwaysPrint;
     final canVoid =
+        !widget.earlierDay &&
         receipt != null &&
         receipt.kind == ReceiptKind.sale &&
         !receipt.isVoided &&
@@ -367,6 +377,7 @@ class _ReceiptDetailState extends ConsumerState<ReceiptDetail> {
     // bei einem Bon aus einer Bestellung (auch nicht bei seinem Storno-Bon):
     // die Küche hat ihre Zettel je Runde bekommen, die Kopie gibt es dort.
     final canKitchen =
+        !widget.earlierDay &&
         receipt != null &&
         receipt.orderId == null &&
         ((receipt.kind == ReceiptKind.sale && !receipt.isVoided) ||

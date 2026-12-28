@@ -329,6 +329,55 @@ void main() {
     expect(s.cashReceiptCount, 1);
   });
 
+  test('frühere Tage: der zuletzt abgeschlossene zuerst, höchstens limit, '
+      'ohne den offenen', () async {
+    expect(await days.closedDays(limit: 30), isEmpty);
+    await days.setOpeningFloat(15000);
+    final ids = <String>[];
+    for (var i = 0; i < 3; i++) {
+      await sell('s$i');
+      ids.add((await days.openDay())!.id);
+      await days.close(
+        countedCents: 16820,
+        leftInDrawerCents: 15000,
+        staff: chef,
+      );
+      clock.value = clock.value.add(const Duration(days: 1));
+    }
+    await sell('heute'); // der neue Tag ist offen
+    final all = await days.closedDays(limit: 30);
+    expect([for (final d in all) d.id], ids.reversed.toList());
+    expect(all.every((d) => !d.isOpen), isTrue);
+    final two = await days.closedDays(limit: 2);
+    expect([for (final d in two) d.id], [ids[2], ids[1]]);
+  });
+
+  test(
+    'Zusammenfassung eines früheren Tages, auch wenn heute offen ist',
+    () async {
+      await days.setOpeningFloat(15000);
+      await sell('s1');
+      await sell('s2');
+      final first = (await days.openDay())!.id;
+      await days.close(
+        countedCents: 18640,
+        leftInDrawerCents: 15000,
+        staff: chef,
+      );
+      clock.value = clock.value.add(const Duration(days: 1));
+      await sell('s3');
+      final s = (await days.closedSummary(first))!;
+      expect(s.day.id, first);
+      expect(s.day.isOpen, isFalse);
+      expect(s.cashRevenueCents, 3640);
+      expect(s.cashReceiptCount, 2);
+      expect(s.expectedCashCents, 18640);
+      // Der offene Tag und ein unbekannter haben keine.
+      expect(await days.closedSummary((await days.openDay())!.id), isNull);
+      expect(await days.closedSummary('gibt-es-nicht'), isNull);
+    },
+  );
+
   test(
     'Abschluss trennt Bar und Karte: erwartetes Bargeld zählt nur bar',
     () async {

@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 925 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 930 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -254,6 +254,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bons | Fişler | Bons: `bonsTitle` |
 | Heute, {day} | Bugün, {day} | Bons: `bonsToday` |
 | {weekday} {day}. {month} | {day} {month} {weekday} | Bons: `bonsDayLabel` |
+| Tag wählen | Gün seçin | Bons: `bonsChooseDay` |
+| An diesem Tag gibt es keine Bons. | Bu günde fiş yok. | Bons: `bonsNoneThatDay` |
 | Heute gibt es noch keine Bons. | Bugün henüz fiş yok. | Bons: `bonsNoneToday` |
 | Keine Bons mit diesem Filter. | Bu filtreye uygun fiş yok. | Bons: `bonsNoneForFilter` |
 | Alle | Tümü | Bons: `bonsFilterAll` |
@@ -452,6 +454,9 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tagesabschluss | Gün sonu | Abschluss: `closeTitle` |
 | Tag | Gün | Abschluss: `closeDay` |
 | Monat | Ay | Abschluss: `closeMonth` |
+| Frühere Tage | Önceki günler | Abschluss: `closePastDays` |
+| Es gibt noch keinen abgeschlossenen Tag. | Henüz kapatılmış gün yok. | Abschluss: `closePastDaysNone` |
+| Ältere Tage zeigen | Daha eski günleri göster | Abschluss: `closePastDaysMore` |
 | Abgeschlossen | Kapatıldı | Abschluss: `closeClosedPill` |
 | Das hat nicht geklappt. Bitte den Bereich nochmal öffnen. | Olmadı. Lütfen bu bölümü yeniden açın. | Abschluss: `closeLoadFailed` |
 | Geldlade | Para çekmecesi | Abschluss: `closeDrawer` |

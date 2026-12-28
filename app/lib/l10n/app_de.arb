@@ -754,6 +754,14 @@
       }
     }
   },
+  "bonsChooseDay": "Tag wählen",
+  "@bonsChooseDay": {
+    "description": "Bons: Blatt zum Wählen des Tages der Liste."
+  },
+  "bonsNoneThatDay": "An diesem Tag gibt es keine Bons.",
+  "@bonsNoneThatDay": {
+    "description": "Leere Liste eines früheren Tages."
+  },
   "bonsNoneToday": "Heute gibt es noch keine Bons.",
   "@bonsNoneToday": {
     "description": "Leere Liste: heute noch kein Bon."
@@ -1546,6 +1554,18 @@
   "closeMonth": "Monat",
   "@closeMonth": {
     "description": "Umschalter: Monat."
+  },
+  "closePastDays": "Frühere Tage",
+  "@closePastDays": {
+    "description": "Umschalter und Spalte: frühere abgeschlossene Tage."
+  },
+  "closePastDaysNone": "Es gibt noch keinen abgeschlossenen Tag.",
+  "@closePastDaysNone": {
+    "description": "Frühere Tage: noch kein Tag abgeschlossen."
+  },
+  "closePastDaysMore": "Ältere Tage zeigen",
+  "@closePastDaysMore": {
+    "description": "Frühere Tage: weitere, ältere Tage laden."
   },
   "closeClosedPill": "Abgeschlossen",
   "@closeClosedPill": {

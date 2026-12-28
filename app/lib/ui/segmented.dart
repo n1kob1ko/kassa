@@ -116,3 +116,29 @@ class Segmented<T> extends StatelessWidget {
 
   Widget _fill(Widget segment) => expand ? Expanded(child: segment) : segment;
 }
+
+/// Die Breite eines Umschalters ([Segmented]) mit diesen Beschriftungen in
+/// einer Zeile, bei der gewählten Schriftgröße.
+double segmentedWidth(BuildContext context, List<String> labels) {
+  final style = Theme.of(context).textTheme.labelLarge!
+      .copyWith(fontSize: 14, fontWeight: FontWeight.w700);
+  var width = 6.0 + KassaTokens.spaceXxs * (labels.length - 1);
+  for (final label in labels) {
+    width += textWidth(context, label, style) + 28;
+  }
+  return width;
+}
+
+/// Breite von [text] in einer Zeile mit [style], bei der gewählten
+/// Schriftgröße.
+double textWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}

@@ -529,6 +529,12 @@ class L10nZh extends L10n {
   }
 
   @override
+  String get bonsChooseDay => '选择日期';
+
+  @override
+  String get bonsNoneThatDay => '这一天没有小票。';
+
+  @override
   String get bonsNoneToday => '今天还没有小票。';
 
   @override
@@ -1039,6 +1045,15 @@ class L10nZh extends L10n {
 
   @override
   String get closeMonth => '月';
+
+  @override
+  String get closePastDays => '往日';
+
+  @override
+  String get closePastDaysNone => '还没有已日结的日子。';
+
+  @override
+  String get closePastDaysMore => '显示更早的日子';
 
   @override
   String get closeClosedPill => '已日结';

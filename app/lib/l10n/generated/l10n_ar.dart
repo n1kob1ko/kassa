@@ -547,6 +547,12 @@ class L10nAr extends L10n {
   }
 
   @override
+  String get bonsChooseDay => 'اختر اليوم';
+
+  @override
+  String get bonsNoneThatDay => 'لا توجد إيصالات في هذا اليوم.';
+
+  @override
   String get bonsNoneToday => 'لا توجد فواتير اليوم بعد.';
 
   @override
@@ -1067,6 +1073,15 @@ class L10nAr extends L10n {
 
   @override
   String get closeMonth => 'الشهر';
+
+  @override
+  String get closePastDays => 'الأيام السابقة';
+
+  @override
+  String get closePastDaysNone => 'لا يوجد يوم مُقفل بعد.';
+
+  @override
+  String get closePastDaysMore => 'عرض الأيام الأقدم';
 
   @override
   String get closeClosedPill => 'مُقفل';

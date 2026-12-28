@@ -545,6 +545,12 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get bonsChooseDay => 'Choose day';
+
+  @override
+  String get bonsNoneThatDay => 'There are no receipts on this day.';
+
+  @override
   String get bonsNoneToday => 'No receipts yet today.';
 
   @override
@@ -1064,6 +1070,15 @@ class L10nEn extends L10n {
 
   @override
   String get closeMonth => 'Month';
+
+  @override
+  String get closePastDays => 'Past days';
+
+  @override
+  String get closePastDaysNone => 'There is no closed day yet.';
+
+  @override
+  String get closePastDaysMore => 'Show older days';
 
   @override
   String get closeClosedPill => 'Closed';

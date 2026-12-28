@@ -440,6 +440,13 @@ final todayReceiptsProvider = StreamProvider<List<Receipt>>((ref) {
   return ref.watch(receiptRepositoryProvider).watchDay(dayId);
 });
 
+/// Die Bons eines bestimmten Tages (Bereich Bons, "Tag wählen"), nach
+/// Nummer aufsteigend.
+final dayReceiptsProvider = StreamProvider.autoDispose
+    .family<List<Receipt>, String>(
+      (ref, dayId) => ref.watch(receiptRepositoryProvider).watchDay(dayId),
+    );
+
 /// Die Zahlen der Übersicht für einen Zeitraum. Wird verworfen, sobald der
 /// Bereich nicht mehr angezeigt wird: beim nächsten Öffnen sind die Zahlen neu.
 final overviewProvider = FutureProvider.autoDispose
