@@ -75,8 +75,11 @@ void main() {
   );
 
   test('Vorschub, Schnitt, Geldlade', () {
+    // Schnitt: 2 Zeilen mehr Vorschub bis zum Messer, dann GS V 0 (voller
+    // Schnitt, Funktion A). GS V 66 (Funktion B) kennen manche Drucker nicht
+    // und schneiden dann gar nicht.
     expect(encodeEscPos([const PrintFeed(3), const PrintCut()]).sublist(5), [
-      0x1B, 0x64, 3, 0x1D, 0x56, 0x42, 0x00, //
+      0x1B, 0x64, 3, 0x1B, 0x64, 2, 0x1D, 0x56, 0x00, //
     ]);
     expect(encodeDrawerKick(), [0x1B, 0x70, 0x00, 0x19, 0xFA]);
     expect(encodeEscPos([const PrintDrawerKick()]).sublist(5), [
@@ -108,7 +111,7 @@ void main() {
     );
     final bytes = encodeEscPos(doc);
     expect(bytes.length, greaterThan(200));
-    expect(bytes.sublist(bytes.length - 4), [0x1D, 0x56, 0x42, 0x00]);
+    expect(bytes.sublist(bytes.length - 3), [0x1D, 0x56, 0x00]);
     // 0x00 kommt nur als Parameter eines Befehls vor (Ausrichtung, fett,
     // Größe, Schnitt), nie im Text.
     for (var i = 0; i < bytes.length; i++) {
@@ -117,7 +120,7 @@ void main() {
       final isParam =
           (cmd[0] == 0x1B && (cmd[1] == 0x61 || cmd[1] == 0x45)) ||
           (cmd[0] == 0x1D && cmd[1] == 0x21) ||
-          (i == bytes.length - 1 && cmd[1] == 0x42);
+          (i == bytes.length - 1 && cmd[0] == 0x1D && cmd[1] == 0x56);
       expect(isParam, isTrue, reason: 'Byte 0x00 an Stelle $i');
     }
   });
@@ -237,7 +240,9 @@ void main() {
       expect(s.length, 1);
       expect(s[0].$1, 72);
       expect(s[0].$2, 100);
-      expect(b.sublist(end), [0x1B, 0x64, 0x03, 0x1D, 0x56, 0x42, 0x00]);
+      expect(b.sublist(end), [
+        0x1B, 0x64, 0x03, 0x1B, 0x64, 0x02, 0x1D, 0x56, 0x00, //
+      ]);
     });
 
     test('500 Zeilen geben 3 Streifen zu 240, 240 und 20 Zeilen', () {
@@ -248,7 +253,7 @@ void main() {
       expect(s.every((x) => x.$1 == 72), isTrue);
       // Die Streifen ergeben zusammen genau das Bild.
       expect([for (final x in s) ...x.$3], img.bits);
-      expect(end, b.length - 7);
+      expect(end, b.length - 9);
     });
 
     test('Breite in Bytes aufgerundet: 384 gibt 48, 504 gibt 63', () {

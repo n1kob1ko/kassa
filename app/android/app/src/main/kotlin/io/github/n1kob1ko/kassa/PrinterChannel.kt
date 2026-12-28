@@ -26,6 +26,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.IOException
+import java.io.OutputStream
 import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -396,10 +397,10 @@ class PrinterChannel(
     }
 
     // Verbindet über SPP und schreibt. Verbinden, Schreiben und die kurze
-    // Pause danach haben zusammen höchstens 5 Sekunden und nie mehr als die
-    // Frist, dann schließt der Zeitgeber den Socket. Ist die Frist nach dem
-    // Verbinden abgelaufen, geht nichts zum Drucker. Der Socket wird in jedem
-    // Fall geschlossen.
+    // Pause danach haben zusammen nie mehr als die Frist des Aufrufs (beim
+    // Bon 5 Sekunden, beim Küchenbon-Bild 20), dann schließt der Zeitgeber den
+    // Socket. Ist die Frist nach dem Verbinden abgelaufen, geht nichts zum
+    // Drucker. Der Socket wird in jedem Fall geschlossen.
     private fun bluetoothSend(address: String, bytes: ByteArray, deadline: Long) {
         val adapter = bluetoothAdapter()
         if (adapter == null || !adapter.isEnabled) throw ChannelError(UNREACHABLE)
@@ -425,7 +426,7 @@ class PrinterChannel(
             limit = timer.schedule({
                 timedOut.set(true)
                 closeQuietly(socket)
-            }, limitMs(deadline, BLUETOOTH_LIMIT_MS).toLong(), TimeUnit.MILLISECONDS)
+            }, remainingMs(deadline).coerceAtLeast(1L), TimeUnit.MILLISECONDS)
             try {
                 socket.connect()
             } catch (e: IOException) {
@@ -434,12 +435,11 @@ class PrinterChannel(
             if (timedOut.get()) throw ChannelError(TIMEOUT)
             checkDeadline(deadline)
             try {
-                val out = socket.outputStream
-                out.write(bytes)
-                out.flush()
+                writePaced(socket.outputStream, bytes, deadline)
             } catch (e: IOException) {
                 throw ChannelError(if (timedOut.get()) TIMEOUT else UNREACHABLE)
             }
+            if (timedOut.get()) throw ChannelError(TIMEOUT)
             // flush() heißt nur, dass die Bytes beim Bluetooth-Stack sind. Eine
             // kurze Pause vor dem Schließen, damit das Ende des Bons noch
             // hinausgeht; nie länger, als die Frist erlaubt.
@@ -454,6 +454,36 @@ class PrinterChannel(
         } finally {
             limit?.cancel(false)
             closeQuietly(socket)
+        }
+    }
+
+    // Schreibt in Stücken zu BLUETOOTH_CHUNK Bytes und nie schneller als
+    // BLUETOOTH_BYTES_PER_MS. Viele günstige Bluetooth-Drucker haben einen
+    // kleinen Puffer und keine Flusskontrolle: kam ein großes Bild (Küchenbon)
+    // auf einmal, gingen Bytes verloren, und der Drucker druckte den Rest des
+    // Bildes als Zeichensalat. Vor jedem Stück wird die Frist geprüft.
+    private fun writePaced(out: OutputStream, bytes: ByteArray, deadline: Long) {
+        val started = SystemClock.elapsedRealtime()
+        var offset = 0
+        while (offset < bytes.size) {
+            checkDeadline(deadline)
+            val length = minOf(BLUETOOTH_CHUNK, bytes.size - offset)
+            out.write(bytes, offset, length)
+            out.flush()
+            offset += length
+            if (offset >= bytes.size) break
+            // Frühestens dann das nächste Stück, wenn die bisherigen Bytes beim
+            // Drucker sein können; nie über die Frist hinaus warten.
+            val due = started + offset / BLUETOOTH_BYTES_PER_MS
+            val wait = minOf(due - SystemClock.elapsedRealtime(), remainingMs(deadline))
+            if (wait > 0) {
+                try {
+                    Thread.sleep(wait)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw ChannelError(TIMEOUT)
+                }
+            }
         }
     }
 
@@ -612,7 +642,12 @@ class PrinterChannel(
         private const val USB_CHUNK = 4096
         private const val USB_SEND_LIMIT_MS = 5000
         private const val STATUS_LIMIT_MS = 1000
-        private const val BLUETOOTH_LIMIT_MS = 5000
+
+        // Bluetooth: Stückgröße und höchstens 20 Bytes je Millisekunde
+        // (20 KB/s). So langsam druckt fast kein Drucker ein Bild; ein Bon mit
+        // 2 KB braucht so 0,1 Sekunden, ein Küchenbon mit 60 KB 3 Sekunden.
+        private const val BLUETOOTH_CHUNK = 512
+        private const val BLUETOOTH_BYTES_PER_MS = 20L
 
         // Pause nach dem Schreiben über Bluetooth, und wie viel von der Frist
         // danach mindestens übrig bleibt.

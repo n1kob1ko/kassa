@@ -17,7 +17,12 @@ const escposStatusPaper = [0x10, 0x04, 0x04];
 
 const _init = [0x1B, 0x40];
 const _selectPc858 = [0x1B, 0x74, 0x13];
-const _cut = [0x1D, 0x56, 0x42, 0x00];
+
+/// Schnitt: noch 2 Zeilen Vorschub, damit das Ende des Zettels am Messer
+/// vorbei ist, dann voller Schnitt (GS V 0, Funktion A). Den kennt fast jeder
+/// Bondrucker; GS V 66 (Funktion B, "bis zum Messer vorschieben") ließen
+/// manche Drucker einfach aus und schnitten gar nicht.
+const _cut = [0x1B, 0x64, 0x02, 0x1D, 0x56, 0x00];
 const _drawerKick = [0x1B, 0x70, 0x00, 0x19, 0xFA];
 const _lineEnd = 0x0A;
 const _unknown = 0x3F; // ?
