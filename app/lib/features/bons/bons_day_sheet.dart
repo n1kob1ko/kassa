@@ -153,15 +153,30 @@ class BonsDayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
+    final style = text.labelLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+      color: c.ink2,
+    );
     return LayoutBuilder(
       builder: (context, box) {
-        // Ganz eng (große Schrift, viele Filter): nur der Pfeil, die Taste
-        // bleibt erreichbar.
-        final narrow = box.maxWidth < extraWidth + 24;
-        // Kein Platz mehr für den Pfeil: wie früher der Untertitel, der dann
-        // auch nicht zu sehen war.
-        if (box.maxWidth < 18 + 2 * KassaTokens.spaceXs + 2) {
-          return const SizedBox.shrink();
+        // Ganz eng (große Schrift, viele Filter): nur der Tag wie früher,
+        // gekürzt, ohne Rand und Pfeil; er lässt sich trotzdem antippen.
+        if (box.maxWidth < extraWidth + 24) {
+          return Pressable(
+            key: const Key('bons-day-choose'),
+            onTap: onTap,
+            semanticLabel: label,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                label,
+                key: const Key('bons-day'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+          );
         }
         return Align(
           alignment: AlignmentDirectional.centerStart,
@@ -172,8 +187,8 @@ class BonsDayButton extends StatelessWidget {
             minTapSize: const Size(KassaTokens.minTap, KassaTokens.minTap),
             child: Container(
               height: KassaTokens.drawnControlHeight,
-              padding: EdgeInsets.symmetric(
-                horizontal: narrow ? KassaTokens.spaceXs : KassaTokens.spaceLg,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KassaTokens.spaceLg,
               ),
               decoration: BoxDecoration(
                 color: c.card,
@@ -186,21 +201,16 @@ class BonsDayButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (!narrow) ...[
-                    Flexible(
-                      child: Text(
-                        label,
-                        key: const Key('bons-day'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelLarge!.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: c.ink2,
-                        ),
-                      ),
+                  Flexible(
+                    child: Text(
+                      label,
+                      key: const Key('bons-day'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
                     ),
-                    const SizedBox(width: KassaTokens.spaceSm),
-                  ],
+                  ),
+                  const SizedBox(width: KassaTokens.spaceSm),
                   Icon(LucideIcons.chevronDown, size: 18, color: c.ink2),
                 ],
               ),
