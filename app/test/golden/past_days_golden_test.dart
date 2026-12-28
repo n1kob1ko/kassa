@@ -9,7 +9,6 @@ import '../support/bons_pump.dart';
 import '../support/close_pump.dart';
 import '../support/kassa_pump.dart';
 import '../support/overview_pump.dart';
-import '../support/pump.dart';
 
 // Bildvergleich "Frühere Tage" (Abschluss) und "Tag wählen" (Bons). Neu
 // erzeugen mit
