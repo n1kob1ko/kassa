@@ -31,6 +31,11 @@ test('pushRejectedFacts: Art, Nummer, Grund, Felder und Code der Datenbank in Wo
     { label: 'Nummer in der Sendung', value: '3' },
     { label: 'Grund', value: 'den Artikel gibt es am Server nicht' },
   ]);
+  expect(pushRejectedFacts({ entryKind: 'item_create', seq: 5, reason: 'unknown_category' })).toEqual([
+    { label: 'Art', value: 'Neuer Artikel' },
+    { label: 'Nummer in der Sendung', value: '5' },
+    { label: 'Grund', value: 'die Kategorie gibt es am Server nicht' },
+  ]);
   expect(pushRejectedFacts({ entryKind: 'day', seq: 4, reason: 'invalid', sqlState: '23505' })).toContainEqual({
     label: 'Die Datenbank lehnte ab',
     value: 'Code 23505',

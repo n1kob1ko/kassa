@@ -55,7 +55,7 @@ function canonical(v: unknown): string {
 
 const sameLines = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-type CategoryRow = { id: string; name: string; position: number; archived: boolean };
+type CategoryRow = { id: string; name: string; position: number; archived: boolean; origin: string; kassa_items: boolean };
 type ItemRow = {
   id: string;
   name: string;
@@ -69,6 +69,7 @@ type ItemRow = {
   position: number;
   archived: boolean;
   allergens: string | null;
+  origin: string;
 };
 type TemplateRow = { id: string; name: string; groups: unknown; archived: boolean };
 
@@ -76,7 +77,8 @@ type TemplateRow = { id: string; name: string; groups: unknown; archived: boolea
  * Spielt eine geprüfte Speisekarte in einen Betrieb ein. Nur innerhalb von withBusinessWrite aufrufen.
  * Die Datei gewinnt bei allem, was in ihr steht. `favorite`, `in_sale` und `photo_file_id` bleiben, `allergens` auch,
  * wenn die Datei den Schlüssel `allergene` nicht hat.
- * Was fehlt, wird stillgelegt, was wieder auftaucht, wieder in Betrieb genommen.
+ * Was fehlt, wird stillgelegt, was wieder auftaucht, wieder in Betrieb genommen. Ausnahme (1.22.0): was am Tablet angelegt
+ * wurde (`origin = 'kassa'`), und Kategorien mit einem aktiven solchen Artikel legt die Datei nie still.
  * Nur Zeilen, die sich wirklich ändern, bekommen eine neue Änderungs-Nummer.
  * Übersetzungen werden nie gelöscht, nur je Name und Sprache ersetzt.
  * Mitarbeiter aus der Datei werden nie angelegt.
@@ -116,34 +118,43 @@ export async function importMenu(
 
   // Kategorien
   const oldCategories = new Map(
-    (await c.query<CategoryRow>('select id, name, position, archived from categories')).rows.map((r) => [r.id, r]),
+    (
+      await c.query<CategoryRow>(
+        `select k.id, k.name, k.position, k.archived, k.origin,
+                exists (select 1 from items i where i.category_id = k.id and i.origin = 'kassa' and not i.archived) as kassa_items
+           from categories k`,
+      )
+    ).rows.map((r) => [r.id, r]),
   );
   for (const k of menu.categories) {
     const old = oldCategories.get(k.id);
     if (!old) {
       await c.query(
-        'insert into categories (business_id, id, name, position, change_seq) values ($1, $2, $3, $4, $5)',
-        [businessId, k.id, k.name, k.position, await nextChangeSeq(c)],
+        `insert into categories (business_id, id, name, position, change_seq, name_changed_at, archived_changed_at)
+         values ($1, $2, $3, $4, $5, $6, $6)`,
+        [businessId, k.id, k.name, k.position, await nextChangeSeq(c), now],
       );
       summary.categories.added++;
     } else if (old.name !== k.name || old.position !== k.position || old.archived) {
-      await c.query('update categories set name = $3, position = $4, archived = false, change_seq = $5 where business_id = $1 and id = $2', [
-        businessId,
-        k.id,
-        k.name,
-        k.position,
-        await nextChangeSeq(c),
-      ]);
+      await c.query(
+        `update categories set name = $3, position = $4, archived = false, change_seq = $5,
+                name_changed_at = case when name <> $3 then $6 else name_changed_at end,
+                archived_changed_at = case when archived then $6 else archived_changed_at end
+          where business_id = $1 and id = $2`,
+        [businessId, k.id, k.name, k.position, await nextChangeSeq(c), now],
+      );
       summary.categories.changed++;
     }
     oldCategories.delete(k.id);
   }
   for (const old of oldCategories.values()) {
-    if (old.archived) continue;
-    await c.query('update categories set archived = true, change_seq = $3 where business_id = $1 and id = $2', [
+    // Was der Betrieb am Tablet angelegt hat, und Kategorien mit einem aktiven Artikel von dort, bleiben (Spec 7).
+    if (old.archived || old.origin === 'kassa' || old.kassa_items) continue;
+    await c.query('update categories set archived = true, archived_changed_at = $4, change_seq = $3 where business_id = $1 and id = $2', [
       businessId,
       old.id,
       await nextChangeSeq(c),
+      now,
     ]);
     summary.categories.archived++;
   }
@@ -153,7 +164,7 @@ export async function importMenu(
     (
       await c.query<ItemRow>(
         `select id, name, price_cents, category_id, tax_percent, deposit_cents, tags, info, template_id, position, archived,
-                allergens from items`,
+                allergens, origin from items`,
       )
     ).rows.map((r) => [r.id, r]),
   );
@@ -166,8 +177,9 @@ export async function importMenu(
       await c.query(
         `insert into items (business_id, id, name, price_cents, category_id, tax_percent, deposit_cents, tags, info,
                             template_id, position, change_seq, price_changed_at, in_sale_changed_at,
-                            favorite_changed_at, deposit_changed_at, tags_changed_at, allergens, allergens_changed_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $13, $13, $14, $13)`,
+                            favorite_changed_at, deposit_changed_at, tags_changed_at, allergens, allergens_changed_at,
+                            name_changed_at, tax_changed_at, category_changed_at, archived_changed_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $13, $13, $14, $13, $13, $13, $13, $13)`,
         [
           businessId,
           i.id,
@@ -206,7 +218,11 @@ export async function importMenu(
                 deposit_changed_at = case when deposit_cents <> $7 then $13 else deposit_changed_at end,
                 tags_changed_at = case when tags <> $8 then $13 else tags_changed_at end,
                 allergens = $14,
-                allergens_changed_at = case when allergens is distinct from $14 then $13 else allergens_changed_at end
+                allergens_changed_at = case when allergens is distinct from $14 then $13 else allergens_changed_at end,
+                name_changed_at = case when name <> $3 then $13 else name_changed_at end,
+                category_changed_at = case when category_id <> $5 then $13 else category_changed_at end,
+                tax_changed_at = case when tax_percent <> $6 then $13 else tax_changed_at end,
+                archived_changed_at = case when archived then $13 else archived_changed_at end
           where business_id = $1 and id = $2`,
         [
           businessId,
@@ -230,11 +246,12 @@ export async function importMenu(
     oldItems.delete(i.id);
   }
   for (const old of oldItems.values()) {
-    if (old.archived) continue;
-    await c.query('update items set archived = true, change_seq = $3 where business_id = $1 and id = $2', [
+    if (old.archived || old.origin === 'kassa') continue;
+    await c.query('update items set archived = true, archived_changed_at = $4, change_seq = $3 where business_id = $1 and id = $2', [
       businessId,
       old.id,
       await nextChangeSeq(c),
+      now,
     ]);
     summary.items.archived++;
   }

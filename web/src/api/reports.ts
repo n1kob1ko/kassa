@@ -105,6 +105,9 @@ const ENTRY_KINDS: Record<string, string> = {
   day: 'Tag',
   cash_movement: 'Bargeld-Bewegung',
   item_change: 'Artikel-Änderung',
+  item_create: 'Neuer Artikel',
+  category_create: 'Neue Kategorie',
+  category_change: 'Kategorie-Änderung',
   rksv_certificate: 'Zertifikat der Signatur',
   rksv_chain: 'Kette der Signatur',
   report: 'Bericht',
@@ -113,6 +116,7 @@ const ENTRY_KINDS: Record<string, string> = {
 const REJECT_REASONS: Record<string, string> = {
   invalid: 'nicht lesbar',
   unknown_item: 'den Artikel gibt es am Server nicht',
+  unknown_category: 'die Kategorie gibt es am Server nicht',
 };
 
 /**

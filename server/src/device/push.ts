@@ -6,6 +6,7 @@ import { writeServerReport } from '../reports.js';
 import { contentHash } from './content_hash.js';
 import { handleCustomer } from './push_customer.js';
 import { handleDelivery } from './push_delivery.js';
+import { handleCategoryChange, handleCategoryCreate, handleItemCreate } from './push_catalog.js';
 import { handleItemChange } from './push_item_change.js';
 import { handleOrderEvent } from './push_order_event.js';
 import { handleRecipient } from './push_recipient.js';
@@ -34,7 +35,7 @@ export const PUSH_BODY_LIMIT = 2 * 1024 * 1024;
 export type EntryContext = { register: Register; deviceId: string; at: Date; log?: Pick<FastifyBaseLogger, 'warn'> };
 export type EntryResult =
   | { status: 'accepted' | 'duplicate' }
-  | { status: 'rejected'; reason: 'conflict' | 'invalid' | 'unknown_item'; paths?: string[] };
+  | { status: 'rejected'; reason: 'conflict' | 'invalid' | 'unknown_item' | 'unknown_category'; paths?: string[] };
 /**
  * Nimmt einen ganzen Eintrag (mit `seq` und `kind`) in einer Transaktion des Betriebs. Unlesbar: rejected/invalid mit den
  * Pfaden der Fehler in `paths` (die gehen nur in den Bericht, nicht in die Antwort).
@@ -370,6 +371,9 @@ export const handlers: Record<string, EntryHandler> = {
   cash_movement: handleMovement,
   receipt: handleReceipt,
   item_change: handleItemChange,
+  item_create: handleItemCreate,
+  category_create: handleCategoryCreate,
+  category_change: handleCategoryChange,
   report: handleReport,
   customer: handleCustomer,
   recipient: handleRecipient,
@@ -382,7 +386,14 @@ export const handlers: Record<string, EntryHandler> = {
  * Bewegungen, ein Firmenkunde für das Holen der anderen Tablets). Das Protokoll der Bestellungen (order_event) holt kein
  * anderes Tablet und gehört nicht dazu.
  */
-export const WRITE_KINDS: ReadonlySet<string> = new Set(['item_change', 'receipt', 'customer']);
+export const WRITE_KINDS: ReadonlySet<string> = new Set([
+  'item_change',
+  'item_create',
+  'category_create',
+  'category_change',
+  'receipt',
+  'customer',
+]);
 
 type Result = { seq: number } & (EntryResult | { status: 'error' });
 type Entry = { seq: number; kind: string } & Record<string, unknown>;
@@ -400,7 +411,7 @@ export function installPushRoutes(app: FastifyInstance): void {
   const registers = new WeakMap<FastifyRequest, Register>();
 
   /** Ein abgelehnter Eintrag (außer conflict, der hat seinen eigenen Bericht): Bericht push_rejected, nur feste Felder. */
-  async function noteRejected(ctx: EntryContext, entry: Entry, reason: 'invalid' | 'unknown_item', extra: object): Promise<void> {
+  async function noteRejected(ctx: EntryContext, entry: Entry, reason: 'invalid' | 'unknown_item' | 'unknown_category', extra: object): Promise<void> {
     const { businessId, id: registerId } = ctx.register;
     // Ein Bericht des Tablets, der nicht lesbar ist, erzeugt keinen Bericht (keine Schleife), nur die Zeile im Protokoll.
     if (entry.kind === 'report') {

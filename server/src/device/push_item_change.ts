@@ -8,7 +8,17 @@ import { invalid } from './push_schema.js';
 export const ALLERGEN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'L', 'M', 'N', 'O', 'P', 'R'] as const;
 export type AllergenLetter = (typeof ALLERGEN_LETTERS)[number];
 
-export type ItemField = 'priceCents' | 'inSale' | 'favorite' | 'depositCents' | 'tags' | 'allergens';
+export type ItemField =
+  | 'priceCents'
+  | 'inSale'
+  | 'favorite'
+  | 'depositCents'
+  | 'tags'
+  | 'allergens'
+  | 'name'
+  | 'taxPercent'
+  | 'categoryId'
+  | 'archived';
 
 /** Spalte des Werts und Vorsilbe der Spalte des Zeitpunkts (`<Vorsilbe>_changed_at`) je Feld. */
 const COLUMNS: Record<ItemField, { value: string; changedAt: string }> = {
@@ -18,6 +28,10 @@ const COLUMNS: Record<ItemField, { value: string; changedAt: string }> = {
   depositCents: { value: 'deposit_cents', changedAt: 'deposit_changed_at' },
   tags: { value: 'tags', changedAt: 'tags_changed_at' },
   allergens: { value: 'allergens', changedAt: 'allergens_changed_at' },
+  name: { value: 'name', changedAt: 'name_changed_at' },
+  taxPercent: { value: 'tax_percent', changedAt: 'tax_changed_at' },
+  categoryId: { value: 'category_id', changedAt: 'category_changed_at' },
+  archived: { value: 'archived', changedAt: 'archived_changed_at' },
 };
 
 /**
@@ -83,6 +97,10 @@ export async function applyItemField(
 }
 
 const cents = z.number().int().min(0).max(2_000_000_000);
+/** Name eines Artikels oder einer Kategorie vom Tablet: ohne Leerzeichen am Rand 1 bis 120 Zeichen. */
+export const catalogName = z.string().trim().min(1).max(120);
+/** Die Steuersätze der Kassa (wie TaxPercent in parse_menu.ts). */
+export const taxPercent = z.union([z.literal(20), z.literal(10), z.literal(13), z.literal(0), z.literal(19)]);
 const change = z.object({ itemId: z.string().min(1).max(200), changedAt: z.iso.datetime().transform((s) => new Date(s)) });
 const itemChangeEntry = z.object({
   change: z.discriminatedUnion('field', [
@@ -92,8 +110,18 @@ const itemChangeEntry = z.object({
     change.extend({ field: z.literal('favorite'), value: z.boolean() }),
     change.extend({ field: z.literal('tags'), value: z.array(z.enum(['vegan', 'spicy'])).max(2) }),
     change.extend({ field: z.literal('allergens'), value: z.array(z.enum(ALLERGEN_LETTERS)).max(14).nullable() }),
+    change.extend({ field: z.literal('name'), value: catalogName }),
+    change.extend({ field: z.literal('taxPercent'), value: taxPercent }),
+    change.extend({ field: z.literal('categoryId'), value: z.string().min(1).max(200) }),
+    change.extend({ field: z.literal('archived'), value: z.boolean() }),
   ]),
 });
+
+/** Ob es die Kategorie im Betrieb gibt (auch stillgelegt). */
+export async function categoryExists(c: pg.PoolClient, businessId: string, categoryId: string): Promise<boolean> {
+  const r = await c.query('select 1 from categories where business_id = $1 and id = $2', [businessId, categoryId]);
+  return r.rowCount === 1;
+}
 
 /** Eine Änderung vom Tablet. Eine Uhr in der Zukunft gilt als jetzt, damit sie nicht für immer gewinnt. */
 export async function handleItemChange(c: pg.PoolClient, ctx: EntryContext, body: unknown): Promise<EntryResult> {
@@ -101,6 +129,9 @@ export async function handleItemChange(c: pg.PoolClient, ctx: EntryContext, body
   if (!parsed.success) return invalid(parsed.error);
   const v = parsed.data.change;
   const changedAt = v.changedAt.getTime() > ctx.at.getTime() ? ctx.at : v.changedAt;
+  if (v.field === 'categoryId' && !(await categoryExists(c, ctx.register.businessId, v.value))) {
+    return { status: 'rejected', reason: 'unknown_category' };
+  }
   const outcome = await applyItemField(c, ctx.register.businessId, v.itemId, v.field, v.value, changedAt);
   return outcome === 'unknown_item' ? { status: 'rejected', reason: 'unknown_item' } : { status: 'accepted' };
 }
