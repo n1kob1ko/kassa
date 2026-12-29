@@ -1871,7 +1871,7 @@ class L10nSr extends L10n {
 
   @override
   String kassaPayOut(String amount) {
-    return 'Isplati gotovinom $amount';
+    return 'Isplati $amount';
   }
 
   @override

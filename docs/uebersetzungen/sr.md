@@ -122,7 +122,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} | Deo u gotovini {amount} | Kassa: `kassaCashPartDone` |
 | Mehr | Više | Kassa: `kassaMore` |
 | Pfand zurück | Povrat kaucije | Kassa: `kassaDepositReturn` |
-| Bar auszahlen {amount} | Isplati gotovinom {amount} | Kassa: `kassaPayOut` |
+| Bar auszahlen {amount} | Isplati {amount} | Kassa: `kassaPayOut` |
 | Pfand zurück ist für dich nicht freigegeben. | Povrat kaucije ti nije odobren. | Kassa: `kassaDepositReturnDenied` |
 | Auszahlen | Isplati | Kassa: `kassaPayOutDone` |
 | Gutschein | Vaučer | Kassa: `kassaVoucher` |

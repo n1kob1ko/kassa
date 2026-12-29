@@ -523,7 +523,7 @@
   "kassaDepositReturn": "Povrat kaucije",
   "depositReturnTotal": "Povrat",
   "depositReturnAdd": "Dodaj na račun",
-  "kassaPayOut": "Isplati gotovinom {amount}",
+  "kassaPayOut": "Isplati {amount}",
   "kassaDepositReturnDenied": "Povrat kaucije ti nije odobren.",
   "kassaPayOutDone": "Isplati",
   "kassaVoucher": "Vaučer",

@@ -240,7 +240,9 @@ class _BonsScreenState extends ConsumerState<BonsScreen> {
                       constraints: BoxConstraints(
                         maxWidth: math.max(
                           0,
-                          box.maxWidth - KassaTokens.spaceLg,
+                          box.maxWidth -
+                              KassaTokens.spaceLg -
+                              BonsDayButton.minWidth,
                         ),
                       ),
                       child: SingleChildScrollView(

@@ -70,6 +70,8 @@ Future<void> _closeSheet(WidgetTester t) async {
 const _sameName = {
   AppLanguage.en: {'Bar', 'Grill', 'Pizza', 'Sushi', 'Dessert'},
   AppLanguage.tr: {'Bar', 'Pizza'},
+  AppLanguage.sr: {'Bar'},
+  AppLanguage.hr: {'Bar', 'Pizza', 'Sushi'},
 };
 
 /// Die Bilder, auf denen Namen von Stationen stehen.
@@ -226,7 +228,10 @@ Future<int> _calledSeq(WidgetTester t, StationScene scene) async {
 Future<void> _tourImbiss(WidgetTester t, Look look) async {
   await look('Imbiss mit offener Bestellung', _k('open-orders-notice'));
   await _tap(t, 'open-orders-open');
-  await look('Imbiss Übersicht der offenen Bestellungen', find.byType(TablesScreen));
+  await look(
+    'Imbiss Übersicht der offenen Bestellungen',
+    find.byType(TablesScreen),
+  );
 }
 
 void main() {
