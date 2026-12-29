@@ -33,20 +33,28 @@ const _bt = FoundPrinter(
 const _noPermission =
     'Kassa darf den Drucker nicht verwenden. Bitte die Erlaubnis geben.';
 
+/// Holt die Taste ins Bild und tippt sie an. Seit der Sprachwahl mit acht
+/// Tasten in zwei Reihen steht die Karte "Geräte" tiefer als 600 dp.
+Future<void> _tap(WidgetTester t, Finder finder) async {
+  await t.ensureVisible(finder);
+  await t.pumpAndSettle();
+  await t.tap(finder);
+}
+
 Future<void> _openPanel(WidgetTester t) async {
-  await t.tap(find.byKey(const Key('printer-row')));
+  await _tap(t, find.byKey(const Key('printer-row')));
   await t.pumpAndSettle();
 }
 
 Future<void> _tapKind(WidgetTester t, String kind) async {
-  await t.tap(find.byKey(Key('printer-kind-$kind')));
+  await _tap(t, find.byKey(Key('printer-kind-$kind')));
   await t.pumpAndSettle();
 }
 
 Future<void> _typeAddress(WidgetTester t, String address) async {
   await t.ensureVisible(find.byKey(const Key('printer-address-open')));
   await t.pumpAndSettle();
-  await t.tap(find.byKey(const Key('printer-address-open')));
+  await _tap(t, find.byKey(const Key('printer-address-open')));
   await t.pumpAndSettle();
   // Seit dem Abschnitt "Sprache" oben rechts steht das Zahlenfeld tiefer:
   // so weit scrollen, dass "Übernehmen" unten im Bild steht.
@@ -128,10 +136,10 @@ void main() {
         findsOneWidget,
       );
       expect((await settingsOf(t)).printerQrAsImage, isFalse);
-      await t.tap(find.byKey(const Key('printer-qr-image')));
+      await _tap(t, find.byKey(const Key('printer-qr-image')));
       await t.pumpAndSettle();
       expect((await settingsOf(t)).printerQrAsImage, isTrue);
-      await t.tap(find.byKey(const Key('printer-qr-image')));
+      await _tap(t, find.byKey(const Key('printer-qr-image')));
       await t.pumpAndSettle();
       expect((await settingsOf(t)).printerQrAsImage, isFalse);
     },
@@ -155,7 +163,7 @@ void main() {
     (t) async {
       await pumpSettings(t, discovery: FakeDiscovery(foundNetwork: [_lan]));
       await _openPanel(t);
-      await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+      await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
       await t.pumpAndSettle();
       final s = await settingsOf(t);
       expect(s.printerKind, PrinterKind.network);
@@ -180,15 +188,15 @@ void main() {
     );
     await t.pumpAndSettle();
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-width-42')));
+    await _tap(t, find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('printer-remove')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-remove')));
+    await _tap(t, find.byKey(const Key('printer-remove')));
     await t.pumpAndSettle();
     final s = await settingsOf(t);
     expect(s.showImages, isTrue);
@@ -203,7 +211,7 @@ void main() {
     await pumpSettings(t, discovery: discovery);
     await _openPanel(t);
     await _tapKind(t, 'usb');
-    await t.tap(find.byKey(const Key('printer-found-1208:514')));
+    await _tap(t, find.byKey(const Key('printer-found-1208:514')));
     await t.pumpAndSettle();
     expect(discovery.accessRequests, ['usb:1208:514']);
     final s = await settingsOf(t);
@@ -217,7 +225,7 @@ void main() {
     await pumpSettings(t, discovery: discovery);
     await _openPanel(t);
     await _tapKind(t, 'bluetooth');
-    await t.tap(find.byKey(const Key('printer-found-00:11:22:33:44:55')));
+    await _tap(t, find.byKey(const Key('printer-found-00:11:22:33:44:55')));
     await t.pumpAndSettle();
     expect(discovery.accessRequests, ['bluetooth:00:11:22:33:44:55']);
     final s = await settingsOf(t);
@@ -231,7 +239,7 @@ void main() {
     final discovery = FakeDiscovery(foundNetwork: [_lan]);
     await pumpSettings(t, discovery: discovery);
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     expect(discovery.accessRequests, isEmpty);
   });
@@ -242,7 +250,7 @@ void main() {
     await _openPanel(t);
     await _typeAddress(t, '192.168.001.050');
     expect(_saveEnabled(t), isTrue);
-    await t.tap(find.byKey(const Key('printer-address-save')));
+    await _tap(t, find.byKey(const Key('printer-address-save')));
     await t.pumpAndSettle();
     final s = await settingsOf(t);
     expect(s.printerAddress, '192.168.1.50:9100');
@@ -281,7 +289,7 @@ void main() {
 
       await tapKeys(t, List.filled(12, 'back').join(' '));
       await tapKeys(t, '1 9 2 dot 1 6 8 dot 1 dot 5 0');
-      await t.tap(find.byKey(const Key('printer-address-save')));
+      await _tap(t, find.byKey(const Key('printer-address-save')));
       await t.pumpAndSettle();
       final s = await settingsOf(t);
       expect(s.printerKind, PrinterKind.network);
@@ -310,19 +318,19 @@ void main() {
       printer: printer,
     );
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('printer-result')), findsNothing);
 
     await t.ensureVisible(find.byKey(const Key('printer-test')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-test')));
+    await _tap(t, find.byKey(const Key('printer-test')));
     await t.pumpAndSettle();
     expect(printer.log, ['test']);
     expect(_text(t, 'printer-result'), 'Testdruck geschickt. Kommt Papier?');
 
     printer.next = const PrintOutcome.failed(PrintProblem.unreachable);
-    await t.tap(find.byKey(const Key('printer-test')));
+    await _tap(t, find.byKey(const Key('printer-test')));
     await t.pumpAndSettle();
     expect(
       _text(t, 'printer-result'),
@@ -338,13 +346,13 @@ void main() {
       printer: printer,
     );
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('printer-test')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-test')));
+    await _tap(t, find.byKey(const Key('printer-test')));
     await t.pump();
-    await t.tap(find.byKey(const Key('printer-test')));
+    await _tap(t, find.byKey(const Key('printer-test')));
     await t.pump();
     expect(printer.log, ['test']);
     printer.hold!.complete();
@@ -355,7 +363,7 @@ void main() {
   testWidgets('Schmal stellt 42 Zeichen ein, Normal 48', (t) async {
     await pumpSettings(t, discovery: FakeDiscovery(foundNetwork: [_lan]));
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     expect(
       find.text('Schmal wählen, wenn der Testdruck am Rand umbricht.'),
@@ -363,10 +371,10 @@ void main() {
     );
     await t.ensureVisible(find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-width-42')));
+    await _tap(t, find.byKey(const Key('printer-width-42')));
     await t.pumpAndSettle();
     expect((await settingsOf(t)).printerColumns, 42);
-    await t.tap(find.byKey(const Key('printer-width-48')));
+    await _tap(t, find.byKey(const Key('printer-width-48')));
     await t.pumpAndSettle();
     expect((await settingsOf(t)).printerColumns, 48);
   });
@@ -374,11 +382,11 @@ void main() {
   testWidgets('Drucker entfernen setzt alles zurück', (t) async {
     await pumpSettings(t, discovery: FakeDiscovery(foundNetwork: [_lan]));
     await _openPanel(t);
-    await t.tap(find.byKey(const Key('printer-found-192.168.1.50:9100')));
+    await _tap(t, find.byKey(const Key('printer-found-192.168.1.50:9100')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('printer-remove')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-remove')));
+    await _tap(t, find.byKey(const Key('printer-remove')));
     await t.pumpAndSettle();
     final s = await settingsOf(t);
     expect(s.printerKind, PrinterKind.none);
@@ -418,7 +426,7 @@ void main() {
     discovery.foundBluetooth = [_bt];
     await t.ensureVisible(find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-search')));
+    await _tap(t, find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
     expect(discovery.calls, ['network', 'usb', 'bluetooth', 'bluetooth']);
     expect(
@@ -441,7 +449,7 @@ void main() {
       ..foundUsb = [_usb];
     await t.ensureVisible(find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('printer-search')));
+    await _tap(t, find.byKey(const Key('printer-search')));
     await t.pumpAndSettle();
     expect(find.text('Die Suche hat nicht geklappt.'), findsNothing);
     expect(find.byKey(const Key('printer-found-1208:514')), findsOneWidget);
@@ -523,7 +531,7 @@ void main() {
     Future<void> tapVisible(String key) async {
       await t.ensureVisible(find.byKey(Key(key)));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(Key(key)));
+      await _tap(t, find.byKey(Key(key)));
       await t.pumpAndSettle();
     }
 
