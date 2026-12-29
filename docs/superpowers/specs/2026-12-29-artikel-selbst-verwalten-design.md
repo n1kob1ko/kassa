@@ -124,4 +124,21 @@ Signatur, Berichte, DEP, Server).
 
 ## 10. Beim Bau festgelegt
 
-(wird beim Bau ergänzt)
+- Version 1.22.0 Build 27, Tablet-Datenbank 17 (`origin` an `categories` und `items`, Vorgabe `menu`), Server-Migration `0011_kassa_items.sql`.
+- Neuer Artikel in zwei Schritten in der rechten Spalte: erst Name (Weiter), dann Steuersatz und Preis (Anlegen). Vorgewählt ist der häufigste Satz der Kategorie (`usualTaxRate`), sonst 20 %. Preis 0 ist erlaubt (zum Beispiel Leitungswasser). Abbrechen im zweiten Schritt geht zurück zum Namen.
+- Namen am Tablet 1 bis 60 Zeichen (nach Trim), am Server 1 bis 120. Die einzige Texteingabe liegt in `features/items/name_entry.dart` (eingetragen in `no_text_field_test.dart`): einen Namen kann man nicht über Tasten wählen.
+- Kennungen neuer Artikel und Kategorien: `k-` und 12 Zeichen a–z0–9 (`Random.secure`).
+- Entfernen = stilllegen mit Hinweis "Rückgängig"; darunter die aufklappbare Liste "Entfernte Artikel (n)" mit "Zurückholen". Zurückholen geht nur, wenn die Kategorie noch aktiv ist.
+- Kategorie entfernen geht nur, wenn keine aktiven Artikel darin stehen (Taste grau mit Satz).
+- "Bon geht an" im Blatt der Kategorie schreibt dieselbe Einstellung wie Einstellungen › Küche (pro Kassa, nicht über den Server).
+- Steuersatz-Tasten 20/10/13/0; 19 % nur, wenn der Artikel ihn schon hat. 4,9 % nicht (Sätze sind ganze Zahlen; laut WKO nicht für Gastronomie).
+- Server: unbekannte Kategorie wird mit `unknown_category` abgelehnt (Browser-Bericht: "die Kategorie gibt es am Server nicht"). `item_create`/`category_create` sind idempotent; alle `*_changed_at` = Zeitpunkt des Anlegens, höchstens jetzt.
+- Datei-Import (Server und Tablet) legt nie still: Artikel mit `origin = kassa` und Kategorien, in denen ein aktiver Kassa-Artikel steht.
+- Beim Abholen hält das Tablet Felder mit wartenden Änderungen (Name, Kategorie, Steuersatz, stillgelegt; bei Kategorien Name und stillgelegt).
+
+### Alte Tests und Bilder (Routine, nach nikos Regel selbst entschieden)
+
+- Migrations-Tests v6 bis v16: Zielversion 16 auf 17; ganze Zeilen von `categories`/`items` mit `origin = 'menu'` (`afterStep17` in `migration_test.dart`).
+- Dabei gefunden und behoben: Schritt 6 (Update von 1.5.0 oder älter) las die Artikel mit der heutigen Tabellenklasse und scheiterte an der neuen Spalte `origin`. Er liest jetzt mit rohem SQL (`_fillOutboxWithExisting`).
+- `items_test.dart`: der Hinweis "Artikel kommen aus der Speisekarten-Datei" ist ersetzt durch "Artikel entfernen"; `_FailingCatalog.updateItem` mit den neuen Feldern.
+- Bilder: 30 Einstellungs-Bilder nur Versionszeile; Artikel-Bilder (Liste hell/dunkel, Preis ändern) und Allergen-Bilder (Blatt, Detail, Rückfrage, Allergenliste drucken) wegen der neuen Tasten unten, Steuersatz und Kategorie in der Detailspalte. Neu: Neuer Artikel (Name, Preis), Kategorie bearbeiten, Entfernte Artikel.

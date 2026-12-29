@@ -6,7 +6,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:kassa/data/database.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show afterStep16, copyFixture;
+import 'migration_test.dart' show afterStep17, copyFixture;
 
 /// Version 11 (Stufe 3a: Stationen, Gänge, ausverkauft) nach Version 10
 /// (1.13.0). Die Datei `kassa_v10.sqlite` entsteht mit
@@ -114,7 +114,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
 
     // Station und Gang der Zeilen: die Küche, wo for_kitchen wahr war.
     final lines = await rows(
@@ -178,7 +178,7 @@ void main() {
     expect(await rows(db, 'SELECT * FROM outbox ORDER BY id'), outboxBefore);
     expect(
       await rows(db, 'SELECT * FROM sync_state'),
-      afterStep16('sync_state', syncBefore),
+      afterStep17('sync_state', syncBefore),
     );
     expect(await rows(db, 'SELECT receipt_draft FROM settings'), draftBefore);
     expect(
@@ -406,7 +406,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     expect(await rows(db, 'SELECT COUNT(*) AS c FROM kitchen_slips'), [
       {'c': total},
     ]);
@@ -531,8 +531,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v10.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 16);
-    expect(await userVersion(migrated), 16);
+    expect(await userVersion(fresh), 17);
+    expect(await userVersion(migrated), 17);
 
     final freshGuards = await guards(fresh);
     expect(await guards(migrated), freshGuards);
@@ -581,7 +581,7 @@ void main() {
       'auf Version 11, Stand des Abholens bleibt', () async {
     final file = await copyFixture('kassa_v10.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 16);
+    expect(await userVersion(first), 17);
     await first.customStatement('UPDATE sync_state SET pull_cursor = 12');
     await first.close();
 
@@ -591,7 +591,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     expect((await db.select(db.syncStateRows).getSingle()).pullCursor, 12);
   });
 }

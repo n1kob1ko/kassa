@@ -28,12 +28,26 @@ List<Map<String, Object?>> afterStep16(
   String table,
   List<Map<String, Object?>> rows,
 ) => switch (table) {
-  'business' => [for (final r in rows) {...r, 'plan': null}],
+  'business' => [
+    for (final r in rows) {...r, 'plan': null},
+  ],
   'sync_state' || 'sync' => [
     for (final r in rows)
       {...r, if (r['initial_pull_done'] == 1) 'catch_up_pending': 1},
   ],
   _ => rows,
+};
+
+/// Was Schritt 17 (1.22.0, Artikel am Tablet anlegen) zusätzlich ändert:
+/// `categories` und `items` bekommen `origin = 'menu'`.
+List<Map<String, Object?>> afterStep17(
+  String table,
+  List<Map<String, Object?>> rows,
+) => switch (table) {
+  'categories' || 'items' => [
+    for (final r in afterStep16(table, rows)) {...r, 'origin': 'menu'},
+  ],
+  _ => afterStep16(table, rows),
 };
 
 Future<int> count(KassaDatabase db, String table) async =>
@@ -424,7 +438,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      16,
+      17,
     );
     expect(await count(db, 'business_days'), 2);
     expect(await count(db, 'cash_movements'), 1);
@@ -658,7 +672,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      16,
+      17,
     );
     await db.close();
   });

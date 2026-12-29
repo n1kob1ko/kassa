@@ -1977,21 +1977,24 @@ class KassaDatabase extends _$KassaDatabase {
     ).get();
     if (paired.isEmpty) return;
     final now = DateTime.now();
-    // Liest und schreibt mit den heutigen Tabellenklassen (itemRows,
-    // outboxRows). Ändert ein späterer Schritt `items` oder `outbox`, passen
-    // sie nicht mehr zur Datei von Version 5: dann muss das hier auf rohes SQL
-    // umziehen (oder einen Test 4 -> 7 bekommen).
+    // Liest die Artikel mit rohem SQL: die Tabellenklasse itemRows hat
+    // Spalten späterer Versionen (z. B. origin seit 17), die eine Datei von
+    // Version 5 noch nicht hat. outboxRows schreibt nur Spalten, die es seit
+    // Version 6 gibt.
     // Stillgelegte Artikel nicht: die kennt der Server oft nicht, sie kämen
     // als unknown_item zurück.
-    final items = select(itemRows)..where((t) => t.archived.equals(false));
-    for (final item in await items.get()) {
+    final items = await customSelect(
+      'SELECT id, price_cents, in_sale, favorite, deposit_cents, tags '
+      'FROM items WHERE archived = 0',
+    ).get();
+    for (final item in items) {
       final values = <String, Object>{
-        'priceCents': item.priceCents,
-        'inSale': item.inSale,
-        'favorite': item.favorite,
-        'depositCents': item.depositCents,
+        'priceCents': item.read<int>('price_cents'),
+        'inSale': item.read<bool>('in_sale'),
+        'favorite': item.read<bool>('favorite'),
+        'depositCents': item.read<int>('deposit_cents'),
         'tags': [
-          for (final tag in item.tags.split(','))
+          for (final tag in item.read<String>('tags').split(','))
             if (tag.isNotEmpty) tag,
         ],
       };
@@ -1999,7 +2002,7 @@ class KassaDatabase extends _$KassaDatabase {
         await into(outboxRows).insert(
           OutboxRowsCompanion.insert(
             kind: 'item_change',
-            ref: item.id,
+            ref: item.read<String>('id'),
             field: Value(key),
             value: Value(jsonEncode(value)),
             changedAt: Value(now),

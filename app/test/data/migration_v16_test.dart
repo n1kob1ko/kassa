@@ -81,12 +81,18 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     final after = await everything((sql) => rows(db, sql));
     expect(after.keys, before.keys);
     for (final table in before.keys) {
       if (table == 'business') continue;
-      expect(after[table], before[table], reason: table);
+      // Schritt 17 (1.22.0) gibt categories und items origin = menu.
+      final expected = table == 'categories' || table == 'items'
+          ? [
+              for (final r in before[table]!) {...r, 'origin': 'menu'},
+            ]
+          : before[table];
+      expect(after[table], expected, reason: table);
     }
     expect(after['business'], [
       for (final r in before['business']!) {...r, 'plan': null},
@@ -103,7 +109,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     final state = await db.select(db.syncStateRows).getSingle();
     expect(state.catchUpPending, isTrue);
     expect(state.pullCursor, 42);
@@ -118,8 +124,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v15.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 16);
-    expect(await userVersion(migrated), 16);
+    expect(await userVersion(fresh), 17);
+    expect(await userVersion(migrated), 17);
     expect(await schema(migrated), await schema(fresh));
     expect((await rows(fresh, columnsSql('business'))).last, {
       'name': 'plan',
@@ -134,7 +140,7 @@ void main() {
       'da) kommt auf 16', () async {
     final file = await copyFixture('kassa_v15.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 16);
+    expect(await userVersion(first), 17);
     await first.customStatement("UPDATE business SET plan = 'imbiss'");
     final firstAll = await everything((sql) => rows(first, sql));
     await first.close();
@@ -143,7 +149,7 @@ void main() {
     raw.execute('PRAGMA user_version = 15');
     raw.close();
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 16);
+    expect(await userVersion(again), 17);
     expect(await everything((sql) => rows(again, sql)), firstAll);
     await again.close();
 
@@ -153,7 +159,7 @@ void main() {
     raw.close();
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     final fresh = KassaDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
     expect(await schema(db), await schema(fresh));
@@ -164,7 +170,7 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v14.sqlite')),
     );
     addTearDown(db.close);
-    expect(await userVersion(db), 16);
+    expect(await userVersion(db), 17);
     expect((await db.select(db.businessRows).getSingle()).plan, isNull);
     final fresh = KassaDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
