@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Die einzigen Dateien mit Tastatur: "Zugangsdaten von A-Trust" (Plan Q3)
-/// und "Kassen-ID ändern" (Plan C9).
+/// Die einzigen Dateien mit Tastatur: "Zugangsdaten von A-Trust" (Plan Q3),
+/// "Kassen-ID ändern" (Plan C9), Firmenkunden (Stufe 1b) und Namen von
+/// Artikeln und Kategorien (1.22.0).
 const _allowed = [
   'lib/features/settings/credentials_screen.dart',
   'lib/features/settings/cash_box_id_sheet.dart',
   'lib/features/customers/customer_form.dart',
+  'lib/features/items/name_entry.dart',
 ];
 
 final _textField = RegExp(r'\b(TextField|TextFormField|EditableText)\b');

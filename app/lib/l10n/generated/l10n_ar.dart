@@ -783,10 +783,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'تأتي الأسماء والصور والأصناف الجديدة من ملف القائمة.';
-
-  @override
   String get itemsWriteFailed => 'لم ينجح ذلك. يرجى المحاولة مرة أخرى.';
 
   @override
@@ -796,6 +792,98 @@ class L10nAr extends L10n {
 
   @override
   String get itemsApply => 'تطبيق';
+
+  @override
+  String get itemsNewItem => 'صنف جديد';
+
+  @override
+  String get itemsNewCategory => 'فئة';
+
+  @override
+  String get itemsEditCategory => 'تعديل الفئة';
+
+  @override
+  String get itemsName => 'الاسم';
+
+  @override
+  String get itemsSave => 'حفظ';
+
+  @override
+  String get itemsCreate => 'إضافة';
+
+  @override
+  String get itemsNext => 'التالي';
+
+  @override
+  String get itemsChangeName => 'تغيير الاسم';
+
+  @override
+  String get itemsCategory => 'الفئة';
+
+  @override
+  String get itemsRemove => 'إزالة الصنف';
+
+  @override
+  String itemsRemoved(String name) {
+    return 'تمت إزالة $name';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أصناف تمت إزالتها ($count)',
+      many: 'أصناف تمت إزالتها ($count)',
+      few: 'أصناف تمت إزالتها ($count)',
+      two: 'صنفان تمت إزالتهما (2)',
+      one: 'صنف تمت إزالته (1)',
+      zero: 'أصناف تمت إزالتها (0)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'استعادة';
+
+  @override
+  String get itemsMoveTitle => 'إلى أي فئة؟';
+
+  @override
+  String get categorySheetNewTitle => 'فئة جديدة';
+
+  @override
+  String get categorySheetEditTitle => 'تعديل الفئة';
+
+  @override
+  String get categoryTicketTo => 'تذهب الورقة إلى';
+
+  @override
+  String get categoryTicketToHint =>
+      'ينطبق على هذه الكاشيرة. يمكن تغييره أيضًا في الإعدادات تحت المطبخ.';
+
+  @override
+  String get categoryRemove => 'إزالة الفئة';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لا يزال فيها $count صنف. يمكن إزالة الفئة عندما تصبح فارغة.',
+      many: 'لا يزال فيها $count صنفًا. يمكن إزالة الفئة عندما تصبح فارغة.',
+      few: 'لا يزال فيها $count أصناف. يمكن إزالة الفئة عندما تصبح فارغة.',
+      two: 'لا يزال فيها صنفان. يمكن إزالة الفئة عندما تصبح فارغة.',
+      one: 'لا يزال فيها صنف واحد. يمكن إزالة الفئة عندما تصبح فارغة.',
+      zero: 'لا أصناف فيها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return 'تمت إزالة $name';
+  }
 
   @override
   String get overviewTitle => 'نظرة عامة';

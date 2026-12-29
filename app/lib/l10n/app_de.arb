@@ -1116,10 +1116,6 @@
       }
     }
   },
-  "itemsFromMenuFile": "Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei.",
-  "@itemsFromMenuFile": {
-    "description": "Hinweis unten in der Detailspalte."
-  },
   "itemsWriteFailed": "Das hat nicht geklappt. Bitte nochmal versuchen.",
   "@itemsWriteFailed": {
     "description": "Eine Änderung wurde nicht gespeichert (auch in den Einstellungen)."
@@ -1136,6 +1132,110 @@
   "itemsApply": "Übernehmen",
   "@itemsApply": {
     "description": "Taste: neuen Preis übernehmen."
+  },
+  "itemsNewItem": "Neuer Artikel",
+  "@itemsNewItem": {
+    "description": "Taste unter der Liste und Überschrift beim Anlegen (1.22.0)."
+  },
+  "itemsNewCategory": "Kategorie",
+  "@itemsNewCategory": {
+    "description": "Taste \"+ Kategorie\" unter den Kategorien links (1.22.0)."
+  },
+  "itemsEditCategory": "Kategorie bearbeiten",
+  "@itemsEditCategory": {
+    "description": "Taste unter der Liste: öffnet das Blatt der Kategorie (1.22.0)."
+  },
+  "itemsName": "Name",
+  "@itemsName": {
+    "description": "Beschriftung des Namensfelds (1.22.0)."
+  },
+  "itemsSave": "Speichern",
+  "@itemsSave": {
+    "description": "Speichern von Name oder Kategorie (1.22.0)."
+  },
+  "itemsCreate": "Anlegen",
+  "@itemsCreate": {
+    "description": "Anlegen eines Artikels oder einer Kategorie (1.22.0)."
+  },
+  "itemsNext": "Weiter",
+  "@itemsNext": {
+    "description": "Vom Namen zum Preis beim neuen Artikel (1.22.0)."
+  },
+  "itemsChangeName": "Name ändern",
+  "@itemsChangeName": {
+    "description": "Überschrift und Vorlesehilfe \"Name ändern\" (1.22.0)."
+  },
+  "itemsCategory": "Kategorie",
+  "@itemsCategory": {
+    "description": "Zeile in der Detailspalte, öffnet die Auswahl der Kategorie (1.22.0)."
+  },
+  "itemsRemove": "Artikel entfernen",
+  "@itemsRemove": {
+    "description": "Taste unten in der Detailspalte (1.22.0)."
+  },
+  "itemsRemoved": "{name} entfernt",
+  "@itemsRemoved": {
+    "description": "Hinweis mit Rückgängig nach dem Entfernen (1.22.0).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsRemovedList": "{count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}}",
+  "@itemsRemovedList": {
+    "description": "Aufklappbare Zeile am Ende der Liste (1.22.0).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsRestore": "Zurückholen",
+  "@itemsRestore": {
+    "description": "Taste in der Liste der entfernten Artikel (1.22.0)."
+  },
+  "itemsMoveTitle": "In welche Kategorie?",
+  "@itemsMoveTitle": {
+    "description": "Überschrift der Auswahl der Kategorie (1.22.0)."
+  },
+  "categorySheetNewTitle": "Neue Kategorie",
+  "@categorySheetNewTitle": {
+    "description": "Überschrift des Blatts beim Anlegen (1.22.0)."
+  },
+  "categorySheetEditTitle": "Kategorie bearbeiten",
+  "@categorySheetEditTitle": {
+    "description": "Überschrift des Blatts beim Bearbeiten (1.22.0)."
+  },
+  "categoryTicketTo": "Bon geht an",
+  "@categoryTicketTo": {
+    "description": "Wohin der Zettel der Kategorie geht: Küche, Station oder Kein Zettel (1.22.0)."
+  },
+  "categoryTicketToHint": "Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche.",
+  "@categoryTicketToHint": {
+    "description": "Hinweis unter \"Bon geht an\" (1.22.0)."
+  },
+  "categoryRemove": "Kategorie entfernen",
+  "@categoryRemove": {
+    "description": "Taste im Blatt der Kategorie (1.22.0)."
+  },
+  "categoryRemoveBlocked": "{count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}}",
+  "@categoryRemoveBlocked": {
+    "description": "Warum die Kategorie nicht entfernt werden kann (1.22.0).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryRemoved": "{name} entfernt",
+  "@categoryRemoved": {
+    "description": "Hinweis mit Rückgängig nach dem Entfernen (1.22.0).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "overviewTitle": "Übersicht",
   "@overviewTitle": {

@@ -775,10 +775,6 @@ class L10nTr extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'Adlar, fotoğraflar ve yeni ürünler menü dosyasından gelir.';
-
-  @override
   String get itemsWriteFailed => 'Olmadı. Lütfen tekrar deneyin.';
 
   @override
@@ -788,6 +784,90 @@ class L10nTr extends L10n {
 
   @override
   String get itemsApply => 'Uygula';
+
+  @override
+  String get itemsNewItem => 'Yeni ürün';
+
+  @override
+  String get itemsNewCategory => 'Kategori';
+
+  @override
+  String get itemsEditCategory => 'Kategoriyi düzenle';
+
+  @override
+  String get itemsName => 'Ad';
+
+  @override
+  String get itemsSave => 'Kaydet';
+
+  @override
+  String get itemsCreate => 'Ekle';
+
+  @override
+  String get itemsNext => 'İleri';
+
+  @override
+  String get itemsChangeName => 'Adı değiştir';
+
+  @override
+  String get itemsCategory => 'Kategori';
+
+  @override
+  String get itemsRemove => 'Ürünü kaldır';
+
+  @override
+  String itemsRemoved(String name) {
+    return '$name kaldırıldı';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kaldırılan ürünler ($count)',
+      one: 'Kaldırılan ürün (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'Geri al';
+
+  @override
+  String get itemsMoveTitle => 'Hangi kategoriye?';
+
+  @override
+  String get categorySheetNewTitle => 'Yeni kategori';
+
+  @override
+  String get categorySheetEditTitle => 'Kategoriyi düzenle';
+
+  @override
+  String get categoryTicketTo => 'Fiş nereye gider';
+
+  @override
+  String get categoryTicketToHint =>
+      'Bu kasa için geçerlidir. Ayarlar’da Mutfak bölümünden de değiştirilebilir.';
+
+  @override
+  String get categoryRemove => 'Kategoriyi kaldır';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'İçinde hâlâ $count ürün var. Kategori boş olunca kaldırılabilir.',
+      one: 'İçinde hâlâ 1 ürün var. Kategori boş olunca kaldırılabilir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '$name kaldırıldı';
+  }
 
   @override
   String get overviewTitle => 'Genel bakış';

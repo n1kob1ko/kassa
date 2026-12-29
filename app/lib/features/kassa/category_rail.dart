@@ -34,11 +34,16 @@ class CategoryRail extends StatelessWidget {
     required this.entries,
     required this.selectedId,
     required this.onSelected,
+    this.footer,
   });
 
   final List<CategoryEntry> entries;
   final String? selectedId;
   final ValueChanged<String> onSelected;
+
+  /// Steht unter der letzten Kategorie und scrollt mit (1.22.0: "+ Kategorie"
+  /// im Bereich Artikel).
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +51,10 @@ class CategoryRail extends StatelessWidget {
       width: KassaTokens.categoryColumnWidth,
       child: ListView.separated(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 0, 12),
-        itemCount: entries.length,
+        itemCount: entries.length + (footer == null ? 0 : 1),
         separatorBuilder: (_, _) => const SizedBox(height: KassaTokens.spaceSm),
         itemBuilder: (context, i) {
+          if (i == entries.length) return footer!;
           final e = entries[i];
           return _CategoryButton(
             key: Key('cat-${e.id}'),

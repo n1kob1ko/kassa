@@ -171,10 +171,10 @@ class OutboxRepository {
   /// nicht gesendet. Liefert neu nach jeder Änderung der Liste, auch wenn ein
   /// Trigger einen Eintrag schreibt.
   Stream<bool> watchSent({required String kind, required String ref}) =>
-      _sentQuery(kind, ref)
-          .watchSingle()
-          .map((r) => r.read<int>('n') == 0)
-          .distinct();
+      _sentQuery(
+        kind,
+        ref,
+      ).watchSingle().map((r) => r.read<int>('n') == 0).distinct();
 
   /// Wie [watchSent], einmal gelesen (Stufe 4b-2a: "Hat der Server den
   /// Bon?" vom Handgerät, auch innerhalb einer Transaktion).
@@ -304,11 +304,9 @@ class OutboxRepository {
       _pendingFields(_itemChange);
 
   Future<Map<String, Set<String>>> _pendingFields(String kind) async {
-    final rows =
-        await (_db.select(_db.outboxRows)..where(
-              (t) => t.kind.equals(kind) & t.state.equals(_pending),
-            ))
-            .get();
+    final rows = await (_db.select(
+      _db.outboxRows,
+    )..where((t) => t.kind.equals(kind) & t.state.equals(_pending))).get();
     final result = <String, Set<String>>{};
     for (final r in rows) {
       final field = r.field;

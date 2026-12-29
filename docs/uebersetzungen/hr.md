@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Kroatisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Kroatisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | Porezna stopa | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | Izbor pri unosu | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}. | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | Nazivi, fotografije i novi artikli dolaze iz datoteke jelovnika. | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | Nije uspjelo. Pokušaj ponovno. | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | Nova cijena, dosad {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | Primijeni | Artikel: `itemsApply` |
+| Neuer Artikel | Novi artikl | Artikel: `itemsNewItem` |
+| Kategorie | Kategorija | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | Uredi kategoriju | Artikel: `itemsEditCategory` |
+| Name | Naziv | Artikel: `itemsName` |
+| Speichern | Spremi | Artikel: `itemsSave` |
+| Anlegen | Dodaj | Artikel: `itemsCreate` |
+| Weiter | Dalje | Artikel: `itemsNext` |
+| Name ändern | Promijeni naziv | Artikel: `itemsChangeName` |
+| Kategorie | Kategorija | Artikel: `itemsCategory` |
+| Artikel entfernen | Ukloni artikl | Artikel: `itemsRemove` |
+| {name} entfernt | {name} je uklonjen | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, one{Uklonjen artikl ({count})} few{Uklonjena artikla ({count})} other{Uklonjeni artikli ({count})}} | Artikel: `itemsRemovedList` |
+| Zurückholen | Vrati | Artikel: `itemsRestore` |
+| In welche Kategorie? | U koju kategoriju? | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | Nova kategorija | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | Uredi kategoriju | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | Listić ide na | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | Vrijedi za ovu blagajnu. Može se promijeniti i u postavkama pod Kuhinja. | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | Ukloni kategoriju | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, one{U njoj je još {count} artikl. Ukloniti se može tek kad je kategorija prazna.} few{U njoj su još {count} artikla. Ukloniti se može tek kad je kategorija prazna.} other{U njoj je još {count} artikala. Ukloniti se može tek kad je kategorija prazna.}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | {name} je uklonjena | Sonstiges: `categoryRemoved` |
+| Gast zahlt | Gost plaća | Sonstiges: `tipGuestPays` |
+| Trinkgeld | Napojnica | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | Bez napojnice | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | Na terminal {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | Napojnica {amount}? | Sonstiges: `tipConfirm` |
+| Ja, stimmt | Da, točno | Sonstiges: `tipConfirmYes` |
+| Ändern | Promijeni | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | Iznos je manji od ukupnog. | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | Cijeli iznos | Sonstiges: `splitWhole` |
+| Teil bar | Dio gotovinom | Sonstiges: `splitPart` |
+| Bar-Teil | Gotovinski dio | Sonstiges: `splitCashPart` |
+| Rest mit Karte | Ostatak karticom | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | Dalje na karticu {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | Unesi gotovinski dio. | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | Ostatak karticom najmanje {amount}. | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Kartica nije naplaćena. Vrati {amount} u gotovini ili pokušaj ponovno. | Sonstiges: `splitCardFailed` |
+| Rabatt | Popust | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | Popust na: {what} | Sonstiges: `discountOn` |
+| ganzer Bon | cijeli račun | Sonstiges: `discountWholeReceipt` |
+| Grund | Razlog | Sonstiges: `discountReason` |
+| Stammgast | Stalni gost | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | Djelatnik | Sonstiges: `discountReasonStaff` |
+| Reklamation | Reklamacija | Sonstiges: `discountReasonComplaint` |
+| Aktion | Akcija | Sonstiges: `discountReasonPromotion` |
+| Einladung | Na račun kuće | Sonstiges: `discountReasonInvitation` |
+| Höhe | Visina | Sonstiges: `discountHeight` |
+| Betrag | Iznos | Sonstiges: `discountAmount` |
+| Neu | Novo | Sonstiges: `discountNew` |
+| Entfernen | Ukloni | Sonstiges: `discountRemove` |
+| Übernehmen | Primijeni | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | Za pojedinu stavku dodirni tu stavku na računu. | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | Popust {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | Slobodan iznos | Sonstiges: `openAmountTitle` |
+| Betrag | Iznos | Sonstiges: `openAmountAmount` |
+| Steuersatz | Porezna stopa | Sonstiges: `openAmountTax` |
+| Auf den Bon | Dodaj na račun | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | Odaberi poreznu stopu | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | Razno {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | Povrat | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | Dodaj na račun | Sonstiges: `depositReturnAdd` |
+| Verkaufen | Prodaj | Sonstiges: `voucherSell` |
+| Prüfen | Provjeri | Sonstiges: `voucherCheck` |
+| Anderer Betrag | Drugi iznos | Sonstiges: `voucherOther` |
+| Auf den Bon | Dodaj na račun | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | Od {min} do {max} | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | Ovaj se račun plaća vaučerom. | Sonstiges: `voucherNotWithRedeem` |
+| Code | Kod | Sonstiges: `voucherCode` |
+| Wert | Vrijednost | Sonstiges: `voucherValue` |
+| Guthaben | Stanje | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | Blagajna ne poznaje ovaj vaučer. | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | Nije uspjelo. Pokušaj ponovno. | Sonstiges: `voucherReadFailed` |
+| Gültig | Važeći | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | Potrošen | Sonstiges: `voucherStateEmpty` |
+| Storniert | Storniran | Sonstiges: `voucherStateVoided` |
+| Überzogen | Prekoračen | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | Probni vaučer | Sonstiges: `voucherIsTest` |
+| Verkauft | Prodan | Sonstiges: `voucherMoveSale` |
+| Eingelöst | Unovčen | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | Prodaja stornirana | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | Unovčenje stornirano | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | Drugo knjiženje | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | Ispiši vaučer | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | Unovči vaučer | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | Za plaćanje | Sonstiges: `voucherDue` |
+| Wird eingelöst | Unovčuje se | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | Ostaje na vaučeru | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | Unovči {amount} | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | Unovči {amount}, ostatak {rest} | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | Ovaj je vaučer potrošen. | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | Ovaj je vaučer storniran. | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | Ovo je probni vaučer. | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | Ovaj vaučer ne vrijedi u probnom načinu. | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | Ovaj je vaučer već na računu. | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | Stanje se promijenilo. Provjeri ponovno. | Sonstiges: `voucherChanged` |
+| Gutschein {code} | Vaučer {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | Račun za tvrtku | Sonstiges: `invoiceButton` |
+| Rechnung an | Račun za | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | Ispiši račun za tvrtku | Sonstiges: `invoicePrint` |
+| Ändern | Promijeni | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | Račun za tvrtku ispisan. | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | Iznad 400 €: račun treba ime i adresu kupca. | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | Odaberi poslovnog kupca | Sonstiges: `customerPickerTitle` |
+| Alle | Svi | Sonstiges: `customerAll` |
+| Neuer Kunde | Novi kupac | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | Još nema spremljenih poslovnih kupaca. | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | Primatelj računa | Sonstiges: `customerFormTitle` |
+| Name der Firma | Naziv tvrtke | Sonstiges: `customerName` |
+| Straße und Hausnummer | Ulica i kućni broj | Sonstiges: `customerAddress1` |
+| PLZ und Ort | Poštanski broj i mjesto | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | PDV ID (ako postoji) | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | Spremi kao poslovnog kupca | Sonstiges: `customerKeep` |
+| Übernehmen | Primijeni | Sonstiges: `customerSave` |
+| Abbrechen | Odustani | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | Nije uspjelo. Pokušaj ponovno. | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | Unesi naziv. | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | Unesi adresu. | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | Iznad 10.000 € račun treba PDV ID kupca. | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | Tekst je predug. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} narudžba je otvorena} few{{count} narudžbe su otvorene} other{{count} narudžbi je otvoreno}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | Otvori | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | Natrag na blagajnu | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | {number}. SLIJED: ČEKAJ | Küchenbon: `kitchenCourseHold` |
 | ABRUF | KRENI | Küchenbon: `kitchenCall` |
 | {number}. Gang | {number}. slijed | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | Gost plaća | Sonstiges: `tipGuestPays` |
-| Trinkgeld | Napojnica | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | Bez napojnice | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | Na terminal {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | Napojnica {amount}? | Sonstiges: `tipConfirm` |
-| Ja, stimmt | Da, točno | Sonstiges: `tipConfirmYes` |
-| Ändern | Promijeni | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | Iznos je manji od ukupnog. | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | Cijeli iznos | Sonstiges: `splitWhole` |
-| Teil bar | Dio gotovinom | Sonstiges: `splitPart` |
-| Bar-Teil | Gotovinski dio | Sonstiges: `splitCashPart` |
-| Rest mit Karte | Ostatak karticom | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | Dalje na karticu {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | Unesi gotovinski dio. | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | Ostatak karticom najmanje {amount}. | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Kartica nije naplaćena. Vrati {amount} u gotovini ili pokušaj ponovno. | Sonstiges: `splitCardFailed` |
-| Rabatt | Popust | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | Popust na: {what} | Sonstiges: `discountOn` |
-| ganzer Bon | cijeli račun | Sonstiges: `discountWholeReceipt` |
-| Grund | Razlog | Sonstiges: `discountReason` |
-| Stammgast | Stalni gost | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | Djelatnik | Sonstiges: `discountReasonStaff` |
-| Reklamation | Reklamacija | Sonstiges: `discountReasonComplaint` |
-| Aktion | Akcija | Sonstiges: `discountReasonPromotion` |
-| Einladung | Na račun kuće | Sonstiges: `discountReasonInvitation` |
-| Höhe | Visina | Sonstiges: `discountHeight` |
-| Betrag | Iznos | Sonstiges: `discountAmount` |
-| Neu | Novo | Sonstiges: `discountNew` |
-| Entfernen | Ukloni | Sonstiges: `discountRemove` |
-| Übernehmen | Primijeni | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | Za pojedinu stavku dodirni tu stavku na računu. | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | Popust {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | Slobodan iznos | Sonstiges: `openAmountTitle` |
-| Betrag | Iznos | Sonstiges: `openAmountAmount` |
-| Steuersatz | Porezna stopa | Sonstiges: `openAmountTax` |
-| Auf den Bon | Dodaj na račun | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | Odaberi poreznu stopu | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | Razno {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | Povrat | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | Dodaj na račun | Sonstiges: `depositReturnAdd` |
-| Verkaufen | Prodaj | Sonstiges: `voucherSell` |
-| Prüfen | Provjeri | Sonstiges: `voucherCheck` |
-| Anderer Betrag | Drugi iznos | Sonstiges: `voucherOther` |
-| Auf den Bon | Dodaj na račun | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | Od {min} do {max} | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | Ovaj se račun plaća vaučerom. | Sonstiges: `voucherNotWithRedeem` |
-| Code | Kod | Sonstiges: `voucherCode` |
-| Wert | Vrijednost | Sonstiges: `voucherValue` |
-| Guthaben | Stanje | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | Blagajna ne poznaje ovaj vaučer. | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | Nije uspjelo. Pokušaj ponovno. | Sonstiges: `voucherReadFailed` |
-| Gültig | Važeći | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | Potrošen | Sonstiges: `voucherStateEmpty` |
-| Storniert | Storniran | Sonstiges: `voucherStateVoided` |
-| Überzogen | Prekoračen | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | Probni vaučer | Sonstiges: `voucherIsTest` |
-| Verkauft | Prodan | Sonstiges: `voucherMoveSale` |
-| Eingelöst | Unovčen | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | Prodaja stornirana | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | Unovčenje stornirano | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | Drugo knjiženje | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | Ispiši vaučer | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | Unovči vaučer | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | Za plaćanje | Sonstiges: `voucherDue` |
-| Wird eingelöst | Unovčuje se | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | Ostaje na vaučeru | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | Unovči {amount} | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | Unovči {amount}, ostatak {rest} | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | Ovaj je vaučer potrošen. | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | Ovaj je vaučer storniran. | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | Ovo je probni vaučer. | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | Ovaj vaučer ne vrijedi u probnom načinu. | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | Ovaj je vaučer već na računu. | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | Stanje se promijenilo. Provjeri ponovno. | Sonstiges: `voucherChanged` |
-| Gutschein {code} | Vaučer {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | Račun za tvrtku | Sonstiges: `invoiceButton` |
-| Rechnung an | Račun za | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | Ispiši račun za tvrtku | Sonstiges: `invoicePrint` |
-| Ändern | Promijeni | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | Račun za tvrtku ispisan. | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | Iznad 400 €: račun treba ime i adresu kupca. | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | Odaberi poslovnog kupca | Sonstiges: `customerPickerTitle` |
-| Alle | Svi | Sonstiges: `customerAll` |
-| Neuer Kunde | Novi kupac | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | Još nema spremljenih poslovnih kupaca. | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | Primatelj računa | Sonstiges: `customerFormTitle` |
-| Name der Firma | Naziv tvrtke | Sonstiges: `customerName` |
-| Straße und Hausnummer | Ulica i kućni broj | Sonstiges: `customerAddress1` |
-| PLZ und Ort | Poštanski broj i mjesto | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | PDV ID (ako postoji) | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | Spremi kao poslovnog kupca | Sonstiges: `customerKeep` |
-| Übernehmen | Primijeni | Sonstiges: `customerSave` |
-| Abbrechen | Odustani | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | Nije uspjelo. Pokušaj ponovno. | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | Unesi naziv. | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | Unesi adresu. | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | Iznad 10.000 € račun treba PDV ID kupca. | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | Tekst je predug. | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} narudžba je otvorena} few{{count} narudžbe su otvorene} other{{count} narudžbi je otvoreno}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | Otvori | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | Natrag na blagajnu | Sonstiges: `openOrdersBack` |
 
 ## Tische
 

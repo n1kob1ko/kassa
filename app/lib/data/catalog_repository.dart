@@ -161,9 +161,8 @@ class CatalogRepository {
               ),
             );
       }
-      await (_db.update(_db.itemRows)..where(
-            (t) => t.id.isNotIn(itemIds) & t.origin.equals('menu'),
-          ))
+      await (_db.update(_db.itemRows)
+            ..where((t) => t.id.isNotIn(itemIds) & t.origin.equals('menu')))
           .write(const ItemRowsCompanion(archived: Value(true)));
 
       await _mergeTranslations(c.translations);
@@ -564,8 +563,7 @@ class CatalogRepository {
   Stream<List<ArchivedItem>> watchArchivedItems(String categoryId) =>
       (_db.select(_db.itemRows)
             ..where(
-              (t) =>
-                  t.categoryId.equals(categoryId) & t.archived.equals(true),
+              (t) => t.categoryId.equals(categoryId) & t.archived.equals(true),
             )
             ..orderBy([(t) => OrderingTerm.asc(t.name)]))
           .watch()

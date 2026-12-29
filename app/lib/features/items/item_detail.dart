@@ -11,6 +11,7 @@ import '../../ui/app_toggle.dart';
 import '../../ui/ltr.dart';
 import '../../ui/menu_text.dart';
 import '../../ui/pressable.dart';
+import '../../ui/segmented.dart';
 import '../../ui/tokens.dart';
 import '../../ui/undo_toast.dart';
 import '../login/session.dart';
@@ -38,6 +39,11 @@ class ItemDetail extends StatelessWidget {
     required this.onSavePrice,
     required this.onDeposit,
     required this.onTag,
+    this.onEditName,
+    this.onTaxRate,
+    this.onPickCategory,
+    this.onRemove,
+    this.panel,
   });
 
   final Item? item;
@@ -51,6 +57,21 @@ class ItemDetail extends StatelessWidget {
   final ValueChanged<int> onDeposit;
   final void Function(ItemTag tag, bool on) onTag;
 
+  /// 1.22.0: Name ändern (Tipp auf den Namen oben).
+  final VoidCallback? onEditName;
+
+  /// 1.22.0: einer der Tasten des Steuersatzes.
+  final ValueChanged<TaxRate>? onTaxRate;
+
+  /// 1.22.0: die Zeile "Kategorie" öffnet die Auswahl.
+  final VoidCallback? onPickCategory;
+
+  /// 1.22.0: "Artikel entfernen" unten.
+  final VoidCallback? onRemove;
+
+  /// Statt des Inhalts (Name ändern, neuer Artikel). Hat Vorrang.
+  final Widget? panel;
+
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
@@ -63,17 +84,19 @@ class ItemDetail extends StatelessWidget {
           start: BorderSide(color: c.line, width: KassaTokens.borderThin),
         ),
       ),
-      child: item == null
-          ? const SizedBox.shrink()
-          : editingPrice
-          ? PriceEntry(
-              header: _Header(item: item, categoryName: categoryName),
-              currentCents: item.priceCents,
-              failed: failed,
-              onSave: onSavePrice,
-              onCancel: onCancelPrice,
-            )
-          : _Normal(this, item),
+      child:
+          panel ??
+          (item == null
+              ? const SizedBox.shrink()
+              : editingPrice
+              ? PriceEntry(
+                  header: ItemHeader(item: item, categoryName: categoryName),
+                  currentCents: item.priceCents,
+                  failed: failed,
+                  onSave: onSavePrice,
+                  onCancel: onCancelPrice,
+                )
+              : _Normal(this, item)),
     );
   }
 }
@@ -118,7 +141,11 @@ class _Normal extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(item: item, categoryName: d.categoryName),
+                ItemHeader(
+                  item: item,
+                  categoryName: d.categoryName,
+                  onEditName: d.onEditName,
+                ),
                 const SizedBox(height: KassaTokens.spaceXxl),
                 Container(
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
@@ -229,19 +256,54 @@ class _Normal extends ConsumerWidget {
                 ),
                 // Allergene (Stufe 3b): die ganze Zeile öffnet das Blatt.
                 row(_AllergensRow(item: item)),
-                row(
-                  Row(
+                // 1.22.0: der Satz als Tasten; 19 % nur, wenn der Artikel
+                // ihn schon hat.
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: Text(l.itemsTaxRate, style: labelStyle)),
-                      Ltr(
-                        child: Text(
-                          '${item.taxRate.percent} %',
-                          style: text.bodyMedium!.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                      Text(l.itemsTaxRate, style: labelStyle),
+                      const SizedBox(height: KassaTokens.spaceSm),
+                      TaxRateButtons(
+                        selected: item.taxRate,
+                        onSelected: d.onTaxRate,
                       ),
                     ],
+                  ),
+                ),
+                row(
+                  Pressable(
+                    key: const Key('item-category'),
+                    onTap: d.onPickCategory,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(l.itemsCategory, style: labelStyle),
+                          ),
+                          Flexible(
+                            child: Text(
+                              d.categoryName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodyMedium!.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: KassaTokens.spaceSm),
+                          Icon(
+                            Directionality.of(context) == TextDirection.rtl
+                                ? LucideIcons.chevronLeft
+                                : LucideIcons.chevronRight,
+                            size: 20,
+                            color: c.ink2,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 if (template != null)
@@ -273,17 +335,32 @@ class _Normal extends ConsumerWidget {
         ),
         if (d.failed) const FailedHint(),
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(color: c.line, width: KassaTokens.borderThin),
             ),
           ),
-          child: Text(
-            l.itemsFromMenuFile,
-            style: text.bodySmall!.copyWith(
-              fontWeight: FontWeight.w400,
-              color: c.ink2,
+          child: Pressable(
+            key: const Key('remove-item'),
+            onTap: d.onRemove,
+            child: Container(
+              height: KassaTokens.secondaryActionHeight,
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.trash2, size: 20, color: c.red),
+                  const SizedBox(width: KassaTokens.spaceSm),
+                  Text(
+                    l.itemsRemove,
+                    style: text.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: c.red,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -388,16 +465,31 @@ Future<void> _setSoldOutFor(
   }
 }
 
-class _Header extends ConsumerWidget {
-  const _Header({required this.item, required this.categoryName});
+/// Bild, Name und Kategorie oben in der Spalte. Mit [onEditName] ist der
+/// Name antippbar (Stift daneben) und öffnet "Name ändern".
+class ItemHeader extends ConsumerWidget {
+  const ItemHeader({
+    super.key,
+    required this.item,
+    required this.categoryName,
+    this.onEditName,
+  });
 
   final Item item;
   final String categoryName;
+  final VoidCallback? onEditName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
+    final l = L10n.of(context);
+    final name = Text(
+      ref.watch(menuTextProvider)(item.name),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: text.headlineMedium,
+    );
     return Row(
       children: [
         ItemPhoto(item: item, size: 88, radius: KassaTokens.radiusXxl),
@@ -406,12 +498,27 @@ class _Header extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                ref.watch(menuTextProvider)(item.name),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: text.headlineMedium,
-              ),
+              if (onEditName == null)
+                name
+              else
+                Semantics(
+                  button: true,
+                  label: l.itemsChangeName,
+                  child: Pressable(
+                    key: const Key('edit-name'),
+                    onTap: onEditName,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        children: [
+                          Flexible(child: name),
+                          const SizedBox(width: KassaTokens.spaceSm),
+                          Icon(LucideIcons.pencil, size: 18, color: c.ink2),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               Text(
                 categoryName,
                 maxLines: 1,
@@ -422,6 +529,32 @@ class _Header extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Die Tasten des Steuersatzes: 20, 10, 13 und 0 %; 19 % nur, wenn
+/// [selected] 19 % ist. Ohne [onSelected] gesperrt.
+class TaxRateButtons extends StatelessWidget {
+  const TaxRateButtons({super.key, required this.selected, this.onSelected});
+
+  final TaxRate selected;
+  final ValueChanged<TaxRate>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final rates = [
+      ...editableTaxRates,
+      if (selected == TaxRate.special) TaxRate.special,
+    ];
+    return Ltr(
+      child: Segmented<TaxRate>(
+        expand: true,
+        segments: [for (final r in rates) (r, '${r.percent} %')],
+        selected: selected,
+        keyFor: (r) => Key('tax-${r.percent}'),
+        onSelected: (r) => onSelected?.call(r),
+      ),
     );
   }
 }

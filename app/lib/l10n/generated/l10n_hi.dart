@@ -777,10 +777,6 @@ class L10nHi extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'नाम, फ़ोटो और नए आइटम मेनू फ़ाइल से आते हैं।';
-
-  @override
   String get itemsWriteFailed => 'यह नहीं हो पाया। कृपया फिर से कोशिश करें।';
 
   @override
@@ -790,6 +786,90 @@ class L10nHi extends L10n {
 
   @override
   String get itemsApply => 'लागू करें';
+
+  @override
+  String get itemsNewItem => 'नया आइटम';
+
+  @override
+  String get itemsNewCategory => 'कैटेगरी';
+
+  @override
+  String get itemsEditCategory => 'कैटेगरी बदलें';
+
+  @override
+  String get itemsName => 'नाम';
+
+  @override
+  String get itemsSave => 'सेव करें';
+
+  @override
+  String get itemsCreate => 'जोड़ें';
+
+  @override
+  String get itemsNext => 'आगे';
+
+  @override
+  String get itemsChangeName => 'नाम बदलें';
+
+  @override
+  String get itemsCategory => 'कैटेगरी';
+
+  @override
+  String get itemsRemove => 'आइटम हटाएँ';
+
+  @override
+  String itemsRemoved(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'हटाए गए आइटम ($count)',
+      one: 'हटाया गया आइटम ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'वापस लाएँ';
+
+  @override
+  String get itemsMoveTitle => 'किस कैटेगरी में?';
+
+  @override
+  String get categorySheetNewTitle => 'नई कैटेगरी';
+
+  @override
+  String get categorySheetEditTitle => 'कैटेगरी बदलें';
+
+  @override
+  String get categoryTicketTo => 'पर्ची कहाँ जाए';
+
+  @override
+  String get categoryTicketToHint =>
+      'यह इस काउंटर पर लागू है। सेटिंग्स में रसोई के अंदर भी बदल सकते हैं।';
+
+  @override
+  String get categoryRemove => 'कैटेगरी हटाएँ';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इसमें अभी $count आइटम हैं। कैटेगरी खाली होने पर ही हटा सकते हैं।',
+      one: 'इसमें अभी $count आइटम है। कैटेगरी खाली होने पर ही हटा सकते हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '$name हटाई गई';
+  }
 
   @override
   String get overviewTitle => 'सारांश';

@@ -761,9 +761,6 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile => '名称、照片和新商品来自菜单文件。';
-
-  @override
   String get itemsWriteFailed => '未成功，请重试。';
 
   @override
@@ -773,6 +770,87 @@ class L10nZh extends L10n {
 
   @override
   String get itemsApply => '确定';
+
+  @override
+  String get itemsNewItem => '新商品';
+
+  @override
+  String get itemsNewCategory => '分类';
+
+  @override
+  String get itemsEditCategory => '编辑分类';
+
+  @override
+  String get itemsName => '名称';
+
+  @override
+  String get itemsSave => '保存';
+
+  @override
+  String get itemsCreate => '添加';
+
+  @override
+  String get itemsNext => '下一步';
+
+  @override
+  String get itemsChangeName => '修改名称';
+
+  @override
+  String get itemsCategory => '分类';
+
+  @override
+  String get itemsRemove => '移除商品';
+
+  @override
+  String itemsRemoved(String name) {
+    return '已移除$name';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除的商品（$count）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => '恢复';
+
+  @override
+  String get itemsMoveTitle => '移到哪个分类？';
+
+  @override
+  String get categorySheetNewTitle => '新分类';
+
+  @override
+  String get categorySheetEditTitle => '编辑分类';
+
+  @override
+  String get categoryTicketTo => '出单到';
+
+  @override
+  String get categoryTicketToHint => '仅适用于这台收银机。也可在设置的“厨房”中修改。';
+
+  @override
+  String get categoryRemove => '移除分类';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中还有 $count 个商品。分类清空后才能移除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '已移除$name';
+  }
 
   @override
   String get overviewTitle => '概览';

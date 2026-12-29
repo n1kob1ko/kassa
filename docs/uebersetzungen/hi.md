@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Hindi zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Hindi zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | टैक्स दर | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | बिल बनाते समय विकल्प | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}। | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | नाम, फ़ोटो और नए आइटम मेनू फ़ाइल से आते हैं। | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | यह नहीं हो पाया। कृपया फिर से कोशिश करें। | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | नया दाम, अभी {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | लागू करें | Artikel: `itemsApply` |
+| Neuer Artikel | नया आइटम | Artikel: `itemsNewItem` |
+| Kategorie | कैटेगरी | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | कैटेगरी बदलें | Artikel: `itemsEditCategory` |
+| Name | नाम | Artikel: `itemsName` |
+| Speichern | सेव करें | Artikel: `itemsSave` |
+| Anlegen | जोड़ें | Artikel: `itemsCreate` |
+| Weiter | आगे | Artikel: `itemsNext` |
+| Name ändern | नाम बदलें | Artikel: `itemsChangeName` |
+| Kategorie | कैटेगरी | Artikel: `itemsCategory` |
+| Artikel entfernen | आइटम हटाएँ | Artikel: `itemsRemove` |
+| {name} entfernt | {name} हटाया गया | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, one{हटाया गया आइटम ({count})} other{हटाए गए आइटम ({count})}} | Artikel: `itemsRemovedList` |
+| Zurückholen | वापस लाएँ | Artikel: `itemsRestore` |
+| In welche Kategorie? | किस कैटेगरी में? | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | नई कैटेगरी | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | कैटेगरी बदलें | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | पर्ची कहाँ जाए | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | यह इस काउंटर पर लागू है। सेटिंग्स में रसोई के अंदर भी बदल सकते हैं। | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | कैटेगरी हटाएँ | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, one{इसमें अभी {count} आइटम है। कैटेगरी खाली होने पर ही हटा सकते हैं।} other{इसमें अभी {count} आइटम हैं। कैटेगरी खाली होने पर ही हटा सकते हैं।}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | {name} हटाई गई | Sonstiges: `categoryRemoved` |
+| Gast zahlt | ग्राहक देगा | Sonstiges: `tipGuestPays` |
+| Trinkgeld | टिप | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | बिना टिप | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | टर्मिनल पर {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | टिप {amount}? | Sonstiges: `tipConfirm` |
+| Ja, stimmt | हाँ, सही है | Sonstiges: `tipConfirmYes` |
+| Ändern | बदलें | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | रकम कुल से कम है। | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | पूरी रकम | Sonstiges: `splitWhole` |
+| Teil bar | कुछ कैश | Sonstiges: `splitPart` |
+| Bar-Teil | कैश हिस्सा | Sonstiges: `splitCashPart` |
+| Rest mit Karte | बाकी कार्ड से | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | कार्ड पर आगे {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | कैश हिस्सा डालें। | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | कार्ड से बाकी कम से कम {amount} हो। | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | कार्ड से पेमेंट नहीं हुआ। {amount} कैश वापस दें या फिर से कोशिश करें। | Sonstiges: `splitCardFailed` |
+| Rabatt | छूट | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | छूट इस पर: {what} | Sonstiges: `discountOn` |
+| ganzer Bon | पूरा बिल | Sonstiges: `discountWholeReceipt` |
+| Grund | कारण | Sonstiges: `discountReason` |
+| Stammgast | नियमित ग्राहक | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | स्टाफ | Sonstiges: `discountReasonStaff` |
+| Reklamation | शिकायत | Sonstiges: `discountReasonComplaint` |
+| Aktion | ऑफ़र | Sonstiges: `discountReasonPromotion` |
+| Einladung | मुफ़्त | Sonstiges: `discountReasonInvitation` |
+| Höhe | कितनी | Sonstiges: `discountHeight` |
+| Betrag | रकम | Sonstiges: `discountAmount` |
+| Neu | नया | Sonstiges: `discountNew` |
+| Entfernen | हटाएँ | Sonstiges: `discountRemove` |
+| Übernehmen | लागू करें | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | सिर्फ़ एक लाइन के लिए बिल में उस लाइन पर टैप करें। | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | छूट {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | कोई भी रकम | Sonstiges: `openAmountTitle` |
+| Betrag | रकम | Sonstiges: `openAmountAmount` |
+| Steuersatz | टैक्स दर | Sonstiges: `openAmountTax` |
+| Auf den Bon | बिल में जोड़ें | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | टैक्स दर चुनें | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | अन्य {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | वापसी | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | बिल में जोड़ें | Sonstiges: `depositReturnAdd` |
+| Verkaufen | बेचें | Sonstiges: `voucherSell` |
+| Prüfen | जाँचें | Sonstiges: `voucherCheck` |
+| Anderer Betrag | दूसरी रकम | Sonstiges: `voucherOther` |
+| Auf den Bon | बिल में जोड़ें | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | {min} से {max} तक | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | इस बिल का पेमेंट वाउचर से हो रहा है। | Sonstiges: `voucherNotWithRedeem` |
+| Code | कोड | Sonstiges: `voucherCode` |
+| Wert | मूल्य | Sonstiges: `voucherValue` |
+| Guthaben | बैलेंस | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | यह वाउचर Kassa में नहीं है। | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | यह नहीं हो पाया। कृपया फिर से करें। | Sonstiges: `voucherReadFailed` |
+| Gültig | मान्य | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | खत्म | Sonstiges: `voucherStateEmpty` |
+| Storniert | रद्द | Sonstiges: `voucherStateVoided` |
+| Überzogen | माइनस में | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | टेस्ट वाउचर | Sonstiges: `voucherIsTest` |
+| Verkauft | बेचा गया | Sonstiges: `voucherMoveSale` |
+| Eingelöst | इस्तेमाल हुआ | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | बिक्री रद्द | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | इस्तेमाल रद्द | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | अन्य एंट्री | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | वाउचर प्रिंट करें | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | वाउचर इस्तेमाल करें | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | देय राशि | Sonstiges: `voucherDue` |
+| Wird eingelöst | अभी इस्तेमाल | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | वाउचर में बाकी | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | {amount} इस्तेमाल करें | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | {amount} इस्तेमाल करें, बाकी {rest} | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | यह वाउचर खत्म हो चुका है। | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | यह वाउचर रद्द है। | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | यह टेस्ट वाउचर है। | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | यह वाउचर टेस्ट मोड में नहीं चलता। | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | यह वाउचर पहले से बिल पर है। | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | बैलेंस बदल गया है। कृपया फिर से देखें। | Sonstiges: `voucherChanged` |
+| Gutschein {code} | वाउचर {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | कंपनी को इनवॉइस | Sonstiges: `invoiceButton` |
+| Rechnung an | इनवॉइस किसके नाम | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | इनवॉइस प्रिंट करें | Sonstiges: `invoicePrint` |
+| Ändern | बदलें | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | इनवॉइस प्रिंट हुआ। | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 400 € से ऊपर: इनवॉइस में ग्राहक का नाम और पता चाहिए। | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | कंपनी ग्राहक चुनें | Sonstiges: `customerPickerTitle` |
+| Alle | सभी | Sonstiges: `customerAll` |
+| Neuer Kunde | नया ग्राहक | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | अभी कोई कंपनी ग्राहक सेव नहीं है। | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | इनवॉइस किसके नाम | Sonstiges: `customerFormTitle` |
+| Name der Firma | कंपनी का नाम | Sonstiges: `customerName` |
+| Straße und Hausnummer | गली और मकान नंबर | Sonstiges: `customerAddress1` |
+| PLZ und Ort | पिन कोड और शहर | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | VAT नंबर (अगर है) | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | कंपनी ग्राहक के रूप में सेव करें | Sonstiges: `customerKeep` |
+| Übernehmen | लागू करें | Sonstiges: `customerSave` |
+| Abbrechen | कैंसल | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | यह नहीं हो पाया। कृपया फिर से करें। | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | कृपया नाम डालें। | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | कृपया पता डालें। | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € से ऊपर इनवॉइस में ग्राहक का VAT नंबर चाहिए। | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | टेक्स्ट बहुत लंबा है। | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} ऑर्डर खुला है} other{{count} ऑर्डर खुले हैं}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | खोलें | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | बिलिंग पर वापस | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | कोर्स {number}: रुकें | Küchenbon: `kitchenCourseHold` |
 | ABRUF | अब बनाएँ | Küchenbon: `kitchenCall` |
 | {number}. Gang | कोर्स {number} | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | ग्राहक देगा | Sonstiges: `tipGuestPays` |
-| Trinkgeld | टिप | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | बिना टिप | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | टर्मिनल पर {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | टिप {amount}? | Sonstiges: `tipConfirm` |
-| Ja, stimmt | हाँ, सही है | Sonstiges: `tipConfirmYes` |
-| Ändern | बदलें | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | रकम कुल से कम है। | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | पूरी रकम | Sonstiges: `splitWhole` |
-| Teil bar | कुछ कैश | Sonstiges: `splitPart` |
-| Bar-Teil | कैश हिस्सा | Sonstiges: `splitCashPart` |
-| Rest mit Karte | बाकी कार्ड से | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | कार्ड पर आगे {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | कैश हिस्सा डालें। | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | कार्ड से बाकी कम से कम {amount} हो। | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | कार्ड से पेमेंट नहीं हुआ। {amount} कैश वापस दें या फिर से कोशिश करें। | Sonstiges: `splitCardFailed` |
-| Rabatt | छूट | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | छूट इस पर: {what} | Sonstiges: `discountOn` |
-| ganzer Bon | पूरा बिल | Sonstiges: `discountWholeReceipt` |
-| Grund | कारण | Sonstiges: `discountReason` |
-| Stammgast | नियमित ग्राहक | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | स्टाफ | Sonstiges: `discountReasonStaff` |
-| Reklamation | शिकायत | Sonstiges: `discountReasonComplaint` |
-| Aktion | ऑफ़र | Sonstiges: `discountReasonPromotion` |
-| Einladung | मुफ़्त | Sonstiges: `discountReasonInvitation` |
-| Höhe | कितनी | Sonstiges: `discountHeight` |
-| Betrag | रकम | Sonstiges: `discountAmount` |
-| Neu | नया | Sonstiges: `discountNew` |
-| Entfernen | हटाएँ | Sonstiges: `discountRemove` |
-| Übernehmen | लागू करें | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | सिर्फ़ एक लाइन के लिए बिल में उस लाइन पर टैप करें। | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | छूट {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | कोई भी रकम | Sonstiges: `openAmountTitle` |
-| Betrag | रकम | Sonstiges: `openAmountAmount` |
-| Steuersatz | टैक्स दर | Sonstiges: `openAmountTax` |
-| Auf den Bon | बिल में जोड़ें | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | टैक्स दर चुनें | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | अन्य {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | वापसी | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | बिल में जोड़ें | Sonstiges: `depositReturnAdd` |
-| Verkaufen | बेचें | Sonstiges: `voucherSell` |
-| Prüfen | जाँचें | Sonstiges: `voucherCheck` |
-| Anderer Betrag | दूसरी रकम | Sonstiges: `voucherOther` |
-| Auf den Bon | बिल में जोड़ें | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | {min} से {max} तक | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | इस बिल का पेमेंट वाउचर से हो रहा है। | Sonstiges: `voucherNotWithRedeem` |
-| Code | कोड | Sonstiges: `voucherCode` |
-| Wert | मूल्य | Sonstiges: `voucherValue` |
-| Guthaben | बैलेंस | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | यह वाउचर Kassa में नहीं है। | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | यह नहीं हो पाया। कृपया फिर से करें। | Sonstiges: `voucherReadFailed` |
-| Gültig | मान्य | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | खत्म | Sonstiges: `voucherStateEmpty` |
-| Storniert | रद्द | Sonstiges: `voucherStateVoided` |
-| Überzogen | माइनस में | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | टेस्ट वाउचर | Sonstiges: `voucherIsTest` |
-| Verkauft | बेचा गया | Sonstiges: `voucherMoveSale` |
-| Eingelöst | इस्तेमाल हुआ | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | बिक्री रद्द | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | इस्तेमाल रद्द | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | अन्य एंट्री | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | वाउचर प्रिंट करें | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | वाउचर इस्तेमाल करें | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | देय राशि | Sonstiges: `voucherDue` |
-| Wird eingelöst | अभी इस्तेमाल | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | वाउचर में बाकी | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | {amount} इस्तेमाल करें | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | {amount} इस्तेमाल करें, बाकी {rest} | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | यह वाउचर खत्म हो चुका है। | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | यह वाउचर रद्द है। | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | यह टेस्ट वाउचर है। | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | यह वाउचर टेस्ट मोड में नहीं चलता। | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | यह वाउचर पहले से बिल पर है। | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | बैलेंस बदल गया है। कृपया फिर से देखें। | Sonstiges: `voucherChanged` |
-| Gutschein {code} | वाउचर {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | कंपनी को इनवॉइस | Sonstiges: `invoiceButton` |
-| Rechnung an | इनवॉइस किसके नाम | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | इनवॉइस प्रिंट करें | Sonstiges: `invoicePrint` |
-| Ändern | बदलें | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | इनवॉइस प्रिंट हुआ। | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 400 € से ऊपर: इनवॉइस में ग्राहक का नाम और पता चाहिए। | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | कंपनी ग्राहक चुनें | Sonstiges: `customerPickerTitle` |
-| Alle | सभी | Sonstiges: `customerAll` |
-| Neuer Kunde | नया ग्राहक | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | अभी कोई कंपनी ग्राहक सेव नहीं है। | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | इनवॉइस किसके नाम | Sonstiges: `customerFormTitle` |
-| Name der Firma | कंपनी का नाम | Sonstiges: `customerName` |
-| Straße und Hausnummer | गली और मकान नंबर | Sonstiges: `customerAddress1` |
-| PLZ und Ort | पिन कोड और शहर | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | VAT नंबर (अगर है) | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | कंपनी ग्राहक के रूप में सेव करें | Sonstiges: `customerKeep` |
-| Übernehmen | लागू करें | Sonstiges: `customerSave` |
-| Abbrechen | कैंसल | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | यह नहीं हो पाया। कृपया फिर से करें। | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | कृपया नाम डालें। | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | कृपया पता डालें। | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € से ऊपर इनवॉइस में ग्राहक का VAT नंबर चाहिए। | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | टेक्स्ट बहुत लंबा है। | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} ऑर्डर खुला है} other{{count} ऑर्डर खुले हैं}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | खोलें | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | बिलिंग पर वापस | Sonstiges: `openOrdersBack` |
 
 ## Tische
 

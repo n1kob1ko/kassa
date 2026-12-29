@@ -46,11 +46,14 @@ void main() {
       (db.select(db.itemRows)..where((t) => t.id.equals(id))).getSingle();
 
   group('Bausteine', () {
-    test('newCatalogId: k- und 12 Zeichen aus a-z0-9, zwei sind verschieden', () {
-      final id = newCatalogId(Random(1));
-      expect(id, matches(RegExp(r'^k-[a-z0-9]{12}$')));
-      expect(newCatalogId(), isNot(newCatalogId()));
-    });
+    test(
+      'newCatalogId: k- und 12 Zeichen aus a-z0-9, zwei sind verschieden',
+      () {
+        final id = newCatalogId(Random(1));
+        expect(id, matches(RegExp(r'^k-[a-z0-9]{12}$')));
+        expect(newCatalogId(), isNot(newCatalogId()));
+      },
+    );
 
     test('cleanCatalogName kürzt, lehnt leer und über 60 Zeichen ab', () {
       expect(cleanCatalogName('  Mango Lassi '), 'Mango Lassi');
@@ -60,14 +63,27 @@ void main() {
     });
 
     test('usualTaxRate: häufigster, bei Gleichstand der höhere, leer 20', () {
-      Item i(TaxRate r) =>
-          Item(id: 'x', name: 'x', priceCents: 1, categoryId: 'k', taxRate: r, position: 0);
+      Item i(TaxRate r) => Item(
+        id: 'x',
+        name: 'x',
+        priceCents: 1,
+        categoryId: 'k',
+        taxRate: r,
+        position: 0,
+      );
       expect(usualTaxRate([]), TaxRate.normal);
       expect(
-        usualTaxRate([i(TaxRate.reduced1), i(TaxRate.reduced1), i(TaxRate.normal)]),
+        usualTaxRate([
+          i(TaxRate.reduced1),
+          i(TaxRate.reduced1),
+          i(TaxRate.normal),
+        ]),
         TaxRate.reduced1,
       );
-      expect(usualTaxRate([i(TaxRate.reduced1), i(TaxRate.reduced2)]), TaxRate.reduced2);
+      expect(
+        usualTaxRate([i(TaxRate.reduced1), i(TaxRate.reduced2)]),
+        TaxRate.reduced2,
+      );
     });
   });
 
@@ -95,8 +111,16 @@ void main() {
 
     test('createItem lehnt leeren Namen, negativen Preis und unbekannte '
         'oder entfernte Kategorie ab', () async {
-      Future<String> make({String name = 'X', int cents = 1, String cat = 'bowls'}) =>
-          repo.createItem(name: name, priceCents: cents, categoryId: cat, taxRate: TaxRate.normal);
+      Future<String> make({
+        String name = 'X',
+        int cents = 1,
+        String cat = 'bowls',
+      }) => repo.createItem(
+        name: name,
+        priceCents: cents,
+        categoryId: cat,
+        taxRate: TaxRate.normal,
+      );
       await expectLater(make(name: ' '), throwsArgumentError);
       await expectLater(make(cents: -1), throwsArgumentError);
       await expectLater(make(cents: 10000000), throwsArgumentError);
@@ -106,26 +130,43 @@ void main() {
       await expectLater(make(cat: k), throwsArgumentError);
     });
 
-    test('updateItem: Name, Satz, Kategorie, entfernen und zurückholen', () async {
-      await repo.updateItem('cola', name: 'Cola Zero', taxRate: TaxRate.reduced1, categoryId: 'snacks');
-      var item = (await repo.current())!.item('cola');
-      expect((item.name, item.taxRate, item.categoryId), ('Cola Zero', TaxRate.reduced1, 'snacks'));
+    test(
+      'updateItem: Name, Satz, Kategorie, entfernen und zurückholen',
+      () async {
+        await repo.updateItem(
+          'cola',
+          name: 'Cola Zero',
+          taxRate: TaxRate.reduced1,
+          categoryId: 'snacks',
+        );
+        var item = (await repo.current())!.item('cola');
+        expect(
+          (item.name, item.taxRate, item.categoryId),
+          ('Cola Zero', TaxRate.reduced1, 'snacks'),
+        );
 
-      await repo.updateItem('cola', archived: true);
-      expect((await repo.current())!.items.any((i) => i.id == 'cola'), isFalse);
-      expect(
-        (await repo.watchArchivedItems('snacks').first).map((a) => a.id),
-        ['cola'],
-      );
-      await repo.updateItem('cola', archived: false);
-      item = (await repo.current())!.item('cola');
-      expect(item.categoryId, 'snacks');
-      expect(await repo.watchArchivedItems('snacks').first, isEmpty);
-    });
+        await repo.updateItem('cola', archived: true);
+        expect(
+          (await repo.current())!.items.any((i) => i.id == 'cola'),
+          isFalse,
+        );
+        expect(
+          (await repo.watchArchivedItems('snacks').first).map((a) => a.id),
+          ['cola'],
+        );
+        await repo.updateItem('cola', archived: false);
+        item = (await repo.current())!.item('cola');
+        expect(item.categoryId, 'snacks');
+        expect(await repo.watchArchivedItems('snacks').first, isEmpty);
+      },
+    );
 
     test('updateItem: leerer Name und unbekannte Kategorie werfen', () async {
       await expectLater(repo.updateItem('cola', name: ''), throwsArgumentError);
-      await expectLater(repo.updateItem('cola', categoryId: 'nix'), throwsArgumentError);
+      await expectLater(
+        repo.updateItem('cola', categoryId: 'nix'),
+        throwsArgumentError,
+      );
     });
 
     test('Kategorie: anlegen am Ende, umbenennen, entfernen nur ohne aktive '
@@ -135,9 +176,17 @@ void main() {
       expect(c.categories.last.id, k);
       expect(c.categories.last.name, 'Desserts');
       await repo.updateCategory(k, name: 'Nachspeisen');
-      final id = await repo.createItem(name: 'Eis', priceCents: 300, categoryId: k, taxRate: TaxRate.reduced1);
+      final id = await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: k,
+        taxRate: TaxRate.reduced1,
+      );
       expect(await repo.activeItemCount(k), 1);
-      await expectLater(repo.updateCategory(k, archived: true), throwsStateError);
+      await expectLater(
+        repo.updateCategory(k, archived: true),
+        throwsStateError,
+      );
       await repo.updateItem(id, archived: true);
       await repo.updateCategory(k, archived: true);
       c = (await repo.current())!;
@@ -147,11 +196,25 @@ void main() {
     test('Einspielen der Datei: Selbstangelegtes bleibt, auch eine '
         'Kategorie der Datei mit aktivem Kassa-Artikel', () async {
       final k = await repo.createCategory('Desserts');
-      final eis = await repo.createItem(name: 'Eis', priceCents: 300, categoryId: k, taxRate: TaxRate.reduced1);
-      final lassi = await repo.createItem(name: 'Lassi', priceCents: 450, categoryId: 'getraenke', taxRate: TaxRate.normal);
+      final eis = await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: k,
+        taxRate: TaxRate.reduced1,
+      );
+      final lassi = await repo.createItem(
+        name: 'Lassi',
+        priceCents: 450,
+        categoryId: 'getraenke',
+        taxRate: TaxRate.normal,
+      );
       final json = jsonDecode(demo) as Map<String, dynamic>;
-      (json['kategorien'] as List).removeWhere((x) => (x as Map)['id'] == 'getraenke');
-      (json['artikel'] as List).removeWhere((x) => (x as Map)['kategorie'] == 'getraenke');
+      (json['kategorien'] as List).removeWhere(
+        (x) => (x as Map)['id'] == 'getraenke',
+      );
+      (json['artikel'] as List).removeWhere(
+        (x) => (x as Map)['kategorie'] == 'getraenke',
+      );
       await repo.importCatalog(parseMenuFile(jsonEncode(json)));
       final c = (await repo.current())!;
       expect(c.items.map((i) => i.id), containsAll([eis, lassi]));
@@ -166,7 +229,12 @@ void main() {
     test('neue Kategorie und Artikel: category_create vor item_create; '
         'das Paket trägt den Stand der Zeile beim Senden', () async {
       final k = await repo.createCategory('Desserts');
-      final id = await repo.createItem(name: 'Eis', priceCents: 300, categoryId: k, taxRate: TaxRate.reduced1);
+      final id = await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: k,
+        taxRate: TaxRate.reduced1,
+      );
       // Vor dem Senden noch geändert: das Anlegen sendet den neuen Preis mit,
       // die Änderung geht zusätzlich als item_change.
       await repo.updateItem(id, priceCents: 350);
@@ -204,9 +272,19 @@ void main() {
     test('Name, Satz, Kategorie, entfernen gehen als item_change; derselbe '
         'Wert schreibt nichts', () async {
       final same = (await repo.current())!.item('cola');
-      await repo.updateItem('cola', name: ' ${same.name} ', taxRate: same.taxRate);
+      await repo.updateItem(
+        'cola',
+        name: ' ${same.name} ',
+        taxRate: same.taxRate,
+      );
       expect(await pending(), isEmpty);
-      await repo.updateItem('cola', name: 'Cola Zero', taxRate: TaxRate.reduced1, categoryId: 'snacks', archived: true);
+      await repo.updateItem(
+        'cola',
+        name: 'Cola Zero',
+        taxRate: TaxRate.reduced1,
+        categoryId: 'snacks',
+        archived: true,
+      );
       expect(await pending(), [
         ('item_change', 'cola', 'name', '"Cola Zero"'),
         ('item_change', 'cola', 'taxPercent', '10'),
@@ -237,25 +315,47 @@ void main() {
 
     test('clearItemChanges wirft auch Anlegen und Kategorien weg', () async {
       final k = await repo.createCategory('Desserts');
-      await repo.createItem(name: 'Eis', priceCents: 300, categoryId: k, taxRate: TaxRate.reduced1);
+      await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: k,
+        taxRate: TaxRate.reduced1,
+      );
       await repo.updateCategory('getraenke', name: 'Drinks');
       await outbox.clearItemChanges();
       expect(await pending(), isEmpty);
     });
 
-    test('ein gelöschter neuer Artikel (Zeile weg) wird nicht gesendet', () async {
-      final id = await repo.createItem(name: 'Eis', priceCents: 300, categoryId: 'suesses', taxRate: TaxRate.reduced1);
-      await (db.delete(db.itemRows)..where((t) => t.id.equals(id))).go();
-      final e = (await outbox.nextBatch()).single;
-      expect(await PushPayloads(db).build(e), isNull);
-    });
+    test(
+      'ein gelöschter neuer Artikel (Zeile weg) wird nicht gesendet',
+      () async {
+        final id = await repo.createItem(
+          name: 'Eis',
+          priceCents: 300,
+          categoryId: 'suesses',
+          taxRate: TaxRate.reduced1,
+        );
+        await (db.delete(db.itemRows)..where((t) => t.id.equals(id))).go();
+        final e = (await outbox.nextBatch()).single;
+        expect(await PushPayloads(db).build(e), isNull);
+      },
+    );
   });
 
   test('origin bleibt beim Einfügen ohne Angabe menu', () async {
-    await db.into(db.categoryRows).insert(
-      CategoryRowsCompanion.insert(id: 'x', name: 'X', position: 9, archived: const Value(false)),
-    );
-    final row = await (db.select(db.categoryRows)..where((t) => t.id.equals('x'))).getSingle();
+    await db
+        .into(db.categoryRows)
+        .insert(
+          CategoryRowsCompanion.insert(
+            id: 'x',
+            name: 'X',
+            position: 9,
+            archived: const Value(false),
+          ),
+        );
+    final row = await (db.select(
+      db.categoryRows,
+    )..where((t) => t.id.equals('x'))).getSingle();
     expect(row.origin, 'menu');
   });
 }

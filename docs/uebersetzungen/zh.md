@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | 税率 | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | 点单时的选项 | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}。 | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | 名称、照片和新商品来自菜单文件。 | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | 未成功，请重试。 | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | 新价格，原价 {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | 确定 | Artikel: `itemsApply` |
+| Neuer Artikel | 新商品 | Artikel: `itemsNewItem` |
+| Kategorie | 分类 | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | 编辑分类 | Artikel: `itemsEditCategory` |
+| Name | 名称 | Artikel: `itemsName` |
+| Speichern | 保存 | Artikel: `itemsSave` |
+| Anlegen | 添加 | Artikel: `itemsCreate` |
+| Weiter | 下一步 | Artikel: `itemsNext` |
+| Name ändern | 修改名称 | Artikel: `itemsChangeName` |
+| Kategorie | 分类 | Artikel: `itemsCategory` |
+| Artikel entfernen | 移除商品 | Artikel: `itemsRemove` |
+| {name} entfernt | 已移除{name} | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, other{已移除的商品（{count}）}} | Artikel: `itemsRemovedList` |
+| Zurückholen | 恢复 | Artikel: `itemsRestore` |
+| In welche Kategorie? | 移到哪个分类？ | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | 新分类 | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | 编辑分类 | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | 出单到 | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | 仅适用于这台收银机。也可在设置的“厨房”中修改。 | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | 移除分类 | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, other{其中还有 {count} 个商品。分类清空后才能移除。}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | 已移除{name} | Sonstiges: `categoryRemoved` |
+| Gast zahlt | 顾客支付 | Sonstiges: `tipGuestPays` |
+| Trinkgeld | 小费 | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | 不加小费 | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | 去终端收款 {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | 小费 {amount}？ | Sonstiges: `tipConfirm` |
+| Ja, stimmt | 是的，没错 | Sonstiges: `tipConfirmYes` |
+| Ändern | 修改 | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | 金额小于应付总额。 | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | 全额 | Sonstiges: `splitWhole` |
+| Teil bar | 部分现金 | Sonstiges: `splitPart` |
+| Bar-Teil | 现金部分 | Sonstiges: `splitCashPart` |
+| Rest mit Karte | 其余刷卡 | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | 继续刷卡 {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | 请输入现金部分。 | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | 刷卡部分至少 {amount}。 | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | 刷卡未付款。请退还现金 {amount} 或再试一次。 | Sonstiges: `splitCardFailed` |
+| Rabatt | 折扣 | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | 折扣对象：{what} | Sonstiges: `discountOn` |
+| ganzer Bon | 整张小票 | Sonstiges: `discountWholeReceipt` |
+| Grund | 原因 | Sonstiges: `discountReason` |
+| Stammgast | 常客 | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | 员工 | Sonstiges: `discountReasonStaff` |
+| Reklamation | 投诉 | Sonstiges: `discountReasonComplaint` |
+| Aktion | 促销 | Sonstiges: `discountReasonPromotion` |
+| Einladung | 请客 | Sonstiges: `discountReasonInvitation` |
+| Höhe | 幅度 | Sonstiges: `discountHeight` |
+| Betrag | 金额 | Sonstiges: `discountAmount` |
+| Neu | 新价 | Sonstiges: `discountNew` |
+| Entfernen | 移除 | Sonstiges: `discountRemove` |
+| Übernehmen | 应用 | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | 只给一行打折：点小票上的那一行。 | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | 折扣 {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | 自定义金额 | Sonstiges: `openAmountTitle` |
+| Betrag | 金额 | Sonstiges: `openAmountAmount` |
+| Steuersatz | 税率 | Sonstiges: `openAmountTax` |
+| Auf den Bon | 加入小票 | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | 请选择税率 | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | 杂项 {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | 退还 | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | 加入小票 | Sonstiges: `depositReturnAdd` |
+| Verkaufen | 出售 | Sonstiges: `voucherSell` |
+| Prüfen | 查询 | Sonstiges: `voucherCheck` |
+| Anderer Betrag | 其他金额 | Sonstiges: `voucherOther` |
+| Auf den Bon | 加入小票 | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | {min} 至 {max} | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | 此小票正在用礼券支付。 | Sonstiges: `voucherNotWithRedeem` |
+| Code | 券码 | Sonstiges: `voucherCode` |
+| Wert | 面值 | Sonstiges: `voucherValue` |
+| Guthaben | 余额 | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | 收银系统里没有这张礼券。 | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | 未成功，请重试。 | Sonstiges: `voucherReadFailed` |
+| Gültig | 有效 | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | 已用完 | Sonstiges: `voucherStateEmpty` |
+| Storniert | 已作废 | Sonstiges: `voucherStateVoided` |
+| Überzogen | 已透支 | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | 测试礼券 | Sonstiges: `voucherIsTest` |
+| Verkauft | 售出 | Sonstiges: `voucherMoveSale` |
+| Eingelöst | 已使用 | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | 销售已作废 | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | 使用已作废 | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | 其他记录 | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | 打印礼券 | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | 使用礼券 | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | 应付 | Sonstiges: `voucherDue` |
+| Wird eingelöst | 本次使用 | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | 礼券剩余 | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | 使用 {amount} | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | 使用 {amount}，还需支付 {rest} | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | 这张礼券已用完。 | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | 这张礼券已作废。 | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | 这是一张测试礼券。 | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | 这张礼券在测试模式下无效。 | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | 这张礼券已在小票上。 | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | 余额已变动，请再看一遍。 | Sonstiges: `voucherChanged` |
+| Gutschein {code} | 礼券 {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | 企业发票 | Sonstiges: `invoiceButton` |
+| Rechnung an | 发票抬头 | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | 打印发票 | Sonstiges: `invoicePrint` |
+| Ändern | 修改 | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | 发票已打印。 | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 超过 400 €：发票需要客户的名称和地址。 | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | 选择企业客户 | Sonstiges: `customerPickerTitle` |
+| Alle | 全部 | Sonstiges: `customerAll` |
+| Neuer Kunde | 新客户 | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | 还没有保存的企业客户。 | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | 发票收件人 | Sonstiges: `customerFormTitle` |
+| Name der Firma | 公司名称 | Sonstiges: `customerName` |
+| Straße und Hausnummer | 街道和门牌号 | Sonstiges: `customerAddress1` |
+| PLZ und Ort | 邮编和城市 | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | 增值税号（如有） | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | 保存为企业客户 | Sonstiges: `customerKeep` |
+| Übernehmen | 确定 | Sonstiges: `customerSave` |
+| Abbrechen | 取消 | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | 未成功，请重试。 | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | 请输入名称。 | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | 请输入地址。 | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | 超过 10,000 € 时，发票需要客户的增值税号。 | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | 文字太长。 | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, other{{count} 个订单未结}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | 打开 | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | 返回收银 | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | 第{number}道：等叫 | Küchenbon: `kitchenCourseHold` |
 | ABRUF | 起菜 | Küchenbon: `kitchenCall` |
 | {number}. Gang | 第{number}道 | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | 顾客支付 | Sonstiges: `tipGuestPays` |
-| Trinkgeld | 小费 | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | 不加小费 | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | 去终端收款 {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | 小费 {amount}？ | Sonstiges: `tipConfirm` |
-| Ja, stimmt | 是的，没错 | Sonstiges: `tipConfirmYes` |
-| Ändern | 修改 | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | 金额小于应付总额。 | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | 全额 | Sonstiges: `splitWhole` |
-| Teil bar | 部分现金 | Sonstiges: `splitPart` |
-| Bar-Teil | 现金部分 | Sonstiges: `splitCashPart` |
-| Rest mit Karte | 其余刷卡 | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | 继续刷卡 {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | 请输入现金部分。 | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | 刷卡部分至少 {amount}。 | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | 刷卡未付款。请退还现金 {amount} 或再试一次。 | Sonstiges: `splitCardFailed` |
-| Rabatt | 折扣 | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | 折扣对象：{what} | Sonstiges: `discountOn` |
-| ganzer Bon | 整张小票 | Sonstiges: `discountWholeReceipt` |
-| Grund | 原因 | Sonstiges: `discountReason` |
-| Stammgast | 常客 | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | 员工 | Sonstiges: `discountReasonStaff` |
-| Reklamation | 投诉 | Sonstiges: `discountReasonComplaint` |
-| Aktion | 促销 | Sonstiges: `discountReasonPromotion` |
-| Einladung | 请客 | Sonstiges: `discountReasonInvitation` |
-| Höhe | 幅度 | Sonstiges: `discountHeight` |
-| Betrag | 金额 | Sonstiges: `discountAmount` |
-| Neu | 新价 | Sonstiges: `discountNew` |
-| Entfernen | 移除 | Sonstiges: `discountRemove` |
-| Übernehmen | 应用 | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | 只给一行打折：点小票上的那一行。 | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | 折扣 {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | 自定义金额 | Sonstiges: `openAmountTitle` |
-| Betrag | 金额 | Sonstiges: `openAmountAmount` |
-| Steuersatz | 税率 | Sonstiges: `openAmountTax` |
-| Auf den Bon | 加入小票 | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | 请选择税率 | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | 杂项 {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | 退还 | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | 加入小票 | Sonstiges: `depositReturnAdd` |
-| Verkaufen | 出售 | Sonstiges: `voucherSell` |
-| Prüfen | 查询 | Sonstiges: `voucherCheck` |
-| Anderer Betrag | 其他金额 | Sonstiges: `voucherOther` |
-| Auf den Bon | 加入小票 | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | {min} 至 {max} | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | 此小票正在用礼券支付。 | Sonstiges: `voucherNotWithRedeem` |
-| Code | 券码 | Sonstiges: `voucherCode` |
-| Wert | 面值 | Sonstiges: `voucherValue` |
-| Guthaben | 余额 | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | 收银系统里没有这张礼券。 | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | 未成功，请重试。 | Sonstiges: `voucherReadFailed` |
-| Gültig | 有效 | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | 已用完 | Sonstiges: `voucherStateEmpty` |
-| Storniert | 已作废 | Sonstiges: `voucherStateVoided` |
-| Überzogen | 已透支 | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | 测试礼券 | Sonstiges: `voucherIsTest` |
-| Verkauft | 售出 | Sonstiges: `voucherMoveSale` |
-| Eingelöst | 已使用 | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | 销售已作废 | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | 使用已作废 | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | 其他记录 | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | 打印礼券 | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | 使用礼券 | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | 应付 | Sonstiges: `voucherDue` |
-| Wird eingelöst | 本次使用 | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | 礼券剩余 | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | 使用 {amount} | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | 使用 {amount}，还需支付 {rest} | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | 这张礼券已用完。 | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | 这张礼券已作废。 | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | 这是一张测试礼券。 | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | 这张礼券在测试模式下无效。 | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | 这张礼券已在小票上。 | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | 余额已变动，请再看一遍。 | Sonstiges: `voucherChanged` |
-| Gutschein {code} | 礼券 {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | 企业发票 | Sonstiges: `invoiceButton` |
-| Rechnung an | 发票抬头 | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | 打印发票 | Sonstiges: `invoicePrint` |
-| Ändern | 修改 | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | 发票已打印。 | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 超过 400 €：发票需要客户的名称和地址。 | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | 选择企业客户 | Sonstiges: `customerPickerTitle` |
-| Alle | 全部 | Sonstiges: `customerAll` |
-| Neuer Kunde | 新客户 | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | 还没有保存的企业客户。 | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | 发票收件人 | Sonstiges: `customerFormTitle` |
-| Name der Firma | 公司名称 | Sonstiges: `customerName` |
-| Straße und Hausnummer | 街道和门牌号 | Sonstiges: `customerAddress1` |
-| PLZ und Ort | 邮编和城市 | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | 增值税号（如有） | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | 保存为企业客户 | Sonstiges: `customerKeep` |
-| Übernehmen | 确定 | Sonstiges: `customerSave` |
-| Abbrechen | 取消 | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | 未成功，请重试。 | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | 请输入名称。 | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | 请输入地址。 | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | 超过 10,000 € 时，发票需要客户的增值税号。 | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | 文字太长。 | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, other{{count} 个订单未结}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | 打开 | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | 返回收银 | Sonstiges: `openOrdersBack` |
 
 ## Tische
 

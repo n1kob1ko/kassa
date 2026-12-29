@@ -782,10 +782,6 @@ class L10nDe extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei.';
-
-  @override
   String get itemsWriteFailed =>
       'Das hat nicht geklappt. Bitte nochmal versuchen.';
 
@@ -796,6 +792,91 @@ class L10nDe extends L10n {
 
   @override
   String get itemsApply => 'Übernehmen';
+
+  @override
+  String get itemsNewItem => 'Neuer Artikel';
+
+  @override
+  String get itemsNewCategory => 'Kategorie';
+
+  @override
+  String get itemsEditCategory => 'Kategorie bearbeiten';
+
+  @override
+  String get itemsName => 'Name';
+
+  @override
+  String get itemsSave => 'Speichern';
+
+  @override
+  String get itemsCreate => 'Anlegen';
+
+  @override
+  String get itemsNext => 'Weiter';
+
+  @override
+  String get itemsChangeName => 'Name ändern';
+
+  @override
+  String get itemsCategory => 'Kategorie';
+
+  @override
+  String get itemsRemove => 'Artikel entfernen';
+
+  @override
+  String itemsRemoved(String name) {
+    return '$name entfernt';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Entfernte Artikel ($count)',
+      one: 'Entfernter Artikel (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'Zurückholen';
+
+  @override
+  String get itemsMoveTitle => 'In welche Kategorie?';
+
+  @override
+  String get categorySheetNewTitle => 'Neue Kategorie';
+
+  @override
+  String get categorySheetEditTitle => 'Kategorie bearbeiten';
+
+  @override
+  String get categoryTicketTo => 'Bon geht an';
+
+  @override
+  String get categoryTicketToHint =>
+      'Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche.';
+
+  @override
+  String get categoryRemove => 'Kategorie entfernen';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Darin stehen noch $count Artikel. Entfernen geht erst, wenn die Kategorie leer ist.',
+      one: 'Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '$name entfernt';
+  }
 
   @override
   String get overviewTitle => 'Übersicht';

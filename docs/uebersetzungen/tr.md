@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | KDV oranı | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | Fişe eklerken seçenekler | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}. | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | Adlar, fotoğraflar ve yeni ürünler menü dosyasından gelir. | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | Olmadı. Lütfen tekrar deneyin. | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | Yeni fiyat, şu an {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | Uygula | Artikel: `itemsApply` |
+| Neuer Artikel | Yeni ürün | Artikel: `itemsNewItem` |
+| Kategorie | Kategori | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | Kategoriyi düzenle | Artikel: `itemsEditCategory` |
+| Name | Ad | Artikel: `itemsName` |
+| Speichern | Kaydet | Artikel: `itemsSave` |
+| Anlegen | Ekle | Artikel: `itemsCreate` |
+| Weiter | İleri | Artikel: `itemsNext` |
+| Name ändern | Adı değiştir | Artikel: `itemsChangeName` |
+| Kategorie | Kategori | Artikel: `itemsCategory` |
+| Artikel entfernen | Ürünü kaldır | Artikel: `itemsRemove` |
+| {name} entfernt | {name} kaldırıldı | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, one{Kaldırılan ürün (1)} other{Kaldırılan ürünler ({count})}} | Artikel: `itemsRemovedList` |
+| Zurückholen | Geri al | Artikel: `itemsRestore` |
+| In welche Kategorie? | Hangi kategoriye? | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | Yeni kategori | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | Kategoriyi düzenle | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | Fiş nereye gider | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | Bu kasa için geçerlidir. Ayarlar’da Mutfak bölümünden de değiştirilebilir. | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | Kategoriyi kaldır | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, one{İçinde hâlâ 1 ürün var. Kategori boş olunca kaldırılabilir.} other{İçinde hâlâ {count} ürün var. Kategori boş olunca kaldırılabilir.}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | {name} kaldırıldı | Sonstiges: `categoryRemoved` |
+| Gast zahlt | Misafir öder | Sonstiges: `tipGuestPays` |
+| Trinkgeld | Bahşiş | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | Bahşişsiz | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | Terminale {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | Bahşiş {amount}? | Sonstiges: `tipConfirm` |
+| Ja, stimmt | Evet, doğru | Sonstiges: `tipConfirmYes` |
+| Ändern | Değiştir | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | Tutar toplamdan küçük. | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | Tam tutar | Sonstiges: `splitWhole` |
+| Teil bar | Kısmen nakit | Sonstiges: `splitPart` |
+| Bar-Teil | Nakit kısmı | Sonstiges: `splitCashPart` |
+| Rest mit Karte | Kalanı kartla | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | Karta geç {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | Nakit kısmını girin. | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | Kartla kalan en az {amount}. | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Kart ödenmedi. {amount} nakit iade edin veya tekrar deneyin. | Sonstiges: `splitCardFailed` |
+| Rabatt | İndirim | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | İndirim: {what} | Sonstiges: `discountOn` |
+| ganzer Bon | tüm fiş | Sonstiges: `discountWholeReceipt` |
+| Grund | Neden | Sonstiges: `discountReason` |
+| Stammgast | Müdavim | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | Personel | Sonstiges: `discountReasonStaff` |
+| Reklamation | Şikayet | Sonstiges: `discountReasonComplaint` |
+| Aktion | Kampanya | Sonstiges: `discountReasonPromotion` |
+| Einladung | İkram | Sonstiges: `discountReasonInvitation` |
+| Höhe | Ne kadar | Sonstiges: `discountHeight` |
+| Betrag | Tutar | Sonstiges: `discountAmount` |
+| Neu | Yeni | Sonstiges: `discountNew` |
+| Entfernen | Kaldır | Sonstiges: `discountRemove` |
+| Übernehmen | Uygula | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | Tek bir satır için fişteki satıra dokunun. | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | İndirim {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | Serbest tutar | Sonstiges: `openAmountTitle` |
+| Betrag | Tutar | Sonstiges: `openAmountAmount` |
+| Steuersatz | KDV oranı | Sonstiges: `openAmountTax` |
+| Auf den Bon | Fişe ekle | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | Vergi oranı seçin | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | Çeşitli {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | İade | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | Fişe ekle | Sonstiges: `depositReturnAdd` |
+| Verkaufen | Sat | Sonstiges: `voucherSell` |
+| Prüfen | Kontrol et | Sonstiges: `voucherCheck` |
+| Anderer Betrag | Başka tutar | Sonstiges: `voucherOther` |
+| Auf den Bon | Fişe ekle | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | {min} ile {max} arası | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | Bu fiş bir hediye çekiyle ödeniyor. | Sonstiges: `voucherNotWithRedeem` |
+| Code | Kod | Sonstiges: `voucherCode` |
+| Wert | Değer | Sonstiges: `voucherValue` |
+| Guthaben | Bakiye | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | Kasa bu hediye çekini tanımıyor. | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | Olmadı. Lütfen tekrar deneyin. | Sonstiges: `voucherReadFailed` |
+| Gültig | Geçerli | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | Bitti | Sonstiges: `voucherStateEmpty` |
+| Storniert | İptal edildi | Sonstiges: `voucherStateVoided` |
+| Überzogen | Eksi bakiye | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | Test hediye çeki | Sonstiges: `voucherIsTest` |
+| Verkauft | Satıldı | Sonstiges: `voucherMoveSale` |
+| Eingelöst | Kullanıldı | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | Satış iptal edildi | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | Kullanım iptal edildi | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | Diğer kayıt | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | Hediye çekini yazdır | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | Hediye çeki kullan | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | Ödenecek | Sonstiges: `voucherDue` |
+| Wird eingelöst | Kullanılacak | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | Çekte kalan | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | {amount} kullan | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | {amount} kullan, kalan {rest} | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | Bu hediye çeki bitti. | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | Bu hediye çeki iptal edildi. | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | Bu bir test hediye çeki. | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | Bu hediye çeki test modunda geçerli değil. | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | Bu hediye çeki zaten fişte. | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | Bakiye değişti. Lütfen tekrar kontrol edin. | Sonstiges: `voucherChanged` |
+| Gutschein {code} | Hediye çeki {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | Şirkete fatura | Sonstiges: `invoiceButton` |
+| Rechnung an | Fatura alıcısı | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | Faturayı yazdır | Sonstiges: `invoicePrint` |
+| Ändern | Değiştir | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | Fatura yazdırıldı. | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 400 € üzeri: Fatura için müşterinin adı ve adresi gerekir. | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | Kurumsal müşteri seç | Sonstiges: `customerPickerTitle` |
+| Alle | Tümü | Sonstiges: `customerAll` |
+| Neuer Kunde | Yeni müşteri | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | Henüz kayıtlı kurumsal müşteri yok. | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | Fatura bilgileri | Sonstiges: `customerFormTitle` |
+| Name der Firma | Şirket adı | Sonstiges: `customerName` |
+| Straße und Hausnummer | Sokak ve numara | Sonstiges: `customerAddress1` |
+| PLZ und Ort | Posta kodu ve şehir | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | KDV numarası (varsa) | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | Kurumsal müşteri olarak kaydet | Sonstiges: `customerKeep` |
+| Übernehmen | Uygula | Sonstiges: `customerSave` |
+| Abbrechen | Vazgeç | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | Olmadı. Lütfen tekrar deneyin. | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | Lütfen adı girin. | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | Lütfen adresi girin. | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € üzerinde faturada müşterinin KDV numarası gerekir. | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | Metin çok uzun. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} sipariş açık} other{{count} sipariş açık}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | Aç | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | Kasaya dön | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | {number}. SERVİS: BEKLET | Küchenbon: `kitchenCourseHold` |
 | ABRUF | HAZIRLA | Küchenbon: `kitchenCall` |
 | {number}. Gang | {number}. servis | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | Misafir öder | Sonstiges: `tipGuestPays` |
-| Trinkgeld | Bahşiş | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | Bahşişsiz | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | Terminale {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | Bahşiş {amount}? | Sonstiges: `tipConfirm` |
-| Ja, stimmt | Evet, doğru | Sonstiges: `tipConfirmYes` |
-| Ändern | Değiştir | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | Tutar toplamdan küçük. | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | Tam tutar | Sonstiges: `splitWhole` |
-| Teil bar | Kısmen nakit | Sonstiges: `splitPart` |
-| Bar-Teil | Nakit kısmı | Sonstiges: `splitCashPart` |
-| Rest mit Karte | Kalanı kartla | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | Karta geç {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | Nakit kısmını girin. | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | Kartla kalan en az {amount}. | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Kart ödenmedi. {amount} nakit iade edin veya tekrar deneyin. | Sonstiges: `splitCardFailed` |
-| Rabatt | İndirim | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | İndirim: {what} | Sonstiges: `discountOn` |
-| ganzer Bon | tüm fiş | Sonstiges: `discountWholeReceipt` |
-| Grund | Neden | Sonstiges: `discountReason` |
-| Stammgast | Müdavim | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | Personel | Sonstiges: `discountReasonStaff` |
-| Reklamation | Şikayet | Sonstiges: `discountReasonComplaint` |
-| Aktion | Kampanya | Sonstiges: `discountReasonPromotion` |
-| Einladung | İkram | Sonstiges: `discountReasonInvitation` |
-| Höhe | Ne kadar | Sonstiges: `discountHeight` |
-| Betrag | Tutar | Sonstiges: `discountAmount` |
-| Neu | Yeni | Sonstiges: `discountNew` |
-| Entfernen | Kaldır | Sonstiges: `discountRemove` |
-| Übernehmen | Uygula | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | Tek bir satır için fişteki satıra dokunun. | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | İndirim {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | Serbest tutar | Sonstiges: `openAmountTitle` |
-| Betrag | Tutar | Sonstiges: `openAmountAmount` |
-| Steuersatz | KDV oranı | Sonstiges: `openAmountTax` |
-| Auf den Bon | Fişe ekle | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | Vergi oranı seçin | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | Çeşitli {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | İade | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | Fişe ekle | Sonstiges: `depositReturnAdd` |
-| Verkaufen | Sat | Sonstiges: `voucherSell` |
-| Prüfen | Kontrol et | Sonstiges: `voucherCheck` |
-| Anderer Betrag | Başka tutar | Sonstiges: `voucherOther` |
-| Auf den Bon | Fişe ekle | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | {min} ile {max} arası | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | Bu fiş bir hediye çekiyle ödeniyor. | Sonstiges: `voucherNotWithRedeem` |
-| Code | Kod | Sonstiges: `voucherCode` |
-| Wert | Değer | Sonstiges: `voucherValue` |
-| Guthaben | Bakiye | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | Kasa bu hediye çekini tanımıyor. | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | Olmadı. Lütfen tekrar deneyin. | Sonstiges: `voucherReadFailed` |
-| Gültig | Geçerli | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | Bitti | Sonstiges: `voucherStateEmpty` |
-| Storniert | İptal edildi | Sonstiges: `voucherStateVoided` |
-| Überzogen | Eksi bakiye | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | Test hediye çeki | Sonstiges: `voucherIsTest` |
-| Verkauft | Satıldı | Sonstiges: `voucherMoveSale` |
-| Eingelöst | Kullanıldı | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | Satış iptal edildi | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | Kullanım iptal edildi | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | Diğer kayıt | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | Hediye çekini yazdır | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | Hediye çeki kullan | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | Ödenecek | Sonstiges: `voucherDue` |
-| Wird eingelöst | Kullanılacak | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | Çekte kalan | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | {amount} kullan | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | {amount} kullan, kalan {rest} | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | Bu hediye çeki bitti. | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | Bu hediye çeki iptal edildi. | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | Bu bir test hediye çeki. | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | Bu hediye çeki test modunda geçerli değil. | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | Bu hediye çeki zaten fişte. | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | Bakiye değişti. Lütfen tekrar kontrol edin. | Sonstiges: `voucherChanged` |
-| Gutschein {code} | Hediye çeki {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | Şirkete fatura | Sonstiges: `invoiceButton` |
-| Rechnung an | Fatura alıcısı | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | Faturayı yazdır | Sonstiges: `invoicePrint` |
-| Ändern | Değiştir | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | Fatura yazdırıldı. | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | 400 € üzeri: Fatura için müşterinin adı ve adresi gerekir. | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | Kurumsal müşteri seç | Sonstiges: `customerPickerTitle` |
-| Alle | Tümü | Sonstiges: `customerAll` |
-| Neuer Kunde | Yeni müşteri | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | Henüz kayıtlı kurumsal müşteri yok. | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | Fatura bilgileri | Sonstiges: `customerFormTitle` |
-| Name der Firma | Şirket adı | Sonstiges: `customerName` |
-| Straße und Hausnummer | Sokak ve numara | Sonstiges: `customerAddress1` |
-| PLZ und Ort | Posta kodu ve şehir | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | KDV numarası (varsa) | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | Kurumsal müşteri olarak kaydet | Sonstiges: `customerKeep` |
-| Übernehmen | Uygula | Sonstiges: `customerSave` |
-| Abbrechen | Vazgeç | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | Olmadı. Lütfen tekrar deneyin. | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | Lütfen adı girin. | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | Lütfen adresi girin. | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | 10.000 € üzerinde faturada müşterinin KDV numarası gerekir. | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | Metin çok uzun. | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} sipariş açık} other{{count} sipariş açık}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | Aç | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | Kasaya dön | Sonstiges: `openOrdersBack` |
 
 ## Tische
 

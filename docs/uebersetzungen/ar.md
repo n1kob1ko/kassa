@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | نسبة الضريبة | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | الخيارات عند التسجيل | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}. | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | تأتي الأسماء والصور والأصناف الجديدة من ملف القائمة. | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | لم ينجح ذلك. يرجى المحاولة مرة أخرى. | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | السعر الجديد، الحالي {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | تطبيق | Artikel: `itemsApply` |
+| Neuer Artikel | صنف جديد | Artikel: `itemsNewItem` |
+| Kategorie | فئة | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | تعديل الفئة | Artikel: `itemsEditCategory` |
+| Name | الاسم | Artikel: `itemsName` |
+| Speichern | حفظ | Artikel: `itemsSave` |
+| Anlegen | إضافة | Artikel: `itemsCreate` |
+| Weiter | التالي | Artikel: `itemsNext` |
+| Name ändern | تغيير الاسم | Artikel: `itemsChangeName` |
+| Kategorie | الفئة | Artikel: `itemsCategory` |
+| Artikel entfernen | إزالة الصنف | Artikel: `itemsRemove` |
+| {name} entfernt | تمت إزالة {name} | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, zero{أصناف تمت إزالتها (0)} one{صنف تمت إزالته (1)} two{صنفان تمت إزالتهما (2)} few{أصناف تمت إزالتها ({count})} many{أصناف تمت إزالتها ({count})} other{أصناف تمت إزالتها ({count})}} | Artikel: `itemsRemovedList` |
+| Zurückholen | استعادة | Artikel: `itemsRestore` |
+| In welche Kategorie? | إلى أي فئة؟ | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | فئة جديدة | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | تعديل الفئة | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | تذهب الورقة إلى | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | ينطبق على هذه الكاشيرة. يمكن تغييره أيضًا في الإعدادات تحت المطبخ. | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | إزالة الفئة | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, zero{لا أصناف فيها.} one{لا يزال فيها صنف واحد. يمكن إزالة الفئة عندما تصبح فارغة.} two{لا يزال فيها صنفان. يمكن إزالة الفئة عندما تصبح فارغة.} few{لا يزال فيها {count} أصناف. يمكن إزالة الفئة عندما تصبح فارغة.} many{لا يزال فيها {count} صنفًا. يمكن إزالة الفئة عندما تصبح فارغة.} other{لا يزال فيها {count} صنف. يمكن إزالة الفئة عندما تصبح فارغة.}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | تمت إزالة {name} | Sonstiges: `categoryRemoved` |
+| Gast zahlt | يدفع الضيف | Sonstiges: `tipGuestPays` |
+| Trinkgeld | إكرامية | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | بدون إكرامية | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | إلى الجهاز {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | إكرامية {amount}؟ | Sonstiges: `tipConfirm` |
+| Ja, stimmt | نعم، صحيح | Sonstiges: `tipConfirmYes` |
+| Ändern | تغيير | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | المبلغ أقل من الإجمالي. | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | المبلغ كاملًا | Sonstiges: `splitWhole` |
+| Teil bar | جزء نقدًا | Sonstiges: `splitPart` |
+| Bar-Teil | الجزء النقدي | Sonstiges: `splitCashPart` |
+| Rest mit Karte | الباقي بالبطاقة | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | متابعة إلى البطاقة {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | أدخل الجزء النقدي. | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | الباقي بالبطاقة {amount} على الأقل. | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | لم يتم الدفع بالبطاقة. أعد {amount} نقدًا أو حاول مرة أخرى. | Sonstiges: `splitCardFailed` |
+| Rabatt | خصم | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | خصم على: {what} | Sonstiges: `discountOn` |
+| ganzer Bon | الفاتورة كاملة | Sonstiges: `discountWholeReceipt` |
+| Grund | السبب | Sonstiges: `discountReason` |
+| Stammgast | زبون دائم | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | موظف | Sonstiges: `discountReasonStaff` |
+| Reklamation | شكوى | Sonstiges: `discountReasonComplaint` |
+| Aktion | عرض | Sonstiges: `discountReasonPromotion` |
+| Einladung | ضيافة | Sonstiges: `discountReasonInvitation` |
+| Höhe | المقدار | Sonstiges: `discountHeight` |
+| Betrag | مبلغ | Sonstiges: `discountAmount` |
+| Neu | الجديد | Sonstiges: `discountNew` |
+| Entfernen | إزالة | Sonstiges: `discountRemove` |
+| Übernehmen | تطبيق | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | لخصم سطر واحد، المس السطر في الفاتورة. | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | خصم {percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | خصم {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | مبلغ حر | Sonstiges: `openAmountTitle` |
+| Betrag | المبلغ | Sonstiges: `openAmountAmount` |
+| Steuersatz | نسبة الضريبة | Sonstiges: `openAmountTax` |
+| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | اختر نسبة الضريبة | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | متفرقات {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | المُرجَع | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `depositReturnAdd` |
+| Verkaufen | بيع | Sonstiges: `voucherSell` |
+| Prüfen | تحقّق | Sonstiges: `voucherCheck` |
+| Anderer Betrag | مبلغ آخر | Sonstiges: `voucherOther` |
+| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | من {min} إلى {max} | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | تُدفع هذه الفاتورة بقسيمة. | Sonstiges: `voucherNotWithRedeem` |
+| Code | الرمز | Sonstiges: `voucherCode` |
+| Wert | القيمة | Sonstiges: `voucherValue` |
+| Guthaben | الرصيد | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | هذه القسيمة غير معروفة في الصندوق. | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | لم ينجح ذلك. يرجى المحاولة مرة أخرى. | Sonstiges: `voucherReadFailed` |
+| Gültig | صالحة | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | مستنفدة | Sonstiges: `voucherStateEmpty` |
+| Storniert | ملغاة | Sonstiges: `voucherStateVoided` |
+| Überzogen | رصيد سالب | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | قسيمة تجريبية | Sonstiges: `voucherIsTest` |
+| Verkauft | بيعت | Sonstiges: `voucherMoveSale` |
+| Eingelöst | استُخدمت | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | أُلغي البيع | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | أُلغي الاستخدام | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | قيد آخر | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | اطبع القسيمة | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | استخدام قسيمة | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | المطلوب دفعه | Sonstiges: `voucherDue` |
+| Wird eingelöst | سيُستخدم | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | المتبقي في القسيمة | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | استخدم {amount} | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | استخدم {amount}، والباقي {rest} | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | هذه القسيمة مستنفدة. | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | هذه القسيمة ملغاة. | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | هذه قسيمة تجريبية. | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | هذه القسيمة غير صالحة في الوضع التجريبي. | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | هذه القسيمة موجودة بالفعل في الفاتورة. | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | تغيّر الرصيد. يُرجى المراجعة مرة أخرى. | Sonstiges: `voucherChanged` |
+| Gutschein {code} | قسيمة {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | فاتورة لشركة | Sonstiges: `invoiceButton` |
+| Rechnung an | الفاتورة إلى | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | اطبع فاتورة الشركة | Sonstiges: `invoicePrint` |
+| Ändern | تغيير | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | طُبعت فاتورة الشركة. | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | أكثر من 400 €: تحتاج الفاتورة إلى اسم العميل وعنوانه. | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | اختر عميل شركة | Sonstiges: `customerPickerTitle` |
+| Alle | الكل | Sonstiges: `customerAll` |
+| Neuer Kunde | عميل جديد | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | لا يوجد عميل شركة محفوظ بعد. | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | مستلم الفاتورة | Sonstiges: `customerFormTitle` |
+| Name der Firma | اسم الشركة | Sonstiges: `customerName` |
+| Straße und Hausnummer | الشارع ورقم المبنى | Sonstiges: `customerAddress1` |
+| PLZ und Ort | الرمز البريدي والمدينة | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | الرقم الضريبي (إن وُجد) | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | احفظ كعميل شركة | Sonstiges: `customerKeep` |
+| Übernehmen | اعتماد | Sonstiges: `customerSave` |
+| Abbrechen | إلغاء | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | لم ينجح ذلك. يرجى المحاولة مرة أخرى. | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | يُرجى إدخال الاسم. | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | يُرجى إدخال العنوان. | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل. | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | النص طويل جدًا. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | فتح | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | العودة إلى البيع | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | الطبق {number}: انتظار | Küchenbon: `kitchenCourseHold` |
 | ABRUF | ابدأ | Küchenbon: `kitchenCall` |
 | {number}. Gang | الطبق {number} | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | يدفع الضيف | Sonstiges: `tipGuestPays` |
-| Trinkgeld | إكرامية | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | بدون إكرامية | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | إلى الجهاز {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | إكرامية {amount}؟ | Sonstiges: `tipConfirm` |
-| Ja, stimmt | نعم، صحيح | Sonstiges: `tipConfirmYes` |
-| Ändern | تغيير | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | المبلغ أقل من الإجمالي. | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | المبلغ كاملًا | Sonstiges: `splitWhole` |
-| Teil bar | جزء نقدًا | Sonstiges: `splitPart` |
-| Bar-Teil | الجزء النقدي | Sonstiges: `splitCashPart` |
-| Rest mit Karte | الباقي بالبطاقة | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | متابعة إلى البطاقة {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | أدخل الجزء النقدي. | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | الباقي بالبطاقة {amount} على الأقل. | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | لم يتم الدفع بالبطاقة. أعد {amount} نقدًا أو حاول مرة أخرى. | Sonstiges: `splitCardFailed` |
-| Rabatt | خصم | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | خصم على: {what} | Sonstiges: `discountOn` |
-| ganzer Bon | الفاتورة كاملة | Sonstiges: `discountWholeReceipt` |
-| Grund | السبب | Sonstiges: `discountReason` |
-| Stammgast | زبون دائم | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | موظف | Sonstiges: `discountReasonStaff` |
-| Reklamation | شكوى | Sonstiges: `discountReasonComplaint` |
-| Aktion | عرض | Sonstiges: `discountReasonPromotion` |
-| Einladung | ضيافة | Sonstiges: `discountReasonInvitation` |
-| Höhe | المقدار | Sonstiges: `discountHeight` |
-| Betrag | مبلغ | Sonstiges: `discountAmount` |
-| Neu | الجديد | Sonstiges: `discountNew` |
-| Entfernen | إزالة | Sonstiges: `discountRemove` |
-| Übernehmen | تطبيق | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | لخصم سطر واحد، المس السطر في الفاتورة. | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | خصم {percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | خصم {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | مبلغ حر | Sonstiges: `openAmountTitle` |
-| Betrag | المبلغ | Sonstiges: `openAmountAmount` |
-| Steuersatz | نسبة الضريبة | Sonstiges: `openAmountTax` |
-| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | اختر نسبة الضريبة | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | متفرقات {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | المُرجَع | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `depositReturnAdd` |
-| Verkaufen | بيع | Sonstiges: `voucherSell` |
-| Prüfen | تحقّق | Sonstiges: `voucherCheck` |
-| Anderer Betrag | مبلغ آخر | Sonstiges: `voucherOther` |
-| Auf den Bon | أضف إلى الفاتورة | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | من {min} إلى {max} | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | تُدفع هذه الفاتورة بقسيمة. | Sonstiges: `voucherNotWithRedeem` |
-| Code | الرمز | Sonstiges: `voucherCode` |
-| Wert | القيمة | Sonstiges: `voucherValue` |
-| Guthaben | الرصيد | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | هذه القسيمة غير معروفة في الصندوق. | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | لم ينجح ذلك. يرجى المحاولة مرة أخرى. | Sonstiges: `voucherReadFailed` |
-| Gültig | صالحة | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | مستنفدة | Sonstiges: `voucherStateEmpty` |
-| Storniert | ملغاة | Sonstiges: `voucherStateVoided` |
-| Überzogen | رصيد سالب | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | قسيمة تجريبية | Sonstiges: `voucherIsTest` |
-| Verkauft | بيعت | Sonstiges: `voucherMoveSale` |
-| Eingelöst | استُخدمت | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | أُلغي البيع | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | أُلغي الاستخدام | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | قيد آخر | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | اطبع القسيمة | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | استخدام قسيمة | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | المطلوب دفعه | Sonstiges: `voucherDue` |
-| Wird eingelöst | سيُستخدم | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | المتبقي في القسيمة | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | استخدم {amount} | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | استخدم {amount}، والباقي {rest} | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | هذه القسيمة مستنفدة. | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | هذه القسيمة ملغاة. | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | هذه قسيمة تجريبية. | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | هذه القسيمة غير صالحة في الوضع التجريبي. | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | هذه القسيمة موجودة بالفعل في الفاتورة. | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | تغيّر الرصيد. يُرجى المراجعة مرة أخرى. | Sonstiges: `voucherChanged` |
-| Gutschein {code} | قسيمة {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | فاتورة لشركة | Sonstiges: `invoiceButton` |
-| Rechnung an | الفاتورة إلى | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | اطبع فاتورة الشركة | Sonstiges: `invoicePrint` |
-| Ändern | تغيير | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | طُبعت فاتورة الشركة. | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | أكثر من 400 €: تحتاج الفاتورة إلى اسم العميل وعنوانه. | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | اختر عميل شركة | Sonstiges: `customerPickerTitle` |
-| Alle | الكل | Sonstiges: `customerAll` |
-| Neuer Kunde | عميل جديد | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | لا يوجد عميل شركة محفوظ بعد. | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | مستلم الفاتورة | Sonstiges: `customerFormTitle` |
-| Name der Firma | اسم الشركة | Sonstiges: `customerName` |
-| Straße und Hausnummer | الشارع ورقم المبنى | Sonstiges: `customerAddress1` |
-| PLZ und Ort | الرمز البريدي والمدينة | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | الرقم الضريبي (إن وُجد) | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | احفظ كعميل شركة | Sonstiges: `customerKeep` |
-| Übernehmen | اعتماد | Sonstiges: `customerSave` |
-| Abbrechen | إلغاء | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | لم ينجح ذلك. يرجى المحاولة مرة أخرى. | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | يُرجى إدخال الاسم. | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | يُرجى إدخال العنوان. | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | فوق 10.000 € تحتاج الفاتورة إلى الرقم الضريبي للعميل. | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | النص طويل جدًا. | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | فتح | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | العودة إلى البيع | Sonstiges: `openOrdersBack` |
 
 ## Tische
 

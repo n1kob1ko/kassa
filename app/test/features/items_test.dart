@@ -26,6 +26,10 @@ class _FailingCatalog extends CatalogRepository {
     bool? favorite,
     int? depositCents,
     Set<ItemTag>? tags,
+    String? name,
+    TaxRate? taxRate,
+    String? categoryId,
+    bool? archived,
   }) => Future.error(StateError('Platte voll'));
 }
 
@@ -223,7 +227,7 @@ void main() {
     expect(second('huhn-bowl'), 'Nicht im Verkauf');
   });
 
-  testWidgets('Detail zeigt Steuersatz, Vorlage mit Gruppen und den Hinweis', (
+  testWidgets('Detail zeigt Steuersatz, Vorlage mit Gruppen und Entfernen', (
     t,
   ) async {
     await pumpItems(t);
@@ -236,12 +240,9 @@ void main() {
       find.text('Größe, Basis, Extra-Topping, Extra-Sauce.'),
       findsOneWidget,
     );
-    expect(
-      find.text(
-        'Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei.',
-      ),
-      findsOneWidget,
-    );
+    // 1.22.0: statt des Hinweises auf die Speisekarten-Datei steht unten
+    // "Artikel entfernen".
+    expect(find.text('Artikel entfernen'), findsOneWidget);
     expect(find.text('Bowls, 4 Artikel'), findsOneWidget);
     await openItem(t, 'cola');
     expect(find.text('20 %'), findsOneWidget);

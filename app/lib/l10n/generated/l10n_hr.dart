@@ -779,10 +779,6 @@ class L10nHr extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'Nazivi, fotografije i novi artikli dolaze iz datoteke jelovnika.';
-
-  @override
   String get itemsWriteFailed => 'Nije uspjelo. Pokušaj ponovno.';
 
   @override
@@ -792,6 +788,95 @@ class L10nHr extends L10n {
 
   @override
   String get itemsApply => 'Primijeni';
+
+  @override
+  String get itemsNewItem => 'Novi artikl';
+
+  @override
+  String get itemsNewCategory => 'Kategorija';
+
+  @override
+  String get itemsEditCategory => 'Uredi kategoriju';
+
+  @override
+  String get itemsName => 'Naziv';
+
+  @override
+  String get itemsSave => 'Spremi';
+
+  @override
+  String get itemsCreate => 'Dodaj';
+
+  @override
+  String get itemsNext => 'Dalje';
+
+  @override
+  String get itemsChangeName => 'Promijeni naziv';
+
+  @override
+  String get itemsCategory => 'Kategorija';
+
+  @override
+  String get itemsRemove => 'Ukloni artikl';
+
+  @override
+  String itemsRemoved(String name) {
+    return '$name je uklonjen';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uklonjeni artikli ($count)',
+      few: 'Uklonjena artikla ($count)',
+      one: 'Uklonjen artikl ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'Vrati';
+
+  @override
+  String get itemsMoveTitle => 'U koju kategoriju?';
+
+  @override
+  String get categorySheetNewTitle => 'Nova kategorija';
+
+  @override
+  String get categorySheetEditTitle => 'Uredi kategoriju';
+
+  @override
+  String get categoryTicketTo => 'Listić ide na';
+
+  @override
+  String get categoryTicketToHint =>
+      'Vrijedi za ovu blagajnu. Može se promijeniti i u postavkama pod Kuhinja.';
+
+  @override
+  String get categoryRemove => 'Ukloni kategoriju';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'U njoj je još $count artikala. Ukloniti se može tek kad je kategorija prazna.',
+      few:
+          'U njoj su još $count artikla. Ukloniti se može tek kad je kategorija prazna.',
+      one:
+          'U njoj je još $count artikl. Ukloniti se može tek kad je kategorija prazna.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '$name je uklonjena';
+  }
 
   @override
   String get overviewTitle => 'Pregled';

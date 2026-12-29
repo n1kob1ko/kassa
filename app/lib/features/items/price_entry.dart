@@ -20,6 +20,9 @@ class PriceEntry extends StatefulWidget {
     required this.failed,
     required this.onSave,
     required this.onCancel,
+    this.label,
+    this.saveLabel,
+    this.allowZero = false,
   });
 
   final Widget header;
@@ -27,6 +30,16 @@ class PriceEntry extends StatefulWidget {
   final bool failed;
   final ValueChanged<int> onSave;
   final VoidCallback onCancel;
+
+  /// Statt "Neuer Preis, bisher ..." (1.22.0: beim Anlegen "Preis").
+  final String? label;
+
+  /// Statt "Übernehmen" (1.22.0: beim Anlegen "Anlegen").
+  final String? saveLabel;
+
+  /// 0 € ist erlaubt, sobald eine Ziffer getippt ist (beim Anlegen, z. B.
+  /// Leitungswasser). Sonst geht Speichern erst ab einem Betrag über 0.
+  final bool allowZero;
 
   @override
   State<PriceEntry> createState() => _PriceEntryState();
@@ -41,7 +54,7 @@ class _PriceEntryState extends State<PriceEntry> {
     final text = Theme.of(context).textTheme;
     final l = L10n.of(context);
     final empty = _input.isEmpty;
-    final canSave = _input.cents > 0;
+    final canSave = widget.allowZero ? !empty : _input.cents > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -54,9 +67,10 @@ class _PriceEntryState extends State<PriceEntry> {
                 widget.header,
                 const SizedBox(height: KassaTokens.spaceXxl),
                 Text(
-                  l.itemsNewPrice(
-                    ltrIsolate(context, formatEuro(widget.currentCents)),
-                  ),
+                  widget.label ??
+                      l.itemsNewPrice(
+                        ltrIsolate(context, formatEuro(widget.currentCents)),
+                      ),
                   style: text.bodySmall!.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -120,7 +134,7 @@ class _PriceEntryState extends State<PriceEntry> {
               Expanded(
                 child: PrimaryButton(
                   key: const Key('save-price'),
-                  label: l.itemsApply,
+                  label: widget.saveLabel ?? l.itemsApply,
                   labelSize: 17,
                   height: KassaTokens.secondaryActionHeight,
                   onPressed: canSave ? () => widget.onSave(_input.cents) : null,

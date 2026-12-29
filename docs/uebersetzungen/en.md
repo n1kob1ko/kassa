@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 930 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 950 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -361,10 +361,137 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Steuersatz | Tax rate | Artikel: `itemsTaxRate` |
 | Auswahl beim Bonieren | Choices when ringing up | Artikel: `itemsChoiceWhenRinging` |
 | {groups}. | {groups}. | Artikel: `itemsChoiceGroups` |
-| Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei. | Names, photos and new items come from the menu file. | Artikel: `itemsFromMenuFile` |
 | Das hat nicht geklappt. Bitte nochmal versuchen. | That didn't work. Please try again. | Artikel: `itemsWriteFailed` |
 | Neuer Preis, bisher {amount} | New price, currently {amount} | Artikel: `itemsNewPrice` |
 | Übernehmen | Apply | Artikel: `itemsApply` |
+| Neuer Artikel | New item | Artikel: `itemsNewItem` |
+| Kategorie | Category | Artikel: `itemsNewCategory` |
+| Kategorie bearbeiten | Edit category | Artikel: `itemsEditCategory` |
+| Name | Name | Artikel: `itemsName` |
+| Speichern | Save | Artikel: `itemsSave` |
+| Anlegen | Add | Artikel: `itemsCreate` |
+| Weiter | Next | Artikel: `itemsNext` |
+| Name ändern | Change name | Artikel: `itemsChangeName` |
+| Kategorie | Category | Artikel: `itemsCategory` |
+| Artikel entfernen | Remove item | Artikel: `itemsRemove` |
+| {name} entfernt | {name} removed | Artikel: `itemsRemoved` |
+| {count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}} | {count, plural, one{Removed item (1)} other{Removed items ({count})}} | Artikel: `itemsRemovedList` |
+| Zurückholen | Restore | Artikel: `itemsRestore` |
+| In welche Kategorie? | Which category? | Artikel: `itemsMoveTitle` |
+
+## Sonstiges
+
+| Deutsch | Übersetzung | Wo |
+| --- | --- | --- |
+| Neue Kategorie | New category | Sonstiges: `categorySheetNewTitle` |
+| Kategorie bearbeiten | Edit category | Sonstiges: `categorySheetEditTitle` |
+| Bon geht an | Ticket goes to | Sonstiges: `categoryTicketTo` |
+| Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche. | Applies to this register. You can also change it in Settings under Kitchen. | Sonstiges: `categoryTicketToHint` |
+| Kategorie entfernen | Remove category | Sonstiges: `categoryRemove` |
+| {count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}} | {count, plural, one{1 item is still in it. You can remove the category once it is empty.} other{{count} items are still in it. You can remove the category once it is empty.}} | Sonstiges: `categoryRemoveBlocked` |
+| {name} entfernt | {name} removed | Sonstiges: `categoryRemoved` |
+| Gast zahlt | Guest pays | Sonstiges: `tipGuestPays` |
+| Trinkgeld | Tip | Sonstiges: `tipTip` |
+| Ohne Trinkgeld | No tip | Sonstiges: `tipNone` |
+| Zum Terminal {amount} | To terminal {amount} | Sonstiges: `tipToTerminal` |
+| Trinkgeld {amount}? | Tip {amount}? | Sonstiges: `tipConfirm` |
+| Ja, stimmt | Yes, that's right | Sonstiges: `tipConfirmYes` |
+| Ändern | Change | Sonstiges: `tipConfirmNo` |
+| Der Betrag ist kleiner als die Summe. | The amount is less than the total. | Sonstiges: `tipTooLow` |
+| Ganzer Betrag | Full amount | Sonstiges: `splitWhole` |
+| Teil bar | Part cash | Sonstiges: `splitPart` |
+| Bar-Teil | Cash part | Sonstiges: `splitCashPart` |
+| Rest mit Karte | Rest by card | Sonstiges: `splitRest` |
+| Weiter zur Karte {amount} | Continue to card {amount} | Sonstiges: `splitGo` |
+| Bar-Teil eingeben. | Enter the cash part. | Sonstiges: `splitNeedCash` |
+| Rest mit Karte mindestens {amount}. | Rest by card at least {amount}. | Sonstiges: `splitRestTooSmall` |
+| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Card not paid. Give back {amount} in cash or try again. | Sonstiges: `splitCardFailed` |
+| Rabatt | Discount | Sonstiges: `discountTitle` |
+| Rabatt auf: {what} | Discount on: {what} | Sonstiges: `discountOn` |
+| ganzer Bon | whole receipt | Sonstiges: `discountWholeReceipt` |
+| Grund | Reason | Sonstiges: `discountReason` |
+| Stammgast | Regular | Sonstiges: `discountReasonRegular` |
+| Mitarbeiter | Staff | Sonstiges: `discountReasonStaff` |
+| Reklamation | Complaint | Sonstiges: `discountReasonComplaint` |
+| Aktion | Promotion | Sonstiges: `discountReasonPromotion` |
+| Einladung | On the house | Sonstiges: `discountReasonInvitation` |
+| Höhe | How much | Sonstiges: `discountHeight` |
+| Betrag | Amount | Sonstiges: `discountAmount` |
+| Neu | New | Sonstiges: `discountNew` |
+| Entfernen | Remove | Sonstiges: `discountRemove` |
+| Übernehmen | Apply | Sonstiges: `discountApply` |
+| Für eine einzelne Zeile die Zeile im Bon antippen. | For a single line, tap that line on the receipt. | Sonstiges: `discountLineHint` |
+| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
+| Rabatt {reason} | Discount {reason} | Sonstiges: `discountRowAmount` |
+| Freier Betrag | Open amount | Sonstiges: `openAmountTitle` |
+| Betrag | Amount | Sonstiges: `openAmountAmount` |
+| Steuersatz | Tax rate | Sonstiges: `openAmountTax` |
+| Auf den Bon | Add to receipt | Sonstiges: `openAmountAdd` |
+| Steuersatz wählen | Choose a tax rate | Sonstiges: `openAmountNeedTax` |
+| Diverses {percent} % | Misc. {percent} % | Sonstiges: `openAmountLine` |
+| Zurück | Refund | Sonstiges: `depositReturnTotal` |
+| Auf den Bon | Add to receipt | Sonstiges: `depositReturnAdd` |
+| Verkaufen | Sell | Sonstiges: `voucherSell` |
+| Prüfen | Check | Sonstiges: `voucherCheck` |
+| Anderer Betrag | Other amount | Sonstiges: `voucherOther` |
+| Auf den Bon | Add to receipt | Sonstiges: `voucherAdd` |
+| Von {min} bis {max} | From {min} to {max} | Sonstiges: `voucherRange` |
+| Dieser Bon wird mit einem Gutschein bezahlt. | This receipt is being paid with a voucher. | Sonstiges: `voucherNotWithRedeem` |
+| Code | Code | Sonstiges: `voucherCode` |
+| Wert | Value | Sonstiges: `voucherValue` |
+| Guthaben | Balance | Sonstiges: `voucherBalance` |
+| Diesen Gutschein kennt die Kassa nicht. | The register does not know this voucher. | Sonstiges: `voucherUnknown` |
+| Das hat nicht geklappt. Bitte noch einmal. | That didn't work. Please try again. | Sonstiges: `voucherReadFailed` |
+| Gültig | Valid | Sonstiges: `voucherStateActive` |
+| Aufgebraucht | Used up | Sonstiges: `voucherStateEmpty` |
+| Storniert | Voided | Sonstiges: `voucherStateVoided` |
+| Überzogen | Overdrawn | Sonstiges: `voucherStateOverdrawn` |
+| Übungs-Gutschein | Test voucher | Sonstiges: `voucherIsTest` |
+| Verkauft | Sold | Sonstiges: `voucherMoveSale` |
+| Eingelöst | Redeemed | Sonstiges: `voucherMoveRedeem` |
+| Verkauf storniert | Sale voided | Sonstiges: `voucherMoveVoidSale` |
+| Einlösung storniert | Redemption voided | Sonstiges: `voucherMoveVoidRedeem` |
+| Andere Buchung | Other entry | Sonstiges: `voucherMoveOther` |
+| Gutschein drucken | Print voucher | Sonstiges: `voucherPrint` |
+| Gutschein einlösen | Redeem voucher | Sonstiges: `voucherRedeemTitle` |
+| Zu zahlen | To pay | Sonstiges: `voucherDue` |
+| Wird eingelöst | Redeemed now | Sonstiges: `voucherUse` |
+| Bleibt am Gutschein | Left on voucher | Sonstiges: `voucherLeft` |
+| Einlösen {amount} | Redeem {amount} | Sonstiges: `voucherRedeemAll` |
+| Einlösen {amount}, Rest {rest} | Redeem {amount}, {rest} left to pay | Sonstiges: `voucherRedeemPart` |
+| Dieser Gutschein ist aufgebraucht. | This voucher is used up. | Sonstiges: `voucherEmpty` |
+| Dieser Gutschein ist storniert. | This voucher has been voided. | Sonstiges: `voucherVoided` |
+| Das ist ein Übungs-Gutschein. | This is a test voucher. | Sonstiges: `voucherTestOnly` |
+| Dieser Gutschein gilt nicht im Übungsmodus. | This voucher is not valid in test mode. | Sonstiges: `voucherLiveOnly` |
+| Dieser Gutschein liegt schon am Bon. | This voucher is already on the receipt. | Sonstiges: `voucherAlreadyOnReceipt` |
+| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | The balance has changed. Please check again. | Sonstiges: `voucherChanged` |
+| Gutschein {code} | Voucher {code} | Sonstiges: `voucherWithCode` |
+| Rechnung an Firma | Invoice to company | Sonstiges: `invoiceButton` |
+| Rechnung an | Invoice to | Sonstiges: `invoiceRecipient` |
+| Rechnung drucken | Print invoice | Sonstiges: `invoicePrint` |
+| Ändern | Change | Sonstiges: `invoiceChange` |
+| Rechnung gedruckt. | Invoice printed. | Sonstiges: `invoicePrinted` |
+| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | Over 400 €: An invoice needs the customer's name and address. | Sonstiges: `invoiceHint400` |
+| Firmenkunde wählen | Choose business customer | Sonstiges: `customerPickerTitle` |
+| Alle | All | Sonstiges: `customerAll` |
+| Neuer Kunde | New customer | Sonstiges: `customerNew` |
+| Noch kein Firmenkunde gespeichert. | No business customer saved yet. | Sonstiges: `customerEmpty` |
+| Empfänger der Rechnung | Invoice recipient | Sonstiges: `customerFormTitle` |
+| Name der Firma | Company name | Sonstiges: `customerName` |
+| Straße und Hausnummer | Street and number | Sonstiges: `customerAddress1` |
+| PLZ und Ort | Postcode and city | Sonstiges: `customerAddress2` |
+| UID (wenn vorhanden) | VAT ID (if any) | Sonstiges: `customerVatId` |
+| Als Firmenkunde speichern | Save as business customer | Sonstiges: `customerKeep` |
+| Übernehmen | Apply | Sonstiges: `customerSave` |
+| Abbrechen | Cancel | Sonstiges: `customerCancel` |
+| Das hat nicht geklappt. Bitte noch einmal. | That didn't work. Please try again. | Sonstiges: `customerSaveFailed` |
+| Bitte den Namen eintragen. | Please enter the name. | Sonstiges: `customerNameMissing` |
+| Bitte die Adresse eintragen. | Please enter the address. | Sonstiges: `customerAddressMissing` |
+| Über 10.000 € braucht die Rechnung die UID des Kunden. | Over 10,000 € the invoice needs the customer's VAT ID. | Sonstiges: `customerVatIdMissing` |
+| Der Text ist zu lang. | The text is too long. | Sonstiges: `customerTooLong` |
+| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} order is open} other{{count} orders are open}} | Sonstiges: `openOrdersNotice` |
+| Öffnen | Open | Sonstiges: `openOrdersOpen` |
+| Zurück zur Kassa | Back to register | Sonstiges: `openOrdersBack` |
 
 ## Übersicht
 
@@ -612,113 +739,6 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {number}. GANG: WARTEN | COURSE {number}: HOLD | Küchenbon: `kitchenCourseHold` |
 | ABRUF | FIRE | Küchenbon: `kitchenCall` |
 | {number}. Gang | Course {number} | Küchenbon: `kitchenCourse` |
-
-## Sonstiges
-
-| Deutsch | Übersetzung | Wo |
-| --- | --- | --- |
-| Gast zahlt | Guest pays | Sonstiges: `tipGuestPays` |
-| Trinkgeld | Tip | Sonstiges: `tipTip` |
-| Ohne Trinkgeld | No tip | Sonstiges: `tipNone` |
-| Zum Terminal {amount} | To terminal {amount} | Sonstiges: `tipToTerminal` |
-| Trinkgeld {amount}? | Tip {amount}? | Sonstiges: `tipConfirm` |
-| Ja, stimmt | Yes, that's right | Sonstiges: `tipConfirmYes` |
-| Ändern | Change | Sonstiges: `tipConfirmNo` |
-| Der Betrag ist kleiner als die Summe. | The amount is less than the total. | Sonstiges: `tipTooLow` |
-| Ganzer Betrag | Full amount | Sonstiges: `splitWhole` |
-| Teil bar | Part cash | Sonstiges: `splitPart` |
-| Bar-Teil | Cash part | Sonstiges: `splitCashPart` |
-| Rest mit Karte | Rest by card | Sonstiges: `splitRest` |
-| Weiter zur Karte {amount} | Continue to card {amount} | Sonstiges: `splitGo` |
-| Bar-Teil eingeben. | Enter the cash part. | Sonstiges: `splitNeedCash` |
-| Rest mit Karte mindestens {amount}. | Rest by card at least {amount}. | Sonstiges: `splitRestTooSmall` |
-| Karte nicht bezahlt. {amount} bar zurückgeben oder noch einmal versuchen. | Card not paid. Give back {amount} in cash or try again. | Sonstiges: `splitCardFailed` |
-| Rabatt | Discount | Sonstiges: `discountTitle` |
-| Rabatt auf: {what} | Discount on: {what} | Sonstiges: `discountOn` |
-| ganzer Bon | whole receipt | Sonstiges: `discountWholeReceipt` |
-| Grund | Reason | Sonstiges: `discountReason` |
-| Stammgast | Regular | Sonstiges: `discountReasonRegular` |
-| Mitarbeiter | Staff | Sonstiges: `discountReasonStaff` |
-| Reklamation | Complaint | Sonstiges: `discountReasonComplaint` |
-| Aktion | Promotion | Sonstiges: `discountReasonPromotion` |
-| Einladung | On the house | Sonstiges: `discountReasonInvitation` |
-| Höhe | How much | Sonstiges: `discountHeight` |
-| Betrag | Amount | Sonstiges: `discountAmount` |
-| Neu | New | Sonstiges: `discountNew` |
-| Entfernen | Remove | Sonstiges: `discountRemove` |
-| Übernehmen | Apply | Sonstiges: `discountApply` |
-| Für eine einzelne Zeile die Zeile im Bon antippen. | For a single line, tap that line on the receipt. | Sonstiges: `discountLineHint` |
-| −{percent} % {reason} | −{percent} % {reason} | Sonstiges: `discountRowPercent` |
-| Rabatt {reason} | Discount {reason} | Sonstiges: `discountRowAmount` |
-| Freier Betrag | Open amount | Sonstiges: `openAmountTitle` |
-| Betrag | Amount | Sonstiges: `openAmountAmount` |
-| Steuersatz | Tax rate | Sonstiges: `openAmountTax` |
-| Auf den Bon | Add to receipt | Sonstiges: `openAmountAdd` |
-| Steuersatz wählen | Choose a tax rate | Sonstiges: `openAmountNeedTax` |
-| Diverses {percent} % | Misc. {percent} % | Sonstiges: `openAmountLine` |
-| Zurück | Refund | Sonstiges: `depositReturnTotal` |
-| Auf den Bon | Add to receipt | Sonstiges: `depositReturnAdd` |
-| Verkaufen | Sell | Sonstiges: `voucherSell` |
-| Prüfen | Check | Sonstiges: `voucherCheck` |
-| Anderer Betrag | Other amount | Sonstiges: `voucherOther` |
-| Auf den Bon | Add to receipt | Sonstiges: `voucherAdd` |
-| Von {min} bis {max} | From {min} to {max} | Sonstiges: `voucherRange` |
-| Dieser Bon wird mit einem Gutschein bezahlt. | This receipt is being paid with a voucher. | Sonstiges: `voucherNotWithRedeem` |
-| Code | Code | Sonstiges: `voucherCode` |
-| Wert | Value | Sonstiges: `voucherValue` |
-| Guthaben | Balance | Sonstiges: `voucherBalance` |
-| Diesen Gutschein kennt die Kassa nicht. | The register does not know this voucher. | Sonstiges: `voucherUnknown` |
-| Das hat nicht geklappt. Bitte noch einmal. | That didn't work. Please try again. | Sonstiges: `voucherReadFailed` |
-| Gültig | Valid | Sonstiges: `voucherStateActive` |
-| Aufgebraucht | Used up | Sonstiges: `voucherStateEmpty` |
-| Storniert | Voided | Sonstiges: `voucherStateVoided` |
-| Überzogen | Overdrawn | Sonstiges: `voucherStateOverdrawn` |
-| Übungs-Gutschein | Test voucher | Sonstiges: `voucherIsTest` |
-| Verkauft | Sold | Sonstiges: `voucherMoveSale` |
-| Eingelöst | Redeemed | Sonstiges: `voucherMoveRedeem` |
-| Verkauf storniert | Sale voided | Sonstiges: `voucherMoveVoidSale` |
-| Einlösung storniert | Redemption voided | Sonstiges: `voucherMoveVoidRedeem` |
-| Andere Buchung | Other entry | Sonstiges: `voucherMoveOther` |
-| Gutschein drucken | Print voucher | Sonstiges: `voucherPrint` |
-| Gutschein einlösen | Redeem voucher | Sonstiges: `voucherRedeemTitle` |
-| Zu zahlen | To pay | Sonstiges: `voucherDue` |
-| Wird eingelöst | Redeemed now | Sonstiges: `voucherUse` |
-| Bleibt am Gutschein | Left on voucher | Sonstiges: `voucherLeft` |
-| Einlösen {amount} | Redeem {amount} | Sonstiges: `voucherRedeemAll` |
-| Einlösen {amount}, Rest {rest} | Redeem {amount}, {rest} left to pay | Sonstiges: `voucherRedeemPart` |
-| Dieser Gutschein ist aufgebraucht. | This voucher is used up. | Sonstiges: `voucherEmpty` |
-| Dieser Gutschein ist storniert. | This voucher has been voided. | Sonstiges: `voucherVoided` |
-| Das ist ein Übungs-Gutschein. | This is a test voucher. | Sonstiges: `voucherTestOnly` |
-| Dieser Gutschein gilt nicht im Übungsmodus. | This voucher is not valid in test mode. | Sonstiges: `voucherLiveOnly` |
-| Dieser Gutschein liegt schon am Bon. | This voucher is already on the receipt. | Sonstiges: `voucherAlreadyOnReceipt` |
-| Das Guthaben hat sich geändert. Bitte noch einmal ansehen. | The balance has changed. Please check again. | Sonstiges: `voucherChanged` |
-| Gutschein {code} | Voucher {code} | Sonstiges: `voucherWithCode` |
-| Rechnung an Firma | Invoice to company | Sonstiges: `invoiceButton` |
-| Rechnung an | Invoice to | Sonstiges: `invoiceRecipient` |
-| Rechnung drucken | Print invoice | Sonstiges: `invoicePrint` |
-| Ändern | Change | Sonstiges: `invoiceChange` |
-| Rechnung gedruckt. | Invoice printed. | Sonstiges: `invoicePrinted` |
-| Über 400 €: Eine Rechnung braucht Name und Adresse des Kunden. | Over 400 €: An invoice needs the customer's name and address. | Sonstiges: `invoiceHint400` |
-| Firmenkunde wählen | Choose business customer | Sonstiges: `customerPickerTitle` |
-| Alle | All | Sonstiges: `customerAll` |
-| Neuer Kunde | New customer | Sonstiges: `customerNew` |
-| Noch kein Firmenkunde gespeichert. | No business customer saved yet. | Sonstiges: `customerEmpty` |
-| Empfänger der Rechnung | Invoice recipient | Sonstiges: `customerFormTitle` |
-| Name der Firma | Company name | Sonstiges: `customerName` |
-| Straße und Hausnummer | Street and number | Sonstiges: `customerAddress1` |
-| PLZ und Ort | Postcode and city | Sonstiges: `customerAddress2` |
-| UID (wenn vorhanden) | VAT ID (if any) | Sonstiges: `customerVatId` |
-| Als Firmenkunde speichern | Save as business customer | Sonstiges: `customerKeep` |
-| Übernehmen | Apply | Sonstiges: `customerSave` |
-| Abbrechen | Cancel | Sonstiges: `customerCancel` |
-| Das hat nicht geklappt. Bitte noch einmal. | That didn't work. Please try again. | Sonstiges: `customerSaveFailed` |
-| Bitte den Namen eintragen. | Please enter the name. | Sonstiges: `customerNameMissing` |
-| Bitte die Adresse eintragen. | Please enter the address. | Sonstiges: `customerAddressMissing` |
-| Über 10.000 € braucht die Rechnung die UID des Kunden. | Over 10,000 € the invoice needs the customer's VAT ID. | Sonstiges: `customerVatIdMissing` |
-| Der Text ist zu lang. | The text is too long. | Sonstiges: `customerTooLong` |
-| {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} order is open} other{{count} orders are open}} | Sonstiges: `openOrdersNotice` |
-| Öffnen | Open | Sonstiges: `openOrdersOpen` |
-| Zurück zur Kassa | Back to register | Sonstiges: `openOrdersBack` |
 
 ## Tische
 
@@ -1221,4 +1241,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Tische: `tablesHandheldReceiptMissing` | Bon {number} für {name} vom Handgerät ist nicht gedruckt. | Receipt {number} for {name} from a handheld is not printed. | Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "Receipt {number} for {name} from a handheld is not printed.". Passt das, auch die Stelle von {name} und {number}? |
 | Tische: `tablesHandheldReceiptMissingPlain` | Bon {number} vom Handgerät ist nicht gedruckt. | Receipt {number} from a handheld is not printed. | Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "Receipt {number} from a handheld is not printed.". Passt das? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `dateMonthApril` (April), `dateMonthAugust` (August), `dateMonthSeptember` (September), `dateMonthNovember` (November), `itemsVegan` (Vegan), `itemsName` (Name), `closeReasonBank` (Bank), `dateMonthShortFebruary` (Feb), `dateMonthShortApril` (Apr), `dateMonthShortAugust` (Aug), `dateMonthShortSeptember` (Sep), `dateMonthShortNovember` (Nov), `settingsKindRestaurant` (Restaurant), `voucherCode` (Code), `kitchenStationBar` (BAR), `kitchenStationGrill` (GRILL), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `kitchenStationDessert` (DESSERT), `stationBar` (Bar), `stationGrill` (Grill), `stationPizza` (Pizza), `stationSushi` (Sushi), `stationDessert` (Dessert), `stationSheetTitle` (Station), `roomNameBar` (Bar).

@@ -13,7 +13,48 @@ import '../../ui/tokens.dart';
 import 'kitchen_section.dart' show SettingsTitle;
 
 /// Der Wert von "Kein Zettel" in der Auswahl.
-const _none = '';
+const noTicketTarget = '';
+const _none = noTicketTarget;
+
+/// Wohin die Kategorie [categoryId] jetzt gehört: Schlüssel der Station,
+/// [kitchenStation] oder [noTicketTarget].
+String categoryTarget(RegisterSettings settings, String categoryId) {
+  final station = settings.categoryStations[categoryId];
+  if (station != null && settings.station(station) != null) return station;
+  return settings.kitchenSkipCategories.contains(categoryId)
+      ? noTicketTarget
+      : kitchenStation;
+}
+
+/// [s] mit der Kategorie [id] an [target] (Station, Küche oder "Kein
+/// Zettel"). Ändert `categoryStations` und `kitchenSkipCategories` zusammen.
+RegisterSettings assignCategoryTarget(
+  RegisterSettings s,
+  String id,
+  String target,
+) {
+  final skip = {...s.kitchenSkipCategories};
+  final stations = {...s.categoryStations};
+  if (target == noTicketTarget) {
+    skip.add(id);
+    stations.remove(id);
+  } else if (target == kitchenStation) {
+    skip.remove(id);
+    stations.remove(id);
+  } else {
+    skip.remove(id);
+    stations[id] = target;
+  }
+  return s.copyWith(kitchenSkipCategories: skip, categoryStations: stations);
+}
+
+/// Die Tasten für "Bon geht an": die Küche, jede weitere Station und "Kein
+/// Zettel".
+List<(String, String)> categoryTargetSegments(L10n l, RegisterSettings s) => [
+  (kitchenStation, stationName(l, kitchenStation)),
+  for (final x in s.stations) (x.key, stationName(l, x.key)),
+  (noTicketTarget, l.stationNone),
+];
 
 /// Die Kategorien der Speisekarte, je eine mit einer Reihe Tasten: die Küche,
 /// jede weitere Station und "Kein Zettel". Sie steht in der Karte "Küche",
@@ -35,32 +76,6 @@ class CategoryStationList extends ConsumerWidget {
   )
   onChange;
 
-  /// Wohin die Kategorie jetzt gehört: Schlüssel der Station, [kitchenStation]
-  /// oder [_none].
-  String _targetOf(String categoryId) {
-    final station = settings.categoryStations[categoryId];
-    if (station != null && settings.station(station) != null) return station;
-    return settings.kitchenSkipCategories.contains(categoryId)
-        ? _none
-        : kitchenStation;
-  }
-
-  RegisterSettings _assign(RegisterSettings s, String id, String target) {
-    final skip = {...s.kitchenSkipCategories};
-    final stations = {...s.categoryStations};
-    if (target == _none) {
-      skip.add(id);
-      stations.remove(id);
-    } else if (target == kitchenStation) {
-      skip.remove(id);
-      stations.remove(id);
-    } else {
-      skip.remove(id);
-      stations[id] = target;
-    }
-    return s.copyWith(kitchenSkipCategories: skip, categoryStations: stations);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = L10n.of(context);
@@ -68,11 +83,7 @@ class CategoryStationList extends ConsumerWidget {
     final name = ref.watch(menuTextProvider);
     final categories =
         ref.watch(catalogStreamProvider).value?.categories ?? const [];
-    final segments = <(String, String)>[
-      (kitchenStation, stationName(l, kitchenStation)),
-      for (final s in settings.stations) (s.key, stationName(l, s.key)),
-      (_none, l.stationNone),
-    ];
+    final segments = categoryTargetSegments(l, settings);
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: KassaTokens.spaceLg),
       child: Column(
@@ -97,11 +108,12 @@ class CategoryStationList extends ConsumerWidget {
                   Segmented<String>(
                     expand: true,
                     segments: segments,
-                    selected: _targetOf(k.id),
+                    selected: categoryTarget(settings, k.id),
                     keyFor: (v) => Key(
                       'category-station-${k.id}-${v == _none ? 'none' : v}',
                     ),
-                    onSelected: (v) => onChange((s) => _assign(s, k.id, v)),
+                    onSelected: (v) =>
+                        onChange((s) => assignCategoryTarget(s, k.id, v)),
                   ),
                 ],
               ),

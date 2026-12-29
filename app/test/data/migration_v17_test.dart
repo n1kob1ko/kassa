@@ -61,32 +61,35 @@ void main() {
     await db.close();
   });
 
-  test('Schritt 17 an kassa_v16.sqlite: jede Kategorie und jeder Artikel '
-      'bekommt origin menu, sonst ist jede Zeile jeder Tabelle gleich', () async {
-    final file = await copyFixture('kassa_v16.sqlite');
-    final raw = sqlite.sqlite3.open(file.path);
-    expect(raw.select('PRAGMA user_version').single.values.single, 16);
-    final before = await everything((sql) async => rawRows(raw, sql));
-    raw.close();
-    expect(before['items'], isNotEmpty);
-    expect(before['categories'], isNotEmpty);
+  test(
+    'Schritt 17 an kassa_v16.sqlite: jede Kategorie und jeder Artikel '
+    'bekommt origin menu, sonst ist jede Zeile jeder Tabelle gleich',
+    () async {
+      final file = await copyFixture('kassa_v16.sqlite');
+      final raw = sqlite.sqlite3.open(file.path);
+      expect(raw.select('PRAGMA user_version').single.values.single, 16);
+      final before = await everything((sql) async => rawRows(raw, sql));
+      raw.close();
+      expect(before['items'], isNotEmpty);
+      expect(before['categories'], isNotEmpty);
 
-    final db = KassaDatabase(NativeDatabase(file));
-    addTearDown(db.close);
-    expect(await userVersion(db), 17);
-    final after = await everything((sql) => rows(db, sql));
-    expect(after.keys, before.keys);
-    for (final table in before.keys) {
-      if (table == 'items' || table == 'categories') continue;
-      expect(after[table], before[table], reason: table);
-    }
-    for (final table in ['items', 'categories']) {
-      expect(after[table], [
-        for (final r in before[table]!) {...r, 'origin': 'menu'},
-      ], reason: table);
-    }
-    expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
-  });
+      final db = KassaDatabase(NativeDatabase(file));
+      addTearDown(db.close);
+      expect(await userVersion(db), 17);
+      final after = await everything((sql) => rows(db, sql));
+      expect(after.keys, before.keys);
+      for (final table in before.keys) {
+        if (table == 'items' || table == 'categories') continue;
+        expect(after[table], before[table], reason: table);
+      }
+      for (final table in ['items', 'categories']) {
+        expect(after[table], [
+          for (final r in before[table]!) {...r, 'origin': 'menu'},
+        ], reason: table);
+      }
+      expect(await db.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
+    },
+  );
 
   test('Schema nach dem Schritt ist gleich einer frischen Installation; '
       'origin ist Text mit Vorgabe menu', () async {

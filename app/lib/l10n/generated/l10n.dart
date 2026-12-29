@@ -1406,12 +1406,6 @@ abstract class L10n {
   /// **'{groups}.'**
   String itemsChoiceGroups(String groups);
 
-  /// Hinweis unten in der Detailspalte.
-  ///
-  /// In de, this message translates to:
-  /// **'Namen, Fotos und neue Artikel kommen aus der Speisekarten-Datei.'**
-  String get itemsFromMenuFile;
-
   /// Eine Änderung wurde nicht gespeichert (auch in den Einstellungen).
   ///
   /// In de, this message translates to:
@@ -1429,6 +1423,132 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Übernehmen'**
   String get itemsApply;
+
+  /// Taste unter der Liste und Überschrift beim Anlegen (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Artikel'**
+  String get itemsNewItem;
+
+  /// Taste "+ Kategorie" unter den Kategorien links (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get itemsNewCategory;
+
+  /// Taste unter der Liste: öffnet das Blatt der Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie bearbeiten'**
+  String get itemsEditCategory;
+
+  /// Beschriftung des Namensfelds (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get itemsName;
+
+  /// Speichern von Name oder Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get itemsSave;
+
+  /// Anlegen eines Artikels oder einer Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get itemsCreate;
+
+  /// Vom Namen zum Preis beim neuen Artikel (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get itemsNext;
+
+  /// Überschrift und Vorlesehilfe "Name ändern" (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Name ändern'**
+  String get itemsChangeName;
+
+  /// Zeile in der Detailspalte, öffnet die Auswahl der Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get itemsCategory;
+
+  /// Taste unten in der Detailspalte (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Artikel entfernen'**
+  String get itemsRemove;
+
+  /// Hinweis mit Rückgängig nach dem Entfernen (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernt'**
+  String itemsRemoved(String name);
+
+  /// Aufklappbare Zeile am Ende der Liste (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Entfernter Artikel (1)} other{Entfernte Artikel ({count})}}'**
+  String itemsRemovedList(int count);
+
+  /// Taste in der Liste der entfernten Artikel (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückholen'**
+  String get itemsRestore;
+
+  /// Überschrift der Auswahl der Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'In welche Kategorie?'**
+  String get itemsMoveTitle;
+
+  /// Überschrift des Blatts beim Anlegen (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Kategorie'**
+  String get categorySheetNewTitle;
+
+  /// Überschrift des Blatts beim Bearbeiten (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie bearbeiten'**
+  String get categorySheetEditTitle;
+
+  /// Wohin der Zettel der Kategorie geht: Küche, Station oder Kein Zettel (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Bon geht an'**
+  String get categoryTicketTo;
+
+  /// Hinweis unter "Bon geht an" (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt für diese Kassa. Ändern geht auch in den Einstellungen unter Küche.'**
+  String get categoryTicketToHint;
+
+  /// Taste im Blatt der Kategorie (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie entfernen'**
+  String get categoryRemove;
+
+  /// Warum die Kategorie nicht entfernt werden kann (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{Darin steht noch 1 Artikel. Entfernen geht erst, wenn die Kategorie leer ist.} other{Darin stehen noch {count} Artikel. Entfernen geht erst, wenn die Kategorie leer ist.}}'**
+  String categoryRemoveBlocked(int count);
+
+  /// Hinweis mit Rückgängig nach dem Entfernen (1.22.0).
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernt'**
+  String categoryRemoved(String name);
 
   /// Überschrift des Bereichs Übersicht.
   ///

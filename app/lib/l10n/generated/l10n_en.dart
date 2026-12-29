@@ -781,10 +781,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get itemsFromMenuFile =>
-      'Names, photos and new items come from the menu file.';
-
-  @override
   String get itemsWriteFailed => 'That didn\'t work. Please try again.';
 
   @override
@@ -794,6 +790,91 @@ class L10nEn extends L10n {
 
   @override
   String get itemsApply => 'Apply';
+
+  @override
+  String get itemsNewItem => 'New item';
+
+  @override
+  String get itemsNewCategory => 'Category';
+
+  @override
+  String get itemsEditCategory => 'Edit category';
+
+  @override
+  String get itemsName => 'Name';
+
+  @override
+  String get itemsSave => 'Save';
+
+  @override
+  String get itemsCreate => 'Add';
+
+  @override
+  String get itemsNext => 'Next';
+
+  @override
+  String get itemsChangeName => 'Change name';
+
+  @override
+  String get itemsCategory => 'Category';
+
+  @override
+  String get itemsRemove => 'Remove item';
+
+  @override
+  String itemsRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String itemsRemovedList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed items ($count)',
+      one: 'Removed item (1)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsRestore => 'Restore';
+
+  @override
+  String get itemsMoveTitle => 'Which category?';
+
+  @override
+  String get categorySheetNewTitle => 'New category';
+
+  @override
+  String get categorySheetEditTitle => 'Edit category';
+
+  @override
+  String get categoryTicketTo => 'Ticket goes to';
+
+  @override
+  String get categoryTicketToHint =>
+      'Applies to this register. You can also change it in Settings under Kitchen.';
+
+  @override
+  String get categoryRemove => 'Remove category';
+
+  @override
+  String categoryRemoveBlocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items are still in it. You can remove the category once it is empty.',
+      one: '1 item is still in it. You can remove the category once it is empty.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String categoryRemoved(String name) {
+    return '$name removed';
+  }
 
   @override
   String get overviewTitle => 'Overview';
