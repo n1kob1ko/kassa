@@ -57,6 +57,8 @@ String newCatalogId([Random? random]) {
 /// leer oder länger als [maxCatalogNameLength] ist.
 String? cleanCatalogName(String raw) {
   final name = raw.trim();
+  // Zählt Unicode-Zeichen wie das Textfeld (name_entry.dart) und bleibt so
+  // unter der Grenze des Servers (120 UTF-16-Einheiten).
   if (name.isEmpty || name.runes.length > maxCatalogNameLength) {
     return null;
   }

@@ -360,6 +360,12 @@ class FakeServer extends http.BaseClient {
       final forced = pushStatuses[seq];
       if (forced == 'rejected') {
         results.add({'seq': seq, 'status': 'rejected', 'reason': 'invalid'});
+      } else if (forced == 'unknown_item') {
+        results.add({
+          'seq': seq,
+          'status': 'rejected',
+          'reason': 'unknown_item',
+        });
       } else if (forced == 'conflict') {
         results.add({'seq': seq, 'status': 'rejected', 'reason': 'conflict'});
       } else if (forced == 'duplicate') {

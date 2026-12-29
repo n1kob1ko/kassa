@@ -172,6 +172,8 @@ describe('item_change mit Name, Satz, Kategorie, stillgelegt', () => {
 describe('category_change', () => {
   test('Name und stillgelegt, spätere gewinnt, unbekannt abgelehnt', async () => {
     const { b, token } = await site();
+    // Stilllegen geht nur ohne aktive Artikel (sonst bleibt die Kategorie, siehe unten).
+    await withBusiness(f.db, b, (c) => c.query("update items set archived = true where category_id = 'bowls'"));
     const res = await send(
       token,
       ['category_change', categoryChange('getraenke', 'name', 'Drinks')],
@@ -184,6 +186,37 @@ describe('category_change', () => {
     expect(await row(b, 'categories', 'bowls')).toMatchObject({ archived: true });
     const cats = (await pull(f.app, token, '?since=0')).json().categories;
     expect(cats).toContainEqual(expect.objectContaining({ id: 'getraenke', name: 'Drinks' }));
+  });
+});
+
+describe('Kategorie mit aktiven Artikeln bleibt sichtbar (zwei Geräte)', () => {
+  test('stilllegen, während noch ein aktiver Artikel darin steht: bleibt aktiv, das Holen bringt sie zurück', async () => {
+    const { b, token } = await site();
+    const before = (await row(b, 'categories', 'getraenke')).change_seq;
+    expect(statuses(await send(token, ['category_change', categoryChange('getraenke', 'archived', true)]))).toEqual([
+      'accepted',
+    ]);
+    const r = await row(b, 'categories', 'getraenke');
+    expect(r.archived).toBe(false);
+    expect(Number(r.change_seq)).toBeGreaterThan(Number(before));
+  });
+
+  test('ein Artikel landet in einer inzwischen stillgelegten Kategorie: die Kategorie kommt zurück', async () => {
+    const { b, token } = await site();
+    await withBusiness(f.db, b, (c) => c.query("update items set archived = true where category_id = 'getraenke'"));
+    expect(statuses(await send(token, ['category_change', categoryChange('getraenke', 'archived', true)]))).toEqual([
+      'accepted',
+    ]);
+    expect((await row(b, 'categories', 'getraenke')).archived).toBe(true);
+    expect(statuses(await send(token, ['item_create', newItem()]))).toEqual(['accepted']);
+    expect((await row(b, 'categories', 'getraenke')).archived).toBe(false);
+    // Später am Tablet: erst den Artikel, dann die Kategorie entfernen geht; zurückgeholt kommt sie wieder.
+    f.now.value = new Date('2026-12-29T13:00:00.000Z');
+    await send(token, ['item_change', itemChange('k-abc123def456', 'archived', true, '2026-12-29T12:41:00.000Z')]);
+    await send(token, ['category_change', categoryChange('getraenke', 'archived', true, '2026-12-29T12:42:00.000Z')]);
+    expect((await row(b, 'categories', 'getraenke')).archived).toBe(true);
+    await send(token, ['item_change', itemChange('k-abc123def456', 'archived', false, '2026-12-29T12:43:00.000Z')]);
+    expect((await row(b, 'categories', 'getraenke')).archived).toBe(false);
   });
 });
 

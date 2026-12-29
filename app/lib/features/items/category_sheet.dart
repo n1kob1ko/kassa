@@ -53,8 +53,17 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
     super.dispose();
   }
 
+  /// Der gekürzte Name. Ein unveränderter Name aus der Speisekarten-Datei
+  /// gilt auch, wenn er länger ist als am Tablet erlaubt: sonst ginge "Bon
+  /// geht an" bei solchen Kategorien nicht zu speichern.
+  String? get _cleanName {
+    final old = widget.category;
+    if (old != null && _name.text.trim() == old.name.trim()) return old.name;
+    return cleanCatalogName(_name.text);
+  }
+
   Future<void> _save(RegisterSettings settings) async {
-    final name = cleanCatalogName(_name.text);
+    final name = _cleanName;
     if (name == null || _busy) return;
     setState(() => _busy = true);
     final catalog = ref.read(catalogRepositoryProvider);
@@ -121,7 +130,7 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
               .where((i) => i.categoryId == category.id)
               .length
         : 0;
-    final canSave = cleanCatalogName(_name.text) != null && !_busy;
+    final canSave = _cleanName != null && !_busy;
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(

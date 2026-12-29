@@ -660,6 +660,42 @@ void main() {
       });
     });
 
+    test('1.22.0: unbekannt nach einem Fehler im selben Lauf bleibt und geht '
+        'noch einmal; ohne Fehler davor ist es abgelehnt', () {
+      fakeAsync((async) {
+        final h = Harness(async);
+        for (final id in ['a', 'b', 'c']) {
+          h.addDay(id);
+        }
+        // a scheitert nur vorübergehend (zum Beispiel ein category_create),
+        // b hängt daran und kommt als unbekannt zurück.
+        h.server.pushStatuses[1] = 'error';
+        h.server.pushStatuses[2] = 'unknown_item';
+
+        h.run(h.service.syncNow());
+        expect((h.counts().pending, h.counts().rejected), (2, 0));
+
+        h.server.pushStatuses
+          ..clear()
+          ..[3] = 'unknown_item';
+        h.run(h.service.syncNow());
+        expect((h.counts().pending, h.counts().rejected), (0, 0));
+        h.close();
+      });
+    });
+
+    test('1.22.0: unbekannt ohne Fehler davor ist abgelehnt', () {
+      fakeAsync((async) {
+        final h = Harness(async);
+        h.addDay('a');
+        h.server.pushStatuses[1] = 'unknown_item';
+        h.run(h.service.syncNow());
+        expect((h.counts().pending, h.counts().rejected), (0, 1));
+        expect(h.rejectedReason(), 'unknown_item');
+        h.close();
+      });
+    });
+
     test('Paket scheitert mit 422: einzeln senden, der kaputte wird abgelehnt, der Rest kommt an', () {
       fakeAsync((async) {
         final h = Harness(async);
@@ -1419,11 +1455,8 @@ void main() {
             h.run(outbox.watchSent(kind: 'receipt', ref: id).first);
         addReceipt(h, receiptId);
         h.run(
-          DeliveryRepository(h.db).record(
-            receiptId,
-            DeliveryKind.digital,
-            at: start,
-          ),
+          DeliveryRepository(h.db)
+              .record(receiptId, DeliveryKind.digital, at: start),
         );
         expect(sent(receiptId), isFalse);
         h.server.pushStatuses[idOf(h, 'receipt')] = 'error';
@@ -1462,4 +1495,3 @@ void main() {
     });
   });
 }
-

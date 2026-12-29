@@ -407,6 +407,18 @@ class SyncService {
 
       _packetStep = 0;
       final bySeq = {for (final r in results) r.seq: r};
+      // Scheiterte in diesem Lauf etwas nur vorübergehend (zum Beispiel ein
+      // category_create oder item_create), kann der Server Einträge danach
+      // als unbekannt ablehnen, die nur auf diesen warten (1.22.0). Die
+      // bleiben dann und gehen im nächsten Lauf noch einmal.
+      final transient =
+          incomplete ||
+          packet.any(
+            (p) => switch (bySeq[p.$1.id]?.status) {
+              PushStatus.error || null => true,
+              _ => false,
+            },
+          );
       for (final (entry, _) in packet) {
         seen.add(entry.id);
         switch (bySeq[entry.id]?.status) {
@@ -414,6 +426,13 @@ class SyncService {
             // Hat sich der Eintrag währenddessen geändert (`rev`), bleibt er
             // und geht im nächsten Lauf mit dem neuen Stand noch einmal.
             await _outbox.remove(entry.id, rev: entry.rev);
+          case PushStatus.rejected
+              when transient &&
+                  const {
+                    'unknown_item',
+                    'unknown_category',
+                  }.contains(bySeq[entry.id]?.reason):
+            incomplete = true;
           case PushStatus.rejected:
             await _outbox.markRejected(
               entry.id,

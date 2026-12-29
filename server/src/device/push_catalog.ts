@@ -9,7 +9,7 @@ import { nextChangeSeq } from '../db/tenant.js';
 import { MAX_CENTS } from '../menu/import_menu.js';
 import type { EntryContext, EntryResult } from './push.js';
 import { invalid } from './push_schema.js';
-import { catalogName, categoryExists, taxPercent } from './push_item_change.js';
+import { catalogName, categoryExists, reviveCategoryOf, taxPercent } from './push_item_change.js';
 
 const id = z.string().min(1).max(200);
 const cents = z.number().int().min(0).max(MAX_CENTS);
@@ -74,6 +74,7 @@ export async function handleItemCreate(c: pg.PoolClient, ctx: EntryContext, body
       at,
     ],
   );
+  await reviveCategoryOf(c, businessId, v.id, ctx.at);
   return { status: 'accepted' };
 }
 
@@ -121,7 +122,10 @@ export async function applyCategoryField(
   if (!row) return 'unknown_category';
   const same = row.value === value;
   const diff = changedAt.getTime() - row.changed_at.getTime();
-  if (diff < 0 || (diff === 0 && same)) {
+  // Eine Kategorie mit aktiven Artikeln bleibt sichtbar (ein anderes Gerät hat inzwischen einen Artikel hineingelegt):
+  // wie eine ältere Änderung, das Holen bringt dem Gerät die Kategorie zurück.
+  const blocked = field === 'archived' && value === true && !same && (await hasActiveItems(c, businessId, categoryId));
+  if (blocked || diff < 0 || (diff === 0 && same)) {
     if (!same) {
       await c.query('update categories set change_seq = $3 where business_id = $1 and id = $2', [
         businessId,
@@ -136,6 +140,14 @@ export async function applyCategoryField(
     [businessId, categoryId, value, changedAt, await nextChangeSeq(c)],
   );
   return 'applied';
+}
+
+async function hasActiveItems(c: pg.PoolClient, businessId: string, categoryId: string): Promise<boolean> {
+  const r = await c.query('select 1 from items where business_id = $1 and category_id = $2 and not archived limit 1', [
+    businessId,
+    categoryId,
+  ]);
+  return (r.rowCount ?? 0) > 0;
 }
 
 /** Name oder Stilllegen einer Kategorie vom Tablet. */

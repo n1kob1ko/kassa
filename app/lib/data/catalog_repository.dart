@@ -467,7 +467,8 @@ class CatalogRepository {
           ),
         );
     if (await _paired()) {
-      await OutboxRepository(_db).addItemCreate(id, _clock.now());
+      await OutboxRepository(_db)
+          .addItemCreate(id, _clock.now(), categoryId: categoryId);
     }
     return id;
   });

@@ -98,7 +98,13 @@ class _CatalogNameFieldState extends State<CatalogNameField> {
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.done,
                 inputFormatters: [
-                  LengthLimitingTextInputFormatter(maxCatalogNameLength),
+                  // Zählt wie cleanCatalogName (Unicode-Zeichen), damit ein
+                  // voller Name nie still "Speichern" sperrt.
+                  TextInputFormatter.withFunction(
+                    (old, next) => next.text.runes.length > maxCatalogNameLength
+                        ? old
+                        : next,
+                  ),
                 ],
                 onSubmitted: (_) => widget.onSubmitted?.call(),
                 maxLines: 1,

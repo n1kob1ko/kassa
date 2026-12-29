@@ -1607,12 +1607,6 @@ class KassaDatabase extends _$KassaDatabase {
     });
   }
 
-  /// Schritt 15 in einer Transaktion (Stufe 4b-2a): die Tabelle der
-  /// Zahlungen am Handgerät, leer. Sonst ändert sich nichts.
-  /// Schritt 16 (Angebote): die Spalte `business.plan`. Eine gekoppelte
-  /// Kassa holt danach einmal alles ab 0 nach (wie nach Schritt 9), damit sie
-  /// ein Angebot kennt, das der Anbieter schon vor dem Update festgelegt hat:
-  /// 1.18.0 hat den Schlüssel `plan` überlesen und den Cursor weiter gerückt.
   /// Schritt 17 (1.22.0): `origin` an Kategorien und Artikeln, alle
   /// vorhandenen Zeilen `menu`. Keine Zeile ändert sonst etwas.
   Future<void> _stepTo17(Migrator m) async {
@@ -1630,6 +1624,12 @@ class KassaDatabase extends _$KassaDatabase {
     });
   }
 
+  /// Schritt 15 in einer Transaktion (Stufe 4b-2a): die Tabelle der
+  /// Zahlungen am Handgerät, leer. Sonst ändert sich nichts.
+  /// Schritt 16 (Angebote): die Spalte `business.plan`. Eine gekoppelte
+  /// Kassa holt danach einmal alles ab 0 nach (wie nach Schritt 9), damit sie
+  /// ein Angebot kennt, das der Anbieter schon vor dem Update festgelegt hat:
+  /// 1.18.0 hat den Schlüssel `plan` überlesen und den Cursor weiter gerückt.
   Future<void> _stepTo16(Migrator m) async {
     await transaction(() async {
       final business = {

@@ -123,6 +123,25 @@ export async function categoryExists(c: pg.PoolClient, businessId: string, categ
   return r.rowCount === 1;
 }
 
+/**
+ * Liegt ein aktiver Artikel in einer stillgelegten Kategorie (ein anderes Gerät hat sie inzwischen entfernt), kommt die
+ * Kategorie zurück, sonst wäre der Artikel auf keinem Gerät zu sehen. Nur innerhalb von withBusinessWrite aufrufen.
+ */
+export async function reviveCategoryOf(c: pg.PoolClient, businessId: string, itemId: string, at: Date): Promise<void> {
+  const r = await c.query<{ category_id: string }>(
+    `select i.category_id from items i join categories k on k.business_id = i.business_id and k.id = i.category_id
+      where i.business_id = $1 and i.id = $2 and not i.archived and k.archived`,
+    [businessId, itemId],
+  );
+  const categoryId = r.rows[0]?.category_id;
+  if (categoryId === undefined) return;
+  await c.query(
+    `update categories set archived = false, archived_changed_at = greatest(archived_changed_at, $3), change_seq = $4
+      where business_id = $1 and id = $2`,
+    [businessId, categoryId, at, await nextChangeSeq(c)],
+  );
+}
+
 /** Eine Änderung vom Tablet. Eine Uhr in der Zukunft gilt als jetzt, damit sie nicht für immer gewinnt. */
 export async function handleItemChange(c: pg.PoolClient, ctx: EntryContext, body: unknown): Promise<EntryResult> {
   const parsed = itemChangeEntry.safeParse(body);
@@ -133,5 +152,8 @@ export async function handleItemChange(c: pg.PoolClient, ctx: EntryContext, body
     return { status: 'rejected', reason: 'unknown_category' };
   }
   const outcome = await applyItemField(c, ctx.register.businessId, v.itemId, v.field, v.value, changedAt);
+  if (outcome === 'applied' && (v.field === 'categoryId' || v.field === 'archived')) {
+    await reviveCategoryOf(c, ctx.register.businessId, v.itemId, ctx.at);
+  }
   return outcome === 'unknown_item' ? { status: 'rejected', reason: 'unknown_item' } : { status: 'accepted' };
 }

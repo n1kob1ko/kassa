@@ -243,12 +243,22 @@ class OutboxRepository {
 
   /// Merkt einen am Tablet angelegten Artikel. Der Inhalt kommt beim Senden
   /// aus der Zeile; [createdAt] ist der Zeitpunkt des Anlegens.
-  Future<void> addItemCreate(String itemId, DateTime createdAt) => _db
+  /// [categoryId] ist die Kategorie beim Anlegen: gesendet wird sie statt der
+  /// heutigen, denn eine spätere Verschiebung in eine noch nicht gesendete
+  /// Kategorie geht als eigene `item_change` hinter deren `category_create`.
+  Future<void> addItemCreate(
+    String itemId,
+    DateTime createdAt, {
+    String? categoryId,
+  }) => _db
       .into(_db.outboxRows)
       .insert(
         OutboxRowsCompanion.insert(
           kind: _itemCreate,
           ref: itemId,
+          value: Value(
+            categoryId == null ? null : jsonEncode({'categoryId': categoryId}),
+          ),
           changedAt: Value(createdAt),
         ),
       );

@@ -65,6 +65,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   String? _itemId;
   bool _editingPrice = false;
   bool _failed = false;
+  bool _creating = false;
   _Panel _panel = _Panel.detail;
 
   /// Der Name des neuen Artikels zwischen den zwei Schritten.
@@ -109,6 +110,10 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
   });
 
   Future<void> _createItem(String categoryId, int cents, TaxRate rate) async {
+    // Ein zweiter Tipp auf "Anlegen", bevor die Spalte wechselt, legt nicht
+    // noch einen Artikel an.
+    if (_creating) return;
+    _creating = true;
     try {
       final id = await ref
           .read(catalogRepositoryProvider)
@@ -126,6 +131,8 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
       });
     } catch (_) {
       if (mounted) setState(() => _failed = true);
+    } finally {
+      _creating = false;
     }
   }
 
@@ -143,10 +150,17 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
     final name = ref.read(menuTextProvider)(item.name);
     if (!await _update(item.id, archived: true) || !mounted) return;
     setState(() => _itemId = null);
+    // Das Repository vorher holen: Rückgängig geht auch, wenn der Bereich
+    // Artikel schon zu ist.
+    final repo = ref.read(catalogRepositoryProvider);
     showUndoToast(
       context,
       message: l.itemsRemoved(name),
-      onUndo: () => _update(item.id, archived: false),
+      onUndo: () async {
+        try {
+          await repo.updateItem(item.id, archived: false);
+        } catch (_) {}
+      },
     );
   }
 
@@ -433,7 +447,12 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           ),
         ),
         ItemDetail(
-          key: ValueKey(selected?.id),
+          // Beim neuen Artikel hängt die Spalte nicht am gewählten Artikel:
+          // ändert der Abgleich ihn, bleibt das Getippte stehen.
+          key: switch (_panel) {
+            _Panel.newName || _Panel.newPrice => const ValueKey('new-item'),
+            _ => ValueKey(selected?.id),
+          },
           item: selected,
           categoryName: categoryName,
           template: selected == null ? null : catalog.templateOf(selected),

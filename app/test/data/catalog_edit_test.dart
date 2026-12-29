@@ -240,7 +240,7 @@ void main() {
       await repo.updateItem(id, priceCents: 350);
       expect(await pending(), [
         ('category_create', k, null, null),
-        ('item_create', id, null, null),
+        ('item_create', id, null, '{"categoryId":"$k"}'),
         ('item_change', id, 'priceCents', '350'),
       ]);
       final entries = await outbox.nextBatch();
@@ -267,6 +267,32 @@ void main() {
         'position': 4,
         'createdAt': '2026-12-29T11:00:00.000Z',
       });
+    });
+
+    test('verschoben in eine später angelegte Kategorie: item_create trägt '
+        'die Kategorie beim Anlegen, die Verschiebung kommt danach', () async {
+      final id = await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: 'getraenke',
+        taxRate: TaxRate.reduced1,
+      );
+      final k = await repo.createCategory('Desserts');
+      await repo.updateItem(id, categoryId: k);
+      final entries = await outbox.nextBatch();
+      expect(
+        [for (final e in entries) e.kind],
+        ['item_create', 'category_create', 'item_change'],
+      );
+      final wire = PushPayloads(db);
+      expect(
+        ((await wire.build(entries[0]))!['item']! as Map)['categoryId'],
+        'getraenke',
+      );
+      expect(
+        (await wire.build(entries[2]))!['change'],
+        containsPair('value', k),
+      );
     });
 
     test('Name, Satz, Kategorie, entfernen gehen als item_change; derselbe '

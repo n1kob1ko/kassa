@@ -118,12 +118,18 @@ class PushPayloads {
       _db.itemRows,
     )..where((t) => t.id.equals(e.ref))).getSingleOrNull();
     if (row == null || createdAt == null) return null;
+    // Die Kategorie beim Anlegen (seit dem Eintrag gemerkt); eine spätere
+    // Verschiebung folgt als item_change. Ältere Einträge ohne Wert: heutige.
+    final stored = e.value == null ? null : jsonDecode(e.value!);
+    final categoryId = stored is Map && stored['categoryId'] is String
+        ? stored['categoryId'] as String
+        : row.categoryId;
     return {
       'item': {
         'id': row.id,
         'name': row.name,
         'priceCents': row.priceCents,
-        'categoryId': row.categoryId,
+        'categoryId': categoryId,
         'taxPercent': row.taxPercent,
         'depositCents': row.depositCents,
         'tags': [

@@ -85,7 +85,7 @@ gleich klar sein, ob ihre Bons an die Küche, die Schank oder eine andere Statio
   stehen. Eine Kategorie, in der noch ein aktiver Kassa-Artikel steht, legt die Datei nicht still.
 - **Neue Kennungen** entstehen am Tablet: `k-` und 12 zufällige Zeichen (a-z, 0-9).
 - **Namen:** 1 bis 60 Zeichen nach dem Kürzen der Leerzeichen am Rand. Gleiche Namen sind erlaubt.
-- **Preis:** 0,00 bis 99.999,99 €; 0 € ist erlaubt (z. B. Leitungswasser).
+- **Preis:** am Tablet 0,00 bis 9.999,99 € (Eingabe wie beim Preis ändern; der Server erlaubt bis 99.999,99 €); 0 € ist erlaubt (z. B. Leitungswasser).
 
 ## 8. Technik
 
@@ -142,3 +142,14 @@ Signatur, Berichte, DEP, Server).
 - Dabei gefunden und behoben: Schritt 6 (Update von 1.5.0 oder älter) las die Artikel mit der heutigen Tabellenklasse und scheiterte an der neuen Spalte `origin`. Er liest jetzt mit rohem SQL (`_fillOutboxWithExisting`).
 - `items_test.dart`: der Hinweis "Artikel kommen aus der Speisekarten-Datei" ist ersetzt durch "Artikel entfernen"; `_FailingCatalog.updateItem` mit den neuen Feldern.
 - Bilder: 30 Einstellungs-Bilder nur Versionszeile; Artikel-Bilder (Liste hell/dunkel, Preis ändern) und Allergen-Bilder (Blatt, Detail, Rückfrage, Allergenliste drucken) wegen der neuen Tasten unten, Steuersatz und Kategorie in der Detailspalte. Neu: Neuer Artikel (Name, Preis), Kategorie bearbeiten, Entfernte Artikel.
+
+### Nach der Gegenprüfung (ein Prüfer über den ganzen Zweig)
+
+Behoben:
+- `item_create` merkt die Kategorie beim Anlegen (Wert des Eintrags) und sendet diese; eine spätere Verschiebung in eine noch nicht gesendete Kategorie geht als `item_change` hinter deren `category_create`. Sonst lehnte der Server den Artikel als `unknown_category` für immer ab.
+- Scheitert in einem Lauf etwas nur vorübergehend (`error`), bleiben danach als `unknown_item`/`unknown_category` abgelehnte Einträge wartend und gehen im nächsten Lauf noch einmal.
+- Doppeltipp auf "Anlegen" legt nur einen Artikel an. "Rückgängig" nach dem Entfernen geht auch, wenn der Bereich Artikel schon zu ist. Die Spalte "Neuer Artikel" verliert das Getippte nicht, wenn der Abgleich den gewählten Artikel ändert.
+- Kategorie mit langem Namen aus der Datei: ein unveränderter Name sperrt "Speichern" nicht ("Bon geht an" geht). Das Namensfeld zählt Unicode-Zeichen wie `cleanCatalogName`.
+- Server: eine Kategorie mit aktiven Artikeln wird nicht stillgelegt (wie eine ältere Änderung, das Holen bringt sie zurück); landet ein aktiver Artikel in einer stillgelegten Kategorie, kommt sie zurück.
+
+Bewusst gelassen (für später): Steuersatz-Tipp ohne Rückfrage/Rückgängig (bonierte Zeilen bleiben ja gleich); `origin` wird nicht über den Server geholt (nur wichtig, wenn ein anderes Tablet entkoppelt und selbst eine Datei einspielt); Preis am Tablet höchstens 9.999,99 € wie bisher beim Preis ändern (Server erlaubt mehr); beim Umbenennen steht der deutsche Name im Feld, Übersetzungen des alten Namens gelten nicht mehr.

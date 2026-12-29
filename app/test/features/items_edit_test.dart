@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kassa/data/providers.dart';
 import 'package:kassa/data/station_settings.dart';
@@ -55,6 +56,37 @@ void main() {
     // Gewählt: rechts steht wieder die Detailspalte mit "Artikel entfernen".
     expect(find.byKey(const Key('remove-item')), findsOneWidget);
     expect(find.byKey(const Key('detail-price')), findsOneWidget);
+  });
+
+  testWidgets('Neuer Artikel: zwei schnelle Tipps auf Anlegen legen ihn '
+      'einmal an', (t) async {
+    await pumpItems(t, category: 'getraenke');
+    await tap(t, 'new-item');
+    await typeName(t, 'Ayran');
+    await tap(t, 'save-name');
+    await tap(t, 'key-3');
+    await t.tap(find.byKey(const Key('save-price')));
+    await t.tap(find.byKey(const Key('save-price')), warnIfMissed: false);
+    await t.pumpAndSettle();
+    final c = await catalogNow(t);
+    expect(c.items.where((i) => i.name == 'Ayran'), hasLength(1));
+  });
+
+  testWidgets('Kategorie mit langem Namen aus der Datei: "Bon geht an" lässt '
+      'sich trotzdem speichern', (t) async {
+    await pumpItems(t, category: 'getraenke');
+    final long = 'Getränke ${'x' * 70}';
+    await t.runAsync(
+      () => containerOf(t)
+          .read(databaseProvider)
+          .customUpdate(
+            "UPDATE categories SET name = ? WHERE id = 'getraenke'",
+            variables: [Variable.withString(long)],
+          ),
+    );
+    await t.pumpAndSettle();
+    await tap(t, 'edit-category');
+    expect(enabled(t, 'save-category'), isTrue);
   });
 
   testWidgets('Neuer Artikel: Abbrechen im zweiten Schritt geht zurück zum '
