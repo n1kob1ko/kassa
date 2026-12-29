@@ -12,6 +12,7 @@ import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/data/staff_repository.dart';
 import 'package:kassa/data/translation_repository.dart';
 import 'package:kassa/data/voucher_repository.dart';
+import 'package:kassa/domain/catalog.dart';
 import 'package:kassa/domain/cart.dart';
 import 'package:kassa/domain/voucher.dart';
 import 'package:kassa/features/kassa/cart_controller.dart';
@@ -761,6 +762,47 @@ void main() {
         final wasser = await item('wasser');
         expect((wasser.name, wasser.priceCents), ('Wasser', 250));
       });
+    });
+
+    test('1.22.0: wartende Änderungen an Name, Satz, Kategorie, entfernt '
+        'und an Kategorien überschreibt das Holen nicht; ein neuer Artikel, '
+        'der noch wartet, bleibt', () async {
+      final repo = CatalogRepository(db, clock: FixedClock(at));
+      await repo.updateItem(
+        'cola',
+        name: 'Cola Zero',
+        taxRate: TaxRate.reduced1,
+        categoryId: 'bowls',
+        archived: true,
+      );
+      await repo.updateCategory('getraenke', name: 'Drinks');
+      final neu = await repo.createItem(
+        name: 'Eis',
+        priceCents: 300,
+        categoryId: 'bowls',
+        taxRate: TaxRate.reduced1,
+      );
+      server.change('items', 'cola', {
+        'name': 'Cola Server',
+        'taxPercent': 20,
+        'categoryId': 'getraenke',
+        'archived': false,
+        'priceCents': 333,
+      });
+      server.change('categories', 'getraenke', {'name': 'Getränke Server'});
+      await pullAll(at);
+      final cola = await item('cola');
+      expect(
+        (cola.name, cola.taxPercent, cola.categoryId, cola.archived),
+        ('Cola Zero', 10, 'bowls', true),
+      );
+      expect(cola.priceCents, 333, reason: 'der Preis wartet nicht');
+      final k = await (db.select(
+        db.categoryRows,
+      )..where((t) => t.id.equals('getraenke'))).getSingle();
+      expect(k.name, 'Drinks');
+      final eis = await item(neu);
+      expect((eis.name, eis.archived, eis.origin), ('Eis', false, 'kassa'));
     });
   });
 

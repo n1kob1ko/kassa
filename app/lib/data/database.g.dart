@@ -621,8 +621,18 @@ class $CategoryRowsTable extends CategoryRows
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
   @override
-  List<GeneratedColumn> get $columns => [id, name, position, archived];
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('menu'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, position, archived, origin];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -662,6 +672,12 @@ class $CategoryRowsTable extends CategoryRows
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
     return context;
   }
 
@@ -687,6 +703,10 @@ class $CategoryRowsTable extends CategoryRows
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
     );
   }
 
@@ -701,11 +721,16 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   final String name;
   final int position;
   final bool archived;
+
+  /// 1.22.0: `menu` aus der Speisekarten-Datei, `kassa` am Tablet angelegt.
+  /// Was am Tablet angelegt wurde, legt die Datei nie still.
+  final String origin;
   const CategoryRow({
     required this.id,
     required this.name,
     required this.position,
     required this.archived,
+    required this.origin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -714,6 +739,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     map['name'] = Variable<String>(name);
     map['position'] = Variable<int>(position);
     map['archived'] = Variable<bool>(archived);
+    map['origin'] = Variable<String>(origin);
     return map;
   }
 
@@ -723,6 +749,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: Value(name),
       position: Value(position),
       archived: Value(archived),
+      origin: Value(origin),
     );
   }
 
@@ -736,6 +763,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: serializer.fromJson<String>(json['name']),
       position: serializer.fromJson<int>(json['position']),
       archived: serializer.fromJson<bool>(json['archived']),
+      origin: serializer.fromJson<String>(json['origin']),
     );
   }
   @override
@@ -746,6 +774,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'name': serializer.toJson<String>(name),
       'position': serializer.toJson<int>(position),
       'archived': serializer.toJson<bool>(archived),
+      'origin': serializer.toJson<String>(origin),
     };
   }
 
@@ -754,11 +783,13 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     String? name,
     int? position,
     bool? archived,
+    String? origin,
   }) => CategoryRow(
     id: id ?? this.id,
     name: name ?? this.name,
     position: position ?? this.position,
     archived: archived ?? this.archived,
+    origin: origin ?? this.origin,
   );
   CategoryRow copyWithCompanion(CategoryRowsCompanion data) {
     return CategoryRow(
@@ -766,6 +797,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       name: data.name.present ? data.name.value : this.name,
       position: data.position.present ? data.position.value : this.position,
       archived: data.archived.present ? data.archived.value : this.archived,
+      origin: data.origin.present ? data.origin.value : this.origin,
     );
   }
 
@@ -775,13 +807,14 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('position: $position, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('origin: $origin')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, position, archived);
+  int get hashCode => Object.hash(id, name, position, archived, origin);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -789,7 +822,8 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.id == this.id &&
           other.name == this.name &&
           other.position == this.position &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.origin == this.origin);
 }
 
 class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
@@ -797,12 +831,14 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String> name;
   final Value<int> position;
   final Value<bool> archived;
+  final Value<String> origin;
   final Value<int> rowid;
   const CategoryRowsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.position = const Value.absent(),
     this.archived = const Value.absent(),
+    this.origin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoryRowsCompanion.insert({
@@ -810,6 +846,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
     required String name,
     required int position,
     this.archived = const Value.absent(),
+    this.origin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -819,6 +856,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
     Expression<String>? name,
     Expression<int>? position,
     Expression<bool>? archived,
+    Expression<String>? origin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -826,6 +864,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
       if (name != null) 'name': name,
       if (position != null) 'position': position,
       if (archived != null) 'archived': archived,
+      if (origin != null) 'origin': origin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -835,6 +874,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
     Value<String>? name,
     Value<int>? position,
     Value<bool>? archived,
+    Value<String>? origin,
     Value<int>? rowid,
   }) {
     return CategoryRowsCompanion(
@@ -842,6 +882,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
       name: name ?? this.name,
       position: position ?? this.position,
       archived: archived ?? this.archived,
+      origin: origin ?? this.origin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -861,6 +902,9 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -874,6 +918,7 @@ class CategoryRowsCompanion extends UpdateCompanion<CategoryRow> {
           ..write('name: $name, ')
           ..write('position: $position, ')
           ..write('archived: $archived, ')
+          ..write('origin: $origin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1079,6 +1124,16 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('menu'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1098,6 +1153,7 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
     position,
     archived,
     allergens,
+    origin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1228,6 +1284,12 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
         allergens.isAcceptableOrUnknown(data['allergens']!, _allergensMeta),
       );
     }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
     return context;
   }
 
@@ -1305,6 +1367,10 @@ class $ItemRowsTable extends ItemRows with TableInfo<$ItemRowsTable, ItemRow> {
         DriftSqlType.string,
         data['${effectivePrefix}allergens'],
       ),
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
     );
   }
 
@@ -1342,6 +1408,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   /// Stufe 3b: die Buchstaben der Allergene, sortiert mit Komma. Kein Wert
   /// heißt nicht erfasst, `''` heißt keine.
   final String? allergens;
+
+  /// 1.22.0: wie [CategoryRows.origin].
+  final String origin;
   const ItemRow({
     required this.id,
     required this.name,
@@ -1360,6 +1429,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     required this.position,
     required this.archived,
     this.allergens,
+    required this.origin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1393,6 +1463,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     if (!nullToAbsent || allergens != null) {
       map['allergens'] = Variable<String>(allergens);
     }
+    map['origin'] = Variable<String>(origin);
     return map;
   }
 
@@ -1425,6 +1496,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       allergens: allergens == null && nullToAbsent
           ? const Value.absent()
           : Value(allergens),
+      origin: Value(origin),
     );
   }
 
@@ -1451,6 +1523,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       position: serializer.fromJson<int>(json['position']),
       archived: serializer.fromJson<bool>(json['archived']),
       allergens: serializer.fromJson<String?>(json['allergens']),
+      origin: serializer.fromJson<String>(json['origin']),
     );
   }
   @override
@@ -1474,6 +1547,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'position': serializer.toJson<int>(position),
       'archived': serializer.toJson<bool>(archived),
       'allergens': serializer.toJson<String?>(allergens),
+      'origin': serializer.toJson<String>(origin),
     };
   }
 
@@ -1495,6 +1569,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     int? position,
     bool? archived,
     Value<String?> allergens = const Value.absent(),
+    String? origin,
   }) => ItemRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1513,6 +1588,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     position: position ?? this.position,
     archived: archived ?? this.archived,
     allergens: allergens.present ? allergens.value : this.allergens,
+    origin: origin ?? this.origin,
   );
   ItemRow copyWithCompanion(ItemRowsCompanion data) {
     return ItemRow(
@@ -1547,6 +1623,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       position: data.position.present ? data.position.value : this.position,
       archived: data.archived.present ? data.archived.value : this.archived,
       allergens: data.allergens.present ? data.allergens.value : this.allergens,
+      origin: data.origin.present ? data.origin.value : this.origin,
     );
   }
 
@@ -1569,7 +1646,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('photoColor: $photoColor, ')
           ..write('position: $position, ')
           ..write('archived: $archived, ')
-          ..write('allergens: $allergens')
+          ..write('allergens: $allergens, ')
+          ..write('origin: $origin')
           ..write(')'))
         .toString();
   }
@@ -1593,6 +1671,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     position,
     archived,
     allergens,
+    origin,
   );
   @override
   bool operator ==(Object other) =>
@@ -1614,7 +1693,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.photoColor == this.photoColor &&
           other.position == this.position &&
           other.archived == this.archived &&
-          other.allergens == this.allergens);
+          other.allergens == this.allergens &&
+          other.origin == this.origin);
 }
 
 class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
@@ -1635,6 +1715,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
   final Value<int> position;
   final Value<bool> archived;
   final Value<String?> allergens;
+  final Value<String> origin;
   final Value<int> rowid;
   const ItemRowsCompanion({
     this.id = const Value.absent(),
@@ -1654,6 +1735,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     this.position = const Value.absent(),
     this.archived = const Value.absent(),
     this.allergens = const Value.absent(),
+    this.origin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ItemRowsCompanion.insert({
@@ -1674,6 +1756,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     required int position,
     this.archived = const Value.absent(),
     this.allergens = const Value.absent(),
+    this.origin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1699,6 +1782,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     Expression<int>? position,
     Expression<bool>? archived,
     Expression<String>? allergens,
+    Expression<String>? origin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1719,6 +1803,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
       if (position != null) 'position': position,
       if (archived != null) 'archived': archived,
       if (allergens != null) 'allergens': allergens,
+      if (origin != null) 'origin': origin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1741,6 +1826,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     Value<int>? position,
     Value<bool>? archived,
     Value<String?>? allergens,
+    Value<String>? origin,
     Value<int>? rowid,
   }) {
     return ItemRowsCompanion(
@@ -1761,6 +1847,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
       position: position ?? this.position,
       archived: archived ?? this.archived,
       allergens: allergens ?? this.allergens,
+      origin: origin ?? this.origin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1819,6 +1906,9 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
     if (allergens.present) {
       map['allergens'] = Variable<String>(allergens.value);
     }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1845,6 +1935,7 @@ class ItemRowsCompanion extends UpdateCompanion<ItemRow> {
           ..write('position: $position, ')
           ..write('archived: $archived, ')
           ..write('allergens: $allergens, ')
+          ..write('origin: $origin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -23241,6 +23332,7 @@ typedef $$CategoryRowsTableCreateCompanionBuilder =
       required String name,
       required int position,
       Value<bool> archived,
+      Value<String> origin,
       Value<int> rowid,
     });
 typedef $$CategoryRowsTableUpdateCompanionBuilder =
@@ -23249,6 +23341,7 @@ typedef $$CategoryRowsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<int> position,
       Value<bool> archived,
+      Value<String> origin,
       Value<int> rowid,
     });
 
@@ -23302,6 +23395,11 @@ class $$CategoryRowsTableFilterComposer
 
   ColumnFilters<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -23359,6 +23457,11 @@ class $$CategoryRowsTableOrderingComposer
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoryRowsTableAnnotationComposer
@@ -23381,6 +23484,9 @@ class $$CategoryRowsTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
 
   Expression<T> itemRowsRefs<T extends Object>(
     Expression<T> Function($$ItemRowsTableAnnotationComposer a) f,
@@ -23440,12 +23546,14 @@ class $$CategoryRowsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<String> origin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoryRowsCompanion(
                 id: id,
                 name: name,
                 position: position,
                 archived: archived,
+                origin: origin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -23454,12 +23562,14 @@ class $$CategoryRowsTableTableManager
                 required String name,
                 required int position,
                 Value<bool> archived = const Value.absent(),
+                Value<String> origin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoryRowsCompanion.insert(
                 id: id,
                 name: name,
                 position: position,
                 archived: archived,
+                origin: origin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -23537,6 +23647,7 @@ typedef $$ItemRowsTableCreateCompanionBuilder = ItemRowsCompanion Function({
   required int position,
   Value<bool> archived,
   Value<String?> allergens,
+  Value<String> origin,
   Value<int> rowid,
 });
 typedef $$ItemRowsTableUpdateCompanionBuilder = ItemRowsCompanion Function({
@@ -23557,6 +23668,7 @@ typedef $$ItemRowsTableUpdateCompanionBuilder = ItemRowsCompanion Function({
   Value<int> position,
   Value<bool> archived,
   Value<String?> allergens,
+  Value<String> origin,
   Value<int> rowid,
 });
 
@@ -23668,6 +23780,11 @@ class $$ItemRowsTableFilterComposer
 
   ColumnFilters<String> get allergens => $composableBuilder(
     column: $table.allergens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -23784,6 +23901,11 @@ class $$ItemRowsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoryRowsTableOrderingComposer get categoryId {
     final $$CategoryRowsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -23877,6 +23999,9 @@ class $$ItemRowsTableAnnotationComposer
   GeneratedColumn<String> get allergens =>
       $composableBuilder(column: $table.allergens, builder: (column) => column);
 
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
   $$CategoryRowsTableAnnotationComposer get categoryId {
     final $$CategoryRowsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -23946,6 +24071,7 @@ class $$ItemRowsTableTableManager
                 Value<int> position = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
                 Value<String?> allergens = const Value.absent(),
+                Value<String> origin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemRowsCompanion(
                 id: id,
@@ -23965,6 +24091,7 @@ class $$ItemRowsTableTableManager
                 position: position,
                 archived: archived,
                 allergens: allergens,
+                origin: origin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -23986,6 +24113,7 @@ class $$ItemRowsTableTableManager
                 required int position,
                 Value<bool> archived = const Value.absent(),
                 Value<String?> allergens = const Value.absent(),
+                Value<String> origin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemRowsCompanion.insert(
                 id: id,
@@ -24005,6 +24133,7 @@ class $$ItemRowsTableTableManager
                 position: position,
                 archived: archived,
                 allergens: allergens,
+                origin: origin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

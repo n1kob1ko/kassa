@@ -44,6 +44,10 @@ class CategoryRows extends Table {
   IntColumn get position => integer()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
+  /// 1.22.0: `menu` aus der Speisekarten-Datei, `kassa` am Tablet angelegt.
+  /// Was am Tablet angelegt wurde, legt die Datei nie still.
+  TextColumn get origin => text().withDefault(const Constant('menu'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -79,6 +83,9 @@ class ItemRows extends Table {
   /// Stufe 3b: die Buchstaben der Allergene, sortiert mit Komma. Kein Wert
   /// heißt nicht erfasst, `''` heißt keine.
   TextColumn get allergens => text().nullable()();
+
+  /// 1.22.0: wie [CategoryRows.origin].
+  TextColumn get origin => text().withDefault(const Constant('menu'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -1103,7 +1110,7 @@ class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1319,6 +1326,10 @@ class KassaDatabase extends _$KassaDatabase {
       if (from < 16 && to >= 16) {
         // Wiederholbar: die Spalte kommt nur dazu, wenn sie fehlt.
         await _stepTo16(m);
+      }
+      if (from < 17 && to >= 17) {
+        // Wiederholbar: jede Spalte kommt nur dazu, wenn sie fehlt.
+        await _stepTo17(m);
       }
     },
     beforeOpen: (details) async {
@@ -1602,6 +1613,23 @@ class KassaDatabase extends _$KassaDatabase {
   /// Kassa holt danach einmal alles ab 0 nach (wie nach Schritt 9), damit sie
   /// ein Angebot kennt, das der Anbieter schon vor dem Update festgelegt hat:
   /// 1.18.0 hat den Schlüssel `plan` überlesen und den Cursor weiter gerückt.
+  /// Schritt 17 (1.22.0): `origin` an Kategorien und Artikeln, alle
+  /// vorhandenen Zeilen `menu`. Keine Zeile ändert sonst etwas.
+  Future<void> _stepTo17(Migrator m) async {
+    await transaction(() async {
+      Future<Set<String>> columns(String table) async => {
+        for (final c in await customSelect('PRAGMA table_info($table)').get())
+          c.read<String>('name'),
+      };
+      if (!(await columns('categories')).contains('origin')) {
+        await m.addColumn(categoryRows, categoryRows.origin);
+      }
+      if (!(await columns('items')).contains('origin')) {
+        await m.addColumn(itemRows, itemRows.origin);
+      }
+    });
+  }
+
   Future<void> _stepTo16(Migrator m) async {
     await transaction(() async {
       final business = {

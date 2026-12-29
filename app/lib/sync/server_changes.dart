@@ -148,9 +148,11 @@ class ServerChanges {
       await _holdCategoriesOf(changes);
       // Ein Feld, für das noch eine Änderung vom Tablet wartet, bleibt wie es
       // ist: der Server kennt die Änderung noch nicht.
+      final outbox = OutboxRepository(_db);
       news = await _apply(
         changes,
-        keep: await OutboxRepository(_db).pendingItemFields(),
+        keep: await outbox.pendingItemFields(),
+        keepCategories: await outbox.pendingCategoryFields(),
       );
       await _db
           .into(_db.syncStateRows)
@@ -276,9 +278,12 @@ class ServerChanges {
   /// [keep]: Artikel und die Felder, die nicht überschrieben werden (siehe
   /// `OutboxRepository.pendingItemFields`). Ein Artikel, den es am Tablet noch
   /// nicht gibt, wird immer ganz geschrieben.
+  ///
+  /// [keepCategories]: dasselbe für Kategorien (`name`, `archived`, 1.22.0).
   Future<bool> _apply(
     _Changes c, {
     Map<String, Set<String>> keep = const {},
+    Map<String, Set<String>> keepCategories = const {},
   }) async {
     await upsertIn(_db, {
       for (final t in c.translations.values) t.source: t.values,
@@ -306,6 +311,24 @@ class ServerChanges {
       await _writePlan(c.plan);
     }
     for (final k in c.categories.values) {
+      final held = keepCategories[k.id] ?? const <String>{};
+      if (held.isNotEmpty) {
+        final updated =
+            await (_db.update(
+              _db.categoryRows,
+            )..where((t) => t.id.equals(k.id))).write(
+              CategoryRowsCompanion(
+                name: held.contains('name')
+                    ? const Value.absent()
+                    : Value(k.name),
+                position: Value(k.position),
+                archived: held.contains('archived')
+                    ? const Value.absent()
+                    : Value(k.archived),
+              ),
+            );
+        if (updated > 0) continue;
+      }
       await _db
           .into(_db.categoryRows)
           .insertOnConflictUpdate(
@@ -348,12 +371,16 @@ class ServerChanges {
       if (held.isNotEmpty) {
         await (_db.update(_db.itemRows)..where((t) => t.id.equals(i.id))).write(
           ItemRowsCompanion(
-            name: Value(i.name),
+            name: held.contains('name') ? const Value.absent() : Value(i.name),
             priceCents: held.contains('priceCents')
                 ? const Value.absent()
                 : Value(i.priceCents),
-            categoryId: Value(i.categoryId),
-            taxPercent: Value(i.taxRate.percent),
+            categoryId: held.contains('categoryId')
+                ? const Value.absent()
+                : Value(i.categoryId),
+            taxPercent: held.contains('taxPercent')
+                ? const Value.absent()
+                : Value(i.taxRate.percent),
             depositCents: held.contains('depositCents')
                 ? const Value.absent()
                 : Value(i.depositCents),
@@ -369,7 +396,9 @@ class ServerChanges {
                 ? const Value.absent()
                 : Value(i.inSale),
             position: Value(i.position),
-            archived: Value(i.archived),
+            archived: held.contains('archived')
+                ? const Value.absent()
+                : Value(i.archived),
             photoFileId: Value(i.photo?.id),
             photoColor: Value(i.photo?.color),
             photoPath: photoPath,

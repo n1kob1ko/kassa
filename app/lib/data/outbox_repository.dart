@@ -70,6 +70,18 @@ class OutboxRepository {
   static const _pending = 'pending';
   static const _rejected = 'rejected';
   static const _itemChange = 'item_change';
+  static const _itemCreate = 'item_create';
+  static const _categoryCreate = 'category_create';
+  static const _categoryChange = 'category_change';
+
+  /// Alle Arten, die zur Speisekarte gehören (1.22.0: auch Anlegen und
+  /// Kategorien). [clearItemChanges] wirft sie gemeinsam weg.
+  static const catalogKinds = [
+    _itemChange,
+    _itemCreate,
+    _categoryCreate,
+    _categoryChange,
+  ];
 
   /// Die nächsten wartenden Einträge, älteste zuerst. Abgelehnte kommen nicht
   /// mehr vor.
@@ -229,12 +241,72 @@ class OutboxRepository {
         );
   });
 
+  /// Merkt einen am Tablet angelegten Artikel. Der Inhalt kommt beim Senden
+  /// aus der Zeile; [createdAt] ist der Zeitpunkt des Anlegens.
+  Future<void> addItemCreate(String itemId, DateTime createdAt) => _db
+      .into(_db.outboxRows)
+      .insert(
+        OutboxRowsCompanion.insert(
+          kind: _itemCreate,
+          ref: itemId,
+          changedAt: Value(createdAt),
+        ),
+      );
+
+  /// Merkt eine am Tablet angelegte Kategorie, wie [addItemCreate].
+  Future<void> addCategoryCreate(String categoryId, DateTime createdAt) => _db
+      .into(_db.outboxRows)
+      .insert(
+        OutboxRowsCompanion.insert(
+          kind: _categoryCreate,
+          ref: categoryId,
+          changedAt: Value(createdAt),
+        ),
+      );
+
+  /// Merkt eine Änderung an einer Kategorie (`name` oder `archived`), wie
+  /// [addItemChange]: je Kategorie und Feld bleibt die neueste wartende.
+  Future<void> addCategoryChange({
+    required String categoryId,
+    required String field,
+    required Object value,
+    required DateTime changedAt,
+  }) => _db.transaction(() async {
+    await (_db.delete(_db.outboxRows)..where(
+          (t) =>
+              t.kind.equals(_categoryChange) &
+              t.ref.equals(categoryId) &
+              t.field.equals(field) &
+              t.state.equals(_pending),
+        ))
+        .go();
+    await _db
+        .into(_db.outboxRows)
+        .insert(
+          OutboxRowsCompanion.insert(
+            kind: _categoryChange,
+            ref: categoryId,
+            field: Value(field),
+            value: Value(jsonEncode(value)),
+            changedAt: Value(changedAt),
+          ),
+        );
+  });
+
+  /// Kategorien mit noch wartenden Änderungen und deren Felder, wie
+  /// [pendingItemFields].
+  Future<Map<String, Set<String>>> pendingCategoryFields() =>
+      _pendingFields(_categoryChange);
+
   /// Artikel mit noch wartenden Änderungen und deren Felder. Was hier steht,
   /// überschreibt der Abgleich vom Server nicht.
-  Future<Map<String, Set<String>>> pendingItemFields() async {
+  Future<Map<String, Set<String>>> pendingItemFields() =>
+      _pendingFields(_itemChange);
+
+  Future<Map<String, Set<String>>> _pendingFields(String kind) async {
     final rows =
         await (_db.select(_db.outboxRows)..where(
-              (t) => t.kind.equals(_itemChange) & t.state.equals(_pending),
+              (t) => t.kind.equals(kind) & t.state.equals(_pending),
             ))
             .get();
     final result = <String, Set<String>>{};
@@ -245,9 +317,10 @@ class OutboxRepository {
     return result;
   }
 
-  /// Wirft alle Artikel-Änderungen weg (zum Beispiel beim Koppeln an einen
-  /// anderen Betrieb). Andere Arten bleiben.
+  /// Wirft alle Änderungen an der Speisekarte weg (zum Beispiel beim Koppeln
+  /// an einen anderen Betrieb), seit 1.22.0 auch angelegte Artikel und
+  /// Kategorien ([catalogKinds]). Andere Arten bleiben.
   Future<void> clearItemChanges() => (_db.delete(
     _db.outboxRows,
-  )..where((t) => t.kind.equals(_itemChange))).go();
+  )..where((t) => t.kind.isIn(catalogKinds))).go();
 }

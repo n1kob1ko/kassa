@@ -1,6 +1,8 @@
 // Katalog der Kassa: Kategorien, Artikel, Auswahl-Vorlagen.
 // Reines Dart, ohne Flutter und ohne Datenbank.
 
+import 'dart:math';
+
 import 'business_info.dart';
 import 'staff.dart';
 
@@ -27,6 +29,55 @@ enum TaxRate {
 }
 
 enum ItemTag { vegan, spicy }
+
+/// Die Sätze, die beim Anlegen und Ändern als Tasten erscheinen (1.22.0).
+/// 19 % nur bei einem Artikel, der ihn schon hat.
+const editableTaxRates = [
+  TaxRate.normal,
+  TaxRate.reduced1,
+  TaxRate.reduced2,
+  TaxRate.zero,
+];
+
+/// Längster Name eines am Tablet angelegten Artikels oder einer Kategorie.
+const maxCatalogNameLength = 60;
+
+/// Höchster Preis, den man am Tablet eingeben kann (wie der Server).
+const maxItemPriceCents = 9999999;
+
+/// Eine neue Kennung für einen Artikel oder eine Kategorie, die am Tablet
+/// entsteht: `k-` und 12 Zeichen aus a-z und 0-9.
+String newCatalogId([Random? random]) {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  final r = random ?? Random.secure();
+  return 'k-${List.generate(12, (_) => chars[r.nextInt(chars.length)]).join()}';
+}
+
+/// Der Name nach dem Kürzen der Leerzeichen am Rand, oder `null`, wenn er
+/// leer oder länger als [maxCatalogNameLength] ist.
+String? cleanCatalogName(String raw) {
+  final name = raw.trim();
+  if (name.isEmpty || name.runes.length > maxCatalogNameLength) {
+    return null;
+  }
+  return name;
+}
+
+/// Der Satz, den die meisten [items] haben; bei Gleichstand der höhere,
+/// ohne Artikel 20 %. Vorschlag für einen neuen Artikel der Kategorie.
+TaxRate usualTaxRate(Iterable<Item> items) {
+  final counts = <TaxRate, int>{};
+  for (final i in items) {
+    counts[i.taxRate] = (counts[i.taxRate] ?? 0) + 1;
+  }
+  if (counts.isEmpty) return TaxRate.normal;
+  final best = counts.entries.toList()
+    ..sort((a, b) {
+      final byCount = b.value.compareTo(a.value);
+      return byCount != 0 ? byCount : b.key.percent.compareTo(a.key.percent);
+    });
+  return best.first.key;
+}
 
 class Category {
   const Category({

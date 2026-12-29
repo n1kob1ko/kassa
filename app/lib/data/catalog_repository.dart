@@ -23,7 +23,8 @@ class CatalogRepository {
   /// alles andere kommt aus der Datei. Die Allergene schreibt es nur für die
   /// Artikel in `c.allergensGiven`; die anderen behalten ihren Wert (ein
   /// neuer Artikel ist nicht erfasst). Artikel, die in der Datei fehlen,
-  /// werden stillgelegt, nicht gelöscht. Mitarbeiter legt der Import nicht an.
+  /// werden stillgelegt, nicht gelöscht; was am Tablet angelegt wurde, nie.
+  /// Mitarbeiter legt der Import nicht an.
   /// Übersetzungen aus der Datei ersetzen die gespeicherten je Name und
   /// Sprache; was nicht in der Datei steht, bleibt.
   Future<void> importCatalog(Catalog c) async {
@@ -62,8 +63,21 @@ class CatalogRepository {
               ),
             );
       }
-      await (_db.update(_db.categoryRows)
-            ..where((t) => t.id.isNotIn(categoryIds)))
+      // Was am Tablet angelegt wurde, und Kategorien mit einem aktiven
+      // Artikel von dort, legt die Datei nie still (1.22.0).
+      await (_db.update(_db.categoryRows)..where(
+            (t) =>
+                t.id.isNotIn(categoryIds) &
+                t.origin.equals('menu') &
+                notExistsQuery(
+                  _db.select(_db.itemRows)..where(
+                    (i) =>
+                        i.categoryId.equalsExp(t.id) &
+                        i.origin.equals('kassa') &
+                        i.archived.equals(false),
+                  ),
+                ),
+          ))
           .write(const CategoryRowsCompanion(archived: Value(true)));
 
       // Vorlagen werden ersetzt.
@@ -147,7 +161,9 @@ class CatalogRepository {
               ),
             );
       }
-      await (_db.update(_db.itemRows)..where((t) => t.id.isNotIn(itemIds)))
+      await (_db.update(_db.itemRows)..where(
+            (t) => t.id.isNotIn(itemIds) & t.origin.equals('menu'),
+          ))
           .write(const ItemRowsCompanion(archived: Value(true)));
 
       await _mergeTranslations(c.translations);
@@ -315,6 +331,10 @@ class CatalogRepository {
   /// der schon gilt, schreibt nichts. Das Pfand ist immer eine Zahl (ohne
   /// Pfand 0), die Kennzeichen gehen als Liste in der gespeicherten
   /// Reihenfolge (nach Namen sortiert).
+  ///
+  /// Seit 1.22.0 auch [name] (wird gekürzt, siehe [cleanCatalogName]),
+  /// [taxRate], [categoryId] (muss es aktiv geben) und [archived] (entfernen
+  /// und zurückholen). Ungültiges wirft [ArgumentError].
   Future<void> updateItem(
     String itemId, {
     int? priceCents,
@@ -322,12 +342,33 @@ class CatalogRepository {
     bool? favorite,
     int? depositCents,
     Set<ItemTag>? tags,
+    String? name,
+    TaxRate? taxRate,
+    String? categoryId,
+    bool? archived,
   }) => _db.transaction(() async {
     final old = await (_db.select(
       _db.itemRows,
     )..where((t) => t.id.equals(itemId))).getSingleOrNull();
     if (old == null) throw StateError('Artikel "$itemId" gibt es nicht.');
     final newTags = tags == null ? null : encodeItemTags(tags);
+    final newName = name == null ? null : cleanCatalogName(name);
+    if (name != null && newName == null) {
+      throw ArgumentError.value(name, 'name', 'Name leer oder zu lang');
+    }
+    if (priceCents != null &&
+        (priceCents < 0 || priceCents > maxItemPriceCents)) {
+      throw ArgumentError.value(priceCents, 'priceCents');
+    }
+    if (categoryId != null && !await _activeCategory(categoryId)) {
+      throw ArgumentError.value(categoryId, 'categoryId', 'unbekannt');
+    }
+    // Ein zurückgeholter Artikel kommt in eine aktive Kategorie.
+    if (archived == false && categoryId == null) {
+      if (!await _activeCategory(old.categoryId)) {
+        throw StateError('Die Kategorie des Artikels ist entfernt.');
+      }
+    }
 
     await (_db.update(_db.itemRows)..where((t) => t.id.equals(itemId))).write(
       ItemRowsCompanion(
@@ -336,6 +377,10 @@ class CatalogRepository {
         favorite: Value.absentIfNull(favorite),
         depositCents: Value.absentIfNull(depositCents),
         tags: Value.absentIfNull(newTags),
+        name: Value.absentIfNull(newName),
+        taxPercent: Value.absentIfNull(taxRate?.percent),
+        categoryId: Value.absentIfNull(categoryId),
+        archived: Value.absentIfNull(archived),
       ),
     );
 
@@ -356,6 +401,12 @@ class CatalogRepository {
           for (final n in newTags.split(','))
             if (n.isNotEmpty) n,
         ],
+      if (newName != null && newName != old.name) 'name': newName,
+      if (taxRate != null && taxRate.percent != old.taxPercent)
+        'taxPercent': taxRate.percent,
+      if (categoryId != null && categoryId != old.categoryId)
+        'categoryId': categoryId,
+      if (archived != null && archived != old.archived) 'archived': archived,
     };
     final outbox = OutboxRepository(_db);
     final at = _clock.now();
@@ -368,6 +419,168 @@ class CatalogRepository {
       );
     }
   });
+
+  Future<bool> _activeCategory(String id) async =>
+      await (_db.select(_db.categoryRows)
+            ..where((t) => t.id.equals(id) & t.archived.equals(false)))
+          .getSingleOrNull() !=
+      null;
+
+  Future<bool> _paired() async =>
+      (await (_db.select(
+        _db.syncStateRows,
+      )..where((t) => t.id.equals(1))).getSingleOrNull())?.registerId !=
+      null;
+
+  /// Legt einen Artikel am Ende von [categoryId] an (1.22.0): im Verkauf,
+  /// kein Favorit, kein Pfand, Allergene nicht erfasst, `origin` kassa.
+  /// Gekoppelt entsteht in derselben Transaktion ein Eintrag `item_create`.
+  /// Antwort: die neue Kennung. Ungültiges wirft [ArgumentError].
+  Future<String> createItem({
+    required String name,
+    required int priceCents,
+    required String categoryId,
+    required TaxRate taxRate,
+  }) => _db.transaction(() async {
+    final clean = cleanCatalogName(name);
+    if (clean == null) {
+      throw ArgumentError.value(name, 'name', 'Name leer oder zu lang');
+    }
+    if (priceCents < 0 || priceCents > maxItemPriceCents) {
+      throw ArgumentError.value(priceCents, 'priceCents');
+    }
+    if (!await _activeCategory(categoryId)) {
+      throw ArgumentError.value(categoryId, 'categoryId', 'unbekannt');
+    }
+    final id = newCatalogId();
+    final position = await _nextPosition(_db.itemRows, _db.itemRows.position);
+    await _db
+        .into(_db.itemRows)
+        .insert(
+          ItemRowsCompanion.insert(
+            id: id,
+            name: clean,
+            priceCents: priceCents,
+            categoryId: categoryId,
+            taxPercent: taxRate.percent,
+            position: position,
+            origin: const Value('kassa'),
+          ),
+        );
+    if (await _paired()) {
+      await OutboxRepository(_db).addItemCreate(id, _clock.now());
+    }
+    return id;
+  });
+
+  /// Legt eine Kategorie am Ende an (1.22.0), `origin` kassa. Gekoppelt
+  /// entsteht ein Eintrag `category_create`. Antwort: die neue Kennung.
+  Future<String> createCategory(String name) => _db.transaction(() async {
+    final clean = cleanCatalogName(name);
+    if (clean == null) {
+      throw ArgumentError.value(name, 'name', 'Name leer oder zu lang');
+    }
+    final id = newCatalogId();
+    final position = await _nextPosition(
+      _db.categoryRows,
+      _db.categoryRows.position,
+    );
+    await _db
+        .into(_db.categoryRows)
+        .insert(
+          CategoryRowsCompanion.insert(
+            id: id,
+            name: clean,
+            position: position,
+            origin: const Value('kassa'),
+          ),
+        );
+    if (await _paired()) {
+      await OutboxRepository(_db).addCategoryCreate(id, _clock.now());
+    }
+    return id;
+  });
+
+  /// Ändert Name oder entfernt eine Kategorie (zurückholen gibt es am Tablet
+  /// nicht). Entfernen geht nur ohne aktive Artikel, sonst [StateError].
+  /// Gekoppelt entsteht je geändertem Feld ein Eintrag `category_change`.
+  Future<void> updateCategory(String id, {String? name, bool? archived}) =>
+      _db.transaction(() async {
+        final old = await (_db.select(
+          _db.categoryRows,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (old == null) throw StateError('Kategorie "$id" gibt es nicht.');
+        final newName = name == null ? null : cleanCatalogName(name);
+        if (name != null && newName == null) {
+          throw ArgumentError.value(name, 'name', 'Name leer oder zu lang');
+        }
+        if (archived == true && await activeItemCount(id) > 0) {
+          throw StateError('In der Kategorie stehen noch Artikel.');
+        }
+        await (_db.update(
+          _db.categoryRows,
+        )..where((t) => t.id.equals(id))).write(
+          CategoryRowsCompanion(
+            name: Value.absentIfNull(newName),
+            archived: Value.absentIfNull(archived),
+          ),
+        );
+        if (!await _paired()) return;
+        final at = _clock.now();
+        final outbox = OutboxRepository(_db);
+        if (newName != null && newName != old.name) {
+          await outbox.addCategoryChange(
+            categoryId: id,
+            field: 'name',
+            value: newName,
+            changedAt: at,
+          );
+        }
+        if (archived != null && archived != old.archived) {
+          await outbox.addCategoryChange(
+            categoryId: id,
+            field: 'archived',
+            value: archived,
+            changedAt: at,
+          );
+        }
+      });
+
+  /// Wie viele aktive Artikel in [categoryId] stehen.
+  Future<int> activeItemCount(String categoryId) async {
+    final count = _db.itemRows.id.count();
+    final row =
+        await (_db.selectOnly(_db.itemRows)
+              ..addColumns([count])
+              ..where(
+                _db.itemRows.categoryId.equals(categoryId) &
+                    _db.itemRows.archived.equals(false),
+              ))
+            .getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  /// Die entfernten Artikel von [categoryId], nach Name.
+  Stream<List<ArchivedItem>> watchArchivedItems(String categoryId) =>
+      (_db.select(_db.itemRows)
+            ..where(
+              (t) =>
+                  t.categoryId.equals(categoryId) & t.archived.equals(true),
+            )
+            ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+          .watch()
+          .map(
+            (rows) => [
+              for (final r in rows)
+                ArchivedItem(id: r.id, name: r.name, priceCents: r.priceCents),
+            ],
+          );
+
+  Future<int> _nextPosition(TableInfo table, IntColumn position) async {
+    final max = position.max();
+    final row = await (_db.selectOnly(table)..addColumns([max])).getSingle();
+    return (row.read(max) ?? -1) + 1;
+  }
 
   /// Setzt die Allergene von [itemId]: `null` heißt nicht erfasst, die leere
   /// Menge heißt keine. Wirft [StateError], wenn es den Artikel nicht gibt.
@@ -411,3 +624,16 @@ Set<ItemTag> _decodeTags(String s) => {
   for (final n in s.split(','))
     if (n.isNotEmpty) ItemTag.values.byName(n),
 };
+
+/// Ein entfernter Artikel, wie ihn die Liste "Entfernte Artikel" zeigt.
+class ArchivedItem {
+  const ArchivedItem({
+    required this.id,
+    required this.name,
+    required this.priceCents,
+  });
+
+  final String id;
+  final String name;
+  final int priceCents;
+}

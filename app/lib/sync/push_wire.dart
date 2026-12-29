@@ -50,7 +50,8 @@ class PushResult {
   final int seq;
   final PushStatus status;
 
-  /// Bei `rejected`: `conflict`, `invalid` oder `unknown_item`.
+  /// Bei `rejected`: `conflict`, `invalid`, `unknown_item` oder
+  /// `unknown_category` (1.22.0).
   final String? reason;
 }
 
@@ -78,6 +79,9 @@ class PushPayloads {
       'cash_movement' => await _movement(e.ref),
       'receipt' => await _receipt(e.ref),
       'item_change' => _itemChange(e),
+      'item_create' => await _itemCreate(e),
+      'category_create' => await _categoryCreate(e),
+      'category_change' => _categoryChange(e),
       'report' => await _report(e.ref),
       'customer' => await _customer(e.ref),
       'recipient' => await _recipient(e.ref),
@@ -98,6 +102,66 @@ class PushPayloads {
     return {
       'change': {
         'itemId': e.ref,
+        'field': field,
+        'value': jsonDecode(value),
+        'changedAt': _iso(changedAt),
+      },
+    };
+  }
+
+  /// Ein am Tablet angelegter Artikel (1.22.0), mit dem Stand der Zeile beim
+  /// Senden. Ohne Zeile oder Zeitpunkt gibt es nichts zu senden. Was sich
+  /// danach ändert, geht als `item_change`.
+  Future<Map<String, Object?>?> _itemCreate(OutboxEntry e) async {
+    final createdAt = e.changedAt;
+    final row = await (_db.select(
+      _db.itemRows,
+    )..where((t) => t.id.equals(e.ref))).getSingleOrNull();
+    if (row == null || createdAt == null) return null;
+    return {
+      'item': {
+        'id': row.id,
+        'name': row.name,
+        'priceCents': row.priceCents,
+        'categoryId': row.categoryId,
+        'taxPercent': row.taxPercent,
+        'depositCents': row.depositCents,
+        'tags': [
+          for (final t in row.tags.split(','))
+            if (t.isNotEmpty) t,
+        ],
+        'position': row.position,
+        'createdAt': _iso(createdAt),
+      },
+    };
+  }
+
+  /// Eine am Tablet angelegte Kategorie (1.22.0), wie [_itemCreate].
+  Future<Map<String, Object?>?> _categoryCreate(OutboxEntry e) async {
+    final createdAt = e.changedAt;
+    final row = await (_db.select(
+      _db.categoryRows,
+    )..where((t) => t.id.equals(e.ref))).getSingleOrNull();
+    if (row == null || createdAt == null) return null;
+    return {
+      'category': {
+        'id': row.id,
+        'name': row.name,
+        'position': row.position,
+        'createdAt': _iso(createdAt),
+      },
+    };
+  }
+
+  /// Eine Änderung an einer Kategorie, wie [_itemChange].
+  Map<String, Object?>? _categoryChange(OutboxEntry e) {
+    final field = e.field;
+    final value = e.value;
+    final changedAt = e.changedAt;
+    if (field == null || value == null || changedAt == null) return null;
+    return {
+      'change': {
+        'categoryId': e.ref,
         'field': field,
         'value': jsonDecode(value),
         'changedAt': _iso(changedAt),
