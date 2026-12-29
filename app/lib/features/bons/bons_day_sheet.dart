@@ -149,6 +149,11 @@ class BonsDayButton extends StatelessWidget {
   static const double extraWidth =
       2 * KassaTokens.spaceLg + KassaTokens.spaceSm + 18 + 2;
 
+  /// So breit bleibt die Taste mindestens neben einem Filter, der wischt:
+  /// zwei Tippflächen, damit der Tag auch bei langen Filtern (Kroatisch,
+  /// große Schrift) antippbar und gekürzt lesbar bleibt.
+  static const double minWidth = 2 * KassaTokens.minTap;
+
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);

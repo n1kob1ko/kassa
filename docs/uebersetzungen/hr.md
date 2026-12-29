@@ -60,7 +60,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | + Pfand | + ambalaža | Kassa: `kassaPlusDeposit` |
 | Nicht im Verkauf | Nije u prodaji | Kassa: `kassaNotForSale` |
 | {count} auf dem Bon | {count} na računu | Kassa: `kassaOnReceipt` |
-| VEGAN | VEGANSKO | Kassa: `kassaTagVegan` |
+| VEGAN | VEGAN | Kassa: `kassaTagVegan` |
 | SCHARF | LJUTO | Kassa: `kassaTagSpicy` |
 | Eins weniger: {name} | Jedan manje: {name} | Kassa: `kassaOneLess` |
 | Eins mehr: {name} | Jedan više: {name} | Kassa: `kassaOneMore` |
@@ -122,7 +122,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Bar-Teil {amount} | Gotovinski dio {amount} | Kassa: `kassaCashPartDone` |
 | Mehr | Više | Kassa: `kassaMore` |
 | Pfand zurück | Povrat ambalaže | Kassa: `kassaDepositReturn` |
-| Bar auszahlen {amount} | Isplati gotovinu {amount} | Kassa: `kassaPayOut` |
+| Bar auszahlen {amount} | Isplati {amount} | Kassa: `kassaPayOut` |
 | Pfand zurück ist für dich nicht freigegeben. | Povrat ambalaže za tebe nije omogućen. | Kassa: `kassaDepositReturnDenied` |
 | Auszahlen | Isplati | Kassa: `kassaPayOutDone` |
 | Gutschein | Vaučer | Kassa: `kassaVoucher` |
@@ -252,7 +252,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Deutsch | Übersetzung | Wo |
 | --- | --- | --- |
 | Bons | Računi | Bons: `bonsTitle` |
-| Heute, {day} | Danas · {day} | Bons: `bonsToday` |
+| Heute, {day} | Danas, {day} | Bons: `bonsToday` |
 | {weekday} {day}. {month} | {weekday}, {day}. {month} | Bons: `bonsDayLabel` |
 | Tag wählen | Odaberi dan | Bons: `bonsChooseDay` |
 | An diesem Tag gibt es keine Bons. | Tog dana nema računa. | Bons: `bonsNoneThatDay` |
@@ -1100,7 +1100,7 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Abschluss: `closePeriodSameYear` | {from} bis {to} {year} | Od {from} do {to} {year}. | „Od siječnja do listopada 2026.“ – mit Genitiv-Monaten. Passt der Satz als Überschrift? |
 | Abschluss: `closeMonthAvailableHint` | {month} geht ab {date}, wenn der Monat vorbei ist. | Obračun {month} moguć je od {date}, kad mjesec završi. | Umgebaut zu „Obračun studenoga moguć je od 1. prosinca, kad mjesec završi.“, damit der Genitiv passt. Klingt das natürlich? |
 | Datum: `dateWeekdayMonday` | Montag | Ponedjeljak | Wochentage groß geschrieben („Ponedjeljak“), weil sie meist am Anfang einer Zeile stehen. Im Kroatischen schreibt man sie sonst klein. In Ordnung? |
-| Bons: `bonsToday` | Heute, {day} | Danas · {day} | „Danas · Utorak, 17. studenoga“ – Punkt in der Mitte statt Komma, damit der große Wochentag nicht falsch wirkt. Passt das? |
+| Bons: `bonsToday` | Heute, {day} | Danas, {day} | „Danas · Utorak, 17. studenoga“ – Punkt in der Mitte statt Komma, damit der große Wochentag nicht falsch wirkt. Passt das? |
 | Übersicht: `overviewSameAsWeekday` | Gleich wie letzten {weekday} | Isto kao prošli tjedan ({weekday}) | „Isto kao prošli tjedan (Utorak)“ – Wochentag in Klammern, weil „prošlu srijedu“ (4. Fall) mit einem Platzhalter nicht geht. Verständlich? |
 | Küchenbon: `kitchenCall` | ABRUF | KRENI | Großes Wort am Küchenbon, wenn ein Gang abgerufen wird: „KRENI“ (= los, anfangen). Verstehen Köche das so? Andere Idee: „POZIV“. |
 | Küchenbon: `kitchenCourseHold` | {number}. GANG: WARTEN | {number}. SLIJED: ČEKAJ | „2. SLIJED: ČEKAJ“ für einen Gang, der warten soll. Sagt man in der Küche „slijed“ für Gang, oder lieber „jelo“ (z. B. „2. JELO“)? |
@@ -1126,4 +1126,4 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Sonstiges: `customerVatId` | UID (wenn vorhanden) | PDV ID (ako postoji) | UID als „PDV ID“. Verstehen Kunden das? |
 | Sonstiges: `discountHeight` | Höhe | Visina | Überschrift „Höhe“ (wie viel Rabatt) als „Visina“. Oder besser „Iznos popusta“ / „Koliko“? |
 
-Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `bonsVoidReceipt` (Storno), `itemsFavorite` (Favorit), `kitchenVoided` (STORNO), `kitchenStationBar` (BAR), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `stationBar` (Bar), `stationPizza` (Pizza), `stationSushi` (Sushi), `roomNameLokal` (Lokal), `roomNameBar` (Bar), `allergenNameF` (Soja).
+Gleich wie Deutsch (bitte kurz prüfen, ob das so passt): `kassaTagVegan` (VEGAN), `bonsVoidReceipt` (Storno), `itemsFavorite` (Favorit), `kitchenVoided` (STORNO), `kitchenStationBar` (BAR), `kitchenStationPizza` (PIZZA), `kitchenStationSushi` (SUSHI), `stationBar` (Bar), `stationPizza` (Pizza), `stationSushi` (Sushi), `roomNameLokal` (Lokal), `roomNameBar` (Bar), `allergenNameF` (Soja).

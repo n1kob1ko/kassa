@@ -66,10 +66,13 @@ Future<void> _closeSheet(WidgetTester t) async {
 }
 
 /// Die Namen der Räume, die laut Wörterbuch in der Sprache so heißen wie auf
-/// Deutsch (Bar in Englisch und Türkisch).
+/// Deutsch (Bar in Englisch, Türkisch, Serbisch und Kroatisch; Lokal in
+/// Serbisch und Kroatisch).
 const _sameName = {
   AppLanguage.en: {'Bar'},
   AppLanguage.tr: {'Bar'},
+  AppLanguage.sr: {'Bar', 'Lokal'},
+  AppLanguage.hr: {'Bar', 'Lokal'},
 };
 
 Set<String> _same(AppLanguage language) => _sameName[language] ?? const {};

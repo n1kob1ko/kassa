@@ -119,7 +119,7 @@ class L10nHr extends L10n {
   }
 
   @override
-  String get kassaTagVegan => 'VEGANSKO';
+  String get kassaTagVegan => 'VEGAN';
 
   @override
   String get kassaTagSpicy => 'LJUTO';
@@ -534,7 +534,7 @@ class L10nHr extends L10n {
 
   @override
   String bonsToday(String day) {
-    return 'Danas · $day';
+    return 'Danas, $day';
   }
 
   @override
@@ -1788,7 +1788,7 @@ class L10nHr extends L10n {
 
   @override
   String kassaPayOut(String amount) {
-    return 'Isplati gotovinu $amount';
+    return 'Isplati $amount';
   }
 
   @override
