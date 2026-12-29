@@ -370,7 +370,7 @@ Map<String, Map<String, String>> _translations(
       final code = lang.key;
       if (!translationLanguages.contains(code)) {
         problems.add(
-          'Übersetzung "$name": Die Sprache "$code" kennt die Kassa nicht. Erlaubt sind en, zh, tr und ar.',
+          'Übersetzung "$name": Die Sprache "$code" kennt die Kassa nicht. Erlaubt sind en, zh, tr, ar, sr, hr und hi.',
         );
         continue;
       }

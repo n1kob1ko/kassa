@@ -1,5 +1,5 @@
 // Stufe 3a, Task 16 (Spec 7 "Bedienung"): jeder neue Bildschirm der Stationen,
-// Gänge und des Ausverkauften in allen fünf Sprachen, hell und dunkel, mit
+// Gänge und des Ausverkauften in allen Sprachen, hell und dunkel, mit
 // Textgröße 1,0 und 1,3, auf 1280 × 800 und 1024 × 600. Geprüft wird jedes
 // Bild wie in `l10n_orders_test.dart` (`support/l10n_check.dart`): nichts läuft
 // über, kein Text ist abgeschnitten, keine Tippfläche unter 48 dp, Arabisch

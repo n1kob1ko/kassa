@@ -398,7 +398,7 @@ void main() {
   });
 
   for (final language in AppLanguage.values) {
-    testWidgets('alle fünf Sprachen (${language.name}), große Schrift, '
+    testWidgets('alle Sprachen (${language.name}), große Schrift, '
         '1024 x 600: kein Überlauf', (t) async {
       await _pump(
         t,

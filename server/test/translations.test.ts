@@ -61,7 +61,7 @@ describe('Liste der Übersetzungen', () => {
         },
       ],
       total: 11,
-      done: { en: 0, zh: 0, tr: 0, ar: 0 },
+      done: { en: 0, zh: 0, tr: 0, ar: 0, sr: 0, hr: 0, hi: 0 },
     });
   });
 
@@ -81,7 +81,7 @@ describe('Liste der Übersetzungen', () => {
     expect(new Set(all).size).toBe(all.length);
     expect(body.total).toBe(7);
     // "Bowls" gleich dem Namen zählt mit.
-    expect(body.done).toEqual({ en: 2, zh: 0, tr: 0, ar: 0 });
+    expect(body.done).toEqual({ en: 2, zh: 0, tr: 0, ar: 0, sr: 0, hr: 0, hi: 0 });
     await withBusiness(a.db, businessId, async (c) => {
       await c.query(`update items set name = 'Cola 0,33 l' where id = 'cola'`);
       await c.query(`update items set archived = false where id = 'teigtaschen'`);
@@ -106,14 +106,14 @@ describe('Eine Übersetzung setzen', () => {
     expect(res.json().values).toEqual({ en: 'Cola 0.33 l', tr: 'Kola' });
     const second = await row(businessId, 'Cola 0,33 l');
     expect(Number(second.change_seq)).toBeGreaterThan(Number(first.change_seq));
-    expect((await get()).json().done).toEqual({ en: 1, zh: 0, tr: 1, ar: 0 });
+    expect((await get()).json().done).toEqual({ en: 1, zh: 0, tr: 1, ar: 0, sr: 0, hr: 0, hi: 0 });
 
     res = await put({ source: 'Cola 0,33 l', lang: 'en', value: 'Cola' });
     expect(res.json().values).toEqual({ en: 'Cola', tr: 'Kola' });
 
     res = await put({ source: 'Cola 0,33 l', lang: 'en', value: '' });
     expect(res.json().values).toEqual({ tr: 'Kola' });
-    expect((await get()).json().done).toEqual({ en: 0, zh: 0, tr: 1, ar: 0 });
+    expect((await get()).json().done).toEqual({ en: 0, zh: 0, tr: 1, ar: 0, sr: 0, hr: 0, hi: 0 });
     expect((await auditRows('translation.update')).length).toBeGreaterThanOrEqual(4);
   });
 

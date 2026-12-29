@@ -9,6 +9,9 @@ import 'package:intl/intl.dart' as intl;
 import 'l10n_ar.dart';
 import 'l10n_de.dart';
 import 'l10n_en.dart';
+import 'l10n_hi.dart';
+import 'l10n_hr.dart';
+import 'l10n_sr.dart';
 import 'l10n_tr.dart';
 import 'l10n_zh.dart';
 
@@ -100,6 +103,9 @@ abstract class L10n {
     Locale('ar'),
     Locale('de'),
     Locale('en'),
+    Locale('hi'),
+    Locale('hr'),
+    Locale('sr'),
     Locale('tr'),
     Locale('zh'),
   ];
@@ -5700,8 +5706,16 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'de', 'en', 'tr', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'de',
+    'en',
+    'hi',
+    'hr',
+    'sr',
+    'tr',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
@@ -5716,6 +5730,12 @@ L10n lookupL10n(Locale locale) {
       return L10nDe();
     case 'en':
       return L10nEn();
+    case 'hi':
+      return L10nHi();
+    case 'hr':
+      return L10nHr();
+    case 'sr':
+      return L10nSr();
     case 'tr':
       return L10nTr();
     case 'zh':

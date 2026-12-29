@@ -47,6 +47,6 @@ void main() {
   });
 
   test('die Sprachen mit Übersetzung', () {
-    expect(translationLanguages, ['en', 'zh', 'tr', 'ar']);
+    expect(translationLanguages, ['en', 'zh', 'tr', 'ar', 'sr', 'hr', 'hi']);
   });
 }

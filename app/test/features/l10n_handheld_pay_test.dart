@@ -1,6 +1,6 @@
 // Stufe 4b-2a, Task 14 (Spec 8): jeder neue Text dieser Stufe (Kassieren
 // am Handgerät, die Karte "Handgeräte" und die Absagen der Kassa) steht in
-// allen fünf Sprachen, keiner ist leer, und jede Übersetzung hat dieselben
+// allen Sprachen, keiner ist leer, und jede Übersetzung hat dieselben
 // Platzhalter wie das Deutsche. Die Schlüssel sind die, die seit 1.17.0 in
 // `app_de.arb` dazugekommen sind.
 
@@ -66,7 +66,7 @@ const _plainAllowed = {AppLanguage.zh, AppLanguage.tr};
 
 void main() {
   test(
-    'jeder neue Schlüssel steht in allen fünf Sprachen, keiner ist leer, '
+    'jeder neue Schlüssel steht in allen Sprachen, keiner ist leer, '
     'Platzhalter stimmen überein',
     () {
       final de = _arb('de');

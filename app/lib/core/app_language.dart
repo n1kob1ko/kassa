@@ -9,7 +9,12 @@ enum AppLanguage {
   en('English'),
   zh('中文'),
   tr('Türkçe'),
-  ar('العربية');
+  ar('العربية'),
+  // Serbisch in lateinischer Schrift (latinica), wie es die meisten in
+  // Österreich am Telefon schreiben.
+  sr('Srpski'),
+  hr('Hrvatski'),
+  hi('हिन्दी');
 
   const AppLanguage(this.nativeName);
 

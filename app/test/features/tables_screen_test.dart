@@ -490,7 +490,7 @@ void main() {
     expect(find.byKey(const Key('back-to-tables')), findsOneWidget);
   });
 
-  testWidgets('alle fünf Sprachen, große Schrift, 1024 x 600: kein Überlauf; '
+  testWidgets('alle Sprachen, große Schrift, 1024 x 600: kein Überlauf; '
       'jede Kachel mindestens 48 dp', (t) async {
     for (final language in AppLanguage.values) {
       await pumpRestaurant(

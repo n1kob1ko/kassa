@@ -2,7 +2,7 @@
 // neue Blatt der Stufe (Karte "Mitarbeiter", Blatt "Übergeben", "Mehr" mit der
 // neuen Zeile, Übersicht mit Filter und mit dem Hinweis "gehört", Blatt
 // "Abrechnung" in allen Zuständen, Karte "Mitarbeiter heute", "Bons" mit der
-// Taste) in allen fünf Sprachen, hell und dunkel, auf 1280 × 800 mit Schrift
+// Taste) in allen Sprachen, hell und dunkel, auf 1280 × 800 mit Schrift
 // 1,0 und auf 1024 × 600 mit Schrift 1,3. Geprüft wird jedes Bild wie in
 // `l10n_stufe_3b_test.dart` (`support/l10n_check.dart`): nichts läuft über,
 // kein Text ist abgeschnitten, keine Tippfläche unter 48 dp, Arabisch liest

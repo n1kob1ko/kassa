@@ -889,7 +889,7 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('in allen fünf Sprachen, bei 960 x 600 und Textskala 1,3 kein '
+    testWidgets('in allen Sprachen, bei 960 x 600 und Textskala 1,3 kein '
         'Überlauf', (t) async {
       await pumpVoucherDay(t, size: const Size(960, 600), textScale: 1.3);
       final repo = containerOf(t).read(settingsRepositoryProvider);

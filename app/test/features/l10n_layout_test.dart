@@ -1,4 +1,4 @@
-// Die Hauptbildschirme in allen fünf Sprachen, bei 1280×800 und 1024×600:
+// Die Hauptbildschirme in allen Sprachen, bei 1280×800 und 1024×600:
 // nichts läuft über, kein Text wird abgeschnitten. Arabisch liest von rechts
 // nach links, Ziffernfelder und Beträge bleiben links nach rechts.
 

@@ -67,6 +67,9 @@ test('Sprachen: Namen, Reihenfolge und Schreibrichtung', () => {
     ['zh', '中文', 'ltr'],
     ['tr', 'Türkçe', 'ltr'],
     ['ar', 'العربية', 'rtl'],
+    ['sr', 'Srpski', 'ltr'],
+    ['hr', 'Hrvatski', 'ltr'],
+    ['hi', 'हिन्दी', 'ltr'],
   ]);
   expect(languageOf('ar').name).toBe('العربية');
 });

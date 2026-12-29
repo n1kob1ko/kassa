@@ -1,5 +1,5 @@
 // Stufe 2, Task 20 (Spec 7 "Bedienung"): jeder neue Bildschirm der
-// Bestellungen in allen fünf Sprachen, hell und dunkel, mit Textgröße 1,0
+// Bestellungen in allen Sprachen, hell und dunkel, mit Textgröße 1,0
 // und 1,3, auf 1280 × 800 und 1024 × 600. Geprüft wird jedes Bild: nichts
 // läuft über, kein Text ist abgeschnitten, keine Tippfläche unter 48 dp, in
 // Arabisch liest der Bildschirm von rechts nach links und Beträge stehen von

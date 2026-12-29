@@ -201,11 +201,12 @@ class KassaTokens {
   // Schrift
   static const String fontFamily = 'Figtree';
 
-  /// Hinter Figtree: die mitgelieferten Schriften für Arabisch und
-  /// Chinesisch, dann die Schrift des Geräts für seltene Zeichen.
+  /// Hinter Figtree: die mitgelieferten Schriften für Arabisch, Chinesisch
+  /// und Hindi (Devanagari), dann die Schrift des Geräts für seltene Zeichen.
   static const List<String> fontFallback = [
     'Noto Sans Arabic',
     'Noto Sans SC',
+    'Noto Sans Devanagari',
     'Roboto',
   ];
 

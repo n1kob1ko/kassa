@@ -8,7 +8,7 @@ const SYNC_HINT = 'Kommt beim nächsten Abgleich an die Kassa.';
 /** Die Beispiel-Speisekarte hat 11 Namen: 2 Kategorien, 3 Artikel und "5 Stück", 2 Gruppen mit 3 Optionen. */
 const TOTAL = 11;
 
-type Values = Partial<Record<'en' | 'zh' | 'tr' | 'ar', string>>;
+type Values = Partial<Record<'en' | 'zh' | 'tr' | 'ar' | 'sr' | 'hr' | 'hi', string>>;
 type Wire = { sections: { title: string; rows: { source: string; values: Values }[] }[]; total: number; done: Record<string, number> };
 
 async function serverValues(page: Page, b: string, source: string): Promise<Values | undefined> {
@@ -90,8 +90,8 @@ test('füllen, verlassen, neu laden: der Text steht da und der Stand zählt eins
 test('Sprachen: jede mit eigenem Feld, Arabisch von rechts nach links, die Wahl bleibt nach dem Neuladen', async ({ page }) => {
   const { businessId: b } = await newBusiness(page);
   await page.goto(`/b/${b}/uebersetzungen`);
-  await expect(page.getByRole('radiogroup', { name: 'Sprache' }).getByRole('radio')).toHaveCount(4);
-  for (const name of ['English', '中文', 'Türkçe', 'العربية']) await expect(language(page, name)).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Sprache' }).getByRole('radio')).toHaveCount(7);
+  for (const name of ['English', '中文', 'Türkçe', 'العربية', 'Srpski', 'Hrvatski', 'हिन्दी']) await expect(language(page, name)).toBeVisible();
 
   await language(page, 'العربية').check();
   const cola = field(page, 'Cola 0,33 l', 'العربية');
