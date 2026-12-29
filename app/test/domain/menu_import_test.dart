@@ -434,7 +434,7 @@ void main() {
           }),
         ),
         [
-          'Übersetzung "Pommes": Die Sprache "fr" kennt die Kassa nicht. Erlaubt sind en, zh, tr und ar.',
+          'Übersetzung "Pommes": Die Sprache "fr" kennt die Kassa nicht. Erlaubt sind en, zh, tr, ar, sr, hr und hi.',
         ],
       );
       expect(

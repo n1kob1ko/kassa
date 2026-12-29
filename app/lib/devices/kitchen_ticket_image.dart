@@ -61,7 +61,7 @@ const _white = ui.Color(0xFFFFFFFF);
 
 // Ohne ausdrückliche Familie und Ersatz zeigt der Zeichner Kästchen.
 const _family = 'Figtree';
-const _fallback = ['Noto Sans Arabic', 'Noto Sans SC'];
+const _fallback = ['Noto Sans Arabic', 'Noto Sans SC', 'Noto Sans Devanagari'];
 
 /// Hält Datum und Uhrzeit auch in einer arabischen Zeile von links nach
 /// rechts (Unicode: LRI ... PDI).

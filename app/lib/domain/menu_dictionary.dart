@@ -4,7 +4,7 @@
 import '../core/app_language.dart';
 
 /// Sprachen, für die es Übersetzungen gibt (Deutsch ist der Name selbst).
-const translationLanguages = ['en', 'zh', 'tr', 'ar'];
+const translationLanguages = ['en', 'zh', 'tr', 'ar', 'sr', 'hr', 'hi'];
 
 class MenuDictionary {
   const MenuDictionary(this.entries);

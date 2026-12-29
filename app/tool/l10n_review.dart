@@ -2,7 +2,7 @@
 // dart run tool/l10n_review.dart
 //
 // Liest die ARB-Dateien aus lib/l10n/ und schreibt je Sprache (en, zh, tr,
-// ar) eine Datei nach docs/uebersetzungen/: eine Tabelle "Deutsch |
+// ar, sr, hr, hi) eine Datei nach docs/uebersetzungen/: eine Tabelle "Deutsch |
 // Übersetzung | Wo" in der Reihenfolge der deutschen Datei, gegliedert nach
 // Bereichen, und am Ende den Abschnitt "Unsicher". Läuft ohne Flutter und
 // schreibt bei jedem Lauf dieselben Bytes (ein Test prüft, dass die Dateien
@@ -20,6 +20,9 @@ const reviewLanguages = {
   'zh': 'Chinesisch',
   'tr': 'Türkisch',
   'ar': 'Arabisch',
+  'sr': 'Serbisch',
+  'hr': 'Kroatisch',
+  'hi': 'Hindi',
 };
 
 /// Bereich der Kassa nach dem Vorsatz des Schlüssels ("closeStillOpen" ->
@@ -736,6 +739,111 @@ const _unsure = <String, Map<String, String>>{
     'handheldPayNotStored': 'Satz bei "Bar" am Handgerät, wenn sein eigener Speicher die Zahlung nicht festhalten kann, "Das Handgerät konnte die Zahlung nicht festhalten. Bitte an der Kassa kassieren." (nicht in der Wortliste; zweiter Satz aus der Wortliste): "تعذّر على الجهاز المحمول حفظ الدفع. الرجاء التحصيل عند الكاشير.". Passt das?',
     'tablesHandheldReceiptMissing': 'Zeile über den Tischen an der Kassa, "Bon 1042 für Tisch 5 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste; "Bon" wie überall): "الإيصال {number} لـ{name} من الجهاز المحمول لم يُطبع.". Passt das, auch die Stelle von {name} und {number}?',
     'tablesHandheldReceiptMissingPlain': 'Wie die Zeile davor, ohne Tisch, "Bon 1042 vom Handgerät ist nicht gedruckt." (nicht in der Wortliste): "الإيصال {number} من الجهاز المحمول لم يُطبع.". Passt das?',
+  },
+  'sr': {
+    'kitchenCall': 'Großes Wort am Küchenbon, wenn ein Gang abgerufen wird: "KRENI" (= los, fang an). Verstehen Köche das so, oder sagt man in der Küche anders?',
+    'kitchenCourseHold': '"2. JELO: ČEKAJ" für "2. GANG: WARTEN". Ist "jelo" für "Gang" klar (nicht verwechselt mit einem einzelnen Gericht)?',
+    'courseSetting': 'Schalter "Gänge" heißt "Redosled jela" (Reihenfolge der Speisen). Passt das, oder lieber "Sledovi"?',
+    'courseCall': 'Taste "2. Gang abrufen" = "Pokreni 2. jelo" (starte). Natürlich für Kellner?',
+    'orderRound': '"Runde" = "Tura". Üblich in Serbien für eine Bestellrunde?',
+    'closeFloatTitle': '"Wechselgeld" (Geld am Morgen in der Lade) = "Sitniš". Sagt man an der Kasse eher "depozit" oder "početno stanje"?',
+    'closeCashIn': 'Bargeld einlegen = "Polog gotovine", entnehmen = "Podizanje gotovine". Übliche Wörter an der Kasse?',
+    'kassaPlusDeposit': '"Pfand" = "kaucija" (Flaschenpfand). Richtig oder "povratna ambalaža"?',
+    'tipTip': '"Trinkgeld" = "bakšiš" (umgangssprachlich, sehr üblich). Lieber das schönere "napojnica"?',
+    'settingsKindImbiss': '"Imbiss" = "Brza hrana" (Fast Food). Passt das als Art der Kassa, oder lieber "Bife" / "Snek bar"?',
+    'kitchenCounter': '"Theke" = "Pult" (auch "Pult 3" am Küchenbon). Oder sagt man "Šank"? ("Šank" ist schon die Station Schank.)',
+    'tablesInterim': '"Zwischenrechnung" = "Predračun" (Vor-Rechnung, keine echte Rechnung). Richtig verstanden?',
+    'invoiceButton': '"Rechnung an Firma" = "Faktura za firmu". Der normale Bon heißt überall "račun"; die Rechnung für Firmen "faktura". Ok?',
+    'customerVatId': 'Österreichische UID = "UID broj". Serben kennen eher "PIB". Ist "UID broj" verständlich?',
+    'outageTitle': '"Signatur" (RKSV) = "potpis". "Potpis ne radi od 13:05". Verständlich für Personal?',
+    'bonsDeviceFailed': '"Sicherheitseinrichtung ausgefallen" = "Sigurnosni uređaj ne radi". Richtiges Wort für RKSV-Sicherheitseinrichtung?',
+    'closeSignatureYear': '"Jahresbeleg der Signatur" = "Godišnji račun potpisa". Klingt etwas holprig; bessere Formulierung?',
+    'closeCardAccount': '"Am Kartenkonto" = "Na kartični račun". "račun" heißt hier Bankkonto, sonst überall Bon. Verwechslung?',
+    'bonsCreatedBy': '"Erstellt von Anna" = "Kreirano: Anna" (ohne Geschlecht). Natürlich genug? Gleich bei "Stornirano: {name}" und "Kasir: {name}".',
+    'tablesNotYours': '"Tisch 5 gehört Anna" = "Anna vodi Sto 5" (Anna betreut Tisch 5). Passt?',
+    'handOverDone':
+        '"Tisch 5 gehört jetzt Anna" = "Anna sada vodi Sto 5". Passt?',
+    'overviewSameAsWeekday': '"Gleich wie letzten Dienstag" = "Isto kao utorak prošle sedmice" (Wochentag im Nominativ, wegen Platzhalter). Klingt das natürlich?',
+    'dateWeekdayDayMonth': 'Wochentag und Monat klein ("utorak, 17. novembar"), wie in Serbien üblich – auch am Anfang einer Überschrift. Ok?',
+    'closeMonthAvailableHint': '"November geht ab 1. Dezember" umformuliert zu "Obračun za novembar biće dostupan kad se mesec završi (1. decembar)", weil sonst der Fall nicht passt. Ok?',
+    'closeFirstMonthlyReport': 'Umformuliert: "Prvi mesečni obračun biće dostupan: 1. decembar." (wegen Fall des Datums). Natürlich genug?',
+    'roomNameStueberl': '"Stüberl" = "Separe" (kleiner Nebenraum). Passt das?',
+    'unclearNoAnswer': 'Der Menüpunkt der SumUp-App heißt hier "Prodaja". Gibt es die SumUp-App auf Serbisch? Sonst muss das englische/deutsche Wort stehen.',
+    'kassaCardLoggedOut': 'Kleine Zeile unter "Kartica": "nema prijave" (keine Anmeldung bei SumUp). Klar genug?',
+    'voucherStateEmpty': 'Gutschein "aufgebraucht" = "Potrošen", "eingelöst" = "Iskorišćen". Gutschein = "vaučer". Üblich?',
+    'staffCardAccessOwn':
+        '"Nur wer zuständig ist" = "Samo zaduženi". Klar für Kellner?',
+  },
+  'hr': {
+    'dateMonthNovember': 'Alle 12 Monatsnamen stehen im Genitiv („studenoga“), weil sie meist in Datumsangaben stehen („17. studenoga“). Ein Schlüssel muss aber beides können. Bitte prüfen, ob das so passt.',
+    'closeMonthYear': 'Wegen des Genitivs steht allein „studenoga 2026.“ statt richtig „studeni 2026.“. Sauber geht das nur mit eigenen Schlüsseln für den Monatsnamen allein (Nominativ). Ist das so lesbar?',
+    'closePeriodSameYear': '„Od siječnja do listopada 2026.“ – mit Genitiv-Monaten. Passt der Satz als Überschrift?',
+    'closeMonthAvailableHint': 'Umgebaut zu „Obračun studenoga moguć je od 1. prosinca, kad mjesec završi.“, damit der Genitiv passt. Klingt das natürlich?',
+    'dateWeekdayMonday': 'Wochentage groß geschrieben („Ponedjeljak“), weil sie meist am Anfang einer Zeile stehen. Im Kroatischen schreibt man sie sonst klein. In Ordnung?',
+    'bonsToday': '„Danas · Utorak, 17. studenoga“ – Punkt in der Mitte statt Komma, damit der große Wochentag nicht falsch wirkt. Passt das?',
+    'overviewSameAsWeekday': '„Isto kao prošli tjedan (Utorak)“ – Wochentag in Klammern, weil „prošlu srijedu“ (4. Fall) mit einem Platzhalter nicht geht. Verständlich?',
+    'kitchenCall': 'Großes Wort am Küchenbon, wenn ein Gang abgerufen wird: „KRENI“ (= los, anfangen). Verstehen Köche das so? Andere Idee: „POZIV“.',
+    'kitchenCourseHold': '„2. SLIJED: ČEKAJ“ für einen Gang, der warten soll. Sagt man in der Küche „slijed“ für Gang, oder lieber „jelo“ (z. B. „2. JELO“)?',
+    'courseSetting':
+        'Schalter „Gänge“ als „Sljedovi“. Ist das für Kellner klar?',
+    'settingsKitchenMode': '„Küchenbon“ heißt überall „kuhinjski listić“. Sagt man in Restaurants eher „bon za kuhinju“ oder „narudžbenica“?',
+    'kassaPlusDeposit': 'Pfand auf kleinen Tasten als „ambalaža“ („+ ambalaža“), in Sätzen und am Bon als „povratna naknada“. Ist die Mischung in Ordnung?',
+    'settingsDepositReturn': '„Pfand zurück“ als „Povrat ambalaže“. Passt das?',
+    'kassaChange': 'Rückgeld als „Ostatak“. „Ostatak“ heißt an anderer Stelle auch „Rest“ (z. B. „Ostatak karticom“). Verwechselt man das?',
+    'closeFloatTitle': 'Wechselgeld als „Polog“ (wie in kroatischen Kassen). Verstehen das Mitarbeiter in Österreich?',
+    'settingsKindImbiss': 'Kassa-Art „Imbiss“ als „Zalogajnica“. Passt das, oder besser „Brza hrana“ / „Snack bar“?',
+    'kassaVoucher': 'Gutschein überall als „vaučer“. Oder besser „poklon bon“?',
+    'kitchenCounter': 'Theke als „Pult“ („Pult 3“). Oder lieber „Šank“? („Šank“ ist schon die Station Schank.)',
+    'kitchenStationSchank': '„SCHANK“ als „ŠANK“ und „BAR“ als „BAR“. Sind die zwei Stationen so gut zu unterscheiden?',
+    'stationSheetTitle': 'Station (Küche, Bar …) als „stanica“. Ist das in der Gastronomie üblich, oder besser „odjel“?',
+    'bonsVoidedBy': 'Geschlecht unbekannt, darum „Stornirao/la: {name}“ (auch „Izradio/la“, „Unio/la“, „Zaključio/la“). Ist die Schreibweise mit Schrägstrich in Ordnung?',
+    'tablesNotYours': '„{name} vodi {owner}.“ = „Stol 5 vodi Ana.“ (gehört). Klingt das natürlich?',
+    'unclearNoAnswer': '„pod Prodaja“ – der Menüpunkt „Verkäufe“ der SumUp-App. Wie heißt er in der kroatischen SumUp-App wirklich?',
+    'closeSignatureYear': '„Jahresbeleg der Signatur“ (RKSV) als „Godišnji račun potpisa“. Gibt es dafür ein besseres Wort?',
+    'bonsKindZero': 'RKSV-Sonderbelege: „Nulti račun“, „Početni račun“, „Zbirni račun“, „Završni račun“. Passen die Namen?',
+    'roomNameNebenraum': 'Raumnamen: Nebenraum = „Separe“, Stüberl = „Sobica“, Gastgarten = „Vrt“, Oben = „Gore“. Passt das?',
+    'kassaReceiptQrCaption': 'Satz für den Gast unter dem QR-Code in der Sie-Form („Ponesite račun na mobitelu“), sonst überall Du-Form für Mitarbeiter. Richtig so?',
+    'orderPlace': 'Große Taste „Bestellen“ als „Naruči“ (schickt an die Küche). Klar genug, oder besser „Pošalji“?',
+    'customerVatId': 'UID als „PDV ID“. Verstehen Kunden das?',
+    'discountHeight': 'Überschrift „Höhe“ (wie viel Rabatt) als „Visina“. Oder besser „Iznos popusta“ / „Koliko“?',
+  },
+  'hi': {
+    'shellTabKassa': 'Reiter "Kassa" heißt "बिलिंग" (Billing). "काउंटर" habe ich nicht genommen, weil "काउंटर" schon "Theke" ist. Passt das?',
+    'settingsRegister': 'Karte "Kassa" in den Einstellungen = "बिलिंग". Gleich wie der Reiter. Passt das?',
+    'outageKeepsWorking': '"Kassa" (die App/das Gerät) steht in lateinischer Schrift und ist weiblich behandelt ("चालू रहेगी"). Klingt das natürlich?',
+    'kassaCancel': '"Abbrechen" = "कैंसल", damit es sich von Storno = "रद्द" unterscheidet. Ist das gut?',
+    'kassaGiven': '"Gegeben" = "मिले" (erhalten). Kurz genug und klar?',
+    'kassaChange': '"Rückgeld" = "वापसी". Oder lieber "बाकी पैसे" / "चेंज"?',
+    'kassaExact':
+        '"Passend" = "सही रकम". Versteht man das als "genau passend bezahlt"?',
+    'closeFloatTitle': '"Wechselgeld" = "खुले पैसे". Passt das für das Geld in der Lade am Morgen?',
+    'closeExpectedDrawer': '"Soll in der Lade" = "हिसाब से ड्रॉअर में" (laut Rechnung). Verständlich?',
+    'kassaPlusDeposit': '"Pfand" = "डिपॉज़िट". Flaschenpfand gibt es in Indien kaum. Verständlich?',
+    'kassaTaxIncluded':
+        '"MwSt" überall nur "टैक्स" (nicht GST/VAT). Passt das?',
+    'settingsKitchenMode': '"Küchenbon" = "रसोई पर्ची". In indischen Restaurants sagt man oft "KOT". Lieber "KOT"?',
+    'kitchenTitle':
+        'Überschrift am Küchenzettel "KÜCHE" = "रसोई". Oder lieber "किचन"?',
+    'kitchenCall': '"ABRUF" am Küchenzettel = "अब बनाएँ" (jetzt kochen). Verstehen Köche das sofort?',
+    'kitchenCourseHold': '"2. GANG: WARTEN" = "कोर्स 2: रुकें". Klar genug?',
+    'courseCall': '"Gang abrufen" = "कोर्स शुरू कराएँ". Passt das für Kellner?',
+    'kitchenStationCold':
+        '"Kalte Küche" = "कोल्ड किचन" (Hotel-Wort). Oder "ठंडी रसोई"?',
+    'kitchenStationSchank': '"Schank" = "ड्रिंक्स" (kurz). Passt das?',
+    'tablesInterim': '"Zwischenrechnung" = "अस्थायी बिल". In Indien sagt man manchmal "कच्चा बिल". Was ist besser?',
+    'invoiceButton': '"Rechnung" an eine Firma = "इनवॉइस" (anders als Bon = "बिल"). Passt das?',
+    'customerVatId': '"UID" = "VAT नंबर". Verständlich?',
+    'settingsOpenAmount':
+        '"Freier Betrag" = "कोई भी रकम". Verständlich als Betrag ohne Artikel?',
+    'openAmountLine': '"Diverses 20 %" = "अन्य 20 %". Passt das?',
+    'discountReasonInvitation': 'Rabatt-Grund "Einladung" (aufs Haus) = "मुफ़्त". Oder "कॉम्प्लिमेंट्री"?',
+    'unclearNoAnswer': 'Menüpunkt der SumUp-App steht als "Sales (बिक्री)", weil die SumUp-App wohl kein Hindi hat. Passt das?',
+    'roomNameStueberl': '"Stüberl" = "छोटा कमरा" (kleiner Raum). Passt das?',
+    'roomNameWintergarten': '"Wintergarten" = "ग्लास रूम". Passt das?',
+    'settingsKindImbiss': '"Imbiss" = "स्नैक बार". Passt das?',
+    'voucherStateOverdrawn': '"Überzogen" = "माइनस में". Verständlich?',
+    'allergenNameB':
+        'Allergen "Krebstiere" = "झींगा, केकड़ा आदि". Richtig und klar?',
   },
 };
 

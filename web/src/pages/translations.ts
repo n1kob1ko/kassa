@@ -10,13 +10,16 @@ export const LANGUAGES: Language[] = [
   { code: 'zh', name: '中文', tag: 'zh-Hans', dir: 'ltr' },
   { code: 'tr', name: 'Türkçe', tag: 'tr', dir: 'ltr' },
   { code: 'ar', name: 'العربية', tag: 'ar', dir: 'rtl' },
+  { code: 'sr', name: 'Srpski', tag: 'sr-Latn', dir: 'ltr' },
+  { code: 'hr', name: 'Hrvatski', tag: 'hr', dir: 'ltr' },
+  { code: 'hi', name: 'हिन्दी', tag: 'hi', dir: 'ltr' },
 ];
 
 export function languageOf(code: TranslationLang): Language {
   return LANGUAGES.find((l) => l.code === code)!;
 }
 
-/** Die gemerkte Sprache, wenn es eine der vier ist, sonst English. */
+/** Die gemerkte Sprache, wenn es eine der Liste ist, sonst English. */
 export function storedLanguage(value: string | null): TranslationLang {
   return LANGUAGES.find((l) => l.code === value)?.code ?? 'en';
 }

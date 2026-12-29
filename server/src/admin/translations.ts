@@ -117,7 +117,7 @@ export function installTranslationRoutes(app: FastifyInstance): void {
     const businessId = req.params.b.toLowerCase();
     const parsed = putBody.safeParse(req.body);
     if (!parsed.success) {
-      throw new ApiError(422, 'translation_invalid', 'Es fehlen Name, Sprache (en, zh, tr oder ar) oder Text.');
+      throw new ApiError(422, 'translation_invalid', 'Es fehlen Name, Sprache (en, zh, tr, ar, sr, hr oder hi) oder Text.');
     }
     const source = parsed.data.source.trim();
     const lang = parsed.data.lang;

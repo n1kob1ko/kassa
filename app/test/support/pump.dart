@@ -67,8 +67,9 @@ Future<void> loadBundledFonts() => _fonts ??= () async {
       ),
     );
   await mono.load();
-  // Chinesisch und Arabisch (Ersatzschriften hinter Figtree, 500 und 700).
-  for (final family in ['SC', 'Arabic']) {
+  // Chinesisch, Arabisch und Hindi (Ersatzschriften hinter Figtree, 500 und
+  // 700).
+  for (final family in ['SC', 'Arabic', 'Devanagari']) {
     final noto = FontLoader('Noto Sans $family');
     for (final w in ['Medium', 'Bold']) {
       noto.addFont(

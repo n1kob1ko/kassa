@@ -1,5 +1,5 @@
 // Stufe 3b, Task 14 (Spec 3 "Fünf Sprachen", Spec 7): jeder neue Bildschirm
-// der Räume, des Tischplans und der Allergene in allen fünf Sprachen, hell und
+// der Räume, des Tischplans und der Allergene in allen Sprachen, hell und
 // dunkel, mit Textgröße 1,0 und 1,3, auf 1280 × 800 und 1024 × 600. Geprüft
 // wird jedes Bild wie in `l10n_stufe_3a_test.dart` (`support/l10n_check.dart`):
 // nichts läuft über, kein Text ist abgeschnitten, keine Tippfläche unter 48 dp,

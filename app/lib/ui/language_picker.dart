@@ -10,9 +10,10 @@ import 'close_if_current.dart';
 import 'pressable.dart';
 import 'tokens.dart';
 
-/// Fünf große Tasten nebeneinander, eine je Sprache, jede mit ihrem Namen in
-/// der eigenen Schrift. Die gewählte ist Petrol mit Haken. Schlüssel der
-/// Tasten: `<keyPrefix>-<Kürzel>`, zum Beispiel `language-en`.
+/// Große Tasten, eine je Sprache, jede mit ihrem Namen in der eigenen
+/// Schrift, in Reihen zu je [perRow] (acht Sprachen: zwei Reihen zu vier).
+/// Die gewählte ist Petrol mit Haken. Schlüssel der Tasten:
+/// `<keyPrefix>-<Kürzel>`, zum Beispiel `language-en`.
 class LanguagePicker extends StatelessWidget {
   const LanguagePicker({
     super.key,
@@ -25,19 +26,38 @@ class LanguagePicker extends StatelessWidget {
   final ValueChanged<AppLanguage> onChanged;
   final String keyPrefix;
 
+  /// Tasten je Reihe: so bleibt jede Taste breit genug für "Hrvatski" in
+  /// großer Schrift, und alle acht stehen ohne Blättern da.
+  static const int perRow = 4;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    const all = AppLanguage.values;
+    final rows = <List<AppLanguage>>[
+      for (var i = 0; i < all.length; i += perRow)
+        all.sublist(i, (i + perRow).clamp(0, all.length)),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final l in AppLanguage.values) ...[
-          if (l.index > 0) const SizedBox(width: KassaTokens.spaceMd),
-          Expanded(
-            child: _LanguageButton(
-              key: Key('$keyPrefix-${l.name}'),
-              language: l,
-              selected: l == value,
-              onTap: () => onChanged(l),
-            ),
+        for (final (r, row) in rows.indexed) ...[
+          if (r > 0) const SizedBox(height: KassaTokens.spaceMd),
+          Row(
+            children: [
+              for (var i = 0; i < perRow; i++) ...[
+                if (i > 0) const SizedBox(width: KassaTokens.spaceMd),
+                Expanded(
+                  child: i < row.length
+                      ? _LanguageButton(
+                          key: Key('$keyPrefix-${row[i].name}'),
+                          language: row[i],
+                          selected: row[i] == value,
+                          onTap: () => onChanged(row[i]),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
           ),
         ],
       ],
@@ -110,8 +130,7 @@ class _LanguageButton extends StatelessWidget {
             )..layout();
             final nameWidth = painter.width;
             painter.dispose();
-            final together =
-                nameWidth + tick + gap <= box.maxWidth - 2 * pad;
+            final together = nameWidth + tick + gap <= box.maxWidth - 2 * pad;
             if (!selected || together) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: pad),
@@ -157,7 +176,7 @@ class _LanguageButton extends StatelessWidget {
   }
 }
 
-/// Öffnet die fünf Tasten als Blatt von unten (Anmeldebildschirm). Es lässt
+/// Öffnet die Tasten der Sprachen als Blatt von unten (Anmeldebildschirm). Es lässt
 /// sich nach unten wischen und mit einem Tipp daneben schließen. Ein Tipp auf
 /// eine Sprache schließt es und stellt sofort um.
 Future<void> showLanguageSheet(BuildContext context, WidgetRef ref) =>

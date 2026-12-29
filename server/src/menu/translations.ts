@@ -3,7 +3,7 @@
 import type pg from 'pg';
 import { nextChangeSeq } from '../db/tenant.js';
 
-export const TRANSLATION_LANGS = ['en', 'zh', 'tr', 'ar'] as const;
+export const TRANSLATION_LANGS = ['en', 'zh', 'tr', 'ar', 'sr', 'hr', 'hi'] as const;
 export type TranslationLang = (typeof TRANSLATION_LANGS)[number];
 /** Name der Speisekarte -> Sprache -> Text. */
 export type Translations = Record<string, Partial<Record<TranslationLang, string>>>;
@@ -69,7 +69,7 @@ export function parseTranslations(raw: unknown, names: Set<string>, problems: st
     for (const [code, v] of Object.entries(value as Json)) {
       if (!(TRANSLATION_LANGS as readonly string[]).includes(code)) {
         problems.push(
-          `Übersetzung "${name}": Die Sprache "${code}" kennt die Kassa nicht. Erlaubt sind en, zh, tr und ar.`,
+          `Übersetzung "${name}": Die Sprache "${code}" kennt die Kassa nicht. Erlaubt sind en, zh, tr, ar, sr, hr und hi.`,
         );
         continue;
       }

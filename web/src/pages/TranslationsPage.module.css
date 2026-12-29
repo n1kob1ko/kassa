@@ -186,6 +186,12 @@
     width: 100%;
   }
 
+  /* Sieben Sprachen passen am Handy nicht in eine Reihe: zwei Reihen zu vier, jede Taste breit genug für den Daumen. */
+  .languages[role='radiogroup'] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .languages label {
     padding: 0 var(--space-md);
   }

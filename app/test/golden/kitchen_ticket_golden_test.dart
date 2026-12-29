@@ -83,6 +83,54 @@ const _samples = {
       KitchenLine(quantity: 12, name: 'زلابية'),
     ],
   ),
+  AppLanguage.sr: (
+    'KUHINJA',
+    [
+      KitchenLine(
+        quantity: 2,
+        name: 'Ćevapi u lepinji',
+        info: 'ljuto',
+        options: ['Kajmak', 'Bez luka'],
+      ),
+      KitchenLine(
+        quantity: 1,
+        name: 'Pljeskavica sa šopskom salatom i pomfritom',
+      ),
+      KitchenLine(quantity: 12, name: 'Đuveč'),
+    ],
+  ),
+  AppLanguage.hr: (
+    'KUHINJA',
+    [
+      KitchenLine(
+        quantity: 2,
+        name: 'Piletina u zdjelici',
+        info: 'ljuto',
+        options: ['XXL', 'Rezanci'],
+      ),
+      KitchenLine(
+        quantity: 1,
+        name: 'Povrće u zdjelici s umakom od kikirikija i sezamom',
+      ),
+      KitchenLine(quantity: 12, name: 'Štrukli'),
+    ],
+  ),
+  AppLanguage.hi: (
+    'रसोई',
+    [
+      KitchenLine(
+        quantity: 2,
+        name: 'चिकन बाउल',
+        info: 'तीखा',
+        options: ['XXL', 'नूडल्स'],
+      ),
+      KitchenLine(
+        quantity: 1,
+        name: 'मूँगफली की चटनी और तिल के साथ सब्ज़ी बाउल',
+      ),
+      KitchenLine(quantity: 12, name: 'मोमोज़'),
+    ],
+  ),
 };
 
 KitchenTicket _ticket(AppLanguage language, {String? banner}) {

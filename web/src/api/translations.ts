@@ -3,7 +3,7 @@ import { toast } from '../ui/Toast';
 import { api, ApiError } from './client';
 
 /** Die Sprachen, in die übersetzt wird. Die Speisekarte selbst ist Deutsch. */
-export type TranslationLang = 'en' | 'zh' | 'tr' | 'ar';
+export type TranslationLang = 'en' | 'zh' | 'tr' | 'ar' | 'sr' | 'hr' | 'hi';
 
 /** Ein Name der Speisekarte mit seinen Übersetzungen; fehlt eine Sprache, gilt der Name. */
 export type TranslationRow = { source: string; values: Partial<Record<TranslationLang, string>> };

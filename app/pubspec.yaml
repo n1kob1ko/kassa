@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.20.3+25
+version: 1.20.4+26
 
 environment:
   sdk: ^3.14.0
@@ -102,7 +102,8 @@ flutter:
       fonts:
         - asset: assets/fonts/JetBrainsMono-SemiBold.ttf
           weight: 600
-    # Chinesisch und Arabisch: Ersatzschriften hinter Figtree (OFL-Noto.txt).
+    # Chinesisch, Arabisch und Hindi: Ersatzschriften hinter Figtree
+    # (OFL-Noto.txt). Serbisch und Kroatisch (lateinisch) kann Figtree selbst.
     - family: Noto Sans SC
       fonts:
         - asset: assets/fonts/NotoSansSC-Medium.ttf
@@ -114,6 +115,12 @@ flutter:
         - asset: assets/fonts/NotoSansArabic-Medium.ttf
           weight: 500
         - asset: assets/fonts/NotoSansArabic-Bold.ttf
+          weight: 700
+    - family: Noto Sans Devanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansDevanagari-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:
