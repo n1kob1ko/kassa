@@ -48,19 +48,20 @@ class PrintDrawerKick extends PrintOp {
   const PrintDrawerKick();
 }
 
-/// Zeichen oberhalb von ASCII in der Zeichentabelle PC858, in der Reihenfolge
-/// der Tabelle (ohne die Rahmenzeichen). Der Drucker kann diese Zeichen.
-const String pc858Extra =
+/// Zeichen oberhalb von ASCII in der Zeichentabelle PC850, in der Reihenfolge
+/// der Tabelle (ohne die Rahmenzeichen). Der Drucker kann diese Zeichen; ein
+/// Euro ist nicht dabei.
+const String pc850Extra =
     'ÇüéâäàåçêëèïîìÄÅ'
     'ÉæÆôöòûùÿÖÜø£Ø×ƒ'
     'áíóúñÑªº¿®¬½¼¡«»'
     'ÁÂÀ©¢¥'
-    'ãÃ¤ðÐÊËÈ€ÍÎÏ'
+    'ãÃ¤ðÐÊËÈıÍÎÏ'
     '¦ÌÓßÔÒõÕµþÞÚÛÙýÝ¯´'
     '±¾¶§÷¸°¨·¹³²';
 
-/// Alle druckbaren Zeichen: ASCII 0x20 bis 0x7E und [pc858Extra].
-final String pc858Characters = [
+/// Alle druckbaren Zeichen: ASCII 0x20 bis 0x7E und [pc850Extra].
+final String pc850Characters = [
   for (var c = 0x20; c <= 0x7E; c++) String.fromCharCode(c),
-  pc858Extra,
+  pc850Extra,
 ].join();

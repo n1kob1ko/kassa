@@ -14,11 +14,13 @@ void main() {
   test(
     'beginnt mit Start und Zeichensatz',
     () =>
-        expect(encodeEscPos([]).sublist(0, 5), [0x1B, 0x40, 0x1B, 0x74, 0x13]),
+        expect(encodeEscPos([]).sublist(0, 5), [0x1B, 0x40, 0x1B, 0x74, 0x02]),
   );
 
-  test('Umlaute und Euro in PC858', () {
-    int? b(String s) => pc858(s.runes.first);
+  // PC850 (ESC t 2) steht bei fast jedem Bondrucker unter derselben Nummer.
+  // PC858 (ESC t 19) nicht: ein Bluetooth-Drucker druckte damit ü als Б.
+  test('Umlaute in PC850, Euro gibt es dort nicht', () {
+    int? b(String s) => pc850(s.runes.first);
     expect(b('ä'), 0x84);
     expect(b('ö'), 0x94);
     expect(b('ü'), 0x81);
@@ -26,19 +28,20 @@ void main() {
     expect(b('Ö'), 0x99);
     expect(b('Ü'), 0x9A);
     expect(b('ß'), 0xE1);
-    expect(b('€'), 0xD5);
+    expect(b('€'), isNull);
+    expect(b('ı'), 0xD5);
     expect(b('A'), 0x41);
     expect(b('麻'), isNull);
   });
 
   test('jedes druckbare Zeichen hat ein eigenes Byte', () {
     final bytes = <int>{};
-    for (final rune in pc858Characters.runes) {
-      final byte = pc858(rune);
+    for (final rune in pc850Characters.runes) {
+      final byte = pc850(rune);
       expect(byte, isNotNull, reason: String.fromCharCode(rune));
       expect(bytes.add(byte!), isTrue, reason: String.fromCharCode(rune));
     }
-    expect(bytes.length, pc858Characters.runes.length);
+    expect(bytes.length, pc850Characters.runes.length);
   });
 
   test(

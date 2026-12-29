@@ -278,7 +278,7 @@ List<PrintOp> layoutTestPrint(
   b.centered(dateTimeText(now));
   b.rule();
   b.text([for (var i = 1; i <= columns; i++) i % 10].join());
-  b.text('ä ö ü ß € sind lesbar');
+  b.text('ä ö ü Ä Ö Ü ß sind lesbar');
   b.ops
     ..add(const PrintFeed(3))
     ..add(const PrintCut());

@@ -7,7 +7,7 @@ import 'print_document.dart';
 /// Einrückung der Folgezeilen und der Zeilen unter einer Bon-Zeile.
 const String _indent = '    ';
 
-final Set<int> _printableRunes = pc858Characters.runes.toSet();
+final Set<int> _printableRunes = pc850Characters.runes.toSet();
 
 /// Zeichen, die schlicht ersetzt werden.
 const Map<String, String> _simple = {
@@ -28,13 +28,13 @@ const Map<String, String> _simple = {
   '‐': '-',
   '−': '-',
   '…': '...',
+  '€': 'EUR',
   'Œ': 'OE',
   'œ': 'oe',
   'Ł': 'L',
   'ł': 'l',
   'Đ': 'D',
   'đ': 'd',
-  'ı': 'i',
   'İ': 'I',
   'Ŋ': 'N',
   'ŋ': 'n',
@@ -91,7 +91,7 @@ final Map<int, String> _baseLetter = {
     for (final r in e.value.runes) r: e.key,
 };
 
-/// Beschränkt [text] auf Zeichen, die der Drucker kann: Zeichen aus PC858
+/// Beschränkt [text] auf Zeichen, die der Drucker kann: Zeichen aus PC850
 /// bleiben, typografische Zeichen werden schlicht, Akzente fallen weg, alles
 /// Übrige wird `?` (ein Zeichen je Zeichen des Textes).
 String printable(String text) {

@@ -16,7 +16,10 @@ const escposStatusPrinter = [0x10, 0x04, 0x01];
 const escposStatusPaper = [0x10, 0x04, 0x04];
 
 const _init = [0x1B, 0x40];
-const _selectPc858 = [0x1B, 0x74, 0x13];
+/// Zeichentabelle PC850 (ESC t 2). Sie steht bei fast jedem Bondrucker unter
+/// derselben Nummer; PC858 (ESC t 19, mit Euro) nicht: ein Bluetooth-Drucker
+/// druckte damit ü als Б und ö als Ф.
+const _selectPc850 = [0x1B, 0x74, 0x02];
 
 /// Schnitt: noch 2 Zeilen Vorschub, damit das Ende des Zettels am Messer
 /// vorbei ist, dann voller Schnitt (GS V 0, Funktion A). Den kennt fast jeder
@@ -27,21 +30,21 @@ const _drawerKick = [0x1B, 0x70, 0x00, 0x19, 0xFA];
 const _lineEnd = 0x0A;
 const _unknown = 0x3F; // ?
 
-/// Zeichen 0x80 bis 0xFF der Zeichentabelle PC858 (Codepage 850, Euro statt
-/// punktlosem i). '\u0000' steht für Rahmen- und Blockzeichen und andere
-/// Stellen, die der Bon nicht braucht.
-const _pc858High =
+/// Zeichen 0x80 bis 0xFF der Zeichentabelle PC850 (Codepage 850). Ein Euro
+/// fehlt dort ([printable] macht "EUR" daraus). '\u0000' steht für Rahmen-
+/// und Blockzeichen und andere Stellen, die der Bon nicht braucht.
+const _pc850High =
     'ÇüéâäàåçêëèïîìÄÅ'
     'ÉæÆôöòûùÿÖÜø£Ø×ƒ'
     'áíóúñÑªº¿®¬½¼¡«»'
     '\u0000\u0000\u0000\u0000\u0000ÁÂÀ©\u0000\u0000\u0000\u0000¢¥\u0000'
     '\u0000\u0000\u0000\u0000\u0000\u0000ãÃ\u0000\u0000\u0000\u0000\u0000\u0000\u0000¤'
-    'ðÐÊËÈ€ÍÎÏ\u0000\u0000\u0000\u0000¦Ì\u0000'
+    'ðÐÊËÈıÍÎÏ\u0000\u0000\u0000\u0000¦Ì\u0000'
     'ÓßÔÒõÕµþÞÚÛÙýÝ¯´'
     '\u0000±\u0000¾¶§÷¸°¨·¹³²\u0000\u0000';
 
-final Map<int, int> _pc858Bytes = () {
-  final table = _pc858High.runes.toList();
+final Map<int, int> _pc850Bytes = () {
+  final table = _pc850High.runes.toList();
   assert(table.length == 128);
   return {
     for (var i = 0; i < table.length; i++)
@@ -49,10 +52,10 @@ final Map<int, int> _pc858Bytes = () {
   };
 }();
 
-/// Das Byte für [rune] in PC858, oder `null`, wenn der Drucker es nicht kann.
-int? pc858(int rune) {
+/// Das Byte für [rune] in PC850, oder `null`, wenn der Drucker es nicht kann.
+int? pc850(int rune) {
   if (rune >= 0x20 && rune <= 0x7E) return rune;
-  return _pc858Bytes[rune];
+  return _pc850Bytes[rune];
 }
 
 /// Befehl, der die Geldlade öffnet.
@@ -69,7 +72,7 @@ Uint8List encodeEscPos(
 }) {
   final out = BytesBuilder()
     ..add(_init)
-    ..add(_selectPc858);
+    ..add(_selectPc850);
 
   // Zustand des Druckers nach der Initialisierung.
   var align = PrintAlign.left;
@@ -92,7 +95,7 @@ Uint8List encodeEscPos(
           size = op.size;
         }
         for (final rune in printable(op.text).runes) {
-          out.addByte(pc858(rune) ?? _unknown);
+          out.addByte(pc850(rune) ?? _unknown);
         }
         out.addByte(_lineEnd);
       case PrintFeed():

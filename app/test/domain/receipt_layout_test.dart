@@ -482,17 +482,18 @@ void main() {
   test('Zeichen, die der Drucker nicht kennt', () {
     expect(printable('Phở Bò'), 'Pho Bò');
     expect(printable('Crème brûlée'), 'Crème brûlée');
-    expect(printable('Größe 0,5 l – 3 €'), 'Größe 0,5 l - 3 €');
+    expect(printable('Größe 0,5 l – 3 €'), 'Größe 0,5 l - 3 EUR');
     expect(printable('麻婆豆腐 Mapo'), '???? Mapo');
     expect(printable('a\tb\nc'), 'a b c');
     expect(printable('“x” „y“ ‘z’ wait…'), '"x" "y" \'z\' wait...');
     expect(printable('Čeština Łódź Şiş ū'), 'Cestina Lódz Sis u');
+    expect(printable('Kısır'), 'Kısır');
     expect(printable('a b'), 'a b');
     expect(printable('😀'), '?');
   });
 
-  test('alle PC858-Zeichen bleiben unverändert', () {
-    expect(printable(pc858Characters), pc858Characters);
+  test('alle PC850-Zeichen bleiben unverändert', () {
+    expect(printable(pc850Characters), pc850Characters);
   });
 
   test('ohne Adresse, UID und Bon-Ende fehlen die Zeilen, nichts ist leer '
@@ -527,7 +528,7 @@ void main() {
         'Beispiel-Imbiss',
         '17.11.2026 11:00',
         '123456789012345678901234567890123456789012345678',
-        'ä ö ü ß € sind lesbar',
+        'ä ö ü Ä Ö Ü ß sind lesbar',
       ]),
     );
   });

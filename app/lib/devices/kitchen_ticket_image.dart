@@ -1,5 +1,5 @@
 // Zeichnet den Küchenbon als Bild, schwarz auf weiß, so breit wie das Papier
-// des Druckers. Der Drucker kann nur westliche Schrift (PC858); Chinesisch,
+// des Druckers. Der Drucker kann nur westliche Schrift (PC850); Chinesisch,
 // Türkisch und Arabisch kommen deshalb als Rasterbild an (`escpos.dart`).
 
 import 'dart:math' as math;
