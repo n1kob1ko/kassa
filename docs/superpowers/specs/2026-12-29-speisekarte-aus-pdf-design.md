@@ -58,27 +58,38 @@ Anmeldung, mit der es Kosten auslösen dürfte).
 ### 4.2 Lesen
 
 1. Chef wählt eine Datei (PDF, JPG, PNG; höchstens 20 MB). Das Tablet schickt die Bytes an
-   `POST /api/device/menu/draft` (Gerätekennung wie beim Abgleich, Körper roh mit `Content-Type` der Datei, wie
-   beim Foto-Upload in `server/src/files/routes.ts`).
+   `POST /api/device/menu/draft` (Gerätekennung wie beim Abgleich, Körper roh mit `Content-Type` der Datei; eigener
+   Bereich mit eigenem Leser für PDF/JPEG/PNG bis 20 MB, nach dem Muster des Foto-Uploads in
+   `server/src/files/routes.ts`, der aber Verwaltungs-Anmeldung und nur Bilder bis 10 MB kennt).
 2. Der Server prüft: Schlüssel eingerichtet (sonst 503 `ai_not_configured`, Text "Das Lesen von PDFs ist am Server
    noch nicht eingerichtet."), Größe, Typ an den ersten Bytes (`%PDF`, JPEG, PNG), Grenze pro Betrieb
    (höchstens 10 Lesungen am Tag, sonst 429 mit Text). Das PDF wird nicht gespeichert, nur an Claude geschickt.
-3. Der Server ruft Claude (Abschnitt 5) und baut aus der Antwort eine **Speisekarten-Datei im bekannten Format**:
+3. Der Server ruft Claude (Abschnitt 5) und baut aus der Antwort einen **Vorschlag**. Das ist noch keine
+   gültige Speisekarten-Datei, weil Felder leer sein dürfen (`parseMenuFile` lehnt leere Pflichtfelder für die
+   ganze Datei ab, `parse_menu.ts`). Erst die geprüfte Fassung wird am Tablet zur Speisekarten-Datei (4.4).
    - Kennungen: passt ein Artikel nach Name (ohne Groß/Klein, Leerzeichen, Satzzeichen) zu einem bestehenden
-     Artikel des Betriebs, bekommt er dessen Kennung (dann ist es eine Preisänderung, kein neuer Artikel); sonst
-     eine neue Kennung aus dem Namen, eindeutig gemacht. Dasselbe für Kategorien und Auswahlgruppen.
+     Artikel des Betriebs, bekommt er dessen Kennung; sonst eine neue Kennung aus dem Namen, eindeutig gemacht.
+     Dasselbe für Kategorien.
+   - **Was das PDF bei einem gefundenen Artikel ändert (Claudes Festlegung):** Preis, Name, Kategorie,
+     Reihenfolge, und Allergene nur, wenn die Karte sie nennt. Alles andere bleibt, wie es am Server steht:
+     Steuersatz (der gespeicherte schlägt den Vorschlag der KI, die Zeile wird dafür nicht markiert), Pfand,
+     Schilder (vegan, scharf), Info, Auswahl-Vorlage. Grund: `importMenu` ersetzt jedes Feld
+     (`import_menu.ts`), ein Vorschlag nur aus dem PDF würde Pfand und Auswahl still löschen.
+   - Auswahlgruppen der KI bekommen nur neue Artikel. Bestehende Vorlagen bleiben immer erhalten.
    - Betriebsdaten (`betrieb`, `adresse`, `uid`, `bon_ende`) kommen aus der Datenbank, nicht aus dem PDF.
    - Der Server prüft die Datei mit `parseMenuFile` und `checkCentsRange`. Was dort scheitert, wird nicht
      verschwiegen: der Artikel kommt mit Hinweis "bitte prüfen" und leerem Feld in den Vorschlag, die Prüfung
      beim Übernehmen (4.4) verlangt dann die Korrektur.
-4. Antwort: `{ draft: <Speisekarten-Datei als Objekt>, notes: [{ itemId, text }], baseHash, removed: [{ id, name }] }`.
+4. Antwort: `{ draft: <Vorschlag, eigenes Format mit leeren Feldern>, notes: [{ itemId, text }], baseHash, removed: [{ id, name }] }`.
    `notes` sind die Stellen, die Claude als unsicher markiert hat (Preis schwer lesbar, Steuersatz geraten,
    Größe unklar). `removed` sind Artikel, die heute in der Karte sind und im PDF fehlen. `baseHash` ist ein Hash
    der heutigen Speisekarte am Server.
 5. Dauer: Claude braucht für eine Karte mit mehreren Seiten 30 bis 90 Sekunden. Das Tablet zeigt so lange eine
    ruhige Lade-Ansicht ("Die Karte wird gelesen. Das dauert etwa eine Minute.") mit Abbrechen. Die Kasse bleibt
    bedienbar: man kann zurück, das Lesen läuft weiter, das Ergebnis wartet in der Zeile. Zeitgrenze am Tablet
-   3 Minuten.
+   3 Minuten. Der Server hält den letzten Vorschlag pro Betrieb eine Stunde im Speicher, nach Prüfsumme der
+   Datei: wer dieselbe Datei nach einem Neustart der App wieder wählt, bekommt ihn sofort, ohne Kosten und ohne
+   dass es als Lesung zählt (Claudes Festlegung). "Abbrechen" am Tablet stoppt den Aufruf am Server nicht.
 
 ### 4.3 Prüfen am Tablet
 
@@ -102,8 +113,12 @@ Eine eigene Seite "Vorschlag prüfen", für Touch gebaut:
   Kategorie als Schalter, Allergene als Buchstaben-Schalter, "Weglassen". Hinweis der KI steht oben im Blatt.
 - "Bitte prüfen"-Zeilen stehen oben in ihrer Kategorie und sind markiert; ein Filter "Nur bitte prüfen" spart
   Scrollen. Eine Zeile gilt als geprüft, sobald das Blatt einmal mit "Passt" geschlossen wurde.
-- **Fällt weg:** standardmäßig "Behalten" an (Anti-Ziel: nichts verschwindet still). Wer aus schaltet, dessen
-  Artikel wird beim Übernehmen archiviert (wie heute beim Einspielen einer Datei).
+- **Fällt weg:** standardmäßig "Behalten" an (Anti-Ziel: nichts verschwindet still). Behalten heißt: das Tablet
+  schreibt den Artikel mit allen heutigen Feldern in die Datei zurück, denn `importMenu` archiviert alles, was
+  in der Datei fehlt. Wer aus schaltet, dessen Artikel wird beim Übernehmen archiviert.
+- Kategorien, die im PDF fehlen, bleiben, solange ein behaltener Artikel in ihnen steht; sonst werden sie
+  archiviert und in der Zusammenfassung genannt ("1 Kategorie fällt weg"). Auswahl-Vorlagen bleiben immer
+  (Claudes Festlegung).
 - Übernehmen geht erst, wenn kein Artikel ein leeres Pflichtfeld hat (Preis, Steuersatz, Kategorie). Offene
   "Bitte prüfen" ohne leeres Feld fragen einmal nach: "5 Stellen sind nicht geprüft. Trotzdem übernehmen?"
 - Der Vorschlag lebt nur im Speicher der Seite. Verlässt man die Seite, fragt sie einmal, ob er verworfen werden
@@ -111,10 +126,11 @@ Eine eigene Seite "Vorschlag prüfen", für Touch gebaut:
 
 ### 4.4 Übernehmen
 
-`POST /api/device/menu` mit `{ menuFile, baseHash }`. Der Server prüft die Datei wie die Verwaltung
-(`readMenu`), vergleicht `baseHash` mit der heutigen Karte (anders: 409 "Die Speisekarte wurde inzwischen
+`POST /api/device/menu` mit `{ menuFile, baseHash }` (`menuFile` als JSON-Text wie in der Verwaltung). Der
+Server prüft die Datei wie die Verwaltung (`readMenu` aus `admin/businesses.ts` herauslösen und teilen), vergleicht `baseHash` mit der heutigen Karte (anders: 409 "Die Speisekarte wurde inzwischen
 geändert. Bitte neu lesen."), spielt sie mit `importMenu` ein und schreibt ins Protokoll
-(`business.menu_import`, mit Gerät statt Benutzer, Quelle `pdf`). Mitarbeiter in der Datei werden ignoriert wie in
+(`business.menu_import`, `user_id` leer, Kasse und Quelle `pdf` in `detail`, weil `AuditEntry` kein Feld für
+Geräte hat). Mitarbeiter in der Datei werden ignoriert wie in
 der Verwaltung. Danach holt das Tablet sofort die Änderungen (Abgleich wie nach "Speisekarte laden") und zeigt
 "Speisekarte übernommen: 6 neu, 30 geändert, 1 archiviert".
 
@@ -128,8 +144,9 @@ nicht zweimal einspielt.
   (Kategorien, Artikel, Preis, Steuersatz, markierte Stellen, "fällt weg") mit "Übernehmen" und
   "Als Datei herunterladen" (die Speisekarten-Datei, zum Ausbessern von Hand). Ausbessern einzelner Preise geht
   danach auf der Seite Speisekarte wie heute.
-- Neuer Betrieb anlegen: dasselbe ohne Betrieb (`POST /api/admin/menu/draft`); Name und Adresse tippt niko im
-  Formular, die Karte kommt aus dem PDF.
+- Neuer Betrieb anlegen aus PDF: **nicht in dieser Stufe** (Claudes Festlegung). Heute kommen Name und Adresse
+  beim Anlegen aus der Datei; ein Formular dafür ist ein eigener Schritt. Bis dahin: Betrieb mit einer kleinen
+  Datei anlegen, dann auf der Seite Betrieb das PDF einspielen.
 
 ## 5. Claude am Server
 
@@ -150,11 +167,13 @@ nicht zweimal einspielt.
   (`name`), Artikel (`name`, `kategorie`, `preis_cent` oder null, `mwst` 10/20/13/0, `mwst_geraten`,
   `allergene` oder null, `auswahl` oder null, `unsicher` mit kurzem Grund oder null), Auswahlgruppen (Name,
   Pflicht, höchstens, Optionen mit Aufpreis).
+- Opus 5.6 verlangt 30 Tage Aufbewahrung bei Anthropic (Standard bei neuen Konten).
 - Was ins Protokoll des Servers kommt: Größe, Seitenzahl, Dauer, verbrauchte Tokens, keine Inhalte.
 
 ## 6. Grenzen und Sicherheit
 
-- Gerätekennung und Chef-Anmeldung am Tablet; Anbieter-Anmeldung in der Verwaltung.
+- Der Server sieht nur die Gerätekennung (`device/guard.ts`); dass nur der Chef den Knopf sieht, regelt das
+  Tablet. Die Grenze pro Tag schützt die Kosten auch ohne das. Anbieter-Anmeldung in der Verwaltung.
 - 10 Lesungen pro Betrieb und Tag, höchstens 2 gleichzeitig am ganzen Server.
 - Datei höchstens 20 MB (die Anfrage an Claude darf 32 MB haben, base64 macht die Datei um ein Drittel größer).
 - Die KI-Antwort ist fremder Text: sie geht nur durch das Schema und `parseMenuFile`, nie als Anweisung irgendwohin.
