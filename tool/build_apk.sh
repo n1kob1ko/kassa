@@ -165,6 +165,14 @@ fi
 expected_cert="$(sed -n 's/^certSha256=//p' "$key_properties" | head -n 1 | tr -d ' :\r' | tr 'A-F' 'a-f')"
 
 build_args=("--dart-define=KASSA_EDITION=$edition")
+# Am Server ist Version und Build zusammen eindeutig: die Gastrokasse bekommt
+# die Build-Nummer aus pubspec.yaml plus 1, damit beide Dateien derselben
+# Version nebeneinander hochgeladen werden können.
+build_number="$(sed -n 's/^version: *[^+ ]*+\([0-9]*\).*/\1/p' "$root/app/pubspec.yaml")"
+if [ "$edition" = gastro ] && [ -n "$build_number" ]; then
+  build_number=$((build_number + 1))
+  build_args+=("--build-number=$build_number")
+fi
 if [ -n "$server_url" ]; then
   build_args+=("--dart-define=KASSA_SERVER_URL=$server_url")
 fi
@@ -220,4 +228,5 @@ cp "$built" "$apk"
 echo "Installationsdatei: $apk"
 if [ -n "$server_url" ]; then has_server="ja"; else has_server="nein"; fi
 if [ -n "${KASSA_SUMUP_PROPERTIES:-}" ]; then has_card="ja"; else has_card="nein"; fi
+echo "Build-Nummer: ${build_number:-?}."
 echo "Die Datei hat Server: $has_server. Die Datei hat Kartenzahlung: $has_card. Ausgabe: $edition."
