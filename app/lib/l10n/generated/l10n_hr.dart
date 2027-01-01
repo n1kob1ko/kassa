@@ -3459,4 +3459,14 @@ class L10nHr extends L10n {
 
   @override
   String get handheldSettlementPrinting => 'Obračun se ispisuje na blagajni.';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss verzija $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro verzija $version';
+  }
 }

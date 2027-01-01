@@ -3459,4 +3459,14 @@ class L10nDe extends L10n {
   @override
   String get handheldSettlementPrinting =>
       'Die Abrechnung wird an der Kassa gedruckt.';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss Version $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro Version $version';
+  }
 }

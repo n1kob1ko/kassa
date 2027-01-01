@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/app_info.dart';
 import '../../core/app_language.dart' show RegisterKind;
+import '../../core/edition.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/generated/l10n.dart';
@@ -257,6 +258,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(settingsStreamProvider).value ?? const RegisterSettings();
     final business = ref.watch(catalogStreamProvider).value?.businessName;
     const gap = SizedBox(height: KassaTokens.spaceXxl);
+    final edition = ref.watch(editionProvider);
+    final hideKind =
+        edition.imbissOnly && s.registerKind != RegisterKind.restaurant;
 
     final language = SettingsCard(
       title: l.languageSectionTitle,
@@ -414,17 +418,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    RegisterKindSection(
-                      settings: s,
-                      onChange: (n) => _change(
-                        (cur) => cur.copyWith(
-                          registerKind: n.registerKind,
-                          tableCount: n.tableCount,
-                          orderCancelChefOnly: n.orderCancelChefOnly,
-                          coursesEnabled: n.coursesEnabled,
+                    // Die Imbisskasse (1.23.0) kennt keine Wahl der Art:
+                    // die Karte fehlt, solange die Kassa auf Imbiss steht.
+                    if (!hideKind)
+                      RegisterKindSection(
+                        settings: s,
+                        onChange: (n) => _change(
+                          (cur) => cur.copyWith(
+                            registerKind: n.registerKind,
+                            tableCount: n.tableCount,
+                            orderCancelChefOnly: n.orderCancelChefOnly,
+                            coursesEnabled: n.coursesEnabled,
+                          ),
                         ),
                       ),
-                    ),
                     // Die Karte "Mitarbeiter" unter der Karte "Räume", darunter
                     // für den Chef die Karte "Handgeräte".
                     if (s.registerKind == RegisterKind.restaurant) ...[
@@ -435,7 +442,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const HandheldSection(),
                       ],
                     ],
-                    gap,
+                    if (!hideKind) gap,
                     language,
                     gap,
                     devices,
@@ -452,7 +459,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: KassaTokens.spaceXxl),
           Text(
-            l.settingsVersion(appVersion),
+            switch (edition) {
+              AppEdition.imbiss => l.settingsVersionImbiss(appVersion),
+              AppEdition.gastro => l.settingsVersionGastro(appVersion),
+              AppEdition.all => l.settingsVersion(appVersion),
+            },
             key: const Key('app-version'),
             style: text.bodySmall!.copyWith(color: c.ink2),
           ),

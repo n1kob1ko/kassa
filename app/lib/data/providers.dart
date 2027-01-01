@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/app_info.dart';
 import '../core/clock.dart';
+import '../core/edition.dart';
 import '../domain/business_plan.dart';
 import '../domain/catalog.dart';
 import '../domain/customer.dart';
@@ -277,7 +278,11 @@ final storedPlanProvider = StreamProvider<BusinessPlan?>((ref) {
 /// Das Angebot, nach dem sich diese Kassa richtet: nur an einer gekoppelten
 /// Kassa (nicht an einem Handgerät, das folgt seiner Kassa). Sonst `null`,
 /// und alles bleibt wie in 1.17.0: der Chef wählt die Art der Kassa selbst.
+///
+/// Die Imbisskasse (1.23.0) folgt immer dem Angebot Imbiss, auch ohne
+/// Kopplung: so stellt `planGuardProvider` sie zurück auf Imbiss.
 final planProvider = Provider<BusinessPlan?>((ref) {
+  if (ref.watch(editionProvider).imbissOnly) return BusinessPlan.imbiss;
   final paired = ref.watch(
     syncStateProvider.select((s) => s.value?.paired ?? false),
   );

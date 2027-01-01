@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'core/app_language.dart' show RegisterKind;
+import 'core/edition.dart';
 import 'core/error_capture.dart';
 import 'core/orientation_policy.dart';
 import 'data/providers.dart';
@@ -32,6 +34,16 @@ Future<void> main() => runGuarded(() async {
   // Querformat wie das Tablet. Sobald die Rolle des Geräts bekannt ist,
   // setzt `KassaApp` die Lage nach `orientationsFor` (Handgerät: hochkant).
   await SystemChrome.setPreferredOrientations(kassaStartOrientations);
+  // Die Gastrokasse (1.23.0) steht bei neuer Installation auf Restaurant.
+  if (buildEdition.startsAsRestaurant) {
+    try {
+      await container
+          .read(settingsRepositoryProvider)
+          .initRegisterKind(RegisterKind.restaurant);
+    } catch (_) {
+      // Dann steht sie wie bisher auf Imbiss; der Chef kann wählen.
+    }
+  }
   runApp(
     UncontrolledProviderScope(container: container, child: const KassaApp()),
   );

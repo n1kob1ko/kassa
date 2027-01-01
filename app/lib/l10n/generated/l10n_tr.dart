@@ -3424,4 +3424,14 @@ class L10nTr extends L10n {
 
   @override
   String get handheldSettlementPrinting => 'Hesap özeti kasada yazdırılıyor.';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss sürüm $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro sürüm $version';
+  }
 }

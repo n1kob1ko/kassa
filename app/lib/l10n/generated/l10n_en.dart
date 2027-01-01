@@ -3451,4 +3451,14 @@ class L10nEn extends L10n {
   @override
   String get handheldSettlementPrinting =>
       'The settlement is printing at the register.';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss version $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro version $version';
+  }
 }

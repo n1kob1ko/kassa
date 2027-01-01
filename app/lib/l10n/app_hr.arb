@@ -949,5 +949,7 @@
   "handheldPayLineMore": "{count, plural, other{+ još {count}}}",
   "handheldSettlementReload": "Učitaj ponovno",
   "handheldSettlementNoAnswer": "Nema odgovora od blagajne.",
-  "handheldSettlementPrinting": "Obračun se ispisuje na blagajni."
+  "handheldSettlementPrinting": "Obračun se ispisuje na blagajni.",
+  "settingsVersionImbiss": "Kassa Imbiss verzija {version}",
+  "settingsVersionGastro": "Kassa Gastro verzija {version}"
 }

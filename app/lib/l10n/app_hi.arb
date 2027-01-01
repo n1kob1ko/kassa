@@ -949,5 +949,7 @@
   "handheldPayLineMore": "{count, plural, one{+ {count} और} other{+ {count} और}}",
   "handheldSettlementReload": "फिर से लोड करें",
   "handheldSettlementNoAnswer": "Kassa से कोई जवाब नहीं।",
-  "handheldSettlementPrinting": "हिसाब Kassa पर प्रिंट हो रहा है।"
+  "handheldSettlementPrinting": "हिसाब Kassa पर प्रिंट हो रहा है।",
+  "settingsVersionImbiss": "Kassa Imbiss वर्शन {version}",
+  "settingsVersionGastro": "Kassa Gastro वर्शन {version}"
 }

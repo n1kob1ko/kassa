@@ -4983,5 +4983,23 @@
   "handheldSettlementPrinting": "Die Abrechnung wird an der Kassa gedruckt.",
   "@handheldSettlementPrinting": {
     "description": "Satz in \"Meine Abrechnung\" am Handgerät, nachdem \"Drucken\" getippt wurde und die Kassa den Auftrag angenommen hat."
+  },
+  "settingsVersionImbiss": "Kassa Imbiss Version {version}",
+  "@settingsVersionImbiss": {
+    "description": "Version der Imbisskasse (\"Kassa Imbiss\" ist der Name der App, nicht übersetzen).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVersionGastro": "Kassa Gastro Version {version}",
+  "@settingsVersionGastro": {
+    "description": "Version der Gastrokasse (\"Kassa Gastro\" ist der Name der App, nicht übersetzen).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -49,6 +49,15 @@ val sumUpAffiliateKey = Properties().apply {
     sumUpPropertiesFile?.inputStream()?.use { load(it) }
 }.getProperty("affiliateKey").orEmpty().trim()
 
+// 1.23.0: which edition of the app this build is. KASSA_EDITION=imbiss keeps
+// the application id of the earlier Kassa (it updates in place), gastro gets
+// its own id so both can be installed side by side. Dart reads the same value
+// through --dart-define (tool/build_apk.sh sets both).
+val kassaEdition = System.getenv("KASSA_EDITION")?.trim()?.lowercase().orEmpty()
+if (kassaEdition !in listOf("", "imbiss", "gastro")) {
+    throw GradleException("KASSA_EDITION must be imbiss or gastro, not: $kassaEdition")
+}
+
 val splitPerAbi = (project.findProperty("split-per-abi") as String?)?.toBoolean() ?: false
 
 android {
@@ -68,7 +77,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.n1kob1ko.kassa"
+        applicationId = "io.github.n1kob1ko.kassa" + if (kassaEdition == "gastro") ".gastro" else ""
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // The SumUp SDK needs Android 8.0 or newer.
@@ -80,6 +89,11 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = when (kassaEdition) {
+            "imbiss" -> "Kassa Imbiss"
+            "gastro" -> "Kassa Gastro"
+            else -> "Kassa"
+        }
         buildConfigField(
             "String",
             "SUMUP_AFFILIATE_KEY",

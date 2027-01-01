@@ -5815,6 +5815,18 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Die Abrechnung wird an der Kassa gedruckt.'**
   String get handheldSettlementPrinting;
+
+  /// Version der Imbisskasse ("Kassa Imbiss" ist der Name der App, nicht übersetzen).
+  ///
+  /// In de, this message translates to:
+  /// **'Kassa Imbiss Version {version}'**
+  String settingsVersionImbiss(String version);
+
+  /// Version der Gastrokasse ("Kassa Gastro" ist der Name der App, nicht übersetzen).
+  ///
+  /// In de, this message translates to:
+  /// **'Kassa Gastro Version {version}'**
+  String settingsVersionGastro(String version);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

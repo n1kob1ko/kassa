@@ -25,7 +25,7 @@ expect_refusal() {
   local name="$1" needle="$2"
   shift 2
   local out status
-  out="$(env KASSA_BUILD_DIR="$tmp/build" FLUTTER_BIN=/nonexistent "$@" "$script" 2>&1)"
+  out="$(env KASSA_BUILD_DIR="$tmp/build" FLUTTER_BIN=/nonexistent KASSA_EDITION=imbiss "$@" "$script" 2>&1)"
   status=$?
   if [ "$status" -eq 0 ] || [[ "$out" != *"$needle"* ]]; then
     echo "FEHLER: $name (Ende $status)"
@@ -38,6 +38,12 @@ expect_refusal() {
     echo "ok: $name"
   fi
 }
+
+fresh
+expect_refusal "ohne Ausgabe" "KASSA_EDITION=imbiss oder" KASSA_EDITION= KASSA_ALLOW_NO_SUMUP=1
+
+fresh
+expect_refusal "unbekannte Ausgabe" "KASSA_EDITION=imbiss oder" KASSA_EDITION=handel KASSA_ALLOW_NO_SUMUP=1
 
 fresh
 expect_refusal "ohne server.properties" "Keine Adresse des Servers" KASSA_ALLOW_NO_SUMUP=1
@@ -70,7 +76,7 @@ expect_refusal "ohne sumup.properties (Adresse ist da)" "Keine sumup.properties"
 # ab, nicht vorher. Die Adresse steht dabei nicht in der Ausgabe.
 fresh
 printf 'serverUrl=%s\n' "$secret" > "$tmp/build/server.properties"
-out="$(env KASSA_BUILD_DIR="$tmp/build" KASSA_ALLOW_NO_SUMUP=1 FLUTTER_BIN=/nonexistent "$script" 2>&1)"
+out="$(env KASSA_BUILD_DIR="$tmp/build" KASSA_EDITION=gastro KASSA_ALLOW_NO_SUMUP=1 FLUTTER_BIN=/nonexistent "$script" 2>&1)"
 if [[ "$out" == *"Server: Adresse aus"* && "$out" != *"geheim.example"* ]]; then
   echo "ok: gültige Adresse wird angenommen und nicht ausgegeben"
 else
@@ -80,7 +86,7 @@ else
 fi
 
 fresh
-out="$(env KASSA_BUILD_DIR="$tmp/build" KASSA_ALLOW_NO_SUMUP=1 KASSA_ALLOW_NO_SERVER=1 FLUTTER_BIN=/nonexistent "$script" 2>&1)"
+out="$(env KASSA_BUILD_DIR="$tmp/build" KASSA_EDITION=gastro KASSA_ALLOW_NO_SUMUP=1 KASSA_ALLOW_NO_SERVER=1 FLUTTER_BIN=/nonexistent "$script" 2>&1)"
 if [[ "$out" == *"keinen Server"* ]]; then
   echo "ok: KASSA_ALLOW_NO_SERVER=1 baut ohne Server"
 else

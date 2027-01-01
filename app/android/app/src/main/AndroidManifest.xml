@@ -18,7 +18,7 @@
          eine Kassa, die nicht verkaufen kann. Ein neues Tablet bekommt seine
          Daten vom Server ("Neu einspielen"). -->
     <application
-        android:label="Kassa"
+        android:label="${appLabel}"
         android:name=".KassaApplication"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

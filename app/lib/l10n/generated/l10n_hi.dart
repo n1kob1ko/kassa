@@ -3440,4 +3440,14 @@ class L10nHi extends L10n {
 
   @override
   String get handheldSettlementPrinting => 'हिसाब Kassa पर प्रिंट हो रहा है।';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss वर्शन $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro वर्शन $version';
+  }
 }

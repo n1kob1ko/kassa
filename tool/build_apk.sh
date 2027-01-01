@@ -35,6 +35,10 @@
 #                     Adresse, die nicht mit https:// beginnt, bricht den Bau
 #                     auch mit KASSA_ALLOW_NO_SERVER=1 ab.
 #   KASSA_NEW_KEY=1   einen neuen Test-Schlüssel anlegen, wenn keiner da ist
+#   KASSA_EDITION     Pflicht seit 1.23.0: imbiss (Kassa Imbiss mit Lager,
+#                     dieselbe App wie bisher, installiert sich darüber) oder
+#                     gastro (Kassa Gastro, eigene App daneben). Die Datei
+#                     heißt kassa-<Ausgabe>-<version>[-arm64].apk.
 set -euo pipefail
 
 # Relative Angaben gelten ab dem Ordner, in dem das Skript aufgerufen wird.
@@ -46,6 +50,16 @@ absolute() {
 }
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+
+edition="${KASSA_EDITION:-}"
+case "$edition" in
+  imbiss | gastro) ;;
+  *)
+    echo "Bitte die Ausgabe angeben: KASSA_EDITION=imbiss oder KASSA_EDITION=gastro." >&2
+    exit 1
+    ;;
+esac
+export KASSA_EDITION="$edition"
 out="$(absolute "${KASSA_BUILD_DIR:-/mnt/project-files/kassa-build}")"
 flutter="${FLUTTER_BIN:-$HOME/flutter/bin/flutter}"
 export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$HOME/android-sdk}"
@@ -150,7 +164,7 @@ fi
 # wenn key.properties keine Zeile certSha256= hat.
 expected_cert="$(sed -n 's/^certSha256=//p' "$key_properties" | head -n 1 | tr -d ' :\r' | tr 'A-F' 'a-f')"
 
-build_args=()
+build_args=("--dart-define=KASSA_EDITION=$edition")
 if [ -n "$server_url" ]; then
   build_args+=("--dart-define=KASSA_SERVER_URL=$server_url")
 fi
@@ -201,9 +215,9 @@ else
   fi
 fi
 
-apk="$out/kassa-$version$suffix.apk"
+apk="$out/kassa-$edition-$version$suffix.apk"
 cp "$built" "$apk"
 echo "Installationsdatei: $apk"
 if [ -n "$server_url" ]; then has_server="ja"; else has_server="nein"; fi
 if [ -n "${KASSA_SUMUP_PROPERTIES:-}" ]; then has_card="ja"; else has_card="nein"; fi
-echo "Die Datei hat Server: $has_server. Die Datei hat Kartenzahlung: $has_card."
+echo "Die Datei hat Server: $has_server. Die Datei hat Kartenzahlung: $has_card. Ausgabe: $edition."

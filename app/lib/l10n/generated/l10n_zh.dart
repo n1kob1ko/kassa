@@ -3352,4 +3352,14 @@ class L10nZh extends L10n {
 
   @override
   String get handheldSettlementPrinting => '结算单正在收银机打印。';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss 版本 $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro 版本 $version';
+  }
 }

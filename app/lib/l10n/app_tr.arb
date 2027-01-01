@@ -949,5 +949,7 @@
   "handheldPayLineMore": "{count, plural, other{+ {count} tane daha}}",
   "handheldSettlementReload": "Yenile",
   "handheldSettlementNoAnswer": "Kasadan yanıt yok.",
-  "handheldSettlementPrinting": "Hesap özeti kasada yazdırılıyor."
+  "handheldSettlementPrinting": "Hesap özeti kasada yazdırılıyor.",
+  "settingsVersionImbiss": "Kassa Imbiss sürüm {version}",
+  "settingsVersionGastro": "Kassa Gastro sürüm {version}"
 }

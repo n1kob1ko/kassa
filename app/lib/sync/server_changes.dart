@@ -10,6 +10,7 @@ import 'package:drift/drift.dart';
 
 import '../core/app_language.dart' show RegisterKind;
 import '../core/clock.dart';
+import '../core/edition.dart';
 import '../data/catalog_repository.dart';
 import '../data/customer_repository.dart';
 import '../data/database.dart';
@@ -229,7 +230,9 @@ class ServerChanges {
     await (_db.update(_db.businessRows)..where((t) => t.id.equals(1))).write(
       BusinessRowsCompanion(plan: Value(plan)),
     );
-    if (BusinessPlan.fromWire(plan) == BusinessPlan.restaurant) {
+    // Die Imbisskasse (1.23.0) stellt sich nie auf Restaurant.
+    if (BusinessPlan.fromWire(plan) == BusinessPlan.restaurant &&
+        !buildEdition.imbissOnly) {
       // Auch ohne Zeile der Einstellungen (alle anderen Werte haben eine
       // Vorgabe).
       await _db

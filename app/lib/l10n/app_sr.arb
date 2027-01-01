@@ -949,5 +949,7 @@
   "handheldPayLineMore": "{count, plural, other{+ još {count}}}",
   "handheldSettlementReload": "Osveži",
   "handheldSettlementNoAnswer": "Nema odgovora od kase.",
-  "handheldSettlementPrinting": "Obračun se štampa na kasi."
+  "handheldSettlementPrinting": "Obračun se štampa na kasi.",
+  "settingsVersionImbiss": "Kassa Imbiss verzija {version}",
+  "settingsVersionGastro": "Kassa Gastro verzija {version}"
 }

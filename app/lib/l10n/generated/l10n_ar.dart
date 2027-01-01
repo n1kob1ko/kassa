@@ -3505,4 +3505,14 @@ class L10nAr extends L10n {
 
   @override
   String get handheldSettlementPrinting => 'تتم طباعة التسوية عند الكاشير.';
+
+  @override
+  String settingsVersionImbiss(String version) {
+    return 'Kassa Imbiss الإصدار $version';
+  }
+
+  @override
+  String settingsVersionGastro(String version) {
+    return 'Kassa Gastro الإصدار $version';
+  }
 }

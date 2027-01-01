@@ -311,6 +311,18 @@ class SettingsRepository {
 
   Future<RegisterSettings> current() async => _toSettings(await _row());
 
+  /// Legt die Zeile der Einstellungen mit der Art [kind] an, wenn es sie noch
+  /// nicht gibt (neue Installation der Gastrokasse, 1.23.0). Sonst nichts.
+  Future<void> initRegisterKind(RegisterKind kind) => _db
+      .into(_db.settingsRows)
+      .insert(
+        SettingsRowsCompanion(
+          id: const Value(1),
+          registerKind: Value(kind.name),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+
   Future<void> save(RegisterSettings s) => _db
       .into(_db.settingsRows)
       .insertOnConflictUpdate(
