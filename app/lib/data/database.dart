@@ -1064,6 +1064,60 @@ class HandheldPaymentRows extends Table {
   Set<Column> get primaryKey => {receiptId};
 }
 
+/// Lager der Imbisskasse (1.23.0): eine Ware (Zutat oder Getränk). Der
+/// Bestand ist die Summe ihrer [StockMoveRows]. Mengen in Tausendsteln der
+/// Einheit (`piece`, `kg`, `liter`).
+class StockItemRows extends Table {
+  @override
+  String get tableName => 'stock_items';
+
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get unit => text()();
+  IntColumn get minMilli => integer().nullable()();
+  IntColumn get targetMilli => integer().nullable()();
+  IntColumn get packMilli => integer().nullable()();
+  IntColumn get position => integer()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Eine Zutat eines Rezepts (1.23.0): Menge einer Ware je verkauftem Stück
+/// eines Artikels (`item`) oder je gewählter Option (`option`). Ohne
+/// Fremdschlüssel auf Artikel und Optionen: die Speisekarten-Datei darf sie
+/// neu anlegen.
+class StockRecipeRows extends Table {
+  @override
+  String get tableName => 'stock_recipes';
+
+  TextColumn get ownerKind => text()();
+  TextColumn get ownerId => text()();
+  TextColumn get stockItemId => text().references(StockItemRows, #id)();
+  IntColumn get amountMilli => integer()();
+
+  @override
+  Set<Column> get primaryKey => {ownerKind, ownerId, stockItemId};
+}
+
+/// Eine Bewegung im Lager (1.23.0): `sale` und `void` zu einem Bon,
+/// `delivery`, `count` (die Differenz beim Zählen) und `waste`.
+class StockMoveRows extends Table {
+  @override
+  String get tableName => 'stock_moves';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get stockItemId => text().references(StockItemRows, #id)();
+  IntColumn get deltaMilli => integer()();
+  TextColumn get kind => text()();
+  TextColumn get receiptId => text().nullable()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get staffId => text().nullable()();
+  TextColumn get staffName => text().nullable()();
+}
+
 @DriftDatabase(
   tables: [
     BusinessRows,
@@ -1104,13 +1158,16 @@ class HandheldPaymentRows extends Table {
     HandheldCommandRows,
     HandheldDraftRows,
     HandheldPaymentRows,
+    StockItemRows,
+    StockRecipeRows,
+    StockMoveRows,
   ],
 )
 class KassaDatabase extends _$KassaDatabase {
   KassaDatabase(super.e);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1155,6 +1212,7 @@ class KassaDatabase extends _$KassaDatabase {
       await _createStep9Guards();
       await _createStep10Guards();
       await _createStep11Guards();
+      await _createStockIndex();
     },
     // Jeder Schritt prüft auch [to], damit die Tests der älteren Schritte
     // genau bis zu ihrer Version migrieren.
@@ -1330,6 +1388,10 @@ class KassaDatabase extends _$KassaDatabase {
       if (from < 17 && to >= 17) {
         // Wiederholbar: jede Spalte kommt nur dazu, wenn sie fehlt.
         await _stepTo17(m);
+      }
+      if (from < 18 && to >= 18) {
+        // Wiederholbar: jede Tabelle kommt nur dazu, wenn sie fehlt.
+        await _stepTo18(m);
       }
     },
     beforeOpen: (details) async {
@@ -1622,6 +1684,37 @@ class KassaDatabase extends _$KassaDatabase {
         await m.addColumn(itemRows, itemRows.origin);
       }
     });
+  }
+
+  /// Schritt 18 in einer Transaktion (1.23.0): die drei Tabellen des Lagers,
+  /// leer, mit dem Index der Bewegungen je Bon. Sonst ändert sich nichts.
+  Future<void> _stepTo18(Migrator m) async {
+    await transaction(() async {
+      final tables = {
+        for (final r in await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        ).get())
+          r.read<String>('name'),
+      };
+      if (!tables.contains('stock_items')) await m.createTable(stockItemRows);
+      if (!tables.contains('stock_recipes')) {
+        await m.createTable(stockRecipeRows);
+      }
+      if (!tables.contains('stock_moves')) await m.createTable(stockMoveRows);
+      await _createStockIndex();
+    });
+  }
+
+  /// Bewegungen je Bon (für den Storno) und je Ware (für den Bestand).
+  Future<void> _createStockIndex() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS stock_moves_receipt '
+      'ON stock_moves (receipt_id) WHERE receipt_id IS NOT NULL',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS stock_moves_item '
+      'ON stock_moves (stock_item_id)',
+    );
   }
 
   /// Schritt 15 in einer Transaktion (Stufe 4b-2a): die Tabelle der

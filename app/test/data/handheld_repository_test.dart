@@ -75,9 +75,7 @@ void main() {
       ));
 
       // Speichern der Einstellungen lässt die Rolle stehen.
-      await settings.save(
-        (await settings.current()).copyWith(tableCount: 20),
-      );
+      await settings.save((await settings.current()).copyWith(tableCount: 20));
       await pumpEventQueue();
       expect(await settings.deviceRole(), DeviceRole.handheld);
       expect((await settings.handheldLink())!.number, 3);

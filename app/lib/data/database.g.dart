@@ -22908,6 +22908,1412 @@ class HandheldPaymentRowsCompanion extends UpdateCompanion<HandheldPaymentRow> {
   }
 }
 
+class $StockItemRowsTable extends StockItemRows
+    with TableInfo<$StockItemRowsTable, StockItemRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockItemRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minMilliMeta = const VerificationMeta(
+    'minMilli',
+  );
+  @override
+  late final GeneratedColumn<int> minMilli = GeneratedColumn<int>(
+    'min_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetMilliMeta = const VerificationMeta(
+    'targetMilli',
+  );
+  @override
+  late final GeneratedColumn<int> targetMilli = GeneratedColumn<int>(
+    'target_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _packMilliMeta = const VerificationMeta(
+    'packMilli',
+  );
+  @override
+  late final GeneratedColumn<int> packMilli = GeneratedColumn<int>(
+    'pack_milli',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    unit,
+    minMilli,
+    targetMilli,
+    packMilli,
+    position,
+    archived,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockItemRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('min_milli')) {
+      context.handle(
+        _minMilliMeta,
+        minMilli.isAcceptableOrUnknown(data['min_milli']!, _minMilliMeta),
+      );
+    }
+    if (data.containsKey('target_milli')) {
+      context.handle(
+        _targetMilliMeta,
+        targetMilli.isAcceptableOrUnknown(
+          data['target_milli']!,
+          _targetMilliMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pack_milli')) {
+      context.handle(
+        _packMilliMeta,
+        packMilli.isAcceptableOrUnknown(data['pack_milli']!, _packMilliMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockItemRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockItemRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      minMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_milli'],
+      ),
+      targetMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_milli'],
+      ),
+      packMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pack_milli'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StockItemRowsTable createAlias(String alias) {
+    return $StockItemRowsTable(attachedDatabase, alias);
+  }
+}
+
+class StockItemRow extends DataClass implements Insertable<StockItemRow> {
+  final String id;
+  final String name;
+  final String unit;
+  final int? minMilli;
+  final int? targetMilli;
+  final int? packMilli;
+  final int position;
+  final bool archived;
+  final DateTime createdAt;
+  const StockItemRow({
+    required this.id,
+    required this.name,
+    required this.unit,
+    this.minMilli,
+    this.targetMilli,
+    this.packMilli,
+    required this.position,
+    required this.archived,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || minMilli != null) {
+      map['min_milli'] = Variable<int>(minMilli);
+    }
+    if (!nullToAbsent || targetMilli != null) {
+      map['target_milli'] = Variable<int>(targetMilli);
+    }
+    if (!nullToAbsent || packMilli != null) {
+      map['pack_milli'] = Variable<int>(packMilli);
+    }
+    map['position'] = Variable<int>(position);
+    map['archived'] = Variable<bool>(archived);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  StockItemRowsCompanion toCompanion(bool nullToAbsent) {
+    return StockItemRowsCompanion(
+      id: Value(id),
+      name: Value(name),
+      unit: Value(unit),
+      minMilli: minMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minMilli),
+      targetMilli: targetMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetMilli),
+      packMilli: packMilli == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packMilli),
+      position: Value(position),
+      archived: Value(archived),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory StockItemRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockItemRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      unit: serializer.fromJson<String>(json['unit']),
+      minMilli: serializer.fromJson<int?>(json['minMilli']),
+      targetMilli: serializer.fromJson<int?>(json['targetMilli']),
+      packMilli: serializer.fromJson<int?>(json['packMilli']),
+      position: serializer.fromJson<int>(json['position']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'unit': serializer.toJson<String>(unit),
+      'minMilli': serializer.toJson<int?>(minMilli),
+      'targetMilli': serializer.toJson<int?>(targetMilli),
+      'packMilli': serializer.toJson<int?>(packMilli),
+      'position': serializer.toJson<int>(position),
+      'archived': serializer.toJson<bool>(archived),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  StockItemRow copyWith({
+    String? id,
+    String? name,
+    String? unit,
+    Value<int?> minMilli = const Value.absent(),
+    Value<int?> targetMilli = const Value.absent(),
+    Value<int?> packMilli = const Value.absent(),
+    int? position,
+    bool? archived,
+    DateTime? createdAt,
+  }) => StockItemRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    unit: unit ?? this.unit,
+    minMilli: minMilli.present ? minMilli.value : this.minMilli,
+    targetMilli: targetMilli.present ? targetMilli.value : this.targetMilli,
+    packMilli: packMilli.present ? packMilli.value : this.packMilli,
+    position: position ?? this.position,
+    archived: archived ?? this.archived,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  StockItemRow copyWithCompanion(StockItemRowsCompanion data) {
+    return StockItemRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      minMilli: data.minMilli.present ? data.minMilli.value : this.minMilli,
+      targetMilli: data.targetMilli.present
+          ? data.targetMilli.value
+          : this.targetMilli,
+      packMilli: data.packMilli.present ? data.packMilli.value : this.packMilli,
+      position: data.position.present ? data.position.value : this.position,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockItemRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('unit: $unit, ')
+          ..write('minMilli: $minMilli, ')
+          ..write('targetMilli: $targetMilli, ')
+          ..write('packMilli: $packMilli, ')
+          ..write('position: $position, ')
+          ..write('archived: $archived, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    unit,
+    minMilli,
+    targetMilli,
+    packMilli,
+    position,
+    archived,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockItemRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.unit == this.unit &&
+          other.minMilli == this.minMilli &&
+          other.targetMilli == this.targetMilli &&
+          other.packMilli == this.packMilli &&
+          other.position == this.position &&
+          other.archived == this.archived &&
+          other.createdAt == this.createdAt);
+}
+
+class StockItemRowsCompanion extends UpdateCompanion<StockItemRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> unit;
+  final Value<int?> minMilli;
+  final Value<int?> targetMilli;
+  final Value<int?> packMilli;
+  final Value<int> position;
+  final Value<bool> archived;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const StockItemRowsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.minMilli = const Value.absent(),
+    this.targetMilli = const Value.absent(),
+    this.packMilli = const Value.absent(),
+    this.position = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockItemRowsCompanion.insert({
+    required String id,
+    required String name,
+    required String unit,
+    this.minMilli = const Value.absent(),
+    this.targetMilli = const Value.absent(),
+    this.packMilli = const Value.absent(),
+    required int position,
+    this.archived = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       unit = Value(unit),
+       position = Value(position),
+       createdAt = Value(createdAt);
+  static Insertable<StockItemRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? unit,
+    Expression<int>? minMilli,
+    Expression<int>? targetMilli,
+    Expression<int>? packMilli,
+    Expression<int>? position,
+    Expression<bool>? archived,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (unit != null) 'unit': unit,
+      if (minMilli != null) 'min_milli': minMilli,
+      if (targetMilli != null) 'target_milli': targetMilli,
+      if (packMilli != null) 'pack_milli': packMilli,
+      if (position != null) 'position': position,
+      if (archived != null) 'archived': archived,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockItemRowsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? unit,
+    Value<int?>? minMilli,
+    Value<int?>? targetMilli,
+    Value<int?>? packMilli,
+    Value<int>? position,
+    Value<bool>? archived,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return StockItemRowsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      unit: unit ?? this.unit,
+      minMilli: minMilli ?? this.minMilli,
+      targetMilli: targetMilli ?? this.targetMilli,
+      packMilli: packMilli ?? this.packMilli,
+      position: position ?? this.position,
+      archived: archived ?? this.archived,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (minMilli.present) {
+      map['min_milli'] = Variable<int>(minMilli.value);
+    }
+    if (targetMilli.present) {
+      map['target_milli'] = Variable<int>(targetMilli.value);
+    }
+    if (packMilli.present) {
+      map['pack_milli'] = Variable<int>(packMilli.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockItemRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('unit: $unit, ')
+          ..write('minMilli: $minMilli, ')
+          ..write('targetMilli: $targetMilli, ')
+          ..write('packMilli: $packMilli, ')
+          ..write('position: $position, ')
+          ..write('archived: $archived, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockRecipeRowsTable extends StockRecipeRows
+    with TableInfo<$StockRecipeRowsTable, StockRecipeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockRecipeRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerKindMeta = const VerificationMeta(
+    'ownerKind',
+  );
+  @override
+  late final GeneratedColumn<String> ownerKind = GeneratedColumn<String>(
+    'owner_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stockItemIdMeta = const VerificationMeta(
+    'stockItemId',
+  );
+  @override
+  late final GeneratedColumn<String> stockItemId = GeneratedColumn<String>(
+    'stock_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_items (id)',
+    ),
+  );
+  static const VerificationMeta _amountMilliMeta = const VerificationMeta(
+    'amountMilli',
+  );
+  @override
+  late final GeneratedColumn<int> amountMilli = GeneratedColumn<int>(
+    'amount_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerKind,
+    ownerId,
+    stockItemId,
+    amountMilli,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_recipes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockRecipeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_kind')) {
+      context.handle(
+        _ownerKindMeta,
+        ownerKind.isAcceptableOrUnknown(data['owner_kind']!, _ownerKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerKindMeta);
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerIdMeta);
+    }
+    if (data.containsKey('stock_item_id')) {
+      context.handle(
+        _stockItemIdMeta,
+        stockItemId.isAcceptableOrUnknown(
+          data['stock_item_id']!,
+          _stockItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockItemIdMeta);
+    }
+    if (data.containsKey('amount_milli')) {
+      context.handle(
+        _amountMilliMeta,
+        amountMilli.isAcceptableOrUnknown(
+          data['amount_milli']!,
+          _amountMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMilliMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerKind, ownerId, stockItemId};
+  @override
+  StockRecipeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockRecipeRow(
+      ownerKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_kind'],
+      )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      )!,
+      stockItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_item_id'],
+      )!,
+      amountMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_milli'],
+      )!,
+    );
+  }
+
+  @override
+  $StockRecipeRowsTable createAlias(String alias) {
+    return $StockRecipeRowsTable(attachedDatabase, alias);
+  }
+}
+
+class StockRecipeRow extends DataClass implements Insertable<StockRecipeRow> {
+  final String ownerKind;
+  final String ownerId;
+  final String stockItemId;
+  final int amountMilli;
+  const StockRecipeRow({
+    required this.ownerKind,
+    required this.ownerId,
+    required this.stockItemId,
+    required this.amountMilli,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_kind'] = Variable<String>(ownerKind);
+    map['owner_id'] = Variable<String>(ownerId);
+    map['stock_item_id'] = Variable<String>(stockItemId);
+    map['amount_milli'] = Variable<int>(amountMilli);
+    return map;
+  }
+
+  StockRecipeRowsCompanion toCompanion(bool nullToAbsent) {
+    return StockRecipeRowsCompanion(
+      ownerKind: Value(ownerKind),
+      ownerId: Value(ownerId),
+      stockItemId: Value(stockItemId),
+      amountMilli: Value(amountMilli),
+    );
+  }
+
+  factory StockRecipeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockRecipeRow(
+      ownerKind: serializer.fromJson<String>(json['ownerKind']),
+      ownerId: serializer.fromJson<String>(json['ownerId']),
+      stockItemId: serializer.fromJson<String>(json['stockItemId']),
+      amountMilli: serializer.fromJson<int>(json['amountMilli']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerKind': serializer.toJson<String>(ownerKind),
+      'ownerId': serializer.toJson<String>(ownerId),
+      'stockItemId': serializer.toJson<String>(stockItemId),
+      'amountMilli': serializer.toJson<int>(amountMilli),
+    };
+  }
+
+  StockRecipeRow copyWith({
+    String? ownerKind,
+    String? ownerId,
+    String? stockItemId,
+    int? amountMilli,
+  }) => StockRecipeRow(
+    ownerKind: ownerKind ?? this.ownerKind,
+    ownerId: ownerId ?? this.ownerId,
+    stockItemId: stockItemId ?? this.stockItemId,
+    amountMilli: amountMilli ?? this.amountMilli,
+  );
+  StockRecipeRow copyWithCompanion(StockRecipeRowsCompanion data) {
+    return StockRecipeRow(
+      ownerKind: data.ownerKind.present ? data.ownerKind.value : this.ownerKind,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      stockItemId: data.stockItemId.present
+          ? data.stockItemId.value
+          : this.stockItemId,
+      amountMilli: data.amountMilli.present
+          ? data.amountMilli.value
+          : this.amountMilli,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockRecipeRow(')
+          ..write('ownerKind: $ownerKind, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('amountMilli: $amountMilli')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerKind, ownerId, stockItemId, amountMilli);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockRecipeRow &&
+          other.ownerKind == this.ownerKind &&
+          other.ownerId == this.ownerId &&
+          other.stockItemId == this.stockItemId &&
+          other.amountMilli == this.amountMilli);
+}
+
+class StockRecipeRowsCompanion extends UpdateCompanion<StockRecipeRow> {
+  final Value<String> ownerKind;
+  final Value<String> ownerId;
+  final Value<String> stockItemId;
+  final Value<int> amountMilli;
+  final Value<int> rowid;
+  const StockRecipeRowsCompanion({
+    this.ownerKind = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.stockItemId = const Value.absent(),
+    this.amountMilli = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StockRecipeRowsCompanion.insert({
+    required String ownerKind,
+    required String ownerId,
+    required String stockItemId,
+    required int amountMilli,
+    this.rowid = const Value.absent(),
+  }) : ownerKind = Value(ownerKind),
+       ownerId = Value(ownerId),
+       stockItemId = Value(stockItemId),
+       amountMilli = Value(amountMilli);
+  static Insertable<StockRecipeRow> custom({
+    Expression<String>? ownerKind,
+    Expression<String>? ownerId,
+    Expression<String>? stockItemId,
+    Expression<int>? amountMilli,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerKind != null) 'owner_kind': ownerKind,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (stockItemId != null) 'stock_item_id': stockItemId,
+      if (amountMilli != null) 'amount_milli': amountMilli,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StockRecipeRowsCompanion copyWith({
+    Value<String>? ownerKind,
+    Value<String>? ownerId,
+    Value<String>? stockItemId,
+    Value<int>? amountMilli,
+    Value<int>? rowid,
+  }) {
+    return StockRecipeRowsCompanion(
+      ownerKind: ownerKind ?? this.ownerKind,
+      ownerId: ownerId ?? this.ownerId,
+      stockItemId: stockItemId ?? this.stockItemId,
+      amountMilli: amountMilli ?? this.amountMilli,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerKind.present) {
+      map['owner_kind'] = Variable<String>(ownerKind.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (stockItemId.present) {
+      map['stock_item_id'] = Variable<String>(stockItemId.value);
+    }
+    if (amountMilli.present) {
+      map['amount_milli'] = Variable<int>(amountMilli.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockRecipeRowsCompanion(')
+          ..write('ownerKind: $ownerKind, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('amountMilli: $amountMilli, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StockMoveRowsTable extends StockMoveRows
+    with TableInfo<$StockMoveRowsTable, StockMoveRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StockMoveRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _stockItemIdMeta = const VerificationMeta(
+    'stockItemId',
+  );
+  @override
+  late final GeneratedColumn<String> stockItemId = GeneratedColumn<String>(
+    'stock_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stock_items (id)',
+    ),
+  );
+  static const VerificationMeta _deltaMilliMeta = const VerificationMeta(
+    'deltaMilli',
+  );
+  @override
+  late final GeneratedColumn<int> deltaMilli = GeneratedColumn<int>(
+    'delta_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receiptIdMeta = const VerificationMeta(
+    'receiptId',
+  );
+  @override
+  late final GeneratedColumn<String> receiptId = GeneratedColumn<String>(
+    'receipt_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staffIdMeta = const VerificationMeta(
+    'staffId',
+  );
+  @override
+  late final GeneratedColumn<String> staffId = GeneratedColumn<String>(
+    'staff_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _staffNameMeta = const VerificationMeta(
+    'staffName',
+  );
+  @override
+  late final GeneratedColumn<String> staffName = GeneratedColumn<String>(
+    'staff_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    stockItemId,
+    deltaMilli,
+    kind,
+    receiptId,
+    at,
+    staffId,
+    staffName,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stock_moves';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StockMoveRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('stock_item_id')) {
+      context.handle(
+        _stockItemIdMeta,
+        stockItemId.isAcceptableOrUnknown(
+          data['stock_item_id']!,
+          _stockItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stockItemIdMeta);
+    }
+    if (data.containsKey('delta_milli')) {
+      context.handle(
+        _deltaMilliMeta,
+        deltaMilli.isAcceptableOrUnknown(data['delta_milli']!, _deltaMilliMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deltaMilliMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('receipt_id')) {
+      context.handle(
+        _receiptIdMeta,
+        receiptId.isAcceptableOrUnknown(data['receipt_id']!, _receiptIdMeta),
+      );
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('staff_id')) {
+      context.handle(
+        _staffIdMeta,
+        staffId.isAcceptableOrUnknown(data['staff_id']!, _staffIdMeta),
+      );
+    }
+    if (data.containsKey('staff_name')) {
+      context.handle(
+        _staffNameMeta,
+        staffName.isAcceptableOrUnknown(data['staff_name']!, _staffNameMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StockMoveRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StockMoveRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      stockItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stock_item_id'],
+      )!,
+      deltaMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}delta_milli'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      receiptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt_id'],
+      ),
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      staffId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_id'],
+      ),
+      staffName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}staff_name'],
+      ),
+    );
+  }
+
+  @override
+  $StockMoveRowsTable createAlias(String alias) {
+    return $StockMoveRowsTable(attachedDatabase, alias);
+  }
+}
+
+class StockMoveRow extends DataClass implements Insertable<StockMoveRow> {
+  final int id;
+  final String stockItemId;
+  final int deltaMilli;
+  final String kind;
+  final String? receiptId;
+  final DateTime at;
+  final String? staffId;
+  final String? staffName;
+  const StockMoveRow({
+    required this.id,
+    required this.stockItemId,
+    required this.deltaMilli,
+    required this.kind,
+    this.receiptId,
+    required this.at,
+    this.staffId,
+    this.staffName,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['stock_item_id'] = Variable<String>(stockItemId);
+    map['delta_milli'] = Variable<int>(deltaMilli);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || receiptId != null) {
+      map['receipt_id'] = Variable<String>(receiptId);
+    }
+    map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || staffId != null) {
+      map['staff_id'] = Variable<String>(staffId);
+    }
+    if (!nullToAbsent || staffName != null) {
+      map['staff_name'] = Variable<String>(staffName);
+    }
+    return map;
+  }
+
+  StockMoveRowsCompanion toCompanion(bool nullToAbsent) {
+    return StockMoveRowsCompanion(
+      id: Value(id),
+      stockItemId: Value(stockItemId),
+      deltaMilli: Value(deltaMilli),
+      kind: Value(kind),
+      receiptId: receiptId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptId),
+      at: Value(at),
+      staffId: staffId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffId),
+      staffName: staffName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(staffName),
+    );
+  }
+
+  factory StockMoveRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StockMoveRow(
+      id: serializer.fromJson<int>(json['id']),
+      stockItemId: serializer.fromJson<String>(json['stockItemId']),
+      deltaMilli: serializer.fromJson<int>(json['deltaMilli']),
+      kind: serializer.fromJson<String>(json['kind']),
+      receiptId: serializer.fromJson<String?>(json['receiptId']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      staffId: serializer.fromJson<String?>(json['staffId']),
+      staffName: serializer.fromJson<String?>(json['staffName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'stockItemId': serializer.toJson<String>(stockItemId),
+      'deltaMilli': serializer.toJson<int>(deltaMilli),
+      'kind': serializer.toJson<String>(kind),
+      'receiptId': serializer.toJson<String?>(receiptId),
+      'at': serializer.toJson<DateTime>(at),
+      'staffId': serializer.toJson<String?>(staffId),
+      'staffName': serializer.toJson<String?>(staffName),
+    };
+  }
+
+  StockMoveRow copyWith({
+    int? id,
+    String? stockItemId,
+    int? deltaMilli,
+    String? kind,
+    Value<String?> receiptId = const Value.absent(),
+    DateTime? at,
+    Value<String?> staffId = const Value.absent(),
+    Value<String?> staffName = const Value.absent(),
+  }) => StockMoveRow(
+    id: id ?? this.id,
+    stockItemId: stockItemId ?? this.stockItemId,
+    deltaMilli: deltaMilli ?? this.deltaMilli,
+    kind: kind ?? this.kind,
+    receiptId: receiptId.present ? receiptId.value : this.receiptId,
+    at: at ?? this.at,
+    staffId: staffId.present ? staffId.value : this.staffId,
+    staffName: staffName.present ? staffName.value : this.staffName,
+  );
+  StockMoveRow copyWithCompanion(StockMoveRowsCompanion data) {
+    return StockMoveRow(
+      id: data.id.present ? data.id.value : this.id,
+      stockItemId: data.stockItemId.present
+          ? data.stockItemId.value
+          : this.stockItemId,
+      deltaMilli: data.deltaMilli.present
+          ? data.deltaMilli.value
+          : this.deltaMilli,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      receiptId: data.receiptId.present ? data.receiptId.value : this.receiptId,
+      at: data.at.present ? data.at.value : this.at,
+      staffId: data.staffId.present ? data.staffId.value : this.staffId,
+      staffName: data.staffName.present ? data.staffName.value : this.staffName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockMoveRow(')
+          ..write('id: $id, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('deltaMilli: $deltaMilli, ')
+          ..write('kind: $kind, ')
+          ..write('receiptId: $receiptId, ')
+          ..write('at: $at, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffName: $staffName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    stockItemId,
+    deltaMilli,
+    kind,
+    receiptId,
+    at,
+    staffId,
+    staffName,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StockMoveRow &&
+          other.id == this.id &&
+          other.stockItemId == this.stockItemId &&
+          other.deltaMilli == this.deltaMilli &&
+          other.kind == this.kind &&
+          other.receiptId == this.receiptId &&
+          other.at == this.at &&
+          other.staffId == this.staffId &&
+          other.staffName == this.staffName);
+}
+
+class StockMoveRowsCompanion extends UpdateCompanion<StockMoveRow> {
+  final Value<int> id;
+  final Value<String> stockItemId;
+  final Value<int> deltaMilli;
+  final Value<String> kind;
+  final Value<String?> receiptId;
+  final Value<DateTime> at;
+  final Value<String?> staffId;
+  final Value<String?> staffName;
+  const StockMoveRowsCompanion({
+    this.id = const Value.absent(),
+    this.stockItemId = const Value.absent(),
+    this.deltaMilli = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.receiptId = const Value.absent(),
+    this.at = const Value.absent(),
+    this.staffId = const Value.absent(),
+    this.staffName = const Value.absent(),
+  });
+  StockMoveRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required String stockItemId,
+    required int deltaMilli,
+    required String kind,
+    this.receiptId = const Value.absent(),
+    required DateTime at,
+    this.staffId = const Value.absent(),
+    this.staffName = const Value.absent(),
+  }) : stockItemId = Value(stockItemId),
+       deltaMilli = Value(deltaMilli),
+       kind = Value(kind),
+       at = Value(at);
+  static Insertable<StockMoveRow> custom({
+    Expression<int>? id,
+    Expression<String>? stockItemId,
+    Expression<int>? deltaMilli,
+    Expression<String>? kind,
+    Expression<String>? receiptId,
+    Expression<DateTime>? at,
+    Expression<String>? staffId,
+    Expression<String>? staffName,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (stockItemId != null) 'stock_item_id': stockItemId,
+      if (deltaMilli != null) 'delta_milli': deltaMilli,
+      if (kind != null) 'kind': kind,
+      if (receiptId != null) 'receipt_id': receiptId,
+      if (at != null) 'at': at,
+      if (staffId != null) 'staff_id': staffId,
+      if (staffName != null) 'staff_name': staffName,
+    });
+  }
+
+  StockMoveRowsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? stockItemId,
+    Value<int>? deltaMilli,
+    Value<String>? kind,
+    Value<String?>? receiptId,
+    Value<DateTime>? at,
+    Value<String?>? staffId,
+    Value<String?>? staffName,
+  }) {
+    return StockMoveRowsCompanion(
+      id: id ?? this.id,
+      stockItemId: stockItemId ?? this.stockItemId,
+      deltaMilli: deltaMilli ?? this.deltaMilli,
+      kind: kind ?? this.kind,
+      receiptId: receiptId ?? this.receiptId,
+      at: at ?? this.at,
+      staffId: staffId ?? this.staffId,
+      staffName: staffName ?? this.staffName,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (stockItemId.present) {
+      map['stock_item_id'] = Variable<String>(stockItemId.value);
+    }
+    if (deltaMilli.present) {
+      map['delta_milli'] = Variable<int>(deltaMilli.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (receiptId.present) {
+      map['receipt_id'] = Variable<String>(receiptId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (staffId.present) {
+      map['staff_id'] = Variable<String>(staffId.value);
+    }
+    if (staffName.present) {
+      map['staff_name'] = Variable<String>(staffName.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StockMoveRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('stockItemId: $stockItemId, ')
+          ..write('deltaMilli: $deltaMilli, ')
+          ..write('kind: $kind, ')
+          ..write('receiptId: $receiptId, ')
+          ..write('at: $at, ')
+          ..write('staffId: $staffId, ')
+          ..write('staffName: $staffName')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$KassaDatabase extends GeneratedDatabase {
   _$KassaDatabase(QueryExecutor e) : super(e);
   $KassaDatabaseManager get managers => $KassaDatabaseManager(this);
@@ -22975,6 +24381,11 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
       $HandheldDraftRowsTable(this);
   late final $HandheldPaymentRowsTable handheldPaymentRows =
       $HandheldPaymentRowsTable(this);
+  late final $StockItemRowsTable stockItemRows = $StockItemRowsTable(this);
+  late final $StockRecipeRowsTable stockRecipeRows = $StockRecipeRowsTable(
+    this,
+  );
+  late final $StockMoveRowsTable stockMoveRows = $StockMoveRowsTable(this);
   late final Index vouchersCode = Index(
     'vouchers_code',
     'CREATE INDEX vouchers_code ON vouchers (code)',
@@ -23034,6 +24445,9 @@ abstract class _$KassaDatabase extends GeneratedDatabase {
     handheldCommandRows,
     handheldDraftRows,
     handheldPaymentRows,
+    stockItemRows,
+    stockRecipeRows,
+    stockMoveRows,
     vouchersCode,
     orderLinesOrderId,
     orderEventsBusinessDayId,
@@ -36813,6 +38227,1171 @@ typedef $$HandheldPaymentRowsTableProcessedTableManager =
       HandheldPaymentRow,
       PrefetchHooks Function()
     >;
+typedef $$StockItemRowsTableCreateCompanionBuilder =
+    StockItemRowsCompanion Function({
+      required String id,
+      required String name,
+      required String unit,
+      Value<int?> minMilli,
+      Value<int?> targetMilli,
+      Value<int?> packMilli,
+      required int position,
+      Value<bool> archived,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$StockItemRowsTableUpdateCompanionBuilder =
+    StockItemRowsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> unit,
+      Value<int?> minMilli,
+      Value<int?> targetMilli,
+      Value<int?> packMilli,
+      Value<int> position,
+      Value<bool> archived,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$StockItemRowsTableReferences
+    extends BaseReferences<_$KassaDatabase, $StockItemRowsTable, StockItemRow> {
+  $$StockItemRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$StockRecipeRowsTable, List<StockRecipeRow>>
+  _stockRecipeRowsRefsTable(_$KassaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.stockRecipeRows,
+        aliasName: 'stock_items__id__stock_recipes__stock_item_id',
+      );
+
+  $$StockRecipeRowsTableProcessedTableManager get stockRecipeRowsRefs {
+    final manager = $$StockRecipeRowsTableTableManager(
+      $_db,
+      $_db.stockRecipeRows,
+    ).filter((f) => f.stockItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _stockRecipeRowsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$StockMoveRowsTable, List<StockMoveRow>>
+  _stockMoveRowsRefsTable(_$KassaDatabase db) => MultiTypedResultKey.fromTable(
+    db.stockMoveRows,
+    aliasName: 'stock_items__id__stock_moves__stock_item_id',
+  );
+
+  $$StockMoveRowsTableProcessedTableManager get stockMoveRowsRefs {
+    final manager = $$StockMoveRowsTableTableManager(
+      $_db,
+      $_db.stockMoveRows,
+    ).filter((f) => f.stockItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stockMoveRowsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$StockItemRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $StockItemRowsTable> {
+  $$StockItemRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minMilli => $composableBuilder(
+    column: $table.minMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetMilli => $composableBuilder(
+    column: $table.targetMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get packMilli => $composableBuilder(
+    column: $table.packMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> stockRecipeRowsRefs(
+    Expression<bool> Function($$StockRecipeRowsTableFilterComposer f) f,
+  ) {
+    final $$StockRecipeRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockRecipeRows,
+      getReferencedColumn: (t) => t.stockItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockRecipeRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockRecipeRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stockMoveRowsRefs(
+    Expression<bool> Function($$StockMoveRowsTableFilterComposer f) f,
+  ) {
+    final $$StockMoveRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockMoveRows,
+      getReferencedColumn: (t) => t.stockItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockMoveRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockMoveRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockItemRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $StockItemRowsTable> {
+  $$StockItemRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minMilli => $composableBuilder(
+    column: $table.minMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetMilli => $composableBuilder(
+    column: $table.targetMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get packMilli => $composableBuilder(
+    column: $table.packMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StockItemRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $StockItemRowsTable> {
+  $$StockItemRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<int> get minMilli =>
+      $composableBuilder(column: $table.minMilli, builder: (column) => column);
+
+  GeneratedColumn<int> get targetMilli => $composableBuilder(
+    column: $table.targetMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get packMilli =>
+      $composableBuilder(column: $table.packMilli, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> stockRecipeRowsRefs<T extends Object>(
+    Expression<T> Function($$StockRecipeRowsTableAnnotationComposer a) f,
+  ) {
+    final $$StockRecipeRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockRecipeRows,
+      getReferencedColumn: (t) => t.stockItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockRecipeRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockRecipeRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> stockMoveRowsRefs<T extends Object>(
+    Expression<T> Function($$StockMoveRowsTableAnnotationComposer a) f,
+  ) {
+    final $$StockMoveRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stockMoveRows,
+      getReferencedColumn: (t) => t.stockItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockMoveRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockMoveRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StockItemRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $StockItemRowsTable,
+          StockItemRow,
+          $$StockItemRowsTableFilterComposer,
+          $$StockItemRowsTableOrderingComposer,
+          $$StockItemRowsTableAnnotationComposer,
+          $$StockItemRowsTableCreateCompanionBuilder,
+          $$StockItemRowsTableUpdateCompanionBuilder,
+          (StockItemRow, $$StockItemRowsTableReferences),
+          StockItemRow,
+          PrefetchHooks Function({
+            bool stockRecipeRowsRefs,
+            bool stockMoveRowsRefs,
+          })
+        > {
+  $$StockItemRowsTableTableManager(
+    _$KassaDatabase db,
+    $StockItemRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockItemRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockItemRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockItemRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<int?> minMilli = const Value.absent(),
+                Value<int?> targetMilli = const Value.absent(),
+                Value<int?> packMilli = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockItemRowsCompanion(
+                id: id,
+                name: name,
+                unit: unit,
+                minMilli: minMilli,
+                targetMilli: targetMilli,
+                packMilli: packMilli,
+                position: position,
+                archived: archived,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String unit,
+                Value<int?> minMilli = const Value.absent(),
+                Value<int?> targetMilli = const Value.absent(),
+                Value<int?> packMilli = const Value.absent(),
+                required int position,
+                Value<bool> archived = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StockItemRowsCompanion.insert(
+                id: id,
+                name: name,
+                unit: unit,
+                minMilli: minMilli,
+                targetMilli: targetMilli,
+                packMilli: packMilli,
+                position: position,
+                archived: archived,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockItemRowsTable, StockItemRow>(table),
+                  $$StockItemRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({stockRecipeRowsRefs = false, stockMoveRowsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stockRecipeRowsRefs) db.stockRecipeRows,
+                    if (stockMoveRowsRefs) db.stockMoveRows,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stockRecipeRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockItemRow,
+                          $StockItemRowsTable,
+                          StockRecipeRow,
+                          $StockRecipeRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StockItemRowsTableReferences
+                              ._stockRecipeRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockItemRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockRecipeRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'stock_item_id',
+                          typedResults: items,
+                        ),
+                      if (stockMoveRowsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StockItemRow,
+                          $StockItemRowsTable,
+                          StockMoveRow,
+                          $StockMoveRowsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StockItemRowsTableReferences
+                              ._stockMoveRowsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StockItemRowsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stockMoveRowsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'stock_item_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StockItemRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $StockItemRowsTable,
+      StockItemRow,
+      $$StockItemRowsTableFilterComposer,
+      $$StockItemRowsTableOrderingComposer,
+      $$StockItemRowsTableAnnotationComposer,
+      $$StockItemRowsTableCreateCompanionBuilder,
+      $$StockItemRowsTableUpdateCompanionBuilder,
+      (StockItemRow, $$StockItemRowsTableReferences),
+      StockItemRow,
+      PrefetchHooks Function({bool stockRecipeRowsRefs, bool stockMoveRowsRefs})
+    >;
+typedef $$StockRecipeRowsTableCreateCompanionBuilder =
+    StockRecipeRowsCompanion Function({
+      required String ownerKind,
+      required String ownerId,
+      required String stockItemId,
+      required int amountMilli,
+      Value<int> rowid,
+    });
+typedef $$StockRecipeRowsTableUpdateCompanionBuilder =
+    StockRecipeRowsCompanion Function({
+      Value<String> ownerKind,
+      Value<String> ownerId,
+      Value<String> stockItemId,
+      Value<int> amountMilli,
+      Value<int> rowid,
+    });
+
+final class $$StockRecipeRowsTableReferences
+    extends
+        BaseReferences<_$KassaDatabase, $StockRecipeRowsTable, StockRecipeRow> {
+  $$StockRecipeRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StockItemRowsTable _stockItemIdTable(_$KassaDatabase db) => db
+      .stockItemRows
+      .createAlias('stock_recipes__stock_item_id__stock_items__id');
+
+  $$StockItemRowsTableProcessedTableManager get stockItemId {
+    final $_column = $_itemColumn<String>('stock_item_id')!;
+
+    final manager = $$StockItemRowsTableTableManager(
+      $_db,
+      $_db.stockItemRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stockItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockRecipeRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $StockRecipeRowsTable> {
+  $$StockRecipeRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerKind => $composableBuilder(
+    column: $table.ownerKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountMilli => $composableBuilder(
+    column: $table.amountMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StockItemRowsTableFilterComposer get stockItemId {
+    final $$StockItemRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockRecipeRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $StockRecipeRowsTable> {
+  $$StockRecipeRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerKind => $composableBuilder(
+    column: $table.ownerKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountMilli => $composableBuilder(
+    column: $table.amountMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StockItemRowsTableOrderingComposer get stockItemId {
+    final $$StockItemRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockRecipeRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $StockRecipeRowsTable> {
+  $$StockRecipeRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerKind =>
+      $composableBuilder(column: $table.ownerKind, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountMilli => $composableBuilder(
+    column: $table.amountMilli,
+    builder: (column) => column,
+  );
+
+  $$StockItemRowsTableAnnotationComposer get stockItemId {
+    final $$StockItemRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockRecipeRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $StockRecipeRowsTable,
+          StockRecipeRow,
+          $$StockRecipeRowsTableFilterComposer,
+          $$StockRecipeRowsTableOrderingComposer,
+          $$StockRecipeRowsTableAnnotationComposer,
+          $$StockRecipeRowsTableCreateCompanionBuilder,
+          $$StockRecipeRowsTableUpdateCompanionBuilder,
+          (StockRecipeRow, $$StockRecipeRowsTableReferences),
+          StockRecipeRow,
+          PrefetchHooks Function({bool stockItemId})
+        > {
+  $$StockRecipeRowsTableTableManager(
+    _$KassaDatabase db,
+    $StockRecipeRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockRecipeRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockRecipeRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockRecipeRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerKind = const Value.absent(),
+                Value<String> ownerId = const Value.absent(),
+                Value<String> stockItemId = const Value.absent(),
+                Value<int> amountMilli = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StockRecipeRowsCompanion(
+                ownerKind: ownerKind,
+                ownerId: ownerId,
+                stockItemId: stockItemId,
+                amountMilli: amountMilli,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerKind,
+                required String ownerId,
+                required String stockItemId,
+                required int amountMilli,
+                Value<int> rowid = const Value.absent(),
+              }) => StockRecipeRowsCompanion.insert(
+                ownerKind: ownerKind,
+                ownerId: ownerId,
+                stockItemId: stockItemId,
+                amountMilli: amountMilli,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockRecipeRowsTable, StockRecipeRow>(table),
+                  $$StockRecipeRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stockItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (stockItemId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.stockItemId,
+                        referencedTable: $$StockRecipeRowsTableReferences
+                            ._stockItemIdTable(db),
+                        referencedColumn: $$StockRecipeRowsTableReferences
+                            ._stockItemIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StockRecipeRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $StockRecipeRowsTable,
+      StockRecipeRow,
+      $$StockRecipeRowsTableFilterComposer,
+      $$StockRecipeRowsTableOrderingComposer,
+      $$StockRecipeRowsTableAnnotationComposer,
+      $$StockRecipeRowsTableCreateCompanionBuilder,
+      $$StockRecipeRowsTableUpdateCompanionBuilder,
+      (StockRecipeRow, $$StockRecipeRowsTableReferences),
+      StockRecipeRow,
+      PrefetchHooks Function({bool stockItemId})
+    >;
+typedef $$StockMoveRowsTableCreateCompanionBuilder =
+    StockMoveRowsCompanion Function({
+      Value<int> id,
+      required String stockItemId,
+      required int deltaMilli,
+      required String kind,
+      Value<String?> receiptId,
+      required DateTime at,
+      Value<String?> staffId,
+      Value<String?> staffName,
+    });
+typedef $$StockMoveRowsTableUpdateCompanionBuilder =
+    StockMoveRowsCompanion Function({
+      Value<int> id,
+      Value<String> stockItemId,
+      Value<int> deltaMilli,
+      Value<String> kind,
+      Value<String?> receiptId,
+      Value<DateTime> at,
+      Value<String?> staffId,
+      Value<String?> staffName,
+    });
+
+final class $$StockMoveRowsTableReferences
+    extends BaseReferences<_$KassaDatabase, $StockMoveRowsTable, StockMoveRow> {
+  $$StockMoveRowsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StockItemRowsTable _stockItemIdTable(_$KassaDatabase db) => db
+      .stockItemRows
+      .createAlias('stock_moves__stock_item_id__stock_items__id');
+
+  $$StockItemRowsTableProcessedTableManager get stockItemId {
+    final $_column = $_itemColumn<String>('stock_item_id')!;
+
+    final manager = $$StockItemRowsTableTableManager(
+      $_db,
+      $_db.stockItemRows,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stockItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StockMoveRowsTableFilterComposer
+    extends Composer<_$KassaDatabase, $StockMoveRowsTable> {
+  $$StockMoveRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deltaMilli => $composableBuilder(
+    column: $table.deltaMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receiptId => $composableBuilder(
+    column: $table.receiptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StockItemRowsTableFilterComposer get stockItemId {
+    final $$StockItemRowsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableFilterComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockMoveRowsTableOrderingComposer
+    extends Composer<_$KassaDatabase, $StockMoveRowsTable> {
+  $$StockMoveRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deltaMilli => $composableBuilder(
+    column: $table.deltaMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get receiptId => $composableBuilder(
+    column: $table.receiptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffId => $composableBuilder(
+    column: $table.staffId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get staffName => $composableBuilder(
+    column: $table.staffName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StockItemRowsTableOrderingComposer get stockItemId {
+    final $$StockItemRowsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockMoveRowsTableAnnotationComposer
+    extends Composer<_$KassaDatabase, $StockMoveRowsTable> {
+  $$StockMoveRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get deltaMilli => $composableBuilder(
+    column: $table.deltaMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get receiptId =>
+      $composableBuilder(column: $table.receiptId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get staffId =>
+      $composableBuilder(column: $table.staffId, builder: (column) => column);
+
+  GeneratedColumn<String> get staffName =>
+      $composableBuilder(column: $table.staffName, builder: (column) => column);
+
+  $$StockItemRowsTableAnnotationComposer get stockItemId {
+    final $$StockItemRowsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stockItemId,
+      referencedTable: $db.stockItemRows,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StockItemRowsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stockItemRows,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StockMoveRowsTableTableManager
+    extends
+        RootTableManager<
+          _$KassaDatabase,
+          $StockMoveRowsTable,
+          StockMoveRow,
+          $$StockMoveRowsTableFilterComposer,
+          $$StockMoveRowsTableOrderingComposer,
+          $$StockMoveRowsTableAnnotationComposer,
+          $$StockMoveRowsTableCreateCompanionBuilder,
+          $$StockMoveRowsTableUpdateCompanionBuilder,
+          (StockMoveRow, $$StockMoveRowsTableReferences),
+          StockMoveRow,
+          PrefetchHooks Function({bool stockItemId})
+        > {
+  $$StockMoveRowsTableTableManager(
+    _$KassaDatabase db,
+    $StockMoveRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StockMoveRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StockMoveRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StockMoveRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> stockItemId = const Value.absent(),
+                Value<int> deltaMilli = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> receiptId = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String?> staffId = const Value.absent(),
+                Value<String?> staffName = const Value.absent(),
+              }) => StockMoveRowsCompanion(
+                id: id,
+                stockItemId: stockItemId,
+                deltaMilli: deltaMilli,
+                kind: kind,
+                receiptId: receiptId,
+                at: at,
+                staffId: staffId,
+                staffName: staffName,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String stockItemId,
+                required int deltaMilli,
+                required String kind,
+                Value<String?> receiptId = const Value.absent(),
+                required DateTime at,
+                Value<String?> staffId = const Value.absent(),
+                Value<String?> staffName = const Value.absent(),
+              }) => StockMoveRowsCompanion.insert(
+                id: id,
+                stockItemId: stockItemId,
+                deltaMilli: deltaMilli,
+                kind: kind,
+                receiptId: receiptId,
+                at: at,
+                staffId: staffId,
+                staffName: staffName,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StockMoveRowsTable, StockMoveRow>(table),
+                  $$StockMoveRowsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stockItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (stockItemId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.stockItemId,
+                        referencedTable: $$StockMoveRowsTableReferences
+                            ._stockItemIdTable(db),
+                        referencedColumn: $$StockMoveRowsTableReferences
+                            ._stockItemIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StockMoveRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$KassaDatabase,
+      $StockMoveRowsTable,
+      StockMoveRow,
+      $$StockMoveRowsTableFilterComposer,
+      $$StockMoveRowsTableOrderingComposer,
+      $$StockMoveRowsTableAnnotationComposer,
+      $$StockMoveRowsTableCreateCompanionBuilder,
+      $$StockMoveRowsTableUpdateCompanionBuilder,
+      (StockMoveRow, $$StockMoveRowsTableReferences),
+      StockMoveRow,
+      PrefetchHooks Function({bool stockItemId})
+    >;
 
 class $KassaDatabaseManager {
   final _$KassaDatabase _db;
@@ -36896,4 +39475,10 @@ class $KassaDatabaseManager {
       $$HandheldDraftRowsTableTableManager(_db, _db.handheldDraftRows);
   $$HandheldPaymentRowsTableTableManager get handheldPaymentRows =>
       $$HandheldPaymentRowsTableTableManager(_db, _db.handheldPaymentRows);
+  $$StockItemRowsTableTableManager get stockItemRows =>
+      $$StockItemRowsTableTableManager(_db, _db.stockItemRows);
+  $$StockRecipeRowsTableTableManager get stockRecipeRows =>
+      $$StockRecipeRowsTableTableManager(_db, _db.stockRecipeRows);
+  $$StockMoveRowsTableTableManager get stockMoveRows =>
+      $$StockMoveRowsTableTableManager(_db, _db.stockMoveRows);
 }

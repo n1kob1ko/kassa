@@ -75,25 +75,31 @@ void main() {
     expect(await rooms(), [('lokal', 1, 12), ('gastgarten', 13, 20)]);
   });
 
-  test('removeRoom ohne offene Bestellung; unbekannter Raum tut nichts',
-      () async {
-    await settings.addRoom('lokal');
-    await settings.addRoom('gastgarten');
-    await settings.removeRoom('bar');
-    expect(await rooms(), hasLength(2));
-    await settings.removeRoom('gastgarten');
-    expect(await rooms(), [('lokal', 1, 12)]);
-    expect((await settings.current()).tableCount, 12);
-  });
+  test(
+    'removeRoom ohne offene Bestellung; unbekannter Raum tut nichts',
+    () async {
+      await settings.addRoom('lokal');
+      await settings.addRoom('gastgarten');
+      await settings.removeRoom('bar');
+      expect(await rooms(), hasLength(2));
+      await settings.removeRoom('gastgarten');
+      expect(await rooms(), [('lokal', 1, 12)]);
+      expect((await settings.current()).tableCount, 12);
+    },
+  );
 
-  test('removeRoom des letzten Raums (Lokal 1..15): rooms leer, tableCount 15',
-      () async {
-    await saveRooms(settings, const [Room(key: 'lokal', first: 1, count: 15)]);
-    await settings.removeRoom('lokal');
-    final s = await settings.current();
-    expect(s.rooms, isEmpty);
-    expect(s.tableCount, 15);
-  });
+  test(
+    'removeRoom des letzten Raums (Lokal 1..15): rooms leer, tableCount 15',
+    () async {
+      await saveRooms(settings, const [
+        Room(key: 'lokal', first: 1, count: 15),
+      ]);
+      await settings.removeRoom('lokal');
+      final s = await settings.current();
+      expect(s.rooms, isEmpty);
+      expect(s.tableCount, 15);
+    },
+  );
 
   test('placeTable: Tisch 5 quer auf (6,0) wird gespeichert; auf (4,0) '
       '(belegt) false; null nimmt ihn heraus', () async {
@@ -107,8 +113,10 @@ void main() {
     );
     expect((await settings.current()).room('lokal')!.plan[5], wide);
     expect(await settings.placeTable('lokal', 5, null), isTrue);
-    expect((await settings.current()).room('lokal')!.plan.containsKey(5),
-        isFalse);
+    expect(
+      (await settings.current()).room('lokal')!.plan.containsKey(5),
+      isFalse,
+    );
     expect(await settings.placeTable('bar', 5, wide), isFalse);
   });
 
@@ -119,7 +127,9 @@ void main() {
     await settings.setRoomRange('lokal', first: 5, count: 3);
     await settings.removeRoom('lokal').then((_) {}, onError: (_) {});
     final again = (await orders.find(order.id))!;
-    expect((again.kind, again.number, again.state),
-        (OrderKind.table, 5, OrderState.open));
+    expect(
+      (again.kind, again.number, again.state),
+      (OrderKind.table, 5, OrderState.open),
+    );
   });
 }

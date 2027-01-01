@@ -6,7 +6,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:kassa/data/database.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show copyFixture;
+import 'migration_test.dart' show copyFixture, withoutStep18;
 
 /// Version 16 (Angebote: `business.plan`) nach Version 15 (1.18.0). Die Datei
 /// `kassa_v15.sqlite` ist `kassa_v14.sqlite` mit Schritt 15 von 1.18.0 (die
@@ -81,8 +81,8 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
-    final after = await everything((sql) => rows(db, sql));
+    expect(await userVersion(db), 18);
+    final after = withoutStep18(await everything((sql) => rows(db, sql)));
     expect(after.keys, before.keys);
     for (final table in before.keys) {
       if (table == 'business') continue;
@@ -109,7 +109,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     final state = await db.select(db.syncStateRows).getSingle();
     expect(state.catchUpPending, isTrue);
     expect(state.pullCursor, 42);
@@ -124,8 +124,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v15.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 17);
-    expect(await userVersion(migrated), 17);
+    expect(await userVersion(fresh), 18);
+    expect(await userVersion(migrated), 18);
     expect(await schema(migrated), await schema(fresh));
     expect((await rows(fresh, columnsSql('business'))).last, {
       'name': 'plan',
@@ -140,7 +140,7 @@ void main() {
       'da) kommt auf 16', () async {
     final file = await copyFixture('kassa_v15.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 17);
+    expect(await userVersion(first), 18);
     await first.customStatement("UPDATE business SET plan = 'imbiss'");
     final firstAll = await everything((sql) => rows(first, sql));
     await first.close();
@@ -149,7 +149,7 @@ void main() {
     raw.execute('PRAGMA user_version = 15');
     raw.close();
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 17);
+    expect(await userVersion(again), 18);
     expect(await everything((sql) => rows(again, sql)), firstAll);
     await again.close();
 
@@ -159,7 +159,7 @@ void main() {
     raw.close();
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     final fresh = KassaDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
     expect(await schema(db), await schema(fresh));
@@ -170,7 +170,7 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v14.sqlite')),
     );
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     expect((await db.select(db.businessRows).getSingle()).plan, isNull);
     final fresh = KassaDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);

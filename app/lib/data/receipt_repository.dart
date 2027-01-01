@@ -20,6 +20,7 @@ import '../rksv/signature_unit.dart';
 import 'database.dart';
 import 'day_repository.dart';
 import 'order_repository.dart';
+import 'stock_repository.dart';
 import 'voucher_repository.dart';
 
 class EmptyCartException implements Exception {
@@ -131,6 +132,9 @@ class ReceiptRepository {
   final Random _random;
   late final VoucherRepository _vouchers = VoucherRepository(_db);
   late final OrderRepository _orders = OrderRepository(_db, _clock, _days);
+
+  /// Lager (1.23.0): bucht jeden Verkauf nach Rezept ab, jeden Storno zurück.
+  late final StockRepository _stock = StockRepository(_db, _clock);
 
   /// Ohne Journal (in Tests) bekommt kein Bon einen Eintrag.
   final RksvJournal? _journal;
@@ -406,7 +410,18 @@ class ReceiptRepository {
     if (order != null) {
       await _orders.applyPayment(receipt: saved, cart: cart, staff: staff);
     }
+    await _bookStock(
+      () => _stock.bookSale(receiptId: saved.id, cart: cart, staff: staff),
+    );
     return saved;
+  }
+
+  /// Schreibt die Bewegungen des Lagers. Ein Fehler dabei hält den Bon nie
+  /// auf (Spec 4): der Bestand fehlt dann, der Bon bleibt.
+  Future<void> _bookStock(Future<void> Function() book) async {
+    try {
+      await book();
+    } catch (_) {}
   }
 
   /// Ob der Bon, der jetzt entstünde, ein Übungs-Bon ist (für die Prüfung
@@ -679,6 +694,13 @@ class ReceiptRepository {
           staff: staff,
         );
       }
+      await _bookStock(
+        () => _stock.bookVoid(
+          originalId: original.id,
+          voidId: voided.id,
+          staff: staff,
+        ),
+      );
       return voided;
     });
   }

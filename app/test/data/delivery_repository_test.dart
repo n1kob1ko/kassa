@@ -38,13 +38,17 @@ void main() {
         (receipt.id, DeliveryKind.digital, first),
       ],
     );
-    expect([for (final d in await repo.of(other.id)) d.kind], [
-      DeliveryKind.printed,
-    ]);
+    expect(
+      [for (final d in await repo.of(other.id)) d.kind],
+      [DeliveryKind.printed],
+    );
     expect(await repo.of('gibt-es-nicht'), isEmpty);
-    expect(await _rows(shop.db, 'SELECT COUNT(*) AS n FROM receipt_deliveries'), [
-      {'n': 3},
-    ]);
+    expect(
+      await _rows(shop.db, 'SELECT COUNT(*) AS n FROM receipt_deliveries'),
+      [
+        {'n': 3},
+      ],
+    );
     expect(
       await _rows(
         shop.db,
@@ -88,9 +92,7 @@ void main() {
     final outbox = OutboxRepository(shop.db);
     final seen = <bool>[];
     // Vor dem Bon gibt es keinen Eintrag.
-    final sub = outbox
-        .watchSent(kind: 'receipt', ref: 's1')
-        .listen(seen.add);
+    final sub = outbox.watchSent(kind: 'receipt', ref: 's1').listen(seen.add);
     addTearDown(sub.cancel);
     await pumpEventQueue();
     expect(seen, [true]);
@@ -106,10 +108,7 @@ void main() {
     await outbox.markRejected(entry.id, 'invalid');
     await pumpEventQueue();
     expect(seen, [true, false]);
-    expect(
-      await outbox.watchSent(kind: 'receipt', ref: 's1').first,
-      isFalse,
-    );
+    expect(await outbox.watchSent(kind: 'receipt', ref: 's1').first, isFalse);
 
     await outbox.remove(entry.id, rev: entry.rev);
     await pumpEventQueue();

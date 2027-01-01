@@ -250,7 +250,11 @@ void main() {
       final busy = room != null && open.values.any(room.contains);
       try {
         await settings.removeRoom(key);
-        expect(busy, isFalse, reason: '${where()}: Raum mit offener Bestellung');
+        expect(
+          busy,
+          isFalse,
+          reason: '${where()}: Raum mit offener Bestellung',
+        );
         expect((await rooms()).map((r) => r.key), isNot(contains(key)));
       } on RoomInUse catch (e) {
         expect(busy, isTrue, reason: '${where()}: grundlos RoomInUse');
@@ -263,7 +267,9 @@ void main() {
       final rs = await rooms();
       if (rs.isEmpty) return add();
       final r = rs[rnd.nextInt(rs.length)];
-      final n = rnd.nextInt(5) == 0 ? 1 + rnd.nextInt(99) : r.tables[rnd.nextInt(r.count)];
+      final n = rnd.nextInt(5) == 0
+          ? 1 + rnd.nextInt(99)
+          : r.tables[rnd.nextInt(r.count)];
       TablePlace? p;
       if (rnd.nextInt(6) != 0) {
         p = TablePlace(
@@ -277,7 +283,11 @@ void main() {
       final ok = await settings.placeTable(r.key, n, p);
       final after = await rooms();
       if (ok) {
-        expect(after.firstWhere((o) => o.key == r.key).plan[n], p, reason: where());
+        expect(
+          after.firstWhere((o) => o.key == r.key).plan[n],
+          p,
+          reason: where(),
+        );
       } else {
         expect(after, before, reason: '${where()}: abgelehnt, aber geändert');
       }

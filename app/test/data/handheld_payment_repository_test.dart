@@ -60,12 +60,7 @@ void main() {
     final t1 = DateTime.utc(2026, 12, 1, 18, 30);
     final t2 = DateTime.utc(2026, 12, 1, 18, 10);
     final a = record('bon-a', sentAt: t1);
-    final b = record(
-      'bon-b',
-      sentAt: t2,
-      kind: OrderKind.counter,
-      number: 3,
-    );
+    final b = record('bon-b', sentAt: t2, kind: OrderKind.counter, number: 3);
     await repo.insert(a);
     await repo.insert(b);
 
@@ -145,28 +140,31 @@ void main() {
           'FROM handheld_payments ORDER BY receipt_id',
         )
         .get();
-    expect([for (final r in rows) r.data], [
-      {
-        'receipt_id': 'bon-a',
-        'order_kind': 'table',
-        'state': 'paid',
-        'units_json':
-            '[{"lineId":"zeile-1","quantity":2},'
-            '{"lineId":"zeile-2","quantity":1}]',
-        'answer_json':
-            '{"receiptNumber":17,"totalCents":1825,"changeCents":175,'
-            '"lines":[{"name":"Cola","quantity":2}]}',
-      },
-      {
-        'receipt_id': 'bon-b',
-        'order_kind': 'counter',
-        'state': 'check',
-        'units_json':
-            '[{"lineId":"zeile-1","quantity":2},'
-            '{"lineId":"zeile-2","quantity":1}]',
-        'answer_json': null,
-      },
-    ]);
+    expect(
+      [for (final r in rows) r.data],
+      [
+        {
+          'receipt_id': 'bon-a',
+          'order_kind': 'table',
+          'state': 'paid',
+          'units_json':
+              '[{"lineId":"zeile-1","quantity":2},'
+              '{"lineId":"zeile-2","quantity":1}]',
+          'answer_json':
+              '{"receiptNumber":17,"totalCents":1825,"changeCents":175,'
+              '"lines":[{"name":"Cola","quantity":2}]}',
+        },
+        {
+          'receipt_id': 'bon-b',
+          'order_kind': 'counter',
+          'state': 'check',
+          'units_json':
+              '[{"lineId":"zeile-1","quantity":2},'
+              '{"lineId":"zeile-2","quantity":1}]',
+          'answer_json': null,
+        },
+      ],
+    );
 
     await repo.remove('bon-a');
     expect((await repo.all()).map((r) => r.receiptId), ['bon-b']);

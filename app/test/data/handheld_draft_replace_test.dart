@@ -41,13 +41,15 @@ void main() {
     expect(await repo.all(), hasLength(1));
   });
 
-  test('replace mit leerem Bon: keine Zeile mehr, auch nicht mit Auftrag',
-      () async {
-    await repo.save('table:5', cartJson: ordered);
-    await repo.setPending('table:5', commandId: 'alt');
-    await repo.replace('table:5', cartJson: empty);
-    expect(await repo.find('table:5'), isNull);
-  });
+  test(
+    'replace mit leerem Bon: keine Zeile mehr, auch nicht mit Auftrag',
+    () async {
+      await repo.save('table:5', cartJson: ordered);
+      await repo.setPending('table:5', commandId: 'alt');
+      await repo.replace('table:5', cartJson: empty);
+      expect(await repo.find('table:5'), isNull);
+    },
+  );
 
   test('replace ohne Zeile legt eine an; andere Plätze bleiben', () async {
     await repo.save('table:4', cartJson: ordered);

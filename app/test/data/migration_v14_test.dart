@@ -8,7 +8,7 @@ import 'package:kassa/data/settings_repository.dart';
 import 'package:kassa/domain/device_role.dart';
 
 import 'generated_migrations/schema.dart';
-import 'migration_test.dart' show afterStep17, copyFixture;
+import 'migration_test.dart' show afterStep17, copyFixture, withoutStep18;
 
 /// Version 14 (Stufe 4b-1: Rolle des Geräts, Handgeräte, Aufträge, Entwürfe
 /// am Handgerät) nach Version 13 (1.16.0). Die Datei `kassa_v13.sqlite`
@@ -127,7 +127,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     expect(await newSettings(db), [
       {
         'device_role': 'register',
@@ -140,7 +140,7 @@ void main() {
     for (final table in newTables) {
       expect(await rows(db, 'SELECT * FROM "$table"'), isEmpty, reason: table);
     }
-    final after = await everything((sql) => rows(db, sql));
+    final after = withoutStep18(await everything((sql) => rows(db, sql)));
     // Schritt 15 (1.18.0) läuft danach auch: seine neue Tabelle gab es
     // vorher nicht (wie in migration_v15_test.dart).
     for (final table in step15Tables) {
@@ -160,8 +160,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v13.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 17);
-    expect(await userVersion(migrated), 17);
+    expect(await userVersion(fresh), 18);
+    expect(await userVersion(migrated), 18);
     final tables = await rows(fresh, tablesSql);
     expect(await rows(migrated, tablesSql), tables);
     expect({for (final t in tables) t['name']}, containsAll(newTables));
@@ -267,7 +267,7 @@ void main() {
     // neuen Tabellen bleiben.
     final file = await copyFixture('kassa_v13.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 17);
+    expect(await userVersion(first), 18);
     await first.customStatement(
       "UPDATE settings SET device_role = 'handheld', register_name = 'Kassa', "
       "register_address = '192.0.2.10', handheld_number = 2",
@@ -298,7 +298,7 @@ void main() {
     raw.close();
 
     final again = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(again), 17);
+    expect(await userVersion(again), 18);
     expect(await all(again), firstAll);
     await again.close();
 
@@ -321,7 +321,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(half));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     expect(await newSettings(db), [
       {
         'device_role': 'register',

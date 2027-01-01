@@ -570,14 +570,11 @@ void main() {
     expect(c.item('teigtaschen').allergens, isNull);
     // Unbekannte Buchstaben fallen neben bekannten weg.
     expect(c.item('limonade').allergens, {'A'});
-    expect(
-      [
-        for (final i in c.items)
-          if (!{'cola', 'huhn-bowl', 'teigtaschen', 'limonade'}.contains(i.id))
-            i.allergens,
-      ],
-      everyElement(isNull),
-    );
+    expect([
+      for (final i in c.items)
+        if (!{'cola', 'huhn-bowl', 'teigtaschen', 'limonade'}.contains(i.id))
+          i.allergens,
+    ], everyElement(isNull));
     // copyWith reicht den Wert durch.
     expect(c.item('huhn-bowl').copyWith(name: 'Bowl').allergens, {'A', 'G'});
   });

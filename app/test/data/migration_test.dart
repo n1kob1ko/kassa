@@ -50,6 +50,30 @@ List<Map<String, Object?>> afterStep17(
   _ => afterStep16(table, rows),
 };
 
+/// Die Tabellen des Lagers aus Schritt 18 (1.23.0): nach dem Update da und
+/// leer.
+const step18Tables = {'stock_items', 'stock_recipes', 'stock_moves'};
+
+/// [all] (Tabelle zu Zeilen) ohne die Tabellen von Schritt 18; prüft, dass es
+/// sie gibt und dass sie leer sind.
+Map<String, List<Map<String, Object?>>> withoutStep18(
+  Map<String, List<Map<String, Object?>>> all,
+) {
+  for (final t in step18Tables) {
+    expect(all[t], isEmpty, reason: t);
+  }
+  return {...all}..removeWhere((k, _) => step18Tables.contains(k));
+}
+
+/// [guards] (Trigger und Indizes mit `name`) ohne die Indizes des Lagers aus
+/// Schritt 18.
+List<Map<String, Object?>> withoutStep18Guards(
+  Iterable<Map<String, Object?>> guards,
+) => [
+  for (final g in guards)
+    if (!(g['name']! as String).startsWith('stock_')) g,
+];
+
 Future<int> count(KassaDatabase db, String table) async =>
     (await db.customSelect('SELECT COUNT(*) c FROM $table').getSingle())
         .read<int>('c');
@@ -438,7 +462,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      17,
+      18,
     );
     expect(await count(db, 'business_days'), 2);
     expect(await count(db, 'cash_movements'), 1);
@@ -672,7 +696,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      17,
+      18,
     );
     await db.close();
   });

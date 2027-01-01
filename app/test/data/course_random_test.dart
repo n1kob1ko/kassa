@@ -96,7 +96,11 @@ void main() {
         final why = where();
         // Nie zu Ende, solange etwas wartet.
         if (o.hasWaiting) {
-          expect(o.state, OrderState.open, reason: '$why: wartet, aber zu Ende');
+          expect(
+            o.state,
+            OrderState.open,
+            reason: '$why: wartet, aber zu Ende',
+          );
         }
         if (o.state == OrderState.closed) {
           expect(o.hasOpen, isFalse, reason: why);
@@ -202,13 +206,17 @@ void main() {
         final roundEvent = events.lastWhere(
           (e) => e.kind == OrderEventKind.round,
         );
-        expect({
-          for (final s in await slips.forEvent(orderId, roundEvent.seq))
-            s.station,
-        }, {
-          for (final l in fresh)
-            if (l.station != '') l.station,
-        }, reason: where());
+        expect(
+          {
+            for (final s in await slips.forEvent(orderId, roundEvent.seq))
+              s.station,
+          },
+          {
+            for (final l in fresh)
+              if (l.station != '') l.station,
+          },
+          reason: where(),
+        );
       }
 
       Future<void> call() async {
@@ -241,16 +249,18 @@ void main() {
         final seq = (await orders.events(orderId))
             .lastWhere((e) => e.kind == OrderEventKind.courseCalled)
             .seq;
-        expect({
-          for (final s in await slips.forEvent(orderId, seq)) s.station,
-        }, {
-          for (final l in before.lines)
-            if (l.course == course &&
-                l.orderedQuantity - l.cancelledQuantity > 0 &&
-                l.station != '' &&
-                (l.station != kitchenStation || kitchenOn))
-              l.station,
-        }, reason: where());
+        expect(
+          {for (final s in await slips.forEvent(orderId, seq)) s.station},
+          {
+            for (final l in before.lines)
+              if (l.course == course &&
+                  l.orderedQuantity - l.cancelledQuantity > 0 &&
+                  l.station != '' &&
+                  (l.station != kitchenStation || kitchenOn))
+                l.station,
+          },
+          reason: where(),
+        );
       }
 
       Future<void> cancel() async {

@@ -37,15 +37,16 @@ void main() {
 
   /// Die Spalten der Bestellung [orderId], die eine Übergabe berührt oder
   /// nicht berühren darf.
-  Future<Map<String, Object?>> rowOf(String orderId) async => (await shop.db
-          .customSelect(
-            'SELECT owner_id, owner_name, opened_by_id, opened_by_name, '
-            'state, locked_by_payment_id, draft_json, next_seq '
-            'FROM orders WHERE id = ?',
-            variables: [Variable.withString(orderId)],
-          )
-          .getSingle())
-      .data;
+  Future<Map<String, Object?>> rowOf(String orderId) async =>
+      (await shop.db
+              .customSelect(
+                'SELECT owner_id, owner_name, opened_by_id, opened_by_name, '
+                'state, locked_by_payment_id, draft_json, next_seq '
+                'FROM orders WHERE id = ?',
+                variables: [Variable.withString(orderId)],
+              )
+              .getSingle())
+          .data;
 
   Future<List<OrderEvent>> handedEvents(String orderId) async => [
     for (final e in await orders.events(orderId))
@@ -90,20 +91,23 @@ void main() {
     expect(e.seq, before.length + 1);
     expect((e.staffId, e.staffName), (shop.chef.id, 'Chef'));
     // Die Reihenfolge der Schlüssel wie in order_handed_over.json.
-    expect(jsonEncode(e.details), jsonEncode({
-      'fromId': shop.anna.id,
-      'fromName': 'Anna',
-      'toId': ben.id,
-      'toName': 'Ben',
-    }));
+    expect(
+      jsonEncode(e.details),
+      jsonEncode({
+        'fromId': shop.anna.id,
+        'fromName': 'Anna',
+        'toId': ben.id,
+        'toName': 'Ben',
+      }),
+    );
     final summary = (await orders.watchOpen().first).single;
     expect((summary.ownerId, summary.ownerName), (ben.id, 'Ben'));
     expect(summary.openedByName, 'Anna');
     // Kein Küchenbon.
     expect(
-      await (shop.db.select(shop.db.kitchenSlipRows)
-            ..where((t) => t.eventSeq.equals(e.seq)))
-          .get(),
+      await (shop.db.select(
+        shop.db.kitchenSlipRows,
+      )..where((t) => t.eventSeq.equals(e.seq))).get(),
       isEmpty,
     );
   });
@@ -220,11 +224,10 @@ void main() {
       final row = await rowOf(id);
       expect((row['owner_id'], row['owner_name']), (ben.id, 'Ben'));
       final e = (await handedEvents(id)).single;
-      expect((e.staffId, e.details['fromId'], e.details['toId']), (
-        shop.anna.id,
-        shop.anna.id,
-        ben.id,
-      ));
+      expect(
+        (e.staffId, e.details['fromId'], e.details['toId']),
+        (shop.anna.id, shop.anna.id, ben.id),
+      );
     }
     expect(await rowOf('bestellung-tisch-2'), t2);
     expect(await rowOf('bestellung-tisch-7'), t7);
@@ -256,8 +259,7 @@ void main() {
     await orders.handOver('bestellung-tisch-3', to: shop.chef, by: ben);
     await lock('bestellung-tisch-4', 'karte-4');
     final rows = {
-      for (final n in [2, 3, 4])
-        n: await rowOf('bestellung-tisch-$n'),
+      for (final n in [2, 3, 4]) n: await rowOf('bestellung-tisch-$n'),
     };
     final events = {
       for (final n in [2, 3, 4])
@@ -277,12 +279,15 @@ void main() {
     expect((t1['owner_id'], t1['owner_name']), (shop.anna.id, 'Anna'));
     final e = (await handedEvents('bestellung-tisch-1')).last;
     expect((e.staffId, e.staffName), (ben.id, 'Ben'));
-    expect(jsonEncode(e.details), jsonEncode({
-      'fromId': ben.id,
-      'fromName': 'Ben',
-      'toId': shop.anna.id,
-      'toName': 'Anna',
-    }));
+    expect(
+      jsonEncode(e.details),
+      jsonEncode({
+        'fromId': ben.id,
+        'fromName': 'Ben',
+        'toId': shop.anna.id,
+        'toName': 'Anna',
+      }),
+    );
     expect(await handedEvents('bestellung-tisch-1'), hasLength(2));
     for (final n in [2, 3, 4]) {
       expect(await rowOf('bestellung-tisch-$n'), rows[n], reason: 'Tisch $n');
@@ -303,20 +308,15 @@ void main() {
     await (shop.db.delete(
       shop.db.staffRows,
     )..where((t) => t.id.equals(shop.anna.id))).go();
-    expect(
-      [for (final s in await shop.staffRepo.all()) s.id],
-      isNot(contains(shop.anna.id)),
-    );
+    expect([
+      for (final s in await shop.staffRepo.all()) s.id,
+    ], isNot(contains(shop.anna.id)));
     // Die Bestellungen behalten ihren Namen.
     for (final s in await orders.watchOpen().first) {
       expect((s.ownerId, s.ownerName), (shop.anna.id, 'Anna'));
     }
 
-    final one = await orders.handOver(
-      'bestellung-tisch-1',
-      to: ben,
-      by: ben,
-    );
+    final one = await orders.handOver('bestellung-tisch-1', to: ben, by: ben);
     expect((one.ownerId, one.ownerName), (ben.id, 'Ben'));
     final all = await orders.handOverAll(
       fromId: shop.anna.id,
@@ -346,12 +346,16 @@ void main() {
       );
       final e = (await handedEvents(id)).single;
       expect((e.staffId, e.staffName), (to.id, name), reason: 'Tisch $n');
-      expect(jsonEncode(e.details), jsonEncode({
-        'fromId': shop.anna.id,
-        'fromName': 'Anna',
-        'toId': to.id,
-        'toName': name,
-      }), reason: 'Tisch $n');
+      expect(
+        jsonEncode(e.details),
+        jsonEncode({
+          'fromId': shop.anna.id,
+          'fromName': 'Anna',
+          'toId': to.id,
+          'toName': name,
+        }),
+        reason: 'Tisch $n',
+      );
     }
   });
 
@@ -372,10 +376,10 @@ void main() {
     final order = (await orders.find('bestellung-tisch-6'))!;
     expect((order.ownerId, order.ownerName), ('staff-geloescht', 'Berta'));
     final e = (await handedEvents('bestellung-tisch-6')).last;
-    expect((e.details['toId'], e.details['toName']), (
-      'staff-geloescht',
-      'Berta',
-    ));
+    expect(
+      (e.details['toId'], e.details['toName']),
+      ('staff-geloescht', 'Berta'),
+    );
     expect((e.staffId, e.staffName), (shop.chef.id, 'Chef'));
   });
 
@@ -393,8 +397,7 @@ void main() {
     var sale = 0;
     var backs = 0;
     // Die letzte Übergabe aller Bestellungen einer Person, für "Rückgängig".
-    ({List<String> ids, String ownerId, String backId, String backName})?
-    last;
+    ({List<String> ids, String ownerId, String backId, String backName})? last;
     var step = 0;
     var what = 'Anfang';
 
@@ -494,7 +497,12 @@ void main() {
         final before = owner[id]!;
         await orders.handOver(id, to: to, by: by);
         owner[id] = (to.id, to.name);
-        last = (ids: [id], ownerId: to.id, backId: before.$1, backName: before.$2);
+        last = (
+          ids: [id],
+          ownerId: to.id,
+          backId: before.$1,
+          backName: before.$2,
+        );
       } else if (dice == 3) {
         final from = anyone();
         final to = anyone();
@@ -564,13 +572,10 @@ void main() {
     // Der Zufall hat jede Art von Schritt erreicht.
     expect(sale, greaterThan(0));
     expect(backs, greaterThan(0));
-    expect(
-      [
-        for (final id in all)
-          for (final e in await orders.events(id))
-            if (e.kind == OrderEventKind.handedOver) e,
-      ],
-      isNotEmpty,
-    );
+    expect([
+      for (final id in all)
+        for (final e in await orders.events(id))
+          if (e.kind == OrderEventKind.handedOver) e,
+    ], isNotEmpty);
   });
 }

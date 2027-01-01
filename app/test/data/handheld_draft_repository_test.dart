@@ -29,12 +29,13 @@ void main() {
   final empty = encode(const Cart.empty());
 
   Future<List<Map<String, Object?>>> rows() async => [
-    for (final r in await db
-        .customSelect(
-          'SELECT place, cart_json, pending_command_id, updated_at '
-          'FROM handheld_drafts ORDER BY place',
-        )
-        .get())
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT place, cart_json, pending_command_id, updated_at '
+              'FROM handheld_drafts ORDER BY place',
+            )
+            .get())
       r.data,
   ];
 
@@ -48,11 +49,10 @@ void main() {
     await repo.save('order:bestellung-theke-1', cartJson: full);
     var d = (await repo.find('table:5'))!;
     expect((d.place, d.cartJson, d.pendingCommandId), ('table:5', full, null));
-    expect([for (final s in await repo.all()) s.place], [
-      'counter:new',
-      'order:bestellung-theke-1',
-      'table:5',
-    ]);
+    expect(
+      [for (final s in await repo.all()) s.place],
+      ['counter:new', 'order:bestellung-theke-1', 'table:5'],
+    );
 
     // Überschreiben.
     clock.value = clock.value.add(const Duration(minutes: 1));

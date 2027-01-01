@@ -19,11 +19,9 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   final demo = File('assets/demo/beispiel-imbiss.json').readAsStringSync();
-  final shared =
-      jsonDecode(
-            File('../shared/fixtures/sync/item_allergens.json').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final shared = jsonDecode(
+    File('../shared/fixtures/sync/item_allergens.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final changedAt = DateTime(2026, 11, 30, 9);
 
   late KassaDatabase db;
@@ -40,11 +38,9 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> pairTablet() => SyncStateRepository(db).saveRegister(
-    registerId: 'r-1',
-    registerName: 'Kassa 1',
-    businessId: 'b-1',
-  );
+  Future<void> pairTablet() => SyncStateRepository(
+    db,
+  ).saveRegister(registerId: 'r-1', registerName: 'Kassa 1', businessId: 'b-1');
 
   Future<Set<String>?> allergensOf(String id) async =>
       (await repo.current())!.item(id).allergens;
@@ -88,7 +84,10 @@ void main() {
         )
         .get();
     expect(
-      [for (final r in rows) (r.read<String>('id'), r.read<String?>('allergens'))],
+      [
+        for (final r in rows)
+          (r.read<String>('id'), r.read<String?>('allergens')),
+      ],
       [('cola', 'A,G'), ('huhn-bowl', '')],
     );
     await disk.close();

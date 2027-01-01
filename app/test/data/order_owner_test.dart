@@ -55,22 +55,25 @@ void main() {
           'FROM orders ORDER BY id',
         )
         .get();
-    expect([for (final r in rows) r.data], [
-      {
-        'id': 'bestellung-tisch-3',
-        'owner_id': shop.anna.id,
-        'owner_name': 'Anna',
-        'opened_by_id': shop.anna.id,
-        'opened_by_name': 'Anna',
-      },
-      {
-        'id': 'theke-1',
-        'owner_id': shop.chef.id,
-        'owner_name': 'Chef',
-        'opened_by_id': shop.chef.id,
-        'opened_by_name': 'Chef',
-      },
-    ]);
+    expect(
+      [for (final r in rows) r.data],
+      [
+        {
+          'id': 'bestellung-tisch-3',
+          'owner_id': shop.anna.id,
+          'owner_name': 'Anna',
+          'opened_by_id': shop.anna.id,
+          'opened_by_name': 'Anna',
+        },
+        {
+          'id': 'theke-1',
+          'owner_id': shop.chef.id,
+          'owner_name': 'Chef',
+          'opened_by_id': shop.chef.id,
+          'opened_by_name': 'Chef',
+        },
+      ],
+    );
 
     final t3 = (await orders.find('bestellung-tisch-3'))!;
     expect((t3.ownerId, t3.ownerName), (shop.anna.id, 'Anna'));
@@ -131,78 +134,76 @@ void main() {
     expect((s.ownerId, s.ownerName), ('', 'Anna'));
   });
 
-  test('replayOrder mit handed_over: Stand gleich wie ohne den Eintrag', () async {
-    final order = await tisch5(orders, staff: shop.anna);
-    await cancelOne(orders, order, 'cola', staff: shop.anna);
-    final events = await orders.events(tisch5Id);
-    expect(OrderEventKind.fromWire('handed_over'), OrderEventKind.handedOver);
-    expect(OrderEventKind.handedOver.wire, 'handed_over');
+  test(
+    'replayOrder mit handed_over: Stand gleich wie ohne den Eintrag',
+    () async {
+      final order = await tisch5(orders, staff: shop.anna);
+      await cancelOne(orders, order, 'cola', staff: shop.anna);
+      final events = await orders.events(tisch5Id);
+      expect(OrderEventKind.fromWire('handed_over'), OrderEventKind.handedOver);
+      expect(OrderEventKind.handedOver.wire, 'handed_over');
 
-    final without = replayOrder(events);
-    // Zwei Übergaben mitten im Protokoll, die zweite zurück.
-    OrderEvent handed(int seq, String from, String to) => OrderEvent(
-      orderId: tisch5Id,
-      seq: seq,
-      at: DateTime(2026, 11, 17, 12),
-      businessDayId: events.first.businessDayId,
-      staffId: shop.chef.id,
-      staffName: 'Chef',
-      kind: OrderEventKind.handedOver,
-      details: {
-        'fromId': from,
-        'fromName': from,
-        'toId': to,
-        'toName': to,
-      },
-    );
-    OrderEvent shifted(OrderEvent e, int by) => OrderEvent(
-      orderId: e.orderId,
-      seq: e.seq + by,
-      at: e.at,
-      businessDayId: e.businessDayId,
-      staffId: e.staffId,
-      staffName: e.staffName,
-      kind: e.kind,
-      details: e.details,
-    );
-    final withHandOver = [
-      ...events.take(2),
-      handed(3, 'anna', 'chef'),
-      for (final e in events.skip(2)) shifted(e, 1),
-      handed(events.length + 2, 'chef', 'anna'),
-    ];
-    final replayed = replayOrder(withHandOver);
-    expect(replayed.kind, without.kind);
-    expect(replayed.number, without.number);
-    expect(replayed.state, without.state);
-    expect(replayed.interimCount, without.interimCount);
-    expect(replayed.courseCalled, without.courseCalled);
-    expect(
-      [
-        for (final l in replayed.lines)
-          (l.lineId, l.ordered, l.cancelled, l.paid, l.station, l.course),
-      ],
-      [
-        for (final l in without.lines)
-          (l.lineId, l.ordered, l.cancelled, l.paid, l.station, l.course),
-      ],
-    );
-    // Auch eine Übergabe ohne Einzelheiten ändert nichts und wirft nicht.
-    final bare = [
-      ...events,
-      OrderEvent(
+      final without = replayOrder(events);
+      // Zwei Übergaben mitten im Protokoll, die zweite zurück.
+      OrderEvent handed(int seq, String from, String to) => OrderEvent(
         orderId: tisch5Id,
-        seq: events.length + 1,
+        seq: seq,
         at: DateTime(2026, 11, 17, 12),
         businessDayId: events.first.businessDayId,
         staffId: shop.chef.id,
         staffName: 'Chef',
         kind: OrderEventKind.handedOver,
-        details: const {},
-      ),
-    ];
-    expect(replayOrder(bare).lines.length, without.lines.length);
-  });
+        details: {'fromId': from, 'fromName': from, 'toId': to, 'toName': to},
+      );
+      OrderEvent shifted(OrderEvent e, int by) => OrderEvent(
+        orderId: e.orderId,
+        seq: e.seq + by,
+        at: e.at,
+        businessDayId: e.businessDayId,
+        staffId: e.staffId,
+        staffName: e.staffName,
+        kind: e.kind,
+        details: e.details,
+      );
+      final withHandOver = [
+        ...events.take(2),
+        handed(3, 'anna', 'chef'),
+        for (final e in events.skip(2)) shifted(e, 1),
+        handed(events.length + 2, 'chef', 'anna'),
+      ];
+      final replayed = replayOrder(withHandOver);
+      expect(replayed.kind, without.kind);
+      expect(replayed.number, without.number);
+      expect(replayed.state, without.state);
+      expect(replayed.interimCount, without.interimCount);
+      expect(replayed.courseCalled, without.courseCalled);
+      expect(
+        [
+          for (final l in replayed.lines)
+            (l.lineId, l.ordered, l.cancelled, l.paid, l.station, l.course),
+        ],
+        [
+          for (final l in without.lines)
+            (l.lineId, l.ordered, l.cancelled, l.paid, l.station, l.course),
+        ],
+      );
+      // Auch eine Übergabe ohne Einzelheiten ändert nichts und wirft nicht.
+      final bare = [
+        ...events,
+        OrderEvent(
+          orderId: tisch5Id,
+          seq: events.length + 1,
+          at: DateTime(2026, 11, 17, 12),
+          businessDayId: events.first.businessDayId,
+          staffId: shop.chef.id,
+          staffName: 'Chef',
+          kind: OrderEventKind.handedOver,
+          details: const {},
+        ),
+      ];
+      expect(replayOrder(bare).lines.length, without.lines.length);
+    },
+  );
 
   test('RegisterSettings: die drei Felder überleben Speichern und Neustart; '
       'copyWith lässt sie stehen', () async {
@@ -230,13 +231,14 @@ void main() {
       (saved.tableAccess, saved.logoutAfterOrder, saved.tipPayoutCash),
       (TableAccess.own, true, true),
     );
-    final row = (await shop.db
-            .customSelect(
-              'SELECT table_access, logout_after_order, tip_payout_cash '
-              'FROM settings',
-            )
-            .getSingle())
-        .data;
+    final row =
+        (await shop.db
+                .customSelect(
+                  'SELECT table_access, logout_after_order, tip_payout_cash '
+                  'FROM settings',
+                )
+                .getSingle())
+            .data;
     expect(row, {
       'table_access': 'own',
       'logout_after_order': 1,

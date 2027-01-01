@@ -232,10 +232,7 @@ void main() {
       expect(
         await shop.vouchers.mergeFromServer(
           [wire('n', '77778888')],
-          [
-            move('n', 'bon-n', 'sale', 1000),
-            move('n', 'bon-z', 'top_up', 500),
-          ],
+          [move('n', 'bon-n', 'sale', 1000), move('n', 'bon-z', 'top_up', 500)],
         ),
         isTrue,
       );

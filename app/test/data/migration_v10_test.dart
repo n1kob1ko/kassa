@@ -89,7 +89,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     expect(
       await rows(
         db,
@@ -186,8 +186,8 @@ void main() {
       NativeDatabase(await copyFixture('kassa_v9.sqlite')),
     );
     addTearDown(migrated.close);
-    expect(await userVersion(fresh), 17);
-    expect(await userVersion(migrated), 17);
+    expect(await userVersion(fresh), 18);
+    expect(await userVersion(migrated), 18);
 
     // Trigger und Indizes mit ihrem SQL, darunter der eindeutige Teil-Index.
     final freshGuards = await guards(fresh);
@@ -235,7 +235,7 @@ void main() {
       'auf Version 10, Stand des Abholens bleibt', () async {
     final file = await copyFixture('kassa_v9.sqlite');
     final first = KassaDatabase(NativeDatabase(file));
-    expect(await userVersion(first), 17);
+    expect(await userVersion(first), 18);
     await first.customStatement('UPDATE sync_state SET pull_cursor = 12');
     await first.close();
 
@@ -245,7 +245,7 @@ void main() {
 
     final db = KassaDatabase(NativeDatabase(file));
     addTearDown(db.close);
-    expect(await userVersion(db), 17);
+    expect(await userVersion(db), 18);
     expect((await db.select(db.syncStateRows).getSingle()).pullCursor, 12);
   });
 

@@ -56,8 +56,7 @@ void main() {
   Future<void> sumIsDayClose() async {
     final all = await settlements.today();
     final s = (await shop.days.summary())!;
-    int sum(int Function(StaffSettlement) f) =>
-        all.fold(0, (a, x) => a + f(x));
+    int sum(int Function(StaffSettlement) f) => all.fold(0, (a, x) => a + f(x));
     expect(
       (
         sum((x) => x.receiptCount),
@@ -118,14 +117,32 @@ void main() {
 
     final s = await byId();
     // Der Storno-Bon trägt den Chef; der Name bleibt der aus Annas Bons.
-    expect(
-      figures(s[shop.anna.id]!),
-      ('Anna', 1, 0, 965, 0, 965, 50, 1, 1820, 0, 0),
-    );
-    expect(
-      figures(s[shop.chef.id]!),
-      ('Chef', 1, 965, 0, 0, 965, 0, 0, 0, 0, 0),
-    );
+    expect(figures(s[shop.anna.id]!), (
+      'Anna',
+      1,
+      0,
+      965,
+      0,
+      965,
+      50,
+      1,
+      1820,
+      0,
+      0,
+    ));
+    expect(figures(s[shop.chef.id]!), (
+      'Chef',
+      1,
+      965,
+      0,
+      0,
+      965,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
     await sumIsDayClose();
   });
 
@@ -152,14 +169,32 @@ void main() {
 
     final s = await byId();
     expect(s.keys, unorderedEquals([shop.anna.id, shop.chef.id]));
-    expect(
-      figures(s[shop.anna.id]!),
-      ('Anna', -2, -1820, -965, 0, -2785, -30, 2, 2785, 0, 0),
-    );
-    expect(
-      figures(s[shop.chef.id]!),
-      ('Chef', 1, 965, 0, 0, 965, 0, 0, 0, 0, 0),
-    );
+    expect(figures(s[shop.anna.id]!), (
+      'Anna',
+      -2,
+      -1820,
+      -965,
+      0,
+      -2785,
+      -30,
+      2,
+      2785,
+      0,
+      0,
+    ));
+    expect(figures(s[shop.chef.id]!), (
+      'Chef',
+      1,
+      965,
+      0,
+      0,
+      965,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
     await sumIsDayClose();
   });
 
@@ -170,14 +205,20 @@ void main() {
     await sellVoucherAndPayout(shop.receipts, ben);
 
     final s = await byId();
-    expect(
-      figures(s[shop.anna.id]!),
-      ('Anna', 1, 1820, 0, 0, 1820, 0, 0, 0, 0, 0),
-    );
-    expect(
-      figures(s[ben.id]!),
-      ('Ben', 3, 2425, 0, 965, 3390, 0, 0, 0, 0, 0),
-    );
+    expect(figures(s[shop.anna.id]!), (
+      'Anna',
+      1,
+      1820,
+      0,
+      0,
+      1820,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
+    expect(figures(s[ben.id]!), ('Ben', 3, 2425, 0, 965, 3390, 0, 0, 0, 0, 0));
     final day = (await shop.days.summary())!;
     expect((day.cashRevenueCents, day.voucherPaidCents), (4245, 965));
     await sumIsDayClose();
@@ -195,18 +236,33 @@ void main() {
     await shop.sell('a');
 
     final s = await byId();
-    expect(
-      figures(s[shop.anna.id]!),
-      ('Anna', 1, 1820, 0, 0, 1820, 0, 0, 0, 1, 965),
-    );
-    expect(
-      figures(s[shop.chef.id]!),
-      ('Chef', 0, 0, 0, 0, 0, 0, 0, 0, 2, 1930),
-    );
-    expect(
-      figures(s[ben.id]!),
-      ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 1, 965),
-    );
+    expect(figures(s[shop.anna.id]!), (
+      'Anna',
+      1,
+      1820,
+      0,
+      0,
+      1820,
+      0,
+      0,
+      0,
+      1,
+      965,
+    ));
+    expect(figures(s[shop.chef.id]!), (
+      'Chef',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      1930,
+    ));
+    expect(figures(s[ben.id]!), ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 1, 965));
     final day = (await shop.days.summary())!;
     expect(
       (
@@ -225,18 +281,24 @@ void main() {
     final all = await settlements.today();
     expect([for (final s in all) s.staffName], ['Anna', 'Ben']);
     expect(figures(all[1]), ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 1, 965));
-    expect(
-      figures(await settlements.of(ben.id, name: 'Ben')),
-      figures(all[1]),
-    );
+    expect(figures(await settlements.of(ben.id, name: 'Ben')), figures(all[1]));
   });
 
   test('kein offener Tag: today() ist leer, of() lauter Nullen', () async {
     expect(await settlements.today(), isEmpty);
-    expect(
-      figures(await settlements.of(shop.anna.id, name: 'Anna')),
-      ('Anna', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    );
+    expect(figures(await settlements.of(shop.anna.id, name: 'Anna')), (
+      'Anna',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
     final none = await settlements.of(shop.anna.id, name: 'Anna');
     expect(none.staffId, shop.anna.id);
 
@@ -248,10 +310,19 @@ void main() {
       staff: shop.chef,
     );
     expect(await settlements.today(), isEmpty);
-    expect(
-      figures(await settlements.of(shop.anna.id, name: 'Anna')),
-      ('Anna', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    );
+    expect(figures(await settlements.of(shop.anna.id, name: 'Anna')), (
+      'Anna',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
 
     // Ein offener Tag, an dem die Person nichts hat.
     await shop.receipts.finalizeCashSale(
@@ -260,10 +331,19 @@ void main() {
       givenCents: 1000,
       staff: shop.chef,
     );
-    expect(
-      figures(await settlements.of(ben.id, name: 'Ben')),
-      ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    );
+    expect(figures(await settlements.of(ben.id, name: 'Ben')), (
+      'Ben',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
   });
 
   test('nach dem Abschluss: of() hat die offenen Tische der Person, alles '
@@ -278,14 +358,32 @@ void main() {
     );
 
     expect(await settlements.today(), isEmpty);
-    expect(
-      figures(await settlements.of(shop.anna.id, name: 'Anna')),
-      ('Anna', 0, 0, 0, 0, 0, 0, 0, 0, 1, 965),
-    );
-    expect(
-      figures(await settlements.of(ben.id, name: 'Ben')),
-      ('Ben', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    );
+    expect(figures(await settlements.of(shop.anna.id, name: 'Anna')), (
+      'Anna',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      965,
+    ));
+    expect(figures(await settlements.of(ben.id, name: 'Ben')), (
+      'Ben',
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
   });
 
   test('der Bon hinter einem Storno fehlt: der Storno zählt bei der Person, '
@@ -331,14 +429,32 @@ void main() {
     await shop.db.customStatement('PRAGMA foreign_keys = ON');
 
     final s = await byId();
-    expect(
-      figures(s[shop.anna.id]!),
-      ('Anna', 1, 1820, 0, 0, 1820, 0, 0, 0, 0, 0),
-    );
-    expect(
-      figures(s[shop.chef.id]!),
-      ('Chef', -2, -1000, 0, 0, -1000, 0, 2, 1000, 0, 0),
-    );
+    expect(figures(s[shop.anna.id]!), (
+      'Anna',
+      1,
+      1820,
+      0,
+      0,
+      1820,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ));
+    expect(figures(s[shop.chef.id]!), (
+      'Chef',
+      -2,
+      -1000,
+      0,
+      0,
+      -1000,
+      0,
+      2,
+      1000,
+      0,
+      0,
+    ));
     await sumIsDayClose();
   });
 
@@ -350,10 +466,9 @@ void main() {
     await (shop.db.delete(
       shop.db.staffRows,
     )..where((t) => t.id.equals(shop.anna.id))).go();
-    expect(
-      [for (final s in await shop.staffRepo.all()) s.id],
-      isNot(contains(shop.anna.id)),
-    );
+    expect([
+      for (final s in await shop.staffRepo.all()) s.id,
+    ], isNot(contains(shop.anna.id)));
     await shop.receipts.voidReceipt('a', staff: shop.chef);
 
     final all = await settlements.today();
