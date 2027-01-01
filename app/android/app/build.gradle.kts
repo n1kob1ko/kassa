@@ -94,6 +94,13 @@ android {
             "gastro" -> "Kassa Gastro"
             else -> "Kassa"
         }
+        // Eigenes Symbol je Ausgabe (Farbe und Zeichen), erzeugt mit
+        // tool/make_launcher_icons.py.
+        manifestPlaceholders["appIcon"] = when (kassaEdition) {
+            "imbiss" -> "@mipmap/ic_launcher_imbiss"
+            "gastro" -> "@mipmap/ic_launcher_gastro"
+            else -> "@mipmap/ic_launcher"
+        }
         buildConfigField(
             "String",
             "SUMUP_AFFILIATE_KEY",
