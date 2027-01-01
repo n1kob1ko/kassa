@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Arabisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, zero{لا طلبات مفتوحة} one{طلب واحد مفتوح} two{طلبان مفتوحان} few{{count} طلبات مفتوحة} many{{count} طلبًا مفتوحًا} other{{count} طلب مفتوح}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | فتح | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | العودة إلى البيع | Sonstiges: `openOrdersBack` |
+| Lager | المخزون | Sonstiges: `stockTitle` |
+| Bestand | المتوفر | Sonstiges: `stockViewStock` |
+| Nachkaufen | إعادة الشراء | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | إعادة الشراء ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | الوصفات | Sonstiges: `stockViewRecipes` |
+| Neue Ware | صنف مخزون جديد | Sonstiges: `stockNew` |
+| Name der Ware | اسم الصنف | Sonstiges: `stockNewTitle` |
+| Weiter | التالي | Sonstiges: `stockNext` |
+| Einheit | الوحدة | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | كيف يُعدّ هذا الصنف؟ | Sonstiges: `stockUnitQuestion` |
+| Stück | قطعة | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | خبز، علب، زجاجات | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | كيلوغرام | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | لحم، سلطة، أرز (الوصفة بالغرام) | Sonstiges: `stockUnitKgHelp` |
+| Liter | لتر | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | صلصة، زيت (الوصفة بالمليلتر) | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | قطعة | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | لا توجد أصناف مخزون بعد | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | أضف المكونات والمشروبات. كل عملية بيع تخصمها بعد ذلك حسب الوصفة. | Sonstiges: `stockEmptyBody` |
+| Leer | نفد | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | منخفض | Sonstiges: `stockStatusLow` |
+| Lieferung | توريد | Sonstiges: `stockDelivery` |
+| Gezählt | تم العدّ | Sonstiges: `stockCounted` |
+| Weggeworfen | تالف | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | كم وصل؟ | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | كم يوجد؟ | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | كم تَلِف؟ | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | حتى الآن: {amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | الحد الأدنى | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | إذا نزل المخزون تحت هذا الحد، يظهر الصنف في قائمة الشراء. | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | التعبئة حتى | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | الكمية المطلوبة بعد الشراء. إذا تُركت فارغة: ضعف الحد الأدنى. | Sonstiges: `stockTargetHelp` |
+| Gebinde | حجم العبوة | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | الكمية في صندوق أو عبوة واحدة. تُقرّب قائمة الشراء إلى عبوات كاملة. | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | غير محدد | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | لا يمكن تغيير الوحدة بعد أول قيد. | Sonstiges: `stockUnitLocked` |
+| Verwendet in | مستخدم في | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | ليس في أي وصفة بعد. | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | إزالة الصنف | Sonstiges: `stockRemove` |
+| {name} entfernt. | تمت إزالة {name}. | Sonstiges: `stockRemoved` |
+| Name ändern | تغيير الاسم | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}: تم توريد {amount}. | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}: تم عدّ {amount}. | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}: تلف {amount}. | Sonstiges: `stockWasteToast` |
+| Alles da. | كل شيء متوفر. | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | لا شيء تحت الحد الأدنى. | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | المتوفر {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | اشترِ: {amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | حدّد الكمية | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | تم التوريد | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | طباعة قائمة الشراء | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | تمت طباعة قائمة الشراء. | Sonstiges: `stockPrinted` |
+| Auswahl | الخيارات | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | لا وصفة | Sonstiges: `stockRecipeNone` |
+| Nichts hier | لا شيء هنا | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | أضف الأصناف في قسم الأصناف. | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | يُعدّ بنفسه | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | للمشروبات: كل قطعة مبيعة تخصم قطعة واحدة. | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | الفئة كلها تُعدّ بنفسها ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, zero{لم تتم إضافة أي صنف.} one{تمت إضافة صنف واحد.} two{تمت إضافة صنفين.} few{تمت إضافة {count} أصناف.} many{تمت إضافة {count} صنفًا.} other{تمت إضافة {count} صنف.}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | يُخصم مع كل عملية بيع. | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | يُخصم عند اختيار هذا الخيار. | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | إضافة مكوّن | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | أي صنف؟ | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | كل الأصناف موجودة في الوصفة بالفعل. | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | الكمية لكل حصة من {name} | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | إزالة {name} | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | تمت إزالة {name} من الوصفة. | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | جارٍ الطباعة… | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | تمت طباعة النموذج. | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | لم يتم إعداد طابعة الفواتير. لن تُطبع تذكرة المطبخ. | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss الإصدار {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro الإصدار {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

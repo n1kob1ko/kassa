@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Türkisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} sipariş açık} other{{count} sipariş açık}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | Aç | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | Kasaya dön | Sonstiges: `openOrdersBack` |
+| Lager | Stok | Sonstiges: `stockTitle` |
+| Bestand | Mevcut | Sonstiges: `stockViewStock` |
+| Nachkaufen | Alınacaklar | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | Alınacaklar ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | Tarifler | Sonstiges: `stockViewRecipes` |
+| Neue Ware | Yeni stok kalemi | Sonstiges: `stockNew` |
+| Name der Ware | Kalemin adı | Sonstiges: `stockNewTitle` |
+| Weiter | İleri | Sonstiges: `stockNext` |
+| Einheit | Birim | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | Bu kalem nasıl sayılır? | Sonstiges: `stockUnitQuestion` |
+| Stück | Adet | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | Pide, kutu, şişe | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | Kilogram | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | Et, salata, pirinç (tarif g olarak) | Sonstiges: `stockUnitKgHelp` |
+| Liter | Litre | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | Sos, yağ (tarif ml olarak) | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | adet | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | Henüz stok kalemi yok | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | Malzeme ve içecek ekle. Her satış bunları tarife göre düşer. | Sonstiges: `stockEmptyBody` |
+| Leer | Bitti | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | Azaldı | Sonstiges: `stockStatusLow` |
+| Lieferung | Teslimat | Sonstiges: `stockDelivery` |
+| Gezählt | Sayıldı | Sonstiges: `stockCounted` |
+| Weggeworfen | Atıldı | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | Ne kadar geldi? | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | Ne kadar var? | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | Ne kadar gitti? | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | Şu ana kadar: {amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | Asgari stok | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | Stok bunun altına düşerse kalem alışveriş listesine girer. | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | Şuna tamamla | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | Alışverişten sonra bu kadar olmalı. Boşsa asgari stokun iki katı. | Sonstiges: `stockTargetHelp` |
+| Gebinde | Paket | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | Bir kasa veya pakette bu kadar var. Alışveriş listesi tam pakete yuvarlar. | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | Ayarlanmadı | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | İlk kayıttan sonra birim değiştirilemez. | Sonstiges: `stockUnitLocked` |
+| Verwendet in | Kullanıldığı yerler | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | Henüz hiçbir tarifte yok. | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | Kalemi kaldır | Sonstiges: `stockRemove` |
+| {name} entfernt. | {name} kaldırıldı. | Sonstiges: `stockRemoved` |
+| Name ändern | Adı değiştir | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}: {amount} teslim alındı. | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}: {amount} sayıldı. | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}: {amount} atıldı. | Sonstiges: `stockWasteToast` |
+| Alles da. | Her şey var. | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | Hiçbir şey asgari stokun altında değil. | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | Mevcut {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | Al: {amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | Miktar belirle | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | Geldi | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | Alışveriş listesini yazdır | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | Alışveriş listesi yazdırıldı. | Sonstiges: `stockPrinted` |
+| Auswahl | Seçenekler | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | Tarif yok | Sonstiges: `stockRecipeNone` |
+| Nichts hier | Burada bir şey yok | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | Ürünleri Ürünler bölümünde eklersin. | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | Kendini sayar | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | İçecekler için: satılan her adet 1 adet düşer. | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | Tüm kategori kendini sayar ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, other{{count} stok kalemi eklendi.}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | Her satışta düşülür. | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | Bu seçenek seçildiğinde düşülür. | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | Malzeme ekle | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | Hangi kalem? | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | Tüm kalemler zaten tarifte. | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | {name} porsiyon başına miktar | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | {name} kaldır | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | {name} tariften kaldırıldı. | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | Yazdırılıyor… | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | Örnek yazdırıldı. | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | Fiş yazıcısı kurulmamış. Mutfak fişi yazdırılmaz. | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss sürüm {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro sürüm {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

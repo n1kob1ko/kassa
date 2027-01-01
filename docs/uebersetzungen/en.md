@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Englisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} order is open} other{{count} orders are open}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | Open | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | Back to register | Sonstiges: `openOrdersBack` |
+| Lager | Stock | Sonstiges: `stockTitle` |
+| Bestand | On hand | Sonstiges: `stockViewStock` |
+| Nachkaufen | Restock | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | Restock ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | Recipes | Sonstiges: `stockViewRecipes` |
+| Neue Ware | New stock item | Sonstiges: `stockNew` |
+| Name der Ware | Name of the item | Sonstiges: `stockNewTitle` |
+| Weiter | Next | Sonstiges: `stockNext` |
+| Einheit | Unit | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | How is this item counted? | Sonstiges: `stockUnitQuestion` |
+| Stück | Pieces | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | Flatbread, cans, bottles | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | Kilograms | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | Meat, salad, rice (recipe in g) | Sonstiges: `stockUnitKgHelp` |
+| Liter | Litres | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | Sauce, oil (recipe in ml) | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | pcs | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | No stock items yet | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | Add ingredients and drinks. Every sale then takes them off by recipe. | Sonstiges: `stockEmptyBody` |
+| Leer | Out | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | Low | Sonstiges: `stockStatusLow` |
+| Lieferung | Delivery | Sonstiges: `stockDelivery` |
+| Gezählt | Counted | Sonstiges: `stockCounted` |
+| Weggeworfen | Thrown away | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | How much came in? | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | How much is there? | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | How much is gone? | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | So far: {amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | Minimum | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | Below this, the item goes on the shopping list. | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | Fill up to | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | How much there should be after shopping. If empty: twice the minimum. | Sonstiges: `stockTargetHelp` |
+| Gebinde | Pack size | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | How much is in one crate or pack. The shopping list rounds up to whole packs. | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | Not set | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | The unit can no longer be changed after the first booking. | Sonstiges: `stockUnitLocked` |
+| Verwendet in | Used in | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | Not in any recipe yet. | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | Remove item | Sonstiges: `stockRemove` |
+| {name} entfernt. | {name} removed. | Sonstiges: `stockRemoved` |
+| Name ändern | Rename | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}: {amount} delivered. | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}: counted {amount}. | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}: {amount} thrown away. | Sonstiges: `stockWasteToast` |
+| Alles da. | Everything is in stock. | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | Nothing is below its minimum. | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | On hand {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | Buy: {amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | Set an amount | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | Delivered | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | Print shopping list | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | Shopping list printed. | Sonstiges: `stockPrinted` |
+| Auswahl | Options | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | No recipe | Sonstiges: `stockRecipeNone` |
+| Nichts hier | Nothing here | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | Add items in the Items area. | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | Counts itself | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | For drinks: each one sold takes 1 off. | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | Whole category counts itself ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, one{1 stock item added.} other{{count} stock items added.}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | Taken off with every sale. | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | Taken off when this option is chosen. | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | Add ingredient | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | Which item? | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | All items are already in the recipe. | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | Amount per portion of {name} | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | Remove {name} | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | {name} removed from the recipe. | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | Printing… | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | Sample printed. | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | No receipt printer set up. No kitchen ticket will print. | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss version {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro version {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

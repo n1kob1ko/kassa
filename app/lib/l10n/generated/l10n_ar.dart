@@ -3515,4 +3515,248 @@ class L10nAr extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro الإصدار $version';
   }
+
+  @override
+  String get stockTitle => 'المخزون';
+
+  @override
+  String get stockViewStock => 'المتوفر';
+
+  @override
+  String get stockViewShopping => 'إعادة الشراء';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return 'إعادة الشراء ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => 'الوصفات';
+
+  @override
+  String get stockNew => 'صنف مخزون جديد';
+
+  @override
+  String get stockNewTitle => 'اسم الصنف';
+
+  @override
+  String get stockNext => 'التالي';
+
+  @override
+  String get stockUnitTitle => 'الوحدة';
+
+  @override
+  String get stockUnitQuestion => 'كيف يُعدّ هذا الصنف؟';
+
+  @override
+  String get stockUnitPiece => 'قطعة';
+
+  @override
+  String get stockUnitPieceHelp => 'خبز، علب، زجاجات';
+
+  @override
+  String get stockUnitKg => 'كيلوغرام';
+
+  @override
+  String get stockUnitKgHelp => 'لحم، سلطة، أرز (الوصفة بالغرام)';
+
+  @override
+  String get stockUnitLiter => 'لتر';
+
+  @override
+  String get stockUnitLiterHelp => 'صلصة، زيت (الوصفة بالمليلتر)';
+
+  @override
+  String get stockSymbolPiece => 'قطعة';
+
+  @override
+  String get stockEmptyTitle => 'لا توجد أصناف مخزون بعد';
+
+  @override
+  String get stockEmptyBody =>
+      'أضف المكونات والمشروبات. كل عملية بيع تخصمها بعد ذلك حسب الوصفة.';
+
+  @override
+  String get stockStatusEmpty => 'نفد';
+
+  @override
+  String get stockStatusLow => 'منخفض';
+
+  @override
+  String get stockDelivery => 'توريد';
+
+  @override
+  String get stockCounted => 'تم العدّ';
+
+  @override
+  String get stockWaste => 'تالف';
+
+  @override
+  String get stockEntryDelivery => 'كم وصل؟';
+
+  @override
+  String get stockEntryCount => 'كم يوجد؟';
+
+  @override
+  String get stockEntryWaste => 'كم تَلِف؟';
+
+  @override
+  String stockCountHelp(String amount) {
+    return 'حتى الآن: $amount';
+  }
+
+  @override
+  String get stockMin => 'الحد الأدنى';
+
+  @override
+  String get stockMinHelp =>
+      'إذا نزل المخزون تحت هذا الحد، يظهر الصنف في قائمة الشراء.';
+
+  @override
+  String get stockTarget => 'التعبئة حتى';
+
+  @override
+  String get stockTargetHelp =>
+      'الكمية المطلوبة بعد الشراء. إذا تُركت فارغة: ضعف الحد الأدنى.';
+
+  @override
+  String get stockPack => 'حجم العبوة';
+
+  @override
+  String get stockPackHelp =>
+      'الكمية في صندوق أو عبوة واحدة. تُقرّب قائمة الشراء إلى عبوات كاملة.';
+
+  @override
+  String get stockNotSet => 'غير محدد';
+
+  @override
+  String get stockUnitLocked => 'لا يمكن تغيير الوحدة بعد أول قيد.';
+
+  @override
+  String get stockUsedIn => 'مستخدم في';
+
+  @override
+  String get stockUsedNowhere => 'ليس في أي وصفة بعد.';
+
+  @override
+  String get stockRemove => 'إزالة الصنف';
+
+  @override
+  String stockRemoved(String name) {
+    return 'تمت إزالة $name.';
+  }
+
+  @override
+  String get stockRename => 'تغيير الاسم';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name: تم توريد $amount.';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name: تم عدّ $amount.';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name: تلف $amount.';
+  }
+
+  @override
+  String get stockShoppingEmpty => 'كل شيء متوفر.';
+
+  @override
+  String get stockShoppingEmptyBody => 'لا شيء تحت الحد الأدنى.';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return 'المتوفر $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return 'اشترِ: $amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => 'حدّد الكمية';
+
+  @override
+  String get stockDelivered => 'تم التوريد';
+
+  @override
+  String get stockPrint => 'طباعة قائمة الشراء';
+
+  @override
+  String get stockPrinted => 'تمت طباعة قائمة الشراء.';
+
+  @override
+  String get stockRecipeOptions => 'الخيارات';
+
+  @override
+  String get stockRecipeNone => 'لا وصفة';
+
+  @override
+  String get stockRecipeNothing => 'لا شيء هنا';
+
+  @override
+  String get stockRecipeNothingBody => 'أضف الأصناف في قسم الأصناف.';
+
+  @override
+  String get stockCountSelf => 'يُعدّ بنفسه';
+
+  @override
+  String get stockCountSelfHelp => 'للمشروبات: كل قطعة مبيعة تخصم قطعة واحدة.';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return 'الفئة كلها تُعدّ بنفسها ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تمت إضافة $count صنف.',
+      many: 'تمت إضافة $count صنفًا.',
+      few: 'تمت إضافة $count أصناف.',
+      two: 'تمت إضافة صنفين.',
+      one: 'تمت إضافة صنف واحد.',
+      zero: 'لم تتم إضافة أي صنف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => 'يُخصم مع كل عملية بيع.';
+
+  @override
+  String get stockRecipeOptionHint => 'يُخصم عند اختيار هذا الخيار.';
+
+  @override
+  String get stockAddIngredient => 'إضافة مكوّن';
+
+  @override
+  String get stockPickTitle => 'أي صنف؟';
+
+  @override
+  String get stockPickEmpty => 'كل الأصناف موجودة في الوصفة بالفعل.';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return 'الكمية لكل حصة من $name';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return 'تمت إزالة $name من الوصفة.';
+  }
 }

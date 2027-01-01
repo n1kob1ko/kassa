@@ -51,7 +51,9 @@ class StockRepository {
 
   static const _levelsSql =
       'SELECT s.*, COALESCE((SELECT SUM(m.delta_milli) FROM stock_moves m '
-      'WHERE m.stock_item_id = s.id), 0) AS milli FROM stock_items s '
+      'WHERE m.stock_item_id = s.id), 0) AS milli, EXISTS (SELECT 1 FROM '
+      'stock_moves m2 WHERE m2.stock_item_id = s.id) AS has_moves '
+      'FROM stock_items s '
       'WHERE s.archived = 0 ORDER BY s.position, s.created_at, s.id';
 
   /// Alle Waren, die nicht entfernt sind, mit Bestand; zuerst der Stand,
@@ -86,6 +88,7 @@ class StockRepository {
       position: r.read<int>('position'),
     ),
     milli: r.read<int>('milli'),
+    hasMoves: r.read<int>('has_moves') == 1,
   );
 
   /// Der Bestand einer Ware.

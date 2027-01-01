@@ -3362,4 +3362,239 @@ class L10nZh extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro 版本 $version';
   }
+
+  @override
+  String get stockTitle => '库存';
+
+  @override
+  String get stockViewStock => '现有库存';
+
+  @override
+  String get stockViewShopping => '需补货';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return '需补货 ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => '配方';
+
+  @override
+  String get stockNew => '新增库存品';
+
+  @override
+  String get stockNewTitle => '库存品名称';
+
+  @override
+  String get stockNext => '下一步';
+
+  @override
+  String get stockUnitTitle => '单位';
+
+  @override
+  String get stockUnitQuestion => '这个库存品怎么计量？';
+
+  @override
+  String get stockUnitPiece => '个';
+
+  @override
+  String get stockUnitPieceHelp => '饼、罐装、瓶装';
+
+  @override
+  String get stockUnitKg => '千克';
+
+  @override
+  String get stockUnitKgHelp => '肉、生菜、米饭（配方用克）';
+
+  @override
+  String get stockUnitLiter => '升';
+
+  @override
+  String get stockUnitLiterHelp => '酱汁、油（配方用毫升）';
+
+  @override
+  String get stockSymbolPiece => '个';
+
+  @override
+  String get stockEmptyTitle => '还没有库存品';
+
+  @override
+  String get stockEmptyBody => '添加食材和饮料。之后每次销售都会按配方扣减。';
+
+  @override
+  String get stockStatusEmpty => '已用完';
+
+  @override
+  String get stockStatusLow => '需补货';
+
+  @override
+  String get stockDelivery => '进货';
+
+  @override
+  String get stockCounted => '盘点';
+
+  @override
+  String get stockWaste => '报损';
+
+  @override
+  String get stockEntryDelivery => '进了多少？';
+
+  @override
+  String get stockEntryCount => '现在有多少？';
+
+  @override
+  String get stockEntryWaste => '损耗了多少？';
+
+  @override
+  String stockCountHelp(String amount) {
+    return '目前：$amount';
+  }
+
+  @override
+  String get stockMin => '最低库存';
+
+  @override
+  String get stockMinHelp => '低于此数量时，该库存品会出现在采购清单上。';
+
+  @override
+  String get stockTarget => '补货至';
+
+  @override
+  String get stockTargetHelp => '采购后应有的数量。不填时为最低库存的两倍。';
+
+  @override
+  String get stockPack => '包装规格';
+
+  @override
+  String get stockPackHelp => '一箱或一包里的数量。采购清单会向上取整到整包。';
+
+  @override
+  String get stockNotSet => '未设置';
+
+  @override
+  String get stockUnitLocked => '第一次记账后就不能再改单位了。';
+
+  @override
+  String get stockUsedIn => '用于';
+
+  @override
+  String get stockUsedNowhere => '还没有用在任何配方里。';
+
+  @override
+  String get stockRemove => '移除库存品';
+
+  @override
+  String stockRemoved(String name) {
+    return '已移除$name。';
+  }
+
+  @override
+  String get stockRename => '改名';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name：进货 $amount。';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name：盘点为 $amount。';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name：报损 $amount。';
+  }
+
+  @override
+  String get stockShoppingEmpty => '库存充足。';
+
+  @override
+  String get stockShoppingEmptyBody => '没有低于最低库存的库存品。';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return '现有 $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return '采购：$amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => '设置数量';
+
+  @override
+  String get stockDelivered => '已到货';
+
+  @override
+  String get stockPrint => '打印采购清单';
+
+  @override
+  String get stockPrinted => '采购清单已打印。';
+
+  @override
+  String get stockRecipeOptions => '选项';
+
+  @override
+  String get stockRecipeNone => '无配方';
+
+  @override
+  String get stockRecipeNothing => '这里没有内容';
+
+  @override
+  String get stockRecipeNothingBody => '请在商品区域添加商品。';
+
+  @override
+  String get stockCountSelf => '按件计库存';
+
+  @override
+  String get stockCountSelfHelp => '适用于饮料：每卖出一件就扣减 1 件。';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return '整个分类按件计库存 ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 个库存品。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => '每次销售都会扣减。';
+
+  @override
+  String get stockRecipeOptionHint => '选择此选项时扣减。';
+
+  @override
+  String get stockAddIngredient => '添加食材';
+
+  @override
+  String get stockPickTitle => '选择哪个库存品？';
+
+  @override
+  String get stockPickEmpty => '所有库存品都已在配方里。';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return '每份$name的用量';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return '移除$name';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return '已从配方中移除$name。';
+  }
 }

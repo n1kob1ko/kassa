@@ -66,10 +66,17 @@ enum StockStatus { empty, low, ok }
 
 /// Eine Ware mit ihrem Bestand.
 class StockLevel {
-  const StockLevel({required this.item, required this.milli});
+  const StockLevel({
+    required this.item,
+    required this.milli,
+    this.hasMoves = false,
+  });
 
   final StockItem item;
   final int milli;
+
+  /// Ob es schon eine Bewegung gibt (dann bleibt die Einheit fest).
+  final bool hasMoves;
 
   StockStatus get status {
     if (milli <= 0) return StockStatus.empty;

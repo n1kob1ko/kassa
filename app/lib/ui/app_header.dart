@@ -12,6 +12,9 @@ enum AppArea {
   bons('Bons'),
   overview('Übersicht'),
   items('Artikel'),
+
+  /// 1.23.0: nur in der Imbisskasse.
+  stock('Lager'),
   close('Abschluss');
 
   const AppArea(this.label);
@@ -26,6 +29,7 @@ enum AppArea {
     AppArea.bons => l.shellTabBons,
     AppArea.overview => l.shellTabOverview,
     AppArea.items => l.shellTabItems,
+    AppArea.stock => l.stockTitle,
     AppArea.close => l.shellTabClose,
   };
 }
@@ -44,6 +48,8 @@ class AppHeader extends StatelessWidget {
     this.settingsActive = false,
     this.businessName,
     this.offline = false,
+    this.showStock = false,
+    this.stockBadge = 0,
   });
 
   final AppArea area;
@@ -62,11 +68,22 @@ class AppHeader extends StatelessWidget {
   /// Das Tablet hat kein Internet: eine Pille sagt es und dass Bar weitergeht.
   final bool offline;
 
+  /// Der Reiter "Lager" (nur die Imbisskasse, nur Chef, 1.23.0).
+  final bool showStock;
+
+  /// Die Zahl am Reiter "Lager": Waren auf der Liste "Nachkaufen".
+  final int stockBadge;
+
   @override
   Widget build(BuildContext context) {
     final c = KassaColors.of(context);
     final text = Theme.of(context).textTheme;
-    final areas = isChef ? AppArea.values : const [AppArea.kassa, AppArea.bons];
+    final areas = isChef
+        ? [
+            for (final a in AppArea.values)
+              if (a != AppArea.stock || showStock) a,
+          ]
+        : const [AppArea.kassa, AppArea.bons];
     // Die Kopfleiste reicht mit ihrer Farbe bis unter die Statusleiste des
     // Tablets, ihr Inhalt beginnt erst darunter.
     final statusBar = MediaQuery.paddingOf(context).top;
@@ -115,6 +132,7 @@ class AppHeader extends StatelessWidget {
                       area: a,
                       active: a == area && !settingsActive,
                       onTap: () => onArea(a),
+                      badge: a == AppArea.stock ? stockBadge : 0,
                     ),
                   ],
                 ],
@@ -179,11 +197,19 @@ class _OfflinePill extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.area, required this.active, required this.onTap});
+  const _Tab({
+    required this.area,
+    required this.active,
+    required this.onTap,
+    this.badge = 0,
+  });
 
   final AppArea area;
   final bool active;
   final VoidCallback onTap;
+
+  /// Über 0: eine Zahl in der Warnfarbe neben dem Namen.
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -203,13 +229,41 @@ class _Tab extends StatelessWidget {
           color: active ? c.accentSoft : const Color(0x00000000),
           borderRadius: BorderRadius.circular(KassaTokens.radiusLg),
         ),
-        child: Text(
-          area.title(L10n.of(context)),
-          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: active ? c.accentInk : c.ink2,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              area.title(L10n.of(context)),
+              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: active ? c.accentInk : c.ink2,
+              ),
+            ),
+            if (badge > 0) ...[
+              const SizedBox(width: KassaTokens.spaceSm),
+              Container(
+                key: Key('tab-${area.label}-badge'),
+                constraints: const BoxConstraints(minWidth: 22),
+                height: 22,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c.warnBg,
+                  borderRadius: BorderRadius.circular(KassaTokens.radiusPill),
+                ),
+                child: Text(
+                  '$badge',
+                  style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: c.warnInk,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -244,5 +244,19 @@ void main() {
       );
       expect(await milli(c), -1000);
     });
+    test('fehlt die Tabelle des Lagers, entsteht der Bon trotzdem', () async {
+      final c = await stock.createItem(name: 'Cola', unit: StockUnit.piece);
+      await stock.setRecipe(RecipeOwner.item, cola.id, c, 1000);
+      await shop.db.customStatement('DROP TABLE stock_moves');
+      final before = await shop.db
+          .customSelect('SELECT COUNT(*) c FROM receipts')
+          .getSingle();
+      final sale = await sell(const Cart.empty().add(cola));
+      final after = await shop.db
+          .customSelect('SELECT COUNT(*) c FROM receipts')
+          .getSingle();
+      expect(after.read<int>('c'), before.read<int>('c') + 1);
+      await shop.receipts.voidReceipt(sale, staff: shop.chef);
+    });
   });
 }

@@ -3461,4 +3461,244 @@ class L10nEn extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro version $version';
   }
+
+  @override
+  String get stockTitle => 'Stock';
+
+  @override
+  String get stockViewStock => 'On hand';
+
+  @override
+  String get stockViewShopping => 'Restock';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return 'Restock ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => 'Recipes';
+
+  @override
+  String get stockNew => 'New stock item';
+
+  @override
+  String get stockNewTitle => 'Name of the item';
+
+  @override
+  String get stockNext => 'Next';
+
+  @override
+  String get stockUnitTitle => 'Unit';
+
+  @override
+  String get stockUnitQuestion => 'How is this item counted?';
+
+  @override
+  String get stockUnitPiece => 'Pieces';
+
+  @override
+  String get stockUnitPieceHelp => 'Flatbread, cans, bottles';
+
+  @override
+  String get stockUnitKg => 'Kilograms';
+
+  @override
+  String get stockUnitKgHelp => 'Meat, salad, rice (recipe in g)';
+
+  @override
+  String get stockUnitLiter => 'Litres';
+
+  @override
+  String get stockUnitLiterHelp => 'Sauce, oil (recipe in ml)';
+
+  @override
+  String get stockSymbolPiece => 'pcs';
+
+  @override
+  String get stockEmptyTitle => 'No stock items yet';
+
+  @override
+  String get stockEmptyBody =>
+      'Add ingredients and drinks. Every sale then takes them off by recipe.';
+
+  @override
+  String get stockStatusEmpty => 'Out';
+
+  @override
+  String get stockStatusLow => 'Low';
+
+  @override
+  String get stockDelivery => 'Delivery';
+
+  @override
+  String get stockCounted => 'Counted';
+
+  @override
+  String get stockWaste => 'Thrown away';
+
+  @override
+  String get stockEntryDelivery => 'How much came in?';
+
+  @override
+  String get stockEntryCount => 'How much is there?';
+
+  @override
+  String get stockEntryWaste => 'How much is gone?';
+
+  @override
+  String stockCountHelp(String amount) {
+    return 'So far: $amount';
+  }
+
+  @override
+  String get stockMin => 'Minimum';
+
+  @override
+  String get stockMinHelp => 'Below this, the item goes on the shopping list.';
+
+  @override
+  String get stockTarget => 'Fill up to';
+
+  @override
+  String get stockTargetHelp =>
+      'How much there should be after shopping. If empty: twice the minimum.';
+
+  @override
+  String get stockPack => 'Pack size';
+
+  @override
+  String get stockPackHelp =>
+      'How much is in one crate or pack. The shopping list rounds up to whole packs.';
+
+  @override
+  String get stockNotSet => 'Not set';
+
+  @override
+  String get stockUnitLocked =>
+      'The unit can no longer be changed after the first booking.';
+
+  @override
+  String get stockUsedIn => 'Used in';
+
+  @override
+  String get stockUsedNowhere => 'Not in any recipe yet.';
+
+  @override
+  String get stockRemove => 'Remove item';
+
+  @override
+  String stockRemoved(String name) {
+    return '$name removed.';
+  }
+
+  @override
+  String get stockRename => 'Rename';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name: $amount delivered.';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name: counted $amount.';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name: $amount thrown away.';
+  }
+
+  @override
+  String get stockShoppingEmpty => 'Everything is in stock.';
+
+  @override
+  String get stockShoppingEmptyBody => 'Nothing is below its minimum.';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return 'On hand $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return 'Buy: $amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => 'Set an amount';
+
+  @override
+  String get stockDelivered => 'Delivered';
+
+  @override
+  String get stockPrint => 'Print shopping list';
+
+  @override
+  String get stockPrinted => 'Shopping list printed.';
+
+  @override
+  String get stockRecipeOptions => 'Options';
+
+  @override
+  String get stockRecipeNone => 'No recipe';
+
+  @override
+  String get stockRecipeNothing => 'Nothing here';
+
+  @override
+  String get stockRecipeNothingBody => 'Add items in the Items area.';
+
+  @override
+  String get stockCountSelf => 'Counts itself';
+
+  @override
+  String get stockCountSelfHelp => 'For drinks: each one sold takes 1 off.';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return 'Whole category counts itself ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stock items added.',
+      one: '1 stock item added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => 'Taken off with every sale.';
+
+  @override
+  String get stockRecipeOptionHint => 'Taken off when this option is chosen.';
+
+  @override
+  String get stockAddIngredient => 'Add ingredient';
+
+  @override
+  String get stockPickTitle => 'Which item?';
+
+  @override
+  String get stockPickEmpty => 'All items are already in the recipe.';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return 'Amount per portion of $name';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return '$name removed from the recipe.';
+  }
 }

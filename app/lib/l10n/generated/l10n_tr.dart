@@ -3434,4 +3434,245 @@ class L10nTr extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro sürüm $version';
   }
+
+  @override
+  String get stockTitle => 'Stok';
+
+  @override
+  String get stockViewStock => 'Mevcut';
+
+  @override
+  String get stockViewShopping => 'Alınacaklar';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return 'Alınacaklar ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => 'Tarifler';
+
+  @override
+  String get stockNew => 'Yeni stok kalemi';
+
+  @override
+  String get stockNewTitle => 'Kalemin adı';
+
+  @override
+  String get stockNext => 'İleri';
+
+  @override
+  String get stockUnitTitle => 'Birim';
+
+  @override
+  String get stockUnitQuestion => 'Bu kalem nasıl sayılır?';
+
+  @override
+  String get stockUnitPiece => 'Adet';
+
+  @override
+  String get stockUnitPieceHelp => 'Pide, kutu, şişe';
+
+  @override
+  String get stockUnitKg => 'Kilogram';
+
+  @override
+  String get stockUnitKgHelp => 'Et, salata, pirinç (tarif g olarak)';
+
+  @override
+  String get stockUnitLiter => 'Litre';
+
+  @override
+  String get stockUnitLiterHelp => 'Sos, yağ (tarif ml olarak)';
+
+  @override
+  String get stockSymbolPiece => 'adet';
+
+  @override
+  String get stockEmptyTitle => 'Henüz stok kalemi yok';
+
+  @override
+  String get stockEmptyBody =>
+      'Malzeme ve içecek ekle. Her satış bunları tarife göre düşer.';
+
+  @override
+  String get stockStatusEmpty => 'Bitti';
+
+  @override
+  String get stockStatusLow => 'Azaldı';
+
+  @override
+  String get stockDelivery => 'Teslimat';
+
+  @override
+  String get stockCounted => 'Sayıldı';
+
+  @override
+  String get stockWaste => 'Atıldı';
+
+  @override
+  String get stockEntryDelivery => 'Ne kadar geldi?';
+
+  @override
+  String get stockEntryCount => 'Ne kadar var?';
+
+  @override
+  String get stockEntryWaste => 'Ne kadar gitti?';
+
+  @override
+  String stockCountHelp(String amount) {
+    return 'Şu ana kadar: $amount';
+  }
+
+  @override
+  String get stockMin => 'Asgari stok';
+
+  @override
+  String get stockMinHelp =>
+      'Stok bunun altına düşerse kalem alışveriş listesine girer.';
+
+  @override
+  String get stockTarget => 'Şuna tamamla';
+
+  @override
+  String get stockTargetHelp =>
+      'Alışverişten sonra bu kadar olmalı. Boşsa asgari stokun iki katı.';
+
+  @override
+  String get stockPack => 'Paket';
+
+  @override
+  String get stockPackHelp =>
+      'Bir kasa veya pakette bu kadar var. Alışveriş listesi tam pakete yuvarlar.';
+
+  @override
+  String get stockNotSet => 'Ayarlanmadı';
+
+  @override
+  String get stockUnitLocked => 'İlk kayıttan sonra birim değiştirilemez.';
+
+  @override
+  String get stockUsedIn => 'Kullanıldığı yerler';
+
+  @override
+  String get stockUsedNowhere => 'Henüz hiçbir tarifte yok.';
+
+  @override
+  String get stockRemove => 'Kalemi kaldır';
+
+  @override
+  String stockRemoved(String name) {
+    return '$name kaldırıldı.';
+  }
+
+  @override
+  String get stockRename => 'Adı değiştir';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name: $amount teslim alındı.';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name: $amount sayıldı.';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name: $amount atıldı.';
+  }
+
+  @override
+  String get stockShoppingEmpty => 'Her şey var.';
+
+  @override
+  String get stockShoppingEmptyBody =>
+      'Hiçbir şey asgari stokun altında değil.';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return 'Mevcut $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return 'Al: $amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => 'Miktar belirle';
+
+  @override
+  String get stockDelivered => 'Geldi';
+
+  @override
+  String get stockPrint => 'Alışveriş listesini yazdır';
+
+  @override
+  String get stockPrinted => 'Alışveriş listesi yazdırıldı.';
+
+  @override
+  String get stockRecipeOptions => 'Seçenekler';
+
+  @override
+  String get stockRecipeNone => 'Tarif yok';
+
+  @override
+  String get stockRecipeNothing => 'Burada bir şey yok';
+
+  @override
+  String get stockRecipeNothingBody => 'Ürünleri Ürünler bölümünde eklersin.';
+
+  @override
+  String get stockCountSelf => 'Kendini sayar';
+
+  @override
+  String get stockCountSelfHelp =>
+      'İçecekler için: satılan her adet 1 adet düşer.';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return 'Tüm kategori kendini sayar ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stok kalemi eklendi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => 'Her satışta düşülür.';
+
+  @override
+  String get stockRecipeOptionHint => 'Bu seçenek seçildiğinde düşülür.';
+
+  @override
+  String get stockAddIngredient => 'Malzeme ekle';
+
+  @override
+  String get stockPickTitle => 'Hangi kalem?';
+
+  @override
+  String get stockPickEmpty => 'Tüm kalemler zaten tarifte.';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return '$name porsiyon başına miktar';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return '$name kaldır';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return '$name tariften kaldırıldı.';
+  }
 }

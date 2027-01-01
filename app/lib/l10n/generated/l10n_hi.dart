@@ -3450,4 +3450,245 @@ class L10nHi extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro वर्शन $version';
   }
+
+  @override
+  String get stockTitle => 'स्टॉक';
+
+  @override
+  String get stockViewStock => 'मौजूदा स्टॉक';
+
+  @override
+  String get stockViewShopping => 'फिर से खरीदें';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return 'फिर से खरीदें ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => 'रेसिपी';
+
+  @override
+  String get stockNew => 'नया स्टॉक आइटम';
+
+  @override
+  String get stockNewTitle => 'आइटम का नाम';
+
+  @override
+  String get stockNext => 'आगे';
+
+  @override
+  String get stockUnitTitle => 'इकाई';
+
+  @override
+  String get stockUnitQuestion => 'यह आइटम कैसे गिना जाता है?';
+
+  @override
+  String get stockUnitPiece => 'पीस';
+
+  @override
+  String get stockUnitPieceHelp => 'रोटी, कैन, बोतलें';
+
+  @override
+  String get stockUnitKg => 'किलोग्राम';
+
+  @override
+  String get stockUnitKgHelp => 'मीट, सलाद, चावल (रेसिपी g में)';
+
+  @override
+  String get stockUnitLiter => 'लीटर';
+
+  @override
+  String get stockUnitLiterHelp => 'सॉस, तेल (रेसिपी ml में)';
+
+  @override
+  String get stockSymbolPiece => 'पीस';
+
+  @override
+  String get stockEmptyTitle => 'अभी कोई स्टॉक आइटम नहीं';
+
+  @override
+  String get stockEmptyBody =>
+      'सामग्री और ड्रिंक्स जोड़ें। फिर हर बिक्री रेसिपी के हिसाब से उन्हें घटाती है।';
+
+  @override
+  String get stockStatusEmpty => 'खत्म';
+
+  @override
+  String get stockStatusLow => 'कम है';
+
+  @override
+  String get stockDelivery => 'डिलीवरी';
+
+  @override
+  String get stockCounted => 'गिना गया';
+
+  @override
+  String get stockWaste => 'फेंका गया';
+
+  @override
+  String get stockEntryDelivery => 'कितना आया?';
+
+  @override
+  String get stockEntryCount => 'कितना है?';
+
+  @override
+  String get stockEntryWaste => 'कितना गया?';
+
+  @override
+  String stockCountHelp(String amount) {
+    return 'अब तक: $amount';
+  }
+
+  @override
+  String get stockMin => 'न्यूनतम स्टॉक';
+
+  @override
+  String get stockMinHelp =>
+      'स्टॉक इससे कम हो तो आइटम खरीदारी की लिस्ट में आ जाता है।';
+
+  @override
+  String get stockTarget => 'यहाँ तक भरें';
+
+  @override
+  String get stockTargetHelp =>
+      'खरीदारी के बाद इतना होना चाहिए। खाली हो तो न्यूनतम स्टॉक का दोगुना।';
+
+  @override
+  String get stockPack => 'पैक साइज़';
+
+  @override
+  String get stockPackHelp =>
+      'एक क्रेट या पैक में इतना होता है। खरीदारी की लिस्ट पूरे पैक तक राउंड करती है।';
+
+  @override
+  String get stockNotSet => 'सेट नहीं';
+
+  @override
+  String get stockUnitLocked => 'पहली एंट्री के बाद इकाई बदली नहीं जा सकती।';
+
+  @override
+  String get stockUsedIn => 'इसमें इस्तेमाल';
+
+  @override
+  String get stockUsedNowhere => 'अभी किसी रेसिपी में नहीं।';
+
+  @override
+  String get stockRemove => 'आइटम हटाएँ';
+
+  @override
+  String stockRemoved(String name) {
+    return '$name हटाया गया।';
+  }
+
+  @override
+  String get stockRename => 'नाम बदलें';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name: $amount डिलीवर हुआ।';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name: $amount गिना गया।';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name: $amount फेंका गया।';
+  }
+
+  @override
+  String get stockShoppingEmpty => 'सब कुछ है।';
+
+  @override
+  String get stockShoppingEmptyBody => 'कुछ भी न्यूनतम स्टॉक से कम नहीं है।';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return 'मौजूद $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return 'खरीदें: $amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => 'मात्रा तय करें';
+
+  @override
+  String get stockDelivered => 'आ गया';
+
+  @override
+  String get stockPrint => 'खरीदारी की लिस्ट प्रिंट करें';
+
+  @override
+  String get stockPrinted => 'खरीदारी की लिस्ट प्रिंट हुई।';
+
+  @override
+  String get stockRecipeOptions => 'विकल्प';
+
+  @override
+  String get stockRecipeNone => 'कोई रेसिपी नहीं';
+
+  @override
+  String get stockRecipeNothing => 'यहाँ कुछ नहीं';
+
+  @override
+  String get stockRecipeNothingBody => 'आइटम, आइटम सेक्शन में जोड़ें।';
+
+  @override
+  String get stockCountSelf => 'खुद गिना जाए';
+
+  @override
+  String get stockCountSelfHelp =>
+      'ड्रिंक्स के लिए: हर बिका पीस 1 पीस घटाता है।';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return 'पूरी कैटेगरी खुद गिनी जाए ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count स्टॉक आइटम जोड़े गए।',
+      one: '$count स्टॉक आइटम जोड़ा गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => 'हर बिक्री पर घटाया जाता है।';
+
+  @override
+  String get stockRecipeOptionHint => 'यह विकल्प चुनने पर घटाया जाता है।';
+
+  @override
+  String get stockAddIngredient => 'सामग्री जोड़ें';
+
+  @override
+  String get stockPickTitle => 'कौन सा आइटम?';
+
+  @override
+  String get stockPickEmpty => 'सभी आइटम पहले से रेसिपी में हैं।';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return '$name के हर हिस्से में मात्रा';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return '$name हटाएँ';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return '$name रेसिपी से हटाया गया।';
+  }
 }

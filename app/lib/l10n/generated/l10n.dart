@@ -5827,6 +5827,414 @@ abstract class L10n {
   /// In de, this message translates to:
   /// **'Kassa Gastro Version {version}'**
   String settingsVersionGastro(String version);
+
+  /// Bereich Lager (Reiter oben und Titel).
+  ///
+  /// In de, this message translates to:
+  /// **'Lager'**
+  String get stockTitle;
+
+  /// Ansicht: alle Waren mit ihrem Bestand.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand'**
+  String get stockViewStock;
+
+  /// Ansicht: Waren, die nachgekauft werden müssen.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachkaufen'**
+  String get stockViewShopping;
+
+  /// Ansicht Nachkaufen mit der Zahl der Waren, die unter dem Mindestbestand liegen.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachkaufen ({count})'**
+  String stockViewShoppingCount(int count);
+
+  /// Ansicht: welche Waren ein Artikel oder eine Auswahl verbraucht.
+  ///
+  /// In de, this message translates to:
+  /// **'Rezepte'**
+  String get stockViewRecipes;
+
+  /// Taste: eine neue Ware (Zutat oder Getränk) im Lager anlegen.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Ware'**
+  String get stockNew;
+
+  /// Überschrift beim Eingeben des Namens einer neuen Ware.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Ware'**
+  String get stockNewTitle;
+
+  /// Taste: weiter zum nächsten Schritt.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get stockNext;
+
+  /// Überschrift: die Einheit, in der die Ware gezählt wird.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit'**
+  String get stockUnitTitle;
+
+  /// Frage beim Anlegen einer Ware.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie wird die Ware gezählt?'**
+  String get stockUnitQuestion;
+
+  /// Einheit Stück.
+  ///
+  /// In de, this message translates to:
+  /// **'Stück'**
+  String get stockUnitPiece;
+
+  /// Beispiele für Waren, die in Stück gezählt werden.
+  ///
+  /// In de, this message translates to:
+  /// **'Fladenbrot, Dosen, Flaschen'**
+  String get stockUnitPieceHelp;
+
+  /// Einheit Kilogramm.
+  ///
+  /// In de, this message translates to:
+  /// **'Kilogramm'**
+  String get stockUnitKg;
+
+  /// Beispiele für Waren in Kilogramm; im Rezept steht die Menge in Gramm.
+  ///
+  /// In de, this message translates to:
+  /// **'Fleisch, Salat, Reis (Rezept in g)'**
+  String get stockUnitKgHelp;
+
+  /// Einheit Liter.
+  ///
+  /// In de, this message translates to:
+  /// **'Liter'**
+  String get stockUnitLiter;
+
+  /// Beispiele für Waren in Liter; im Rezept steht die Menge in Milliliter.
+  ///
+  /// In de, this message translates to:
+  /// **'Soße, Öl (Rezept in ml)'**
+  String get stockUnitLiterHelp;
+
+  /// Kurzes Zeichen für Stück hinter einer Zahl, z. B. "24 Stk.".
+  ///
+  /// In de, this message translates to:
+  /// **'Stk.'**
+  String get stockSymbolPiece;
+
+  /// Lager ist noch leer.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Waren'**
+  String get stockEmptyTitle;
+
+  /// Erklärung, wenn das Lager leer ist.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab.'**
+  String get stockEmptyBody;
+
+  /// Schild: Bestand ist null oder weniger.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer'**
+  String get stockStatusEmpty;
+
+  /// Schild: Bestand liegt unter dem Mindestbestand.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachkaufen'**
+  String get stockStatusLow;
+
+  /// Taste: eine Lieferung buchen (Bestand kommt dazu).
+  ///
+  /// In de, this message translates to:
+  /// **'Lieferung'**
+  String get stockDelivery;
+
+  /// Taste: gezählten Bestand eintragen.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählt'**
+  String get stockCounted;
+
+  /// Taste: Verlust buchen (weggeworfen, verdorben).
+  ///
+  /// In de, this message translates to:
+  /// **'Weggeworfen'**
+  String get stockWaste;
+
+  /// Frage beim Eintragen einer Lieferung.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie viel kam dazu?'**
+  String get stockEntryDelivery;
+
+  /// Frage beim Zählen des Bestands.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie viel ist da?'**
+  String get stockEntryCount;
+
+  /// Frage beim Buchen eines Verlusts.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie viel ist weg?'**
+  String get stockEntryWaste;
+
+  /// Hinweis beim Zählen: so viel zeigt die Kassa bisher an.
+  ///
+  /// In de, this message translates to:
+  /// **'Bisher: {amount}'**
+  String stockCountHelp(String amount);
+
+  /// Grenze: darunter kommt die Ware auf die Einkaufsliste.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestbestand'**
+  String get stockMin;
+
+  /// Erklärung zum Mindestbestand.
+  ///
+  /// In de, this message translates to:
+  /// **'Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste.'**
+  String get stockMinHelp;
+
+  /// Menge, bis zu der nachgekauft wird.
+  ///
+  /// In de, this message translates to:
+  /// **'Auffüllen bis'**
+  String get stockTarget;
+
+  /// Erklärung zu Auffüllen bis.
+  ///
+  /// In de, this message translates to:
+  /// **'So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand.'**
+  String get stockTargetHelp;
+
+  /// Gebinde: so viel kommt in einer Packung oder Kiste.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebinde'**
+  String get stockPack;
+
+  /// Erklärung zum Gebinde.
+  ///
+  /// In de, this message translates to:
+  /// **'So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf.'**
+  String get stockPackHelp;
+
+  /// Wert ist nicht festgelegt.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gesetzt'**
+  String get stockNotSet;
+
+  /// Hinweis: nach der ersten Buchung lässt sich die Einheit nicht mehr ändern.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern.'**
+  String get stockUnitLocked;
+
+  /// Überschrift: in welchen Artikeln und Auswahlen die Ware steckt.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendet in'**
+  String get stockUsedIn;
+
+  /// Die Ware steckt noch in keinem Rezept.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch in keinem Rezept.'**
+  String get stockUsedNowhere;
+
+  /// Taste: Ware aus dem Lager entfernen.
+  ///
+  /// In de, this message translates to:
+  /// **'Ware entfernen'**
+  String get stockRemove;
+
+  /// Meldung nach dem Entfernen einer Ware (mit Rückgängig).
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernt.'**
+  String stockRemoved(String name);
+
+  /// Taste und Überschrift: Namen der Ware ändern.
+  ///
+  /// In de, this message translates to:
+  /// **'Name ändern'**
+  String get stockRename;
+
+  /// Meldung nach einer Lieferung (mit Rückgängig).
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {amount} geliefert.'**
+  String stockDeliveredToast(String name, String amount);
+
+  /// Meldung nach dem Zählen (mit Rückgängig).
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {amount} gezählt.'**
+  String stockCountedToast(String name, String amount);
+
+  /// Meldung nach einem Verlust (mit Rückgängig).
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {amount} weggeworfen.'**
+  String stockWasteToast(String name, String amount);
+
+  /// Einkaufsliste ist leer.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles da.'**
+  String get stockShoppingEmpty;
+
+  /// Erklärung bei leerer Einkaufsliste.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts liegt unter dem Mindestbestand.'**
+  String get stockShoppingEmptyBody;
+
+  /// Zeile auf der Einkaufsliste: aktueller Bestand.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand {amount}'**
+  String stockShoppingStock(String amount);
+
+  /// Zeile auf der Einkaufsliste: so viel kaufen.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaufen: {amount}'**
+  String stockShoppingBuy(String amount);
+
+  /// Auf der Einkaufsliste: es ist kein Mindestbestand oder Gebinde gesetzt.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge festlegen'**
+  String get stockShoppingNoAmount;
+
+  /// Taste auf der Einkaufsliste: der Einkauf ist da, Menge wird dazugebucht.
+  ///
+  /// In de, this message translates to:
+  /// **'Geliefert'**
+  String get stockDelivered;
+
+  /// Taste: Einkaufsliste am Bondrucker drucken.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkaufsliste drucken'**
+  String get stockPrint;
+
+  /// Meldung: Einkaufsliste wurde gedruckt.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkaufsliste gedruckt.'**
+  String get stockPrinted;
+
+  /// Eintrag in der Leiste: Auswahl und Extras (Optionen) statt einer Kategorie.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl'**
+  String get stockRecipeOptions;
+
+  /// Artikel ohne Rezept.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Rezept'**
+  String get stockRecipeNone;
+
+  /// Diese Kategorie hat keine Einträge.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts hier'**
+  String get stockRecipeNothing;
+
+  /// Erklärung bei leerer Kategorie in den Rezepten.
+  ///
+  /// In de, this message translates to:
+  /// **'Artikel legst du im Bereich Artikel an.'**
+  String get stockRecipeNothingBody;
+
+  /// Taste: der Artikel ist selbst eine Ware (Getränk), jedes verkaufte Stück zieht 1 Stück ab.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählt sich selbst'**
+  String get stockCountSelf;
+
+  /// Erklärung zu Zählt sich selbst.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Getränke: jedes verkaufte Stück zieht 1 Stück ab.'**
+  String get stockCountSelfHelp;
+
+  /// Taste: alle Artikel dieser Kategorie ohne Rezept zählen sich selbst (Zahl der Artikel).
+  ///
+  /// In de, this message translates to:
+  /// **'Ganze Kategorie zählt sich selbst ({count})'**
+  String stockCountSelfCategory(int count);
+
+  /// Meldung: so viele Waren wurden für Zählt sich selbst angelegt.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}}'**
+  String stockCountSelfDone(int count);
+
+  /// Erklärung über dem Rezept eines Artikels.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird bei jedem Verkauf abgezogen.'**
+  String get stockRecipeItemHint;
+
+  /// Erklärung über dem Rezept einer Auswahl (Option).
+  ///
+  /// In de, this message translates to:
+  /// **'Wird abgezogen, wenn diese Auswahl gewählt ist.'**
+  String get stockRecipeOptionHint;
+
+  /// Taste: eine Ware zum Rezept hinzufügen.
+  ///
+  /// In de, this message translates to:
+  /// **'Zutat hinzufügen'**
+  String get stockAddIngredient;
+
+  /// Überschrift: Ware für das Rezept wählen.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Ware?'**
+  String get stockPickTitle;
+
+  /// Alle Waren stecken schon im Rezept.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Waren sind schon im Rezept.'**
+  String get stockPickEmpty;
+
+  /// Frage: wie viel von der Ware braucht eine Portion dieses Artikels.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge je Portion von {name}'**
+  String stockEntryRecipe(String name);
+
+  /// Taste (für Vorlesen): Zutat aus dem Rezept entfernen.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernen'**
+  String stockIngredientRemove(String name);
+
+  /// Meldung nach dem Entfernen einer Zutat (mit Rückgängig).
+  ///
+  /// In de, this message translates to:
+  /// **'{name} aus dem Rezept entfernt.'**
+  String stockIngredientRemoved(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

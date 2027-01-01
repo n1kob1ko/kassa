@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Chinesisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, other{{count} 个订单未结}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | 打开 | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | 返回收银 | Sonstiges: `openOrdersBack` |
+| Lager | 库存 | Sonstiges: `stockTitle` |
+| Bestand | 现有库存 | Sonstiges: `stockViewStock` |
+| Nachkaufen | 需补货 | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | 需补货 ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | 配方 | Sonstiges: `stockViewRecipes` |
+| Neue Ware | 新增库存品 | Sonstiges: `stockNew` |
+| Name der Ware | 库存品名称 | Sonstiges: `stockNewTitle` |
+| Weiter | 下一步 | Sonstiges: `stockNext` |
+| Einheit | 单位 | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | 这个库存品怎么计量？ | Sonstiges: `stockUnitQuestion` |
+| Stück | 个 | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | 饼、罐装、瓶装 | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | 千克 | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | 肉、生菜、米饭（配方用克） | Sonstiges: `stockUnitKgHelp` |
+| Liter | 升 | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | 酱汁、油（配方用毫升） | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | 个 | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | 还没有库存品 | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | 添加食材和饮料。之后每次销售都会按配方扣减。 | Sonstiges: `stockEmptyBody` |
+| Leer | 已用完 | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | 需补货 | Sonstiges: `stockStatusLow` |
+| Lieferung | 进货 | Sonstiges: `stockDelivery` |
+| Gezählt | 盘点 | Sonstiges: `stockCounted` |
+| Weggeworfen | 报损 | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | 进了多少？ | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | 现在有多少？ | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | 损耗了多少？ | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | 目前：{amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | 最低库存 | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | 低于此数量时，该库存品会出现在采购清单上。 | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | 补货至 | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | 采购后应有的数量。不填时为最低库存的两倍。 | Sonstiges: `stockTargetHelp` |
+| Gebinde | 包装规格 | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | 一箱或一包里的数量。采购清单会向上取整到整包。 | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | 未设置 | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | 第一次记账后就不能再改单位了。 | Sonstiges: `stockUnitLocked` |
+| Verwendet in | 用于 | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | 还没有用在任何配方里。 | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | 移除库存品 | Sonstiges: `stockRemove` |
+| {name} entfernt. | 已移除{name}。 | Sonstiges: `stockRemoved` |
+| Name ändern | 改名 | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}：进货 {amount}。 | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}：盘点为 {amount}。 | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}：报损 {amount}。 | Sonstiges: `stockWasteToast` |
+| Alles da. | 库存充足。 | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | 没有低于最低库存的库存品。 | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | 现有 {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | 采购：{amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | 设置数量 | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | 已到货 | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | 打印采购清单 | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | 采购清单已打印。 | Sonstiges: `stockPrinted` |
+| Auswahl | 选项 | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | 无配方 | Sonstiges: `stockRecipeNone` |
+| Nichts hier | 这里没有内容 | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | 请在商品区域添加商品。 | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | 按件计库存 | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | 适用于饮料：每卖出一件就扣减 1 件。 | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | 整个分类按件计库存 ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, other{已添加 {count} 个库存品。}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | 每次销售都会扣减。 | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | 选择此选项时扣减。 | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | 添加食材 | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | 选择哪个库存品？ | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | 所有库存品都已在配方里。 | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | 每份{name}的用量 | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | 移除{name} | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | 已从配方中移除{name}。 | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | 正在打印… | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | 样张已打印。 | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | 未设置小票打印机。不会打印厨房单。 | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss 版本 {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro 版本 {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

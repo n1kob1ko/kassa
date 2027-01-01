@@ -3469,4 +3469,247 @@ class L10nHr extends L10n {
   String settingsVersionGastro(String version) {
     return 'Kassa Gastro verzija $version';
   }
+
+  @override
+  String get stockTitle => 'Skladište';
+
+  @override
+  String get stockViewStock => 'Stanje';
+
+  @override
+  String get stockViewShopping => 'Za nabavu';
+
+  @override
+  String stockViewShoppingCount(int count) {
+    return 'Za nabavu ($count)';
+  }
+
+  @override
+  String get stockViewRecipes => 'Recepti';
+
+  @override
+  String get stockNew => 'Nova roba';
+
+  @override
+  String get stockNewTitle => 'Naziv robe';
+
+  @override
+  String get stockNext => 'Dalje';
+
+  @override
+  String get stockUnitTitle => 'Jedinica';
+
+  @override
+  String get stockUnitQuestion => 'Kako se ova roba broji?';
+
+  @override
+  String get stockUnitPiece => 'Komad';
+
+  @override
+  String get stockUnitPieceHelp => 'Lepinje, limenke, boce';
+
+  @override
+  String get stockUnitKg => 'Kilogram';
+
+  @override
+  String get stockUnitKgHelp => 'Meso, salata, riža (recept u g)';
+
+  @override
+  String get stockUnitLiter => 'Litra';
+
+  @override
+  String get stockUnitLiterHelp => 'Umak, ulje (recept u ml)';
+
+  @override
+  String get stockSymbolPiece => 'kom.';
+
+  @override
+  String get stockEmptyTitle => 'Još nema robe';
+
+  @override
+  String get stockEmptyBody =>
+      'Dodaj sastojke i pića. Svaka prodaja ih zatim skida po receptu.';
+
+  @override
+  String get stockStatusEmpty => 'Nema';
+
+  @override
+  String get stockStatusLow => 'Nabaviti';
+
+  @override
+  String get stockDelivery => 'Isporuka';
+
+  @override
+  String get stockCounted => 'Prebrojano';
+
+  @override
+  String get stockWaste => 'Bačeno';
+
+  @override
+  String get stockEntryDelivery => 'Koliko je stiglo?';
+
+  @override
+  String get stockEntryCount => 'Koliko ima?';
+
+  @override
+  String get stockEntryWaste => 'Koliko je otišlo?';
+
+  @override
+  String stockCountHelp(String amount) {
+    return 'Dosad: $amount';
+  }
+
+  @override
+  String get stockMin => 'Minimalno stanje';
+
+  @override
+  String get stockMinHelp =>
+      'Ako stanje padne ispod toga, roba ide na popis za kupnju.';
+
+  @override
+  String get stockTarget => 'Nadopuni do';
+
+  @override
+  String get stockTargetHelp =>
+      'Toliko treba biti nakon kupnje. Bez unosa: dvostruko od minimalnog stanja.';
+
+  @override
+  String get stockPack => 'Pakiranje';
+
+  @override
+  String get stockPackHelp =>
+      'Toliko je u jednoj gajbi ili pakiranju. Popis zaokružuje na cijela pakiranja.';
+
+  @override
+  String get stockNotSet => 'Nije postavljeno';
+
+  @override
+  String get stockUnitLocked =>
+      'Jedinica se nakon prvog knjiženja više ne može mijenjati.';
+
+  @override
+  String get stockUsedIn => 'Koristi se u';
+
+  @override
+  String get stockUsedNowhere => 'Još nije ni u jednom receptu.';
+
+  @override
+  String get stockRemove => 'Ukloni robu';
+
+  @override
+  String stockRemoved(String name) {
+    return '$name je uklonjen.';
+  }
+
+  @override
+  String get stockRename => 'Promijeni naziv';
+
+  @override
+  String stockDeliveredToast(String name, String amount) {
+    return '$name: isporučeno $amount.';
+  }
+
+  @override
+  String stockCountedToast(String name, String amount) {
+    return '$name: prebrojano $amount.';
+  }
+
+  @override
+  String stockWasteToast(String name, String amount) {
+    return '$name: bačeno $amount.';
+  }
+
+  @override
+  String get stockShoppingEmpty => 'Sve je tu.';
+
+  @override
+  String get stockShoppingEmptyBody => 'Ništa nije ispod minimalnog stanja.';
+
+  @override
+  String stockShoppingStock(String amount) {
+    return 'Stanje $amount';
+  }
+
+  @override
+  String stockShoppingBuy(String amount) {
+    return 'Kupiti: $amount';
+  }
+
+  @override
+  String get stockShoppingNoAmount => 'Odredi količinu';
+
+  @override
+  String get stockDelivered => 'Stiglo';
+
+  @override
+  String get stockPrint => 'Ispiši popis za kupnju';
+
+  @override
+  String get stockPrinted => 'Popis za kupnju je ispisan.';
+
+  @override
+  String get stockRecipeOptions => 'Izbor';
+
+  @override
+  String get stockRecipeNone => 'Bez recepta';
+
+  @override
+  String get stockRecipeNothing => 'Ovdje nema ničega';
+
+  @override
+  String get stockRecipeNothingBody => 'Artikle dodaješ u dijelu Artikli.';
+
+  @override
+  String get stockCountSelf => 'Broji se sam';
+
+  @override
+  String get stockCountSelfHelp =>
+      'Za pića: svaki prodani komad skida 1 komad.';
+
+  @override
+  String stockCountSelfCategory(int count) {
+    return 'Cijela kategorija se broji sama ($count)';
+  }
+
+  @override
+  String stockCountSelfDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $count roba.',
+      few: 'Dodane $count robe.',
+      one: 'Dodana $count roba.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockRecipeItemHint => 'Skida se pri svakoj prodaji.';
+
+  @override
+  String get stockRecipeOptionHint => 'Skida se kada je ovaj izbor odabran.';
+
+  @override
+  String get stockAddIngredient => 'Dodaj sastojak';
+
+  @override
+  String get stockPickTitle => 'Koja roba?';
+
+  @override
+  String get stockPickEmpty => 'Sva roba je već u receptu.';
+
+  @override
+  String stockEntryRecipe(String name) {
+    return 'Količina po porciji za $name';
+  }
+
+  @override
+  String stockIngredientRemove(String name) {
+    return 'Ukloni $name';
+  }
+
+  @override
+  String stockIngredientRemoved(String name) {
+    return '$name je uklonjen iz recepta.';
+  }
 }

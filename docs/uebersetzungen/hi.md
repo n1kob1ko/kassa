@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Hindi zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Hindi zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} ऑर्डर खुला है} other{{count} ऑर्डर खुले हैं}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | खोलें | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | बिलिंग पर वापस | Sonstiges: `openOrdersBack` |
+| Lager | स्टॉक | Sonstiges: `stockTitle` |
+| Bestand | मौजूदा स्टॉक | Sonstiges: `stockViewStock` |
+| Nachkaufen | फिर से खरीदें | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | फिर से खरीदें ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | रेसिपी | Sonstiges: `stockViewRecipes` |
+| Neue Ware | नया स्टॉक आइटम | Sonstiges: `stockNew` |
+| Name der Ware | आइटम का नाम | Sonstiges: `stockNewTitle` |
+| Weiter | आगे | Sonstiges: `stockNext` |
+| Einheit | इकाई | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | यह आइटम कैसे गिना जाता है? | Sonstiges: `stockUnitQuestion` |
+| Stück | पीस | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | रोटी, कैन, बोतलें | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | किलोग्राम | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | मीट, सलाद, चावल (रेसिपी g में) | Sonstiges: `stockUnitKgHelp` |
+| Liter | लीटर | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | सॉस, तेल (रेसिपी ml में) | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | पीस | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | अभी कोई स्टॉक आइटम नहीं | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | सामग्री और ड्रिंक्स जोड़ें। फिर हर बिक्री रेसिपी के हिसाब से उन्हें घटाती है। | Sonstiges: `stockEmptyBody` |
+| Leer | खत्म | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | कम है | Sonstiges: `stockStatusLow` |
+| Lieferung | डिलीवरी | Sonstiges: `stockDelivery` |
+| Gezählt | गिना गया | Sonstiges: `stockCounted` |
+| Weggeworfen | फेंका गया | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | कितना आया? | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | कितना है? | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | कितना गया? | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | अब तक: {amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | न्यूनतम स्टॉक | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | स्टॉक इससे कम हो तो आइटम खरीदारी की लिस्ट में आ जाता है। | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | यहाँ तक भरें | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | खरीदारी के बाद इतना होना चाहिए। खाली हो तो न्यूनतम स्टॉक का दोगुना। | Sonstiges: `stockTargetHelp` |
+| Gebinde | पैक साइज़ | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | एक क्रेट या पैक में इतना होता है। खरीदारी की लिस्ट पूरे पैक तक राउंड करती है। | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | सेट नहीं | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | पहली एंट्री के बाद इकाई बदली नहीं जा सकती। | Sonstiges: `stockUnitLocked` |
+| Verwendet in | इसमें इस्तेमाल | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | अभी किसी रेसिपी में नहीं। | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | आइटम हटाएँ | Sonstiges: `stockRemove` |
+| {name} entfernt. | {name} हटाया गया। | Sonstiges: `stockRemoved` |
+| Name ändern | नाम बदलें | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}: {amount} डिलीवर हुआ। | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}: {amount} गिना गया। | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}: {amount} फेंका गया। | Sonstiges: `stockWasteToast` |
+| Alles da. | सब कुछ है। | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | कुछ भी न्यूनतम स्टॉक से कम नहीं है। | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | मौजूद {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | खरीदें: {amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | मात्रा तय करें | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | आ गया | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | खरीदारी की लिस्ट प्रिंट करें | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | खरीदारी की लिस्ट प्रिंट हुई। | Sonstiges: `stockPrinted` |
+| Auswahl | विकल्प | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | कोई रेसिपी नहीं | Sonstiges: `stockRecipeNone` |
+| Nichts hier | यहाँ कुछ नहीं | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | आइटम, आइटम सेक्शन में जोड़ें। | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | खुद गिना जाए | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | ड्रिंक्स के लिए: हर बिका पीस 1 पीस घटाता है। | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | पूरी कैटेगरी खुद गिनी जाए ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, one{{count} स्टॉक आइटम जोड़ा गया।} other{{count} स्टॉक आइटम जोड़े गए।}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | हर बिक्री पर घटाया जाता है। | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | यह विकल्प चुनने पर घटाया जाता है। | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | सामग्री जोड़ें | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | कौन सा आइटम? | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | सभी आइटम पहले से रेसिपी में हैं। | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | {name} के हर हिस्से में मात्रा | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | {name} हटाएँ | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | {name} रेसिपी से हटाया गया। | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | प्रिंट हो रहा है … | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | टेस्ट प्रिंट हुआ। | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | कोई बिल प्रिंटर सेट नहीं है। रसोई पर्ची नहीं छपेगी। | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss वर्शन {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro वर्शन {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

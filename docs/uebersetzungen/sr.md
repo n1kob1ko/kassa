@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von app/tool/l10n_review.dart aus den ARB-Dateien. Nicht von Hand ändern. -->
 
-Hier stehen alle 950 Texte, die die Kassa auf Serbisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
+Hier stehen alle 1020 Texte, die die Kassa auf Serbisch zeigt: links Deutsch, in der Mitte die Übersetzung, rechts, wo der Text steht. Ist etwas falsch, schreib den Eintrag aus "Wo" und den richtigen Text dazu. Besonders wichtig ist der Abschnitt "Unsicher" am Ende.
 
 Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bleiben genau so stehen. Manche Texte haben mehrere Formen, je nach Anzahl: bitte jede Form ansehen.
 
@@ -492,6 +492,74 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | {count, plural, one{{count} Bestellung ist offen} other{{count} Bestellungen sind offen}} | {count, plural, one{{count} porudžbina je otvorena} few{{count} porudžbine su otvorene} other{{count} porudžbina je otvoreno}} | Sonstiges: `openOrdersNotice` |
 | Öffnen | Otvori | Sonstiges: `openOrdersOpen` |
 | Zurück zur Kassa | Nazad na kasu | Sonstiges: `openOrdersBack` |
+| Lager | Magacin | Sonstiges: `stockTitle` |
+| Bestand | Stanje | Sonstiges: `stockViewStock` |
+| Nachkaufen | Za nabavku | Sonstiges: `stockViewShopping` |
+| Nachkaufen ({count}) | Za nabavku ({count}) | Sonstiges: `stockViewShoppingCount` |
+| Rezepte | Recepti | Sonstiges: `stockViewRecipes` |
+| Neue Ware | Nova roba | Sonstiges: `stockNew` |
+| Name der Ware | Naziv robe | Sonstiges: `stockNewTitle` |
+| Weiter | Dalje | Sonstiges: `stockNext` |
+| Einheit | Jedinica | Sonstiges: `stockUnitTitle` |
+| Wie wird die Ware gezählt? | Kako se ova roba broji? | Sonstiges: `stockUnitQuestion` |
+| Stück | Komad | Sonstiges: `stockUnitPiece` |
+| Fladenbrot, Dosen, Flaschen | Lepinje, limenke, flaše | Sonstiges: `stockUnitPieceHelp` |
+| Kilogramm | Kilogram | Sonstiges: `stockUnitKg` |
+| Fleisch, Salat, Reis (Rezept in g) | Meso, salata, pirinač (recept u g) | Sonstiges: `stockUnitKgHelp` |
+| Liter | Litar | Sonstiges: `stockUnitLiter` |
+| Soße, Öl (Rezept in ml) | Sos, ulje (recept u ml) | Sonstiges: `stockUnitLiterHelp` |
+| Stk. | kom. | Sonstiges: `stockSymbolPiece` |
+| Noch keine Waren | Još nema robe | Sonstiges: `stockEmptyTitle` |
+| Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab. | Dodaj sastojke i pića. Svaka prodaja ih onda skida po receptu. | Sonstiges: `stockEmptyBody` |
+| Leer | Nema | Sonstiges: `stockStatusEmpty` |
+| Nachkaufen | Nabaviti | Sonstiges: `stockStatusLow` |
+| Lieferung | Isporuka | Sonstiges: `stockDelivery` |
+| Gezählt | Prebrojano | Sonstiges: `stockCounted` |
+| Weggeworfen | Bačeno | Sonstiges: `stockWaste` |
+| Wie viel kam dazu? | Koliko je stiglo? | Sonstiges: `stockEntryDelivery` |
+| Wie viel ist da? | Koliko ima? | Sonstiges: `stockEntryCount` |
+| Wie viel ist weg? | Koliko je otišlo? | Sonstiges: `stockEntryWaste` |
+| Bisher: {amount} | Do sada: {amount} | Sonstiges: `stockCountHelp` |
+| Mindestbestand | Minimalno stanje | Sonstiges: `stockMin` |
+| Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste. | Ako stanje padne ispod toga, roba ide na spisak za kupovinu. | Sonstiges: `stockMinHelp` |
+| Auffüllen bis | Dopuni do | Sonstiges: `stockTarget` |
+| So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand. | Toliko treba da ima posle kupovine. Bez unosa: duplo od minimalnog stanja. | Sonstiges: `stockTargetHelp` |
+| Gebinde | Pakovanje | Sonstiges: `stockPack` |
+| So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf. | Toliko ima u jednoj gajbi ili pakovanju. Spisak zaokružuje na cela pakovanja. | Sonstiges: `stockPackHelp` |
+| Nicht gesetzt | Nije podešeno | Sonstiges: `stockNotSet` |
+| Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern. | Jedinica se posle prvog knjiženja više ne može menjati. | Sonstiges: `stockUnitLocked` |
+| Verwendet in | Koristi se u | Sonstiges: `stockUsedIn` |
+| Noch in keinem Rezept. | Još nije ni u jednom receptu. | Sonstiges: `stockUsedNowhere` |
+| Ware entfernen | Ukloni robu | Sonstiges: `stockRemove` |
+| {name} entfernt. | {name} je uklonjen. | Sonstiges: `stockRemoved` |
+| Name ändern | Promeni naziv | Sonstiges: `stockRename` |
+| {name}: {amount} geliefert. | {name}: isporučeno {amount}. | Sonstiges: `stockDeliveredToast` |
+| {name}: {amount} gezählt. | {name}: prebrojano {amount}. | Sonstiges: `stockCountedToast` |
+| {name}: {amount} weggeworfen. | {name}: bačeno {amount}. | Sonstiges: `stockWasteToast` |
+| Alles da. | Sve je tu. | Sonstiges: `stockShoppingEmpty` |
+| Nichts liegt unter dem Mindestbestand. | Ništa nije ispod minimalnog stanja. | Sonstiges: `stockShoppingEmptyBody` |
+| Bestand {amount} | Stanje {amount} | Sonstiges: `stockShoppingStock` |
+| Kaufen: {amount} | Kupiti: {amount} | Sonstiges: `stockShoppingBuy` |
+| Menge festlegen | Odredi količinu | Sonstiges: `stockShoppingNoAmount` |
+| Geliefert | Stiglo | Sonstiges: `stockDelivered` |
+| Einkaufsliste drucken | Štampaj spisak za kupovinu | Sonstiges: `stockPrint` |
+| Einkaufsliste gedruckt. | Spisak za kupovinu je odštampan. | Sonstiges: `stockPrinted` |
+| Auswahl | Izbor | Sonstiges: `stockRecipeOptions` |
+| Kein Rezept | Bez recepta | Sonstiges: `stockRecipeNone` |
+| Nichts hier | Ovde nema ničeg | Sonstiges: `stockRecipeNothing` |
+| Artikel legst du im Bereich Artikel an. | Artikle dodaješ u delu Artikli. | Sonstiges: `stockRecipeNothingBody` |
+| Zählt sich selbst | Broji se sam | Sonstiges: `stockCountSelf` |
+| Für Getränke: jedes verkaufte Stück zieht 1 Stück ab. | Za pića: svaki prodati komad skida 1 komad. | Sonstiges: `stockCountSelfHelp` |
+| Ganze Kategorie zählt sich selbst ({count}) | Cela kategorija se broji sama ({count}) | Sonstiges: `stockCountSelfCategory` |
+| {count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}} | {count, plural, one{Dodata {count} roba.} few{Dodate {count} robe.} other{Dodato {count} roba.}} | Sonstiges: `stockCountSelfDone` |
+| Wird bei jedem Verkauf abgezogen. | Skida se pri svakoj prodaji. | Sonstiges: `stockRecipeItemHint` |
+| Wird abgezogen, wenn diese Auswahl gewählt ist. | Skida se kada je ovaj izbor odabran. | Sonstiges: `stockRecipeOptionHint` |
+| Zutat hinzufügen | Dodaj sastojak | Sonstiges: `stockAddIngredient` |
+| Welche Ware? | Koja roba? | Sonstiges: `stockPickTitle` |
+| Alle Waren sind schon im Rezept. | Sva roba je već u receptu. | Sonstiges: `stockPickEmpty` |
+| Menge je Portion von {name} | Količina po porciji za {name} | Sonstiges: `stockEntryRecipe` |
+| {name} entfernen | Ukloni {name} | Sonstiges: `stockIngredientRemove` |
+| {name} aus dem Rezept entfernt. | {name} je uklonjen iz recepta. | Sonstiges: `stockIngredientRemoved` |
 
 ## Übersicht
 
@@ -716,6 +784,8 @@ Wörter in geschweiften Klammern wie {amount} setzt die Kassa selbst ein; sie bl
 | Druckt … | Štampa se … | Einstellungen: `settingsKitchenSamplePrinting` |
 | Probe gedruckt. | Proba odštampana. | Einstellungen: `settingsKitchenSamplePrinted` |
 | Kein Bondrucker eingerichtet. Es kommt kein Küchenbon. | Štampač računa nije podešen. Kuhinjski bon se neće štampati. | Einstellungen: `settingsKitchenNoReceiptPrinter` |
+| Kassa Imbiss Version {version} | Kassa Imbiss verzija {version} | Einstellungen: `settingsVersionImbiss` |
+| Kassa Gastro Version {version} | Kassa Gastro verzija {version} | Einstellungen: `settingsVersionGastro` |
 
 ## Küchenbon
 

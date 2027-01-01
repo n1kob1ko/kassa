@@ -5001,5 +5001,351 @@
         "type": "String"
       }
     }
+  },
+  "stockTitle": "Lager",
+  "@stockTitle": {
+    "description": "Bereich Lager (Reiter oben und Titel)."
+  },
+  "stockViewStock": "Bestand",
+  "@stockViewStock": {
+    "description": "Ansicht: alle Waren mit ihrem Bestand."
+  },
+  "stockViewShopping": "Nachkaufen",
+  "@stockViewShopping": {
+    "description": "Ansicht: Waren, die nachgekauft werden müssen."
+  },
+  "stockViewShoppingCount": "Nachkaufen ({count})",
+  "@stockViewShoppingCount": {
+    "description": "Ansicht Nachkaufen mit der Zahl der Waren, die unter dem Mindestbestand liegen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockViewRecipes": "Rezepte",
+  "@stockViewRecipes": {
+    "description": "Ansicht: welche Waren ein Artikel oder eine Auswahl verbraucht."
+  },
+  "stockNew": "Neue Ware",
+  "@stockNew": {
+    "description": "Taste: eine neue Ware (Zutat oder Getränk) im Lager anlegen."
+  },
+  "stockNewTitle": "Name der Ware",
+  "@stockNewTitle": {
+    "description": "Überschrift beim Eingeben des Namens einer neuen Ware."
+  },
+  "stockNext": "Weiter",
+  "@stockNext": {
+    "description": "Taste: weiter zum nächsten Schritt."
+  },
+  "stockUnitTitle": "Einheit",
+  "@stockUnitTitle": {
+    "description": "Überschrift: die Einheit, in der die Ware gezählt wird."
+  },
+  "stockUnitQuestion": "Wie wird die Ware gezählt?",
+  "@stockUnitQuestion": {
+    "description": "Frage beim Anlegen einer Ware."
+  },
+  "stockUnitPiece": "Stück",
+  "@stockUnitPiece": {
+    "description": "Einheit Stück."
+  },
+  "stockUnitPieceHelp": "Fladenbrot, Dosen, Flaschen",
+  "@stockUnitPieceHelp": {
+    "description": "Beispiele für Waren, die in Stück gezählt werden."
+  },
+  "stockUnitKg": "Kilogramm",
+  "@stockUnitKg": {
+    "description": "Einheit Kilogramm."
+  },
+  "stockUnitKgHelp": "Fleisch, Salat, Reis (Rezept in g)",
+  "@stockUnitKgHelp": {
+    "description": "Beispiele für Waren in Kilogramm; im Rezept steht die Menge in Gramm."
+  },
+  "stockUnitLiter": "Liter",
+  "@stockUnitLiter": {
+    "description": "Einheit Liter."
+  },
+  "stockUnitLiterHelp": "Soße, Öl (Rezept in ml)",
+  "@stockUnitLiterHelp": {
+    "description": "Beispiele für Waren in Liter; im Rezept steht die Menge in Milliliter."
+  },
+  "stockSymbolPiece": "Stk.",
+  "@stockSymbolPiece": {
+    "description": "Kurzes Zeichen für Stück hinter einer Zahl, z. B. \"24 Stk.\"."
+  },
+  "stockEmptyTitle": "Noch keine Waren",
+  "@stockEmptyTitle": {
+    "description": "Lager ist noch leer."
+  },
+  "stockEmptyBody": "Lege Zutaten und Getränke an. Jeder Verkauf zieht sie dann nach Rezept ab.",
+  "@stockEmptyBody": {
+    "description": "Erklärung, wenn das Lager leer ist."
+  },
+  "stockStatusEmpty": "Leer",
+  "@stockStatusEmpty": {
+    "description": "Schild: Bestand ist null oder weniger."
+  },
+  "stockStatusLow": "Nachkaufen",
+  "@stockStatusLow": {
+    "description": "Schild: Bestand liegt unter dem Mindestbestand."
+  },
+  "stockDelivery": "Lieferung",
+  "@stockDelivery": {
+    "description": "Taste: eine Lieferung buchen (Bestand kommt dazu)."
+  },
+  "stockCounted": "Gezählt",
+  "@stockCounted": {
+    "description": "Taste: gezählten Bestand eintragen."
+  },
+  "stockWaste": "Weggeworfen",
+  "@stockWaste": {
+    "description": "Taste: Verlust buchen (weggeworfen, verdorben)."
+  },
+  "stockEntryDelivery": "Wie viel kam dazu?",
+  "@stockEntryDelivery": {
+    "description": "Frage beim Eintragen einer Lieferung."
+  },
+  "stockEntryCount": "Wie viel ist da?",
+  "@stockEntryCount": {
+    "description": "Frage beim Zählen des Bestands."
+  },
+  "stockEntryWaste": "Wie viel ist weg?",
+  "@stockEntryWaste": {
+    "description": "Frage beim Buchen eines Verlusts."
+  },
+  "stockCountHelp": "Bisher: {amount}",
+  "@stockCountHelp": {
+    "description": "Hinweis beim Zählen: so viel zeigt die Kassa bisher an.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockMin": "Mindestbestand",
+  "@stockMin": {
+    "description": "Grenze: darunter kommt die Ware auf die Einkaufsliste."
+  },
+  "stockMinHelp": "Liegt der Bestand darunter, kommt die Ware auf die Einkaufsliste.",
+  "@stockMinHelp": {
+    "description": "Erklärung zum Mindestbestand."
+  },
+  "stockTarget": "Auffüllen bis",
+  "@stockTarget": {
+    "description": "Menge, bis zu der nachgekauft wird."
+  },
+  "stockTargetHelp": "So viel soll nach dem Einkauf da sein. Ohne Angabe: das Doppelte vom Mindestbestand.",
+  "@stockTargetHelp": {
+    "description": "Erklärung zu Auffüllen bis."
+  },
+  "stockPack": "Gebinde",
+  "@stockPack": {
+    "description": "Gebinde: so viel kommt in einer Packung oder Kiste."
+  },
+  "stockPackHelp": "So viel ist in einer Kiste oder Packung. Die Einkaufsliste rundet auf ganze Gebinde auf.",
+  "@stockPackHelp": {
+    "description": "Erklärung zum Gebinde."
+  },
+  "stockNotSet": "Nicht gesetzt",
+  "@stockNotSet": {
+    "description": "Wert ist nicht festgelegt."
+  },
+  "stockUnitLocked": "Die Einheit lässt sich nach der ersten Buchung nicht mehr ändern.",
+  "@stockUnitLocked": {
+    "description": "Hinweis: nach der ersten Buchung lässt sich die Einheit nicht mehr ändern."
+  },
+  "stockUsedIn": "Verwendet in",
+  "@stockUsedIn": {
+    "description": "Überschrift: in welchen Artikeln und Auswahlen die Ware steckt."
+  },
+  "stockUsedNowhere": "Noch in keinem Rezept.",
+  "@stockUsedNowhere": {
+    "description": "Die Ware steckt noch in keinem Rezept."
+  },
+  "stockRemove": "Ware entfernen",
+  "@stockRemove": {
+    "description": "Taste: Ware aus dem Lager entfernen."
+  },
+  "stockRemoved": "{name} entfernt.",
+  "@stockRemoved": {
+    "description": "Meldung nach dem Entfernen einer Ware (mit Rückgängig).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockRename": "Name ändern",
+  "@stockRename": {
+    "description": "Taste und Überschrift: Namen der Ware ändern."
+  },
+  "stockDeliveredToast": "{name}: {amount} geliefert.",
+  "@stockDeliveredToast": {
+    "description": "Meldung nach einer Lieferung (mit Rückgängig).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountedToast": "{name}: {amount} gezählt.",
+  "@stockCountedToast": {
+    "description": "Meldung nach dem Zählen (mit Rückgängig).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockWasteToast": "{name}: {amount} weggeworfen.",
+  "@stockWasteToast": {
+    "description": "Meldung nach einem Verlust (mit Rückgängig).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockShoppingEmpty": "Alles da.",
+  "@stockShoppingEmpty": {
+    "description": "Einkaufsliste ist leer."
+  },
+  "stockShoppingEmptyBody": "Nichts liegt unter dem Mindestbestand.",
+  "@stockShoppingEmptyBody": {
+    "description": "Erklärung bei leerer Einkaufsliste."
+  },
+  "stockShoppingStock": "Bestand {amount}",
+  "@stockShoppingStock": {
+    "description": "Zeile auf der Einkaufsliste: aktueller Bestand.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockShoppingBuy": "Kaufen: {amount}",
+  "@stockShoppingBuy": {
+    "description": "Zeile auf der Einkaufsliste: so viel kaufen.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockShoppingNoAmount": "Menge festlegen",
+  "@stockShoppingNoAmount": {
+    "description": "Auf der Einkaufsliste: es ist kein Mindestbestand oder Gebinde gesetzt."
+  },
+  "stockDelivered": "Geliefert",
+  "@stockDelivered": {
+    "description": "Taste auf der Einkaufsliste: der Einkauf ist da, Menge wird dazugebucht."
+  },
+  "stockPrint": "Einkaufsliste drucken",
+  "@stockPrint": {
+    "description": "Taste: Einkaufsliste am Bondrucker drucken."
+  },
+  "stockPrinted": "Einkaufsliste gedruckt.",
+  "@stockPrinted": {
+    "description": "Meldung: Einkaufsliste wurde gedruckt."
+  },
+  "stockRecipeOptions": "Auswahl",
+  "@stockRecipeOptions": {
+    "description": "Eintrag in der Leiste: Auswahl und Extras (Optionen) statt einer Kategorie."
+  },
+  "stockRecipeNone": "Kein Rezept",
+  "@stockRecipeNone": {
+    "description": "Artikel ohne Rezept."
+  },
+  "stockRecipeNothing": "Nichts hier",
+  "@stockRecipeNothing": {
+    "description": "Diese Kategorie hat keine Einträge."
+  },
+  "stockRecipeNothingBody": "Artikel legst du im Bereich Artikel an.",
+  "@stockRecipeNothingBody": {
+    "description": "Erklärung bei leerer Kategorie in den Rezepten."
+  },
+  "stockCountSelf": "Zählt sich selbst",
+  "@stockCountSelf": {
+    "description": "Taste: der Artikel ist selbst eine Ware (Getränk), jedes verkaufte Stück zieht 1 Stück ab."
+  },
+  "stockCountSelfHelp": "Für Getränke: jedes verkaufte Stück zieht 1 Stück ab.",
+  "@stockCountSelfHelp": {
+    "description": "Erklärung zu Zählt sich selbst."
+  },
+  "stockCountSelfCategory": "Ganze Kategorie zählt sich selbst ({count})",
+  "@stockCountSelfCategory": {
+    "description": "Taste: alle Artikel dieser Kategorie ohne Rezept zählen sich selbst (Zahl der Artikel).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockCountSelfDone": "{count, plural, one{1 Ware angelegt.} other{{count} Waren angelegt.}}",
+  "@stockCountSelfDone": {
+    "description": "Meldung: so viele Waren wurden für Zählt sich selbst angelegt.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockRecipeItemHint": "Wird bei jedem Verkauf abgezogen.",
+  "@stockRecipeItemHint": {
+    "description": "Erklärung über dem Rezept eines Artikels."
+  },
+  "stockRecipeOptionHint": "Wird abgezogen, wenn diese Auswahl gewählt ist.",
+  "@stockRecipeOptionHint": {
+    "description": "Erklärung über dem Rezept einer Auswahl (Option)."
+  },
+  "stockAddIngredient": "Zutat hinzufügen",
+  "@stockAddIngredient": {
+    "description": "Taste: eine Ware zum Rezept hinzufügen."
+  },
+  "stockPickTitle": "Welche Ware?",
+  "@stockPickTitle": {
+    "description": "Überschrift: Ware für das Rezept wählen."
+  },
+  "stockPickEmpty": "Alle Waren sind schon im Rezept.",
+  "@stockPickEmpty": {
+    "description": "Alle Waren stecken schon im Rezept."
+  },
+  "stockEntryRecipe": "Menge je Portion von {name}",
+  "@stockEntryRecipe": {
+    "description": "Frage: wie viel von der Ware braucht eine Portion dieses Artikels.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockIngredientRemove": "{name} entfernen",
+  "@stockIngredientRemove": {
+    "description": "Taste (für Vorlesen): Zutat aus dem Rezept entfernen.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stockIngredientRemoved": "{name} aus dem Rezept entfernt.",
+  "@stockIngredientRemoved": {
+    "description": "Meldung nach dem Entfernen einer Zutat (mit Rückgängig).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

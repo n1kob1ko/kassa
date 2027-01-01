@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/edition.dart';
 import '../../data/providers.dart';
 import '../../devices/device_providers.dart';
 import '../../rksv/card/card_facts.dart';
@@ -21,6 +22,7 @@ import '../settings/card_setup_screen.dart' show CardSetupPurpose;
 import '../settings/credentials_screen.dart' show CredentialsRoute;
 import '../settings/settings_screen.dart';
 import '../settings/signature_panel.dart' show ConnectionCheckOpening;
+import '../stock/stock_screen.dart';
 import 'irreversible_step.dart';
 
 /// Öffnet in den Einstellungen "Zugangsdaten von A-Trust", mit [edit] gleich
@@ -190,8 +192,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         ref.watch(irreversibleStepProvider);
     // Wer in den Bereich "Kassa" wechselt (oder sich anmeldet), bekommt wie
     // in 1.13.0 eine Kassa, die wieder nach dem Drucker fragen darf (R26).
-    final showsKassa = !(_settingsOpen && staff.isChef) &&
-        _area == AppArea.kassa;
+    final showsKassa =
+        !(_settingsOpen && staff.isChef) && _area == AppArea.kassa;
     if (showsKassa && !_showedKassa) ref.read(printerAskProvider).forget();
     _showedKassa = showsKassa;
     return PopScope(
@@ -238,6 +240,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
                           .value
                           ?.businessName,
                       offline: !(ref.watch(internetProvider).value ?? true),
+                      showStock: ref.watch(editionProvider).hasStock,
+                      stockBadge: ref.watch(shoppingCountProvider),
                     ),
                     if (_settingsOpen || _area != AppArea.close)
                       ForgottenCloseBanner(
@@ -324,6 +328,8 @@ Widget _areaWidget(
       );
     case AppArea.items:
       return const _AboveBottomBar(child: ItemsScreen(key: Key('area-items')));
+    case AppArea.stock:
+      return const _AboveBottomBar(child: StockScreen(key: Key('area-stock')));
     case AppArea.close:
       return _AboveBottomBar(
         child: CloseScreen(key: const Key('area-close'), onToKassa: toKassa),
