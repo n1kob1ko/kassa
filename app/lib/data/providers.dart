@@ -16,6 +16,7 @@ import '../domain/menu_dictionary.dart';
 import '../domain/order.dart';
 import '../domain/receipt.dart';
 import '../domain/staff.dart';
+import '../domain/stock.dart';
 import '../domain/stats.dart';
 import '../rksv/rksv_providers.dart';
 import '../rksv/rksv_state.dart';
@@ -43,6 +44,7 @@ import 'settlement_repository.dart';
 import 'sold_out_repository.dart';
 import 'staff_repository.dart';
 import 'stats_repository.dart';
+import 'stock_repository.dart';
 import 'sync_state_repository.dart';
 import 'translation_repository.dart';
 import 'voucher_repository.dart';
@@ -516,3 +518,27 @@ class SelectedRoom extends Notifier<String?> {
 
   void select(String key) => state = key;
 }
+
+/// Lager der Imbisskasse (1.23.0).
+final stockRepositoryProvider = Provider(
+  (ref) =>
+      StockRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+
+/// Die Waren mit Bestand als Strom.
+final stockLevelsProvider = StreamProvider<List<StockLevel>>(
+  (ref) => ref.watch(stockRepositoryProvider).watchLevels(),
+);
+
+/// Alle Rezept-Zeilen als Strom.
+final stockRecipesProvider = StreamProvider<List<RecipeLine>>(
+  (ref) => ref.watch(stockRepositoryProvider).watchRecipes(),
+);
+
+/// Wie viele Waren auf der Liste "Nachkaufen" stehen (die Zahl am Reiter).
+/// 0 in einer Ausgabe ohne Lager.
+final shoppingCountProvider = Provider<int>((ref) {
+  if (!ref.watch(editionProvider).hasStock) return 0;
+  final levels = ref.watch(stockLevelsProvider).value ?? const [];
+  return levels.where((l) => l.onShoppingList).length;
+});

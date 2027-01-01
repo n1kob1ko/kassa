@@ -101,7 +101,9 @@ er nachkaufen muss: Zutaten nach Rezept und Getränke nach Stück.
 
 - **Abbuchen:** In `_writeSale` nach dem Schreiben des Bons, in derselben Transaktion: je Zeile das Rezept des Artikels
   mal Menge, dazu je gewählter Option ihr Rezept mal Menge. Eine Bewegung `sale` je Ware und Bon. Ohne Rezepte wird
-  nichts geschrieben. Übungs-Bons buchen nicht ab.
+  nichts geschrieben. Freier Betrag, Pfand zurück und Gutschein-Zeilen buchen nie. Auch Übungs-Bons buchen ab
+  (beim Bau festgelegt: so lässt sich das Lager an einer Kassa im Probebetrieb zeigen). Ein Fehler beim Buchen wird
+  verschluckt, der Bon bleibt.
 - **Storno:** In `voidReceipt` die `sale`-Bewegungen des Bons gespiegelt als `void` zum Storno-Bon.
 - **Gilt für jeden Verkauf** der Kassa (auch Bestellungen und Handgeräte), obwohl es das Lager nur in der
   Imbisskasse gibt: ohne Rezepte geschieht nichts.
